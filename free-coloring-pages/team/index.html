@@ -76,7 +76,7 @@
   <textarea id="subj" maxlength="300"></textarea>
   <div class="two">
     <div><label for="theme">Where it goes</label>
-    <select id="theme"><option value="requests">By Request</option><option value="christmas">Christmas</option><option value="thanksgiving">Thanksgiving</option><option value="halloween">Halloween</option><option value="easter">Easter &amp; Spring</option><option value="valentines">Valentine's Day</option><option value="summer">Summer &amp; 4th of July</option><option value="holidays">More Holidays</option><option value="dinosaurs">Dinosaurs</option><option value="ocean">Ocean</option><option value="animals">Animals</option><option value="space">Space &amp; Robots</option><option value="fantasy">Dragons &amp; Unicorns</option></select></div>
+    <select id="theme"><option value="requests">By Request</option><option value="christmas">Christmas</option><option value="thanksgiving">Thanksgiving</option><option value="halloween">Halloween</option><option value="easter">Easter &amp; Spring</option><option value="valentines">Valentine's Day</option><option value="summer">Summer &amp; 4th of July</option><option value="holidays">More Holidays</option><option value="dinosaurs">Dinosaurs</option><option value="ocean">Ocean</option><option value="animals">Animals</option><option value="space">Space &amp; Robots</option><option value="fantasy">Dragons &amp; Unicorns</option><option value="vehicles">Trains, Trucks &amp; Planes</option><option value="everyday">Everyday Fun (anything else)</option></select></div>
     <div><label for="lvl2">Level</label>
     <select id="lvl2"><option value="easy">Easy</option><option value="whimsical">Medium</option><option value="realistic">Detailed</option><option value="intricate">Expert</option></select></div>
   </div>
@@ -86,7 +86,7 @@
 
 <div class="box">
   <h2>Your drawings</h2>
-  <p class="small">Green = live on the site. Yellow = published, going live in a few minutes. Gray = not published (tap Publish to put it up). Drawings are kept for two weeks.</p>
+  <p class="small">Green = live on the site. Yellow = published, going live in a few minutes. Gray = not published (tap Publish to put it up, or Delete to remove it). Drawings you don't publish are deleted after two weeks. Published pages stay on the site for good; they just drop off this list after two weeks.</p>
   <div class="list" id="list"></div>
 </div>
 
@@ -121,11 +121,12 @@ $('#up').addEventListener('change',function(){var f=this.files[0];if(!f)return;i
 $('#pub').addEventListener('click',function(){if(!CUR)return;$('#pub').disabled=true;api('publish',{tid:CUR,title:$('#title').value,subject:$('#subj').value,theme:$('#theme').value,style:$('#lvl2').value}).then(function(j){$('#pub').disabled=false;if(j.error){msg($('#pubMsg'),j.message,'bad');return}msg($('#pubMsg'),'Published. It will be on the site in about 15 minutes; it turns green below when it is.','good');list()})});
 var LINKS=null;function links(){if(LINKS)return Promise.resolve(LINKS);return fetch('/links.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){LINKS=j;return j}).catch(function(){return {}})}
 function list(){Promise.all([api('list'),links()]).then(function(a){var j=a[0],L=a[1]||{};if(!j.items)return;$('#list').innerHTML=j.items.map(function(x){var st=x.live?'<a class="tag live" target="_blank" href="/'+(L[x.live]||'')+'">Live ↗</a>':(x.published?'<span class="tag wait">Going live…</span>':'<button class="btn" data-pub="'+x.tid+'" data-idea="'+(x.idea||'').replace(/"/g,'&quot;')+'" data-style="'+(x.style||'')+'" style="padding:6px 10px;margin-top:4px">Publish</button>');
+  if(!x.live)st+=' <button class="btn" data-del="'+x.tid+'" style="padding:6px 10px;margin-top:4px">🗑 Delete</button>';
   return '<div class="it"><img alt="" data-tid="'+x.tid+'"><div><b>'+(x.idea||'').replace(/</g,'&lt;').slice(0,60)+'</b>'+(STYLE_NAME[x.style]||'')+'<br>'+st+'</div></div>'}).join('')||'<p class="small">Nothing yet.</p>';
   [].forEach.call(document.querySelectorAll('#list img[data-tid]'),function(im){imgSrc(im.dataset.tid).then(function(u){im.src=u})});
   if(j.items.some(function(x){return x.published&&!x.live}))setTimeout(function(){LINKS=null;list()},60000)})}
 var SRC={};function imgSrc(tid){if(SRC[tid])return SRC[tid];SRC[tid]=fetch('/api/team/img/'+tid,{headers:{'x-team-key':KEY}}).then(function(r){if((r.headers.get('content-type')||'').indexOf('json')>=0)return r.json().then(function(j){return 'data:image/png;base64,'+j.data[0].b64_json});return r.blob().then(function(b){return URL.createObjectURL(b)})});return SRC[tid]}
-$('#list').addEventListener('click',function(e){var b=e.target.closest('[data-pub]');if(!b)return;imgSrc(b.dataset.pub).then(show);ready(b.dataset.pub,b.dataset.idea,b.dataset.style)});
+$('#list').addEventListener('click',function(e){var d=e.target.closest('[data-del]');if(d){if(!confirm('Delete this drawing? This can\'t be undone.'))return;d.disabled=true;api('delete',{tid:d.dataset.del}).then(function(j){if(j.error){d.disabled=false;alert(j.message||'Could not delete it.');return}if(CUR===d.dataset.del){CUR=null;$('#pubBox').classList.add('hide')}list()});return}var b=e.target.closest('[data-pub]');if(!b)return;imgSrc(b.dataset.pub).then(show);ready(b.dataset.pub,b.dataset.idea,b.dataset.style)});
 })();
 </script>
 </body>

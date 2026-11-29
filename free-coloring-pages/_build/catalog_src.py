@@ -458,6 +458,10 @@ _REQ = os.path.join(os.path.dirname(os.path.abspath(__file__)), "requests.json")
 REQUESTS = json.load(open(_REQ)) if os.path.exists(_REQ) else []
 if any(r.get("theme", "requests") == "requests" for r in REQUESTS):
     THEMES.append(("requests", "By Request", "✏️"))
+# Themes that start empty and appear once a team or request page is filed under them (Dave, Nov 28).
+for _k, _n, _e in [("vehicles", "Trains, Trucks & Planes", "🚂"), ("everyday", "Everyday Fun", "🌈")]:
+    if any(r.get("theme") == _k for r in REQUESTS):
+        THEMES.append((_k, _n, _e))
 
 def build():
     pages = []

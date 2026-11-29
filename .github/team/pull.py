@@ -50,7 +50,7 @@ def main():
             continue
         theme = it.get("theme") or "requests"
         nums = [int(i.split("-")[1]) for i in ids if i.startswith(theme + "-") and i.split("-")[1].isdigit()]
-        n = max(nums + [0 if theme == "requests" else 24]) + 1
+        n = max(nums + [0]) + 1
         pid = f"{theme}-{n:03d}" if theme == "requests" else f"{theme}-{n:02d}"
         title = re.sub(r"\s+", " ", it["title"]).strip()
         base, k = title, 2

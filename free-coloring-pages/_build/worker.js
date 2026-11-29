@@ -206,7 +206,7 @@ async function heart(q, env) {
 }
 
 // ---------- team (Uncle Dave) ----------
-const THEMES = ["requests", "thanksgiving", "christmas", "halloween", "easter", "valentines", "summer", "holidays", "dinosaurs", "ocean", "animals", "space", "fantasy"];
+const THEMES = ["requests", "thanksgiving", "christmas", "halloween", "easter", "valentines", "summer", "holidays", "dinosaurs", "ocean", "animals", "space", "fantasy", "vehicles", "everyday"];
 // Only a SHA-256 hash of the team key lives here (this file is public). Nate gives Dave the key itself.
 const TEAM_KEY_HASH = "5ad07b58cbecc476661b2c214ee9a7bd37ba9903ca91519ea9cdd402673a8942";
 async function hex256(t) { const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(t || ""))); return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""); }
@@ -263,6 +263,15 @@ async function teamPublish(q, env) {
   await env.KV.put("team:pub:" + tid, JSON.stringify(item), { expirationTtl: 1209600 });
   return json({ ok: true, item });
 }
+async function teamDelete(q, env) {
+  // Remove a drawing that isn't on the site yet (unpublished, or published but not live). Live pages need Nate/Claude.
+  const b = await q.json().catch(() => ({})), tid = String(b.tid || "");
+  if (!/^t[a-f0-9]{12}$/.test(tid)) return json({ error: "tid", message: "That drawing wasn't found." }, 400);
+  const live = await teamLive(env);
+  if (live[tid]) return json({ error: "live", message: "That page is already on the site. Add a row to the team board and Claude will take it down." }, 400);
+  await env.KV.delete("team:pub:" + tid); await env.KV.delete("team:img:" + tid);
+  return json({ ok: true });
+}
 async function teamLive(env) {
   // team.json on the site maps a published drawing (tid) to its page id once the Action has added it.
   try { const r = await fetch(SRC + "/team.json?t=" + Date.now(), { cf: { cacheTtl: 30 } }); return r.ok ? await r.json() : {}; } catch (e) { return {}; }
@@ -310,6 +319,7 @@ async function team(q, env, u, ctx) {
   if (path === "make") return teamMake(q, env, ctx);
   if (path === "upload") return teamUpload(q, env);
   if (path === "publish") return teamPublish(q, env);
+  if (path === "delete") return teamDelete(q, env);
   return json({ error: "nope" }, 404);
 }
 

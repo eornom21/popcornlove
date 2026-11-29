@@ -40,6 +40,8 @@ THEME_SEO = {
     "animals": ("Animal Coloring Pages", "Farm animals, pets, jungle and safari animals and forest wildlife, including realistic foxes, tigers, wolves and owls."),
     "space": ("Space and Robot Coloring Pages", "Rockets, astronauts, planets, aliens and robots, with realistic rocket launches and rovers for space fans of any age."),
     "requests": ("Coloring Pages by Request", "Pages our visitors asked for, drawn fresh. Have an idea of your own? Ask for it on the home page, free."),
+    "vehicles": ("Train, Truck and Airplane Coloring Pages", "Trains, fire trucks, diggers, race cars, tractors, boats and airplanes for kids who love things that go."),
+    "everyday": ("Everyday Fun Coloring Pages", "Sports, hobbies, food, around-the-house scenes and anything else that doesn't fit a holiday or a creature."),
     "fantasy": ("Dragon and Unicorn Coloring Pages", "Dragons, unicorns, fairies, castles, knights and wizards, from big, simple baby dragons to ornate fantasy art."),
 }
 CLEAN = [r"\s*No people in the scene\.", r"\s*The locomotive is an ordinary machine[^.]*\.", r"\s*It is a utility machine[^.]*\.",
@@ -287,12 +289,12 @@ def main():
     sm.append("</urlset>")
     write(os.path.join(ROOT, "sitemap.xml"), "\n".join(sm) + "\n")
     import csv, email.utils, time
-    order = (["requests"] if "requests" in by_theme else []) + ["christmas", "holidays", "valentines", "animals", "dinosaurs", "fantasy", "ocean", "space", "easter", "summer", "halloween", "thanksgiving"]
+    order = (["requests"] if "requests" in by_theme else []) + ["christmas", "holidays", "valentines", "animals", "dinosaurs", "fantasy", "ocean", "space", "easter", "summer", "halloween", "thanksgiving", "vehicles", "everyday"]
     feed = ['<?xml version="1.0" encoding="UTF-8"?>', '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel>',
             "<title>Free Coloring Pages</title><link>%s</link><description>Free printable coloring pages for kids and adults.</description>" % BASE]
     rows = []
     now = time.time()
-    seq = [p for k in order for p in by_theme[k]]
+    seq = [p for k in order if k in by_theme for p in by_theme[k]]
     for n, p in enumerate(seq):
         url = BASE + p["theme"] + "/" + p["slug"] + "/"
         pin = BASE + "pin/" + p["id"] + ".jpg"
