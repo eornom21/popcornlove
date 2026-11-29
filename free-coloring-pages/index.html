@@ -179,6 +179,12 @@ h1 .squig svg{position:absolute;left:-2%;bottom:-.18em;width:104%;height:.3em;ov
 .keepnote{background:#FFF0C7;border:2px dashed var(--ink);border-radius:12px;padding:9px 12px;margin-top:10px}
 .fab{position:fixed;right:16px;bottom:16px;z-index:30;display:none}
 .fab.show{display:inline-flex}
+.fab.show.near{display:none}
+#ovSave{z-index:60}
+.svp{max-width:min(420px,100%);margin:0 auto;text-align:center}
+.svp img{display:block;max-width:100%;max-height:52vh;margin:6px auto 14px;border:2px solid var(--ink);border-radius:12px;background:#fff;-webkit-touch-callout:default;user-select:auto}
+.svp .pdfic{font-size:64px;line-height:1;margin:10px 0 6px}
+.svp .hint{font:600 15px/1.4 var(--text);color:#3b3852;margin:12px 0 0}
 footer{border-top:2.5px solid var(--ink);padding:24px 18px 34px;text-align:center;color:var(--ink);font-size:14px;font-weight:700}
 footer a{color:var(--ink)}
 footer b{color:var(--ink)}
@@ -410,6 +416,17 @@ footer b{color:var(--ink)}
   </div>
 </div>
 
+<div class="ov" id="ovSave" role="dialog" aria-modal="true" aria-labelledby="svTitle">
+  <div class="panel svp">
+    <button class="x" data-close aria-label="Close">✕</button>
+    <h2 id="svTitle">Your picture is ready</h2>
+    <img id="svImg" alt="">
+    <div class="pdfic" id="svPdf">📄</div>
+    <p id="svName" style="font:600 14px/1.3 var(--text);word-break:break-all;margin:0 0 12px"></p>
+    <button class="btn sun wide" id="svGo">⬇ Save</button>
+    <p class="hint" id="svHint"></p>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 <div class="busy" id="busy"><div><div class="spin"></div><div id="busyMsg">Getting it ready…</div></div></div>
 <div id="printHost"></div>
@@ -566,8 +583,21 @@ function slug(p){return p.title.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace
 function toBlob(c,type,q){return new Promise(function(res){c.toBlob(function(b){res(b)},type||'image/png',q)})}
 function saveBlob(b,name){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000)}
 var pdfLib=null;
+var MOBILE=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var SV={b:null,f:null,u:null,name:''};
+/* Phones: show the finished file with a Save button. The share sheet opens straight from that tap (iPhone needs a fresh tap,
+   and only the file, no title or text, or "Save Image" goes missing). Pictures can also be pressed and held to save. */
+function deliver(b,name){if(!MOBILE){saveBlob(b,name);return false}
+  var pdf=/\.pdf$/i.test(name);if(SV.u)URL.revokeObjectURL(SV.u);SV.b=b;SV.name=name;SV.u=URL.createObjectURL(b);SV.f=null;try{SV.f=new File([b],name,{type:b.type||(pdf?'application/pdf':'image/png')})}catch(e){}
+  $('#svTitle').textContent=pdf?'Your PDF is ready':'Your picture is ready';$('#svImg').style.display=pdf?'none':'';$('#svPdf').style.display=pdf?'':'none';if(!pdf)$('#svImg').src=SV.u;$('#svName').textContent=name;
+  $('#svGo').textContent=pdf?'⬇ Save PDF':'⬇ Save picture';
+  $('#svHint').textContent=pdf?(/iPhone|iPad|iPod|MacIntel/.test(navigator.userAgent+navigator.platform)?'Tap Save PDF, then choose Save to Files (or Print).':'Tap Save PDF to keep it or send it.'):'Tap Save picture, then Save Image. Or press and hold the picture and choose Save to Photos.';
+  idle();open('#ovSave');return true}
+$('#svGo').addEventListener('click',function(){var f=SV.f;T('save_sheet',{kind:/\.pdf$/i.test(SV.name)?'pdf':'image'});
+  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(e){if(e&&e.name!=='AbortError'){window.open(SV.u,'_blank')}});return}
+  var a=document.createElement('a');a.href=SV.u;a.download=SV.name;a.target='_blank';document.body.appendChild(a);a.click();a.remove()});
 function needPdf(){if(pdfLib)return pdfLib;pdfLib=new Promise(function(res,rej){var s=document.createElement('script');s.src='lib/jspdf.umd.min.js';s.onload=function(){res(window.jspdf.jsPDF)};s.onerror=function(){pdfLib=null;rej(new Error('PDF tool did not load'))};document.head.appendChild(s)});return pdfLib}
-function makePdf(canvases,paper,name){return needPdf().then(function(jsPDF){var doc=null;canvases.forEach(function(c){var land=c.width>c.height,or=land?'landscape':'portrait';if(!doc)doc=new jsPDF({unit:'pt',format:PAPER[paper].fmt,orientation:or,compress:true});else doc.addPage(PAPER[paper].fmt,or);var w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,w,h,undefined,'FAST')});doc.save(name+'.pdf')})}
+function makePdf(canvases,paper,name){return needPdf().then(function(jsPDF){var doc=null;canvases.forEach(function(c){var land=c.width>c.height,or=land?'landscape':'portrait';if(!doc)doc=new jsPDF({unit:'pt',format:PAPER[paper].fmt,orientation:or,compress:true});else doc.addPage(PAPER[paper].fmt,or);var w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.addImage(c.toDataURL('image/jpeg',.9),'JPEG',0,0,w,h,undefined,'FAST')});return deliver(doc.output('blob'),name+'.pdf')})}
 function printCanvases(canvases,paper){var host=$('#printHost');host.innerHTML='';var land=canvases[0].width>canvases[0].height;$('#pageRule').textContent='@page{size:'+(land?PAPER[paper].cssL:PAPER[paper].css)+';margin:0}';
   return Promise.all(canvases.map(function(c){var i=new Image();i.src=c.toDataURL('image/jpeg',.92);host.appendChild(i);return i.decode?i.decode().catch(function(){}):new Promise(function(r){i.onload=r})})).then(function(){return tick()}).then(function(){window.print()})}
 function run(msg,fn){busy(msg);return tick().then(fn).catch(function(e){console.error(e);toast('That did not work. Please try again.')}).then(idle)}
@@ -593,7 +623,7 @@ var whoT;$('#dWho').addEventListener('input',function(e){S.opts.who=e.target.val
 $('#packBtn').addEventListener('click',function(){var pages=S.list.slice(0,60),name=((S.onlyFav?'my favorites':themeName(S.theme))||'coloring').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-coloring-pages';T('pack_pdf',{theme:S.onlyFav?'favorites':S.theme,pages:pages.length});
   run('Building the pack…',function(){return needPdf().then(function(jsPDF){var paper=S.opts.paper,doc=new jsPDF({unit:'pt',format:PAPER[paper].fmt,orientation:'portrait',compress:true}),first=true,k=0,chain=Promise.resolve(),o={paper:paper,guide:'off',lines:'dark',layout:'full',title:false,name:false};
     pages.forEach(function(p){chain=chain.then(function(){k++;$('#busyMsg').textContent='Building the pack… page '+k+' of '+pages.length;return compose(p,o)}).then(function(c){if(!first)doc.addPage(PAPER[paper].fmt,'portrait');first=false;doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,doc.internal.pageSize.getWidth(),doc.internal.pageSize.getHeight(),undefined,'FAST');c.width=c.height=1}).then(tick)});
-    return chain.then(function(){doc.save(name+'.pdf');toast('Pack saved')})})})});
+    return chain.then(function(){if(!deliver(doc.output('blob'),name+'.pdf'))toast('Pack saved')})})})});
 var REQ_URL='https://docs.google.com/forms/d/e/1FAIpQLScuLAeL6MpKQ0uUqwoBmW_egAuAbt4hk_n7tBOJu72J89s6rw/formResponse',REQ_FIELD='entry.1860724256',reqStyle='Medium';
 $('#reqBtn').addEventListener('click',function(){$('#rForm').style.display='';$('#rDone').style.display='none';open('#ovReq');T('request_open')});
 $('#rStyle').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;reqStyle=b.dataset.v;$$('#rStyle button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})});
@@ -678,8 +708,8 @@ $('#dRedo').addEventListener('click',function(){var p=S.cur,btn=$('#dRedo');if(!
   .catch(function(e){console.error(e);T('instant_fail',{reason:'redo '+String(e&&e.message||e).slice(0,30)});toast((e&&e.msg)||'The redraw did not come out. Please try again.');fillDetail()})});
 (function(){var d=new Date(),m=d.getMonth(),day=d.getDate();if((m===10&&day>=20)||(m===11&&day<=25))$('#adventBtn').style.display=''})();
 $('#dPrint').addEventListener('click',function(){var p=S.cur;T('print',{page_id:p.id,guide:S.opts.guide,layout:S.opts.layout});run('Sending to your printer…',function(){return sheetFor(p,S.opts).then(function(c){idle();return printCanvases([c],S.opts.paper)})})});
-$('#dPdf').addEventListener('click',function(){var p=S.cur;T('pdf',{page_id:p.id,guide:S.opts.guide,layout:S.opts.layout});run('Making your PDF…',function(){return sheetFor(p,S.opts).then(function(c){return makePdf([c],S.opts.paper,slug(p))}).then(function(){toast('PDF saved')})})});
-$('#dPng').addEventListener('click',function(){var p=S.cur;T('image',{page_id:p.id});run('Saving the image…',function(){return sheetFor(p,S.opts).then(function(c){return toBlob(c)}).then(function(b){saveBlob(b,slug(p)+'.png');toast('Image saved')})})});
+$('#dPdf').addEventListener('click',function(){var p=S.cur;T('pdf',{page_id:p.id,guide:S.opts.guide,layout:S.opts.layout});run('Making your PDF…',function(){return sheetFor(p,S.opts).then(function(c){return makePdf([c],S.opts.paper,slug(p))}).then(function(shown){if(!shown)toast('PDF saved')})})});
+$('#dPng').addEventListener('click',function(){var p=S.cur;T('image',{page_id:p.id});run('Saving the image…',function(){return sheetFor(p,S.opts).then(function(c){return toBlob(c)}).then(function(b){if(!deliver(b,slug(p)+'.png'))toast('Image saved')})})});
 function sharePage(p){var url=location.origin+location.pathname.replace(/index\.html$/,'')+pageUrl(p),data={title:p.title+' coloring page',text:'Free coloring page: '+p.title,url:url};T('share',{page_id:p.id,from:'card'});if(navigator.share){navigator.share(data).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){toast('Link copied. Paste it to a friend!')})}else{prompt('Copy this link',url)}}
 $('#dShare').addEventListener('click',function(){var p=S.cur;if(p.src){T('share_mine',{});run('Getting your picture ready…',function(){return sheetFor(p,S.opts).then(function(c){return toBlob(c)}).then(function(b){var nm=slug(p)+'.png',f=new File([b],nm,{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]})){idle();return navigator.share({files:[f],title:p.title}).catch(function(){})}saveBlob(b,nm);toast('Picture saved. Send it to a friend!')})});return}var url=location.origin+location.pathname.replace(/index\.html$/,'')+pageUrl(p),data={title:p.title+' coloring page',text:'Free coloring page: '+p.title,url:url};
   T('share',{page_id:p.id});if(navigator.share){navigator.share(data).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){toast('Link copied')})}else{prompt('Copy this link',url)}});
@@ -727,8 +757,7 @@ $('#stUndo').addEventListener('click',function(){var u=ST.undo.pop();if(!u){toas
 $('#stClear').addEventListener('click',function(){snap();pX.clearRect(0,0,CW,CH);redraw()});
 function colored(){var c=document.createElement('canvas');c.width=ST.art.width;c.height=ST.art.height;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.imageSmoothingQuality='high';x.drawImage(paint,0,0,c.width,c.height);x.globalCompositeOperation='multiply';x.drawImage(ST.art,0,0);return c}
 $('#stSave').addEventListener('click',function(){T('save_colored',{page_id:ST.page.id});run('Saving your picture…',function(){var c=colored();return toBlob(c,'image/jpeg',.92).then(function(b){var name=slug(ST.page).replace('-coloring-page','')+'-colored.jpg';var f=null;try{f=new File([b],name,{type:'image/jpeg'})}catch(e){}
-  if(f&&navigator.canShare&&navigator.canShare({files:[f]})&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)){idle();return navigator.share({files:[f],title:ST.page.title}).catch(function(){})}
-  saveBlob(b,name);toast('Picture saved')})})});
+  if(!deliver(b,name))toast('Picture saved')})})});
 $('#stPrint').addEventListener('click',function(){T('print_colored',{page_id:ST.page.id});run('Sending to your printer…',function(){var src=colored(),P=PAPER[S.opts.paper],c=document.createElement('canvas');c.width=P.w;c.height=P.h;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,P.w,P.h);x.imageSmoothingQuality='high';var s=Math.min((P.w-144)/src.width,(P.h-144)/src.height);x.drawImage(src,(P.w-src.width*s)/2,(P.h-src.height*s)/2,src.width*s,src.height*s);idle();return printCanvases([c],S.opts.paper)})});
 window.addEventListener('resize',function(){if($('#ovStudio').classList.contains('open'))setZoom(ST.zoom)});
 
@@ -739,6 +768,7 @@ $('#dRenameOk').addEventListener('click',saveRename);$('#dRenameIn').addEventLis
 /* ---------- book ---------- */
 function openBook(){renderBook();open('#ovBook')}
 $('#bookBtn').addEventListener('click',openBook);$('#fab').addEventListener('click',openBook);
+if('IntersectionObserver' in window)new IntersectionObserver(function(es){$('#fab').classList.toggle('near',es[0].isIntersecting)},{rootMargin:'0px 0px 120px 0px'}).observe($('#bookBtn'));
 var BKC={},bkTok=0,BLANK='data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
 function bookOpts(){return {paper:$('#bA4').checked?'a4':'letter',guide:$('#bGuide').checked?'full':'off',lines:'dark',layout:'full',title:false,name:false}}
 function bookPages(){return S.book.map(function(id){return S.byId[id]}).filter(Boolean)}
@@ -782,7 +812,7 @@ function bookSheets(each){var paper=$('#bA4').checked?'a4':'letter',pages=S.book
   pages.forEach(function(p){chain=chain.then(function(){note();return compose(p,o)}).then(each).then(tick)});
   return chain.then(function(){return paper})}
 $('#bPdf').addEventListener('click',function(){T('book_pdf',{pages:S.book.length});run('Building your book…',function(){return needPdf().then(function(jsPDF){var paper=$('#bA4').checked?'a4':'letter',doc=new jsPDF({unit:'pt',format:PAPER[paper].fmt,orientation:'portrait',compress:true}),first=true;
-  return bookSheets(function(c){if(!first)doc.addPage(PAPER[paper].fmt,'portrait');first=false;var w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,w,h,undefined,'FAST');c.width=c.height=1}).then(function(){var nm=($('#bName').value||'my-coloring-book').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my-coloring-book';doc.save(nm+'.pdf');toast('Your book is saved')})})})});
+  return bookSheets(function(c){if(!first)doc.addPage(PAPER[paper].fmt,'portrait');first=false;var w=doc.internal.pageSize.getWidth(),h=doc.internal.pageSize.getHeight();doc.addImage(c.toDataURL('image/jpeg',.88),'JPEG',0,0,w,h,undefined,'FAST');c.width=c.height=1}).then(function(){var nm=($('#bName').value||'my-coloring-book').trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'my-coloring-book';if(!deliver(doc.output('blob'),nm+'.pdf'))toast('Your book is saved')})})})});
 $('#bPrint').addEventListener('click',function(){T('book_print',{pages:S.book.length});run('Building your book…',function(){var host=$('#printHost');host.innerHTML='';var imgs=[];
   return bookSheets(function(c){var i=new Image();i.src=c.toDataURL('image/jpeg',.9);host.appendChild(i);imgs.push(i);c.width=c.height=1}).then(function(paper){$('#pageRule').textContent='@page{size:'+PAPER[paper].css+';margin:0}';return Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):null}))}).then(tick).then(function(){idle();window.print()})})});
 })();
