@@ -240,8 +240,9 @@ def main():
                      '<a class="btn" data-ev="pin" rel="noopener nofollow" target="_blank" href="%s">📌 Save to Pinterest</a>'
                      '<button class="btn" id="heartBtn" type="button" aria-pressed="false">♥ Heart it</button></div>\n'
                      '<p class="mailnote" id="mailNote" hidden><a href="%s#p=%s&amp;print=1">No printer? We\'ll print it and mail it →</a></p>\n') % (root, p["id"], root, p["id"], pinurl, root, p["id"])
-            body += '<div class="example"><img loading="lazy" width="510" height="680" src="%sguide/%s.webp" alt="%s colored in, as an example"><div><h2>Color ideas</h2><p>%s</p><p>Want this small colored picture printed in the corner of the page as a guide? Open the print options and switch on <b>Color guide</b>.</p></div></div>\n' % (
-                root, p["id"], esc(p["title"]), esc("Here is one way to color it. Good colors to pull out: " + ", ".join(colors).lower() + "." if colors else "Here is one way to color it."))
+            if os.path.exists(os.path.join(ROOT, "guide", p["id"] + ".webp")):  # team pages have no colored example yet
+                body += '<div class="example"><img loading="lazy" width="510" height="680" src="%sguide/%s.webp" alt="%s colored in, as an example"><div><h2>Color ideas</h2><p>%s</p><p>Want this small colored picture printed in the corner of the page as a guide? Open the print options and switch on <b>Color guide</b>.</p></div></div>\n' % (
+                    root, p["id"], esc(p["title"]), esc("Here is one way to color it. Good colors to pull out: " + ", ".join(colors).lower() + "." if colors else "Here is one way to color it."))
             body += '<h2>About this page</h2><p>%s</p>\n<p>It prints on one sheet of regular paper. For markers, use heavier paper or put a spare sheet underneath. In the print options you can also print two per sheet, switch to light gray lines, or add a name line.</p>\n' % esc(STYLE_BLURB[p["style"]])
             body += '</div>\n</article>\n'
             body += '<nav class="pager"><a href="../%s/">‹ %s</a><a href="../%s/">%s ›</a></nav>\n' % (prev["slug"], esc(prev["title"]), nxt["slug"], esc(nxt["title"]))
