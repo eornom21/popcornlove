@@ -14,11 +14,6 @@ DESCRIPTION:Check in with Air Canada (they fly the United flight number). P
  assports for all five.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:SFO Terminal 2 (Air Canada)\, San Francisco International Airport\
  , Terminal 2\, San Francisco\, CA
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Be at SFO — Terminal 2
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d0-685@popcornlove.net
@@ -28,11 +23,6 @@ DTEND:20261203T224700Z
 SUMMARY:Flight UA 8504
 DESCRIPTION:SFO 11:25 AM → YVR 2:47 PM · Air Canada Express/Jazz\n\nhttp
  s://popcornlove.net/vancouver/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Flight UA 8504
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d0-920@popcornlove.net
@@ -46,11 +36,6 @@ DESCRIPTION:Canada Line SkyTrain to Waterfront Station (under 30 min)\, the
  e's no driver\, so the kids get the windshield.\n\nhttps://popcornlove.net
  /vancouver/
 LOCATION:Waterfront Station\, 601 W Cordova St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Airport to downtown
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d0-1005@popcornlove.net
@@ -61,11 +46,6 @@ SUMMARY:Check into Woodward's W43
 DESCRIPTION:128 West Cordova Street\, Gastown\n\nhttps://popcornlove.net/va
  ncouver/
 LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Check into Woodward's W43
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d0-1035@popcornlove.net
@@ -77,11 +57,6 @@ DESCRIPTION:It's dark by 4:15\, so Water Street is all lights. A quick look
   at the Steam Clock (it whistles every 15 minutes)\, then a 10-minute taxi
   to dinner.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Gastown Steam Clock\, 305 Water St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Steam Clock\, then a cab to Robson
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d0-1065@popcornlove.net
@@ -96,11 +71,6 @@ DESCRIPTION:1719 Robson St. Soup dumplings\, and the kids can watch them be
   runs late\, Water St. Café is still held for 6:45\, three minutes from t
  he Airbnb.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Dinesty Dumpling House\, 1719 Robson St\, Vancouver\, BC V6G 1C8
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Dinner: Dinesty Dumpling House
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d0-1140@popcornlove.net
@@ -114,11 +84,6 @@ DESCRIPTION:Walk east down Robson from dinner: shops and lights for about 1
  s open first.\n• From the rink it's a 15-minute walk or a short cab home
   to Gastown.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Robson Square Ice Rink\, 800 Robson St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Robson Street & Robson Square
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-510@popcornlove.net
@@ -130,11 +95,6 @@ DESCRIPTION:Gastown\, 302 W Hastings St. Counter service\, four minutes fro
  m the door. The bus stop is on the way back.\n\nhttps://popcornlove.net/va
  ncouver/
 LOCATION:Nemesis Coffee Gastown\, 302 W Hastings St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Breakfast: Nemesis Coffee
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-580@popcornlove.net
@@ -156,11 +116,6 @@ DESCRIPTION:Stop 10\, outside Lee's Donuts at 199 Water St — three minute
  rs\, the Vancouver Aquarium is beside the Stanley Park stop. Tickets at th
  e door\, cards only.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Lee's Donuts Gastown\, 199 Water St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Hop-on hop-off bus from Gastown
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-690@popcornlove.net
@@ -175,11 +130,6 @@ DESCRIPTION:Table for 5 at 11:30\, reserved under Nate. At Jack Poole Plaza
  uld make you late.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Tap & Barrel Convention Centre\, 1055 Canada Place\, Vancouver\, B
  C
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Lunch: Tap & Barrel · Convention Centre
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-765@popcornlove.net
@@ -191,11 +141,6 @@ DESCRIPTION:A 15-minute walk back\, a short cab\, or the bus to the Gastown
   stop. Naps\, then into the photo outfits.\n\nhttps://popcornlove.net/vanc
  ouver/
 LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Rest at the Airbnb
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-930@popcornlove.net
@@ -210,11 +155,6 @@ DESCRIPTION:Water Street\, three minutes from the door. Brick\, cobblestone
  a\, beside the Market\, is the bonus spot.\n\nhttps://popcornlove.net/vanc
  ouver/
 LOCATION:Gastown Steam Clock\, 305 Water St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Family photos at the Steam Clock
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-965@popcornlove.net
@@ -228,11 +168,6 @@ DESCRIPTION:The Big Bus stop is right there\, outside Lee's Donuts: 5 minut
   the live map in the Big Bus app.\n• No bus within 10 minutes? Walk — 
  your Market slot is 4:30 to 5:00.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Lee's Donuts Gastown\, 199 Water St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Bus or walk to the Market
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-990@popcornlove.net
@@ -251,11 +186,6 @@ DESCRIPTION:90+ huts and the 5-storey Christmas Pyramid at Jack Poole Plaza
  — hoods up if it rains.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Vancouver Christmas Market\, Jack Poole Plaza\, 1055 Canada Place\
  , Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Vancouver Christmas Market
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-1095@popcornlove.net
@@ -267,11 +197,6 @@ DESCRIPTION:199 Water St\, across from the Steam Clock — it's on the walk
   to dinner. A Vancouver classic since 1979. Grab a box of Honey Dips befor
  e they close at 7.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Lee's Donuts Gastown\, 199 Water St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Snack: Lee's Donuts
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-1110@popcornlove.net
@@ -283,11 +208,6 @@ DESCRIPTION:53 Water St\, Gastown. Table for 5 at 6:30\, under Nate — we
  asked for a spot in or near the streetcar.\n\nhttps://popcornlove.net/vanc
  ouver/
 LOCATION:The Old Spaghetti Factory\, 53 Water St\, Vancouver\, BC V6B 1A1
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Dinner: Old Spaghetti Factory
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-1230@popcornlove.net
@@ -298,11 +218,6 @@ SUMMARY:Nightcap 1: Courtenay & Nate - L'Abattoir
 DESCRIPTION:217 Carrall St\, four minutes from the door. Amy has the kids.\
  n\nhttps://popcornlove.net/vancouver/
 LOCATION:L'Abattoir\, 217 Carrall St\, Vancouver\, BC V6B 2J2
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Nightcap 1: Courtenay & Nate — L'Abattoir
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-1305@popcornlove.net
@@ -313,11 +228,6 @@ SUMMARY:Nightcap 2: Courtenay & Amy - Lavantine
 DESCRIPTION:Rooftop lounge\, 14th floor\, 833 W Pender St. A short cab or a
   14-minute walk. Nate has the kids.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Lavantine Restaurant & Skybar\, 833 W Pender St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Nightcap 2: Courtenay & Amy — Lavantine
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-540@popcornlove.net
@@ -329,11 +239,6 @@ DESCRIPTION:780 Richards St. Table for 5 at 9:00\, reserved under Nate\, so
   no waiting in the weekend line. Famous for Belgian waffles.\n\nhttps://po
  pcornlove.net/vancouver/
 LOCATION:Café Medina\, 780 Richards St\, Vancouver\, BC V6B 3A4
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Breakfast: Café Medina
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-630@popcornlove.net
@@ -345,11 +250,6 @@ DESCRIPTION:Aquabus from downtown (10–15 min).\n• Food stalls\, artisan
  s\, Kids Market.\n• The original Lee's Donuts stall is here.\n\nhttps://
  popcornlove.net/vancouver/
 LOCATION:Granville Island Public Market\, 1689 Johnston St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Granville Island Public Market
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-750@popcornlove.net
@@ -359,11 +259,6 @@ DTEND:20261205T223000Z
 SUMMARY:Lunch: Granville Island Public Market
 DESCRIPTION:Graze. On the list: Nanaimo bars and candied salmon.\n\nhttps:/
  /popcornlove.net/vancouver/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Lunch: Granville Island Public Market
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-885@popcornlove.net
@@ -374,11 +269,6 @@ SUMMARY:Head to Capilano
 DESCRIPTION:Free shuttle from Canada Place\, or a 20–25 minute taxi over 
  the Lions Gate Bridge.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Canada Place\, 999 Canada Place\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Head to Capilano
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-930@popcornlove.net
@@ -395,11 +285,6 @@ DESCRIPTION:Arrive in daylight\, stay as the lights come on around 4. Allow
  .net/vancouver/
 LOCATION:Capilano Suspension Bridge Park\, 3735 Capilano Rd\, North Vancouv
  er\, BC V7R 4J1
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Capilano Suspension Bridge Park — Canyon Lights
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-1110@popcornlove.net
@@ -409,11 +294,6 @@ DTEND:20261206T034500Z
 SUMMARY:Dinner (Courtenay & kids)
 DESCRIPTION:Near the Airbnb — Gastown options.\n\nhttps://popcornlove.net
  /vancouver/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Dinner (Courtenay & kids)
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-1185@popcornlove.net
@@ -425,11 +305,6 @@ DESCRIPTION:568 Beatty St\, a 10-minute walk. Table for 2 at 7:45\, reserve
  d under Nate. Belgian-inspired; mussels and frites are the order.\n\nhttps
  ://popcornlove.net/vancouver/
 LOCATION:Chambar\, 568 Beatty St\, Vancouver\, BC V6B 2L3
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Nate & Amy's dinner: Chambar
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-1290@popcornlove.net
@@ -441,11 +316,6 @@ DESCRIPTION:1379 Howe St\, 9th floor\, a short cab from Chambar. Glass-wall
  ed room above downtown\, so December is fine.\n\nhttps://popcornlove.net/v
  ancouver/
 LOCATION:Parker Rooftop\, 1379 Howe St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Cocktails at Parker Rooftop
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-540@popcornlove.net
@@ -456,11 +326,6 @@ SUMMARY:Breakfast: Café Medina
 DESCRIPTION:780 Richards St (opens 9:00 Sundays) — or Nemesis Coffee in G
  astown.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Café Medina\, 780 Richards St\, Vancouver\, BC V6B 3A4
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Breakfast: Café Medina
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-615@popcornlove.net
@@ -472,11 +337,6 @@ DESCRIPTION:Water Street and Robson Street for gifts\, and one more Steam C
  lock whistle. (The Market doesn't open until 11:30 on Sundays\, so market 
  gifts are a Friday job.)\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Gastown Steam Clock\, 305 Water St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Last stroll
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-705@popcornlove.net
@@ -487,11 +347,6 @@ SUMMARY:Leave for the airport
 DESCRIPTION:Canada Line from Waterfront (no airport fee in this direction)\
  , or a taxi van with the bags.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Waterfront Station\, 601 W Cordova St\, Vancouver\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Leave for the airport
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-750@popcornlove.net
@@ -503,11 +358,6 @@ DESCRIPTION:You clear U.S. customs here in Vancouver\, before the gate.\n\n
  https://popcornlove.net/vancouver/
 LOCATION:Vancouver International Airport (YVR)\, 3211 Grant McConachie Way\
  , Richmond\, BC
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Be at the airport
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-880@popcornlove.net
@@ -517,10 +367,5 @@ DTEND:20261207T000600Z
 SUMMARY:Flight UA 8577
 DESCRIPTION:YVR 2:40 PM → SFO 4:06 PM\n\nhttps://popcornlove.net/vancouve
  r/
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Flight UA 8577
-TRIGGER:-PT20M
-END:VALARM
 END:VEVENT
 END:VCALENDAR

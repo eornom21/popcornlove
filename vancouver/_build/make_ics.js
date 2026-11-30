@@ -52,7 +52,7 @@ data.DAYS.forEach(function (day, di) {
       'DTSTART:' + utc(data.TRIP[di], start), 'DTEND:' + utc(data.TRIP[di], end),
       'SUMMARY:' + txt(it.tt.replace(/ — /g, ' - ')), 'DESCRIPTION:' + txt(desc));
     if (loc) L.push('LOCATION:' + txt(loc));
-    L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + txt(it.tt), 'TRIGGER:-PT20M', 'END:VALARM', 'END:VEVENT');
+    L.push('END:VEVENT');
     n++;
   });
 });
