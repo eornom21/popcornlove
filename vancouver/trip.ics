@@ -52,36 +52,37 @@ UID:van26-d0-1035@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T011500Z
 DTEND:20261204T014500Z
-SUMMARY:Steam Clock\, then a cab to Robson
+SUMMARY:Steam Clock\, then a cab to Robson Square
 DESCRIPTION:It's dark by 4:15\, so Water Street is all lights. A quick look
   at the Steam Clock (it whistles every 15 minutes)\, then a 10-minute taxi
-  to dinner.\n\nhttps://popcornlove.net/vancouver/
+  to Robson Square.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Gastown Steam Clock\, 305 Water St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d0-1065@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T014500Z
-DTEND:20261204T030000Z
-SUMMARY:Dinner: Dinesty Dumpling House
-DESCRIPTION:1719 Robson St. Soup dumplings\, and the kids can watch them be
- ing made in the window. On Courtenay's guide.\n• Table reserved by phone
- . Running late? Call them from the cab.\n• The kitchen closes early on T
- hursdays\, around 8:00 to 8:30.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Dinesty Dumpling House\, 1719 Robson St\, Vancouver\, BC V6G 1C8
+DTEND:20261204T024500Z
+SUMMARY:Robson Square & Robson Street
+DESCRIPTION:The rink first\, then walk west down Robson to dinner: shops an
+ d lights the whole way.\n• Robson Square rink: free skating\, rentals ab
+ out $5\, usually open 9–9 from the start of December. Check that it's op
+ en first.\n• Leave the rink by 6:20. Dinner is about a 20-minute walk we
+ st on Robson\, or a 5-minute cab.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Robson Square Ice Rink\, 800 Robson St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d0-1140@popcornlove.net
+UID:van26-d0-1125@popcornlove.net
 DTSTAMP:20261128T000000Z
-DTSTART:20261204T030000Z
-DTEND:20261204T043000Z
-SUMMARY:Robson Street & Robson Square
-DESCRIPTION:Walk east down Robson from dinner: shops and lights for about 1
- 5 minutes to Robson Square.\n• Robson Square rink: free skating\, rental
- s about $5\, usually open 9–9 from the start of December. Check that it'
- s open first.\n• From the rink it's a 15-minute walk or a short cab home
-  to Gastown.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Robson Square Ice Rink\, 800 Robson St\, Vancouver\, BC
+DTSTART:20261204T024500Z
+DTEND:20261204T041500Z
+SUMMARY:Dinner: Dinesty Dumpling House
+DESCRIPTION:1719 Robson St. Table for 5 at 6:45. Soup dumplings\, and the k
+ ids can watch them being made in the window. On Courtenay's guide.\n• Re
+ served by phone. Running late? Call them.\n• The kitchen closes early on
+  Thursdays\, around 8:00 to 8:30.\n• A 10-minute taxi home to Gastown af
+ terwards.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Dinesty Dumpling House\, 1719 Robson St\, Vancouver\, BC V6G 1C8
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-510@popcornlove.net

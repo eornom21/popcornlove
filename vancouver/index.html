@@ -520,9 +520,9 @@ var DAYS=[
   {m:685,tm:'11:25 AM',ic:'✈️',tt:'Flight UA 8504',sb:'SFO 11:25 AM → YVR 2:47 PM · Air Canada Express/Jazz'},
   {m:920,tm:'~3:20 PM',ic:'🚆',tt:'Airport to downtown',sb:'Canada Line SkyTrain to Waterfront Station (under 30 min), then ~7 min walk to Woodward\'s W43.',li:['Tap a credit card or Apple Pay at the gate — one per adult. Kids ride free.','Sit at the very front: there\'s no driver, so the kids get the windshield.'],map:P.wf},
   {m:1005,tm:'~4:45 PM',ic:'🏠',tt:'Check into Woodward\'s W43',sb:'128 West Cordova Street, Gastown',home:1},
-  {m:1035,tm:'~5:15 PM',ic:'🕰️',tt:'Steam Clock, then a cab to Robson',sb:'It\'s dark by 4:15, so Water Street is all lights. A quick look at the Steam Clock (it whistles every 15 minutes), then a 10-minute taxi to dinner.',map:P.steam},
-  {m:1065,tm:'~5:45 PM',ic:'🥟',tt:'Dinner: Dinesty Dumpling House',sb:'1719 Robson St. Soup dumplings, and the kids can watch them being made in the window. On Courtenay\'s guide.',li:['Table reserved by phone. Running late? Call them from the cab.','The kitchen closes early on Thursdays, around 8:00 to 8:30.'],star:1,bk:1,map:P.dinesty,tel:'+16046697769',alt:'thu-dinner'},
-  {m:1140,tm:'~7:00 PM',ic:'⛸️',tt:'Robson Street & Robson Square',sb:'Walk east down Robson from dinner: shops and lights for about 15 minutes to Robson Square.',li:['Robson Square rink: free skating, rentals about $5, usually open 9–9 from the start of December. Check that it\'s open first.','From the rink it\'s a 15-minute walk or a short cab home to Gastown.'],star:1,map:P.robson,links:[['Rink status','https://www.robsonsquare.com/']]}
+  {m:1035,tm:'~5:15 PM',ic:'🕰️',tt:'Steam Clock, then a cab to Robson Square',sb:'It\'s dark by 4:15, so Water Street is all lights. A quick look at the Steam Clock (it whistles every 15 minutes), then a 10-minute taxi to Robson Square.',map:P.steam},
+  {m:1065,tm:'~5:45 PM',ic:'⛸️',tt:'Robson Square & Robson Street',sb:'The rink first, then walk west down Robson to dinner: shops and lights the whole way.',li:['Robson Square rink: free skating, rentals about $5, usually open 9–9 from the start of December. Check that it\'s open first.','Leave the rink by 6:20. Dinner is about a 20-minute walk west on Robson, or a 5-minute cab.'],star:1,map:P.robson,links:[['Rink status','https://www.robsonsquare.com/']]},
+  {m:1125,tm:'6:45 PM',ic:'🥟',tt:'Dinner: Dinesty Dumpling House',sb:'1719 Robson St. Table for 5 at 6:45. Soup dumplings, and the kids can watch them being made in the window. On Courtenay\'s guide.',li:['Reserved by phone. Running late? Call them.','The kitchen closes early on Thursdays, around 8:00 to 8:30.','A 10-minute taxi home to Gastown afterwards.'],star:1,bk:1,map:P.dinesty,tel:'+16046697769',alt:'thu-dinner'}
  ]},
  {c:'c2',n:'Day 2',d:'Friday, Dec 4',s:'Fri',num:'4',t:'Bus Tour + Family Photos + Market 🎄',sub:'Photos at the Steam Clock, then the Market ♡',art:'img/polaroid.jpg',items:[
   {m:510,tm:'~8:30 AM',ic:'☕',tt:'Breakfast: Nemesis Coffee',sb:'Gastown, 302 W Hastings St. Counter service, four minutes from the door. The bus stop is on the way back.',star:1,map:P.nemesis,alt:'fri-breakfast'},
@@ -560,7 +560,7 @@ var DAYS=[
 
 /* ---------- data: checklists ---------- */
 var BOOK=[
- ['din','Dinesty Dumpling House — Thu Dec 3, about 5:45 PM','Thursday dinner. Table reserved by phone: (604) 669-7769.',null,1],
+ ['din','Dinesty Dumpling House — Thu Dec 3, 6:45 PM','Thursday dinner. Table for 5 reserved by phone: (604) 669-7769.',null,1],
  ['osf','Old Spaghetti Factory — Fri Dec 4, 6:30 PM','Table for 5 under Nate, with a note asking for the streetcar.',null,1],
  ['bus','Big Bus hop-on hop-off — Fri Dec 4','All five tickets are bought. They\'re in Nate\'s email and the Big Bus Tours app. Activate them in the app Friday morning.',null,1],
  ['fam','Family photos — confirm with the photographer','Friday about 3:30–4:00 PM, 30 minutes, at the Steam Clock on Water Street. Not booked yet.'],
@@ -608,7 +608,7 @@ var EXTRAS=[
 function o(id,name,tag,meta,pros,cons,x){x=x||{};x.id=id;x.name=name;x.tag=tag;x.meta=meta;x.pros=pros;x.cons=cons;return x}
 var SLOTS=[
  {id:'thu-dinner',day:'Thu',t:'Thursday dinner',w:'Dumplings on Robson, from Courtenay\'s guide. The table is reserved.',opts:[
-  o('dinesty','Dinesty Dumpling House','star','The plan · reserved · Robson St, 10 min taxi · $$',['Soup dumplings; kids can watch them being made','Shareable, quick and good value','Robson Street and the rink are a walk away afterwards'],['Closes around 8:00 to 8:30 on Thursdays','Ten-minute taxi each way','Loud and brisk'],{p:P.dinesty,tel:'+16046697769'}),
+  o('dinesty','Dinesty Dumpling House','star','The plan · reserved · Robson St, 10 min taxi · $$',['Soup dumplings; kids can watch them being made','Shareable, quick and good value','Robson Street and the rink are a walk away'],['Closes around 8:00 to 8:30 on Thursdays','Ten-minute taxi each way','Loud and brisk'],{p:P.dinesty,tel:'+16046697769'}),
   o('water','Water St. Café','alt','Alternative · 4 min walk · $$–$$$',['Across from the Steam Clock — ask for a window','Fresh pasta, BC salmon: something for everyone','Takes reservations'],['Dressier and pricier than a travel-day dinner needs','Kitchen closes at 9 PM','Kids are ordering pasta'],{p:P.water,tel:'+16046892832',res:'https://www.exploretock.com/waterstcafe'}),
   o('steam','Steamworks Brew Pub','best','Best bet if the flight runs late · 6 min walk · $$',['Big, loud room — nobody notices tired kids','Pizza, burgers, fish and chips; harbour views','Open till midnight, so no clock-watching'],['It\'s a brewpub: noisy','Food is solid, not special','No promise of a kids\' menu — pizza covers it'],{p:P.steamworks,tel:'+16046892739',res:'https://steamworks.com/brew-pub/'}),
   o('taco','Tacofino Taco Bar','alt','Alternative · 2 min walk · $$',['Closest good dinner; the fish tacos are the thing','Burrito Bar take-out counter next door — carry it home','Fast'],['Bar energy picks up as the night goes on','Spicier menu than picky kids like','Entrance is off Blood Alley, a dim lane'],{p:P.tacofino,tel:'+16048997907'}),
@@ -821,7 +821,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v25';
+var BUILD='van-v26';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
