@@ -1,5 +1,6 @@
 // Vancouver trip app: one shared copy of the family's checkmarks, restaurant picks, treat scores
-// and "where we are" notes, so a tap on one phone shows up on the others.
+// and "where we are" notes, so a tap on one phone shows up on the others. It also keeps the
+// family photo album.
 //
 // Deployed as the Cloudflare Worker `vancouver-trip` (https://vancouver-trip.natemonroe21.workers.dev)
 // with one KV binding named KV. To change it: paste this file into the Worker's dashboard editor,
@@ -7,6 +8,8 @@
 //
 // The family code is not stored anywhere in this file or in KV. The deployed copy holds only the
 // code's SHA-256. This repo copy keeps a placeholder on purpose, because the repo is public.
+// Every request carries the code in its body (never in the address), and nothing is answered
+// without it.
 const CODE_SHA256 = 'SET_IN_THE_DEPLOYED_WORKER_ONLY';
 
 const ORIGINS = ['https://popcornlove.net'];
@@ -16,6 +19,16 @@ const MAX_KEY = 90;          // characters in one entry's name
 const MAX_VAL = 400;         // characters in one entry's value, as JSON
 const NOTE_LIFE = 36 * 3600 * 1000; // "where we are" notes expire after 36 hours
 const SKEW = 5 * 60 * 1000;  // a phone's clock may run this far ahead
+
+// The album. A photo is two KV entries: `af:<id>` (the picture) and `at:<id>` (a small preview,
+// whose metadata says who added it and when). The album's list is simply the `at:` entries.
+const ALB_FULL = 900 * 1024;   // bytes in one picture
+const ALB_THUMB = 90 * 1024;   // bytes in its preview
+const ALB_META = 700;          // bytes of details sent with a picture
+const ALB_TOTAL = 400;         // pictures the album holds
+const ALB_DAY = 120;           // pictures added in any 24 hours. The free plan allows 1,000 KV
+                               // writes a day and the checkmarks need their share.
+const ALB_FRESH = 20 * 1000;   // how long one running copy trusts its own count of the album
 
 function cors(req) {
   const o = req.headers.get('Origin') || '';
@@ -39,6 +52,7 @@ async function sha256(s) {
 }
 // Spaces, dashes and capitals in the typed code don't matter.
 function norm(code) { return String(code || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
+async function okCode(code) { return (await sha256(norm(code))) === CODE_SHA256; }
 
 // An entry is [value, time]. The newer one wins; on a tie the larger JSON wins, so every phone agrees.
 function beats(a, b) {
@@ -73,22 +87,138 @@ export function merge(stored, incoming, now) {
   return { state: out, changed };
 }
 
+async function sync(req, env) {
+  const text = await req.text();
+  if (text.length > MAX_BODY) return reply(req, { error: 'too big' }, 413);
+  let body;
+  try { body = JSON.parse(text); } catch (e) { return reply(req, { error: 'bad request' }, 400); }
+  if (!body || typeof body !== 'object') return reply(req, { error: 'bad request' }, 400);
+  if (!(await okCode(body.code))) return reply(req, { error: 'wrong code' }, 403);
+  const incoming = body.state && typeof body.state === 'object' && !Array.isArray(body.state) ? body.state : {};
+  const now = Date.now();
+  const stored = (await env.KV.get('state', 'json')) || {};
+  const m = merge(stored, incoming, now);
+  let saved = true;
+  // If the day's writes are used up, still hand back the merged copy. Each phone keeps its own
+  // entries and sends them again, so nothing is lost; it is saved on the next sync that can write.
+  if (m.changed) { try { await env.KV.put('state', JSON.stringify(m.state)); } catch (e) { saved = false; } }
+  return reply(req, saved ? { state: m.state, now } : { state: m.state, now, saved: false });
+}
+
+/* ---------- the family photo album ---------- */
+const okId = id => typeof id === 'string' && /^[a-z0-9]{8,24}$/.test(id);
+const isJpeg = u => u.length >= 3 && u[0] === 0xff && u[1] === 0xd8 && u[2] === 0xff;
+const dim = n => (typeof n === 'number' && isFinite(n) && n >= 1 && n <= 20000 ? Math.round(n) : 0);
+function item(name, md) {
+  md = md || {};
+  return { id: name.slice(3), t: +md.t || 0, by: String(md.by || '').slice(0, 24), w: dim(md.w), h: dim(md.h) };
+}
+let albMemo = null; // { at, items } as this running copy last saw the album
+async function albItems(env, fresh) {
+  const now = Date.now();
+  if (!fresh && albMemo && now - albMemo.at < ALB_FRESH) return albMemo.items;
+  const items = [];
+  let cursor;
+  for (let page = 0; page < 5; page++) {
+    const r = await env.KV.list(cursor ? { prefix: 'at:', cursor } : { prefix: 'at:' });
+    for (const k of r.keys) items.push(item(k.name, k.metadata));
+    if (r.list_complete || !r.cursor) break;
+    cursor = r.cursor;
+  }
+  items.sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1));
+  albMemo = { at: now, items };
+  return items;
+}
+async function smallJson(req) {
+  const text = await req.text();
+  if (text.length > 2000) return null;
+  try { const b = JSON.parse(text); return b && typeof b === 'object' ? b : null; } catch (e) { return null; }
+}
+async function albList(req, env) {
+  const body = await smallJson(req);
+  if (!body) return reply(req, { error: 'bad request' }, 400);
+  if (!(await okCode(body.code))) return reply(req, { error: 'wrong code' }, 403);
+  const items = await albItems(env, true);
+  return reply(req, { items, now: Date.now(), max: ALB_TOTAL });
+}
+async function albGet(req, env) {
+  const body = await smallJson(req);
+  if (!body) return reply(req, { error: 'bad request' }, 400);
+  if (!(await okCode(body.code))) return reply(req, { error: 'wrong code' }, 403);
+  if (!okId(body.id)) return reply(req, { error: 'bad request' }, 400);
+  const buf = await env.KV.get((body.k === 'f' ? 'af:' : 'at:') + body.id, 'arrayBuffer');
+  if (!buf) return reply(req, { error: 'gone' }, 404);
+  return new Response(buf, {
+    status: 200,
+    headers: Object.assign({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store' }, cors(req))
+  });
+}
+async function albDel(req, env) {
+  const body = await smallJson(req);
+  if (!body) return reply(req, { error: 'bad request' }, 400);
+  if (!(await okCode(body.code))) return reply(req, { error: 'wrong code' }, 403);
+  if (!okId(body.id)) return reply(req, { error: 'bad request' }, 400);
+  await env.KV.delete('at:' + body.id); // the preview first: without it the picture is off the list
+  await env.KV.delete('af:' + body.id);
+  if (albMemo) albMemo.items = albMemo.items.filter(x => x.id !== body.id);
+  return reply(req, { ok: true });
+}
+// One picture arrives as: 4 bytes (length of the details), the details as JSON
+// ({code, id, by, w, h}), 4 bytes (length of the preview), the preview, then the picture.
+async function albAdd(req, env) {
+  const max = 8 + ALB_META + ALB_THUMB + ALB_FULL;
+  if (+(req.headers.get('Content-Length') || 0) > max) return reply(req, { error: 'too big' }, 413);
+  const buf = await req.arrayBuffer();
+  if (buf.byteLength > max) return reply(req, { error: 'too big' }, 413);
+  if (buf.byteLength < 16) return reply(req, { error: 'bad request' }, 400);
+  const dv = new DataView(buf);
+  const ml = dv.getUint32(0);
+  if (ml < 2 || ml > ALB_META || 8 + ml > buf.byteLength) return reply(req, { error: 'bad request' }, 400);
+  let meta;
+  try { meta = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, ml))); } catch (e) { meta = null; }
+  if (!meta || typeof meta !== 'object') return reply(req, { error: 'bad request' }, 400);
+  if (!(await okCode(meta.code))) return reply(req, { error: 'wrong code' }, 403);
+  const tl = dv.getUint32(4 + ml), ts = 8 + ml, fs = ts + tl, fl = buf.byteLength - fs;
+  if (!okId(meta.id) || tl < 100 || tl > ALB_THUMB || fl < 100) return reply(req, { error: 'bad request' }, 400);
+  if (fl > ALB_FULL) return reply(req, { error: 'too big' }, 413);
+  if (!isJpeg(new Uint8Array(buf, ts, 3)) || !isJpeg(new Uint8Array(buf, fs, 3))) return reply(req, { error: 'not a photo' }, 415);
+
+  const now = Date.now();
+  const items = await albItems(env, false);
+  const had = items.find(x => x.id === meta.id);
+  if (!had) { // a second try at the same picture is not a new picture
+    if (items.length >= ALB_TOTAL) return reply(req, { error: 'full', max: ALB_TOTAL }, 429);
+    if (items.filter(x => x.t > now - 86400000).length >= ALB_DAY) return reply(req, { error: 'day', max: ALB_DAY }, 429);
+  }
+  const by = String(meta.by || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
+  const md = { t: had ? had.t : now, by, w: dim(meta.w), h: dim(meta.h), n: fl };
+  await env.KV.put('af:' + meta.id, buf.slice(fs), { metadata: { t: md.t, by } });
+  await env.KV.put('at:' + meta.id, buf.slice(ts, fs), { metadata: md }); // last: this is what lists it
+  const it = item('at:' + meta.id, md);
+  if (albMemo) {
+    albMemo.items = [it].concat(albMemo.items.filter(x => x.id !== meta.id));
+    albMemo.items.sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1));
+  }
+  return reply(req, { ok: true, item: it });
+}
+async function album(req, env, what) {
+  if (what === 'list') return albList(req, env);
+  if (what === 'get') return albGet(req, env);
+  if (what === 'add') return albAdd(req, env);
+  if (what === 'del') return albDel(req, env);
+  return reply(req, { error: 'not found' }, 404);
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
-    if (req.method !== 'POST' || url.pathname !== '/sync') return reply(req, { error: 'not found' }, 404);
-    const text = await req.text();
-    if (text.length > MAX_BODY) return reply(req, { error: 'too big' }, 413);
-    let body;
-    try { body = JSON.parse(text); } catch (e) { return reply(req, { error: 'bad request' }, 400); }
-    if (!body || typeof body !== 'object') return reply(req, { error: 'bad request' }, 400);
-    if ((await sha256(norm(body.code))) !== CODE_SHA256) return reply(req, { error: 'wrong code' }, 403);
-    const incoming = body.state && typeof body.state === 'object' && !Array.isArray(body.state) ? body.state : {};
-    const now = Date.now();
-    const stored = (await env.KV.get('state', 'json')) || {};
-    const m = merge(stored, incoming, now);
-    if (m.changed) await env.KV.put('state', JSON.stringify(m.state));
-    return reply(req, { state: m.state, now });
+    if (req.method !== 'POST') return reply(req, { error: 'not found' }, 404);
+    if (url.pathname === '/sync') return sync(req, env);
+    if (url.pathname.slice(0, 7) === '/album/') {
+      // A storage hiccup (or the day's writes used up) must come back as an answer the app can read.
+      try { return await album(req, env, url.pathname.slice(7)); } catch (e) { return reply(req, { error: 'busy' }, 503); }
+    }
+    return reply(req, { error: 'not found' }, 404);
   }
 };

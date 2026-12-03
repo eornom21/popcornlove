@@ -411,6 +411,51 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
 .kzfam li{font-size:17px}
 .kz-v .kzfam li{font-size:20px;font-weight:700}
 .kz .mini{margin-top:10px}
+/* family album */
+.alb{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:57;background:#12233f;flex-direction:column}
+.alb.on{display:flex}
+.albh{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 16px;color:#fff}
+.albh div{flex:1;min-width:0}
+.albh b{display:block;font-family:var(--cond);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:19px}
+.albh small{display:block;font-size:13px;opacity:.82}
+.albx{flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#fff;color:#1d3a6b;font-size:22px;font-weight:800}
+.albx.rf{background:rgba(255,255,255,.16);color:#fff;font-size:20px}
+.albb{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fbf6ea;border-radius:18px 18px 0 0;padding:14px 12px calc(30px + var(--sab))}
+.albb>*{max-width:760px;margin-left:auto;margin-right:auto}
+.albadd{display:flex;gap:8px;flex-wrap:wrap}
+.albadd label{flex:1 1 140px;justify-content:center;cursor:pointer;white-space:nowrap;padding-left:8px;padding-right:8px;font-size:15.5px}
+.albst{display:none;align-items:center;gap:8px;background:#fff6dc;border:1.5px solid #ecd9a0;border-radius:14px;padding:9px 12px;margin-top:10px;font-weight:700;font-size:14px;color:#6b5312}
+.albst span{flex:1}
+.albd{font-family:var(--cond);font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#1d3a6b;font-size:15px;margin-top:16px;margin-bottom:7px;padding:0 2px}
+.albg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+@media(min-width:620px){.albg{grid-template-columns:repeat(5,1fr)}}
+.albc{position:relative;display:block;width:100%;height:0;padding:0 0 100%;border-radius:8px;overflow:hidden;background:#e9e2d0}
+.albc img,.albs img{position:absolute;top:0;left:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.albc img:not([src]),.albs img:not([src]){visibility:hidden}
+.albc span{position:absolute;right:5px;bottom:5px;background:rgba(18,35,63,.78);border-radius:999px;padding:2px 6px;font-size:13px;line-height:1.3}
+.albc b{position:absolute;left:5px;top:5px;background:#b3261e;color:#fff;border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800;letter-spacing:.03em;line-height:1.5}
+.albc.pend img{opacity:.6}
+.albnone{text-align:center;color:#5d6f8c;font-weight:700;padding:50px 10px;line-height:1.5}
+.albfoot{font-size:12.5px;color:#5d6f8c;margin-top:18px;padding:0 4px;line-height:1.45}
+.albv{display:none;position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;background:#0b1526;flex-direction:column}
+.albv.on{display:flex}
+.albvt{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px 16px;color:#fff;font-weight:700;font-size:15px}
+.albvt span{flex:1;min-width:0}
+.albvt small{display:block;font-weight:600;opacity:.7;font-size:12.5px}
+.albvi{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.albvi img{max-width:100%;max-height:100%;object-fit:contain;-webkit-touch-callout:default}
+.albvi img:not([src]){visibility:hidden}
+.albvb{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;padding:10px 12px calc(14px + var(--sab))}
+.albvb .btn{min-height:46px;font-size:15px}
+.albvb .btn.nav{width:48px;height:48px;min-height:48px;border-radius:50%;justify-content:center;font-size:21px;font-weight:800;line-height:1;padding:0}
+.albvb .btn[disabled]{opacity:.3}
+.btn.warn{background:#b3261e;border-color:#b3261e;color:#fff}
+.albk{font-family:var(--cond);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;color:#b3261e;display:flex;align-items:center;gap:8px}
+.albk b{background:#b3261e;color:#fff;border-radius:999px;padding:1px 8px;font-size:11.5px;letter-spacing:.03em}
+.albs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 6px}
+.albs button{position:relative;display:block;width:100%;height:0;padding:0 0 100%;border-radius:10px;overflow:hidden;background:#e9e2d0}
+label.btn{cursor:pointer}
+.albin{position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -438,6 +483,7 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
   </div>
   <div class="card note" id="spot-box" style="display:none"><div style="font-weight:800;color:var(--navy)">📍 Got your spot.</div><div class="btns"><a class="btn pri" id="spot-link" href="#">Text it to the family</a></div><div class="small" style="margin-top:6px">Opens Messages with a map link. Pick who gets it.</div></div>
   <div class="card" id="famcard" style="display:none"></div>
+  <div class="card" id="albcard" style="display:none"></div>
   <div class="card now" id="doorcard" style="display:none"></div>
   <div class="card now" id="moviecard" style="display:none"></div>
   <h2 class="sec">⏱️ Right now in Vancouver</h2>
@@ -469,7 +515,9 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
 <!-- FUN -->
 <section class="view" id="v-fun">
   <div class="kzrow"><button class="kzp kv" data-kidhome="vivi">⭐ For Vivi</button><button class="kzp kc" data-kidhome="charlie">🧭 For Charlie</button></div>
-  <div class="jump"><button data-scroll="sec-doors">Doors</button><button data-scroll="sec-movies">Movies</button><button data-scroll="sec-hunt">Hunt</button><button data-scroll="sec-treats">Treats</button><button data-scroll="sec-play">Games</button><button data-scroll="sec-wrap">Wrapped</button><button data-scroll="sec-homes">Houses</button><button data-scroll="sec-amy">Amy</button></div>
+  <div class="jump"><button data-scroll="sec-album">Album</button><button data-scroll="sec-doors">Doors</button><button data-scroll="sec-movies">Movies</button><button data-scroll="sec-hunt">Hunt</button><button data-scroll="sec-treats">Treats</button><button data-scroll="sec-play">Games</button><button data-scroll="sec-wrap">Wrapped</button><button data-scroll="sec-homes">Houses</button><button data-scroll="sec-amy">Amy</button></div>
+  <h2 class="sec" id="sec-album">📸 Family album <small>only with the family code</small></h2>
+  <div class="card" id="albfun"></div>
   <h2 class="sec" id="sec-doors">🚪 Countdown doors <small class="prog" id="p-doors"></small></h2>
   <div class="doors" id="doors"></div>
   <h2 class="sec" id="sec-movies">🎬 Movie nights before we go <small class="prog" id="p-movies"></small></h2>
@@ -560,6 +608,8 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
 <div class="ov" id="ov-poster"><button class="x" data-close>✕</button><img src="img/poster.jpg" alt="Courtenay's poster" loading="lazy"></div>
 <div class="ov" id="ov-addr"><button class="x" data-close>✕</button><div class="addr"><b>128 West Cordova Street</b><span>Woodward's W43 · Gastown<br>(at Abbott Street)</span></div></div>
 <div class="sh" id="sheet"><button class="x" data-close aria-label="Close">✕</button><div class="in" id="sheet-in"></div></div>
+<div class="alb" id="alb" role="dialog" aria-label="Family album"><div class="albh"><div><b>📸 Family album</b><small id="alb-sub"></small></div><button class="albx rf" data-albfresh aria-label="Check for new photos">↻</button><button class="albx" data-albclose aria-label="Close the album">✕</button></div><div class="albb" id="alb-b"></div><div class="albv" id="alb-v"></div></div>
+<input class="albin" type="file" id="alb-cam" accept="image/*" capture="environment" tabindex="-1"><input class="albin" type="file" id="alb-lib" accept="image/*" multiple tabindex="-1">
 <button id="kzfab" data-kidhome=""></button>
 <div class="gm" id="gm"><div class="gmh"><div class="gmtt"><b id="gm-t"></b><span id="gm-s"></span></div><button class="gx" data-gmclose aria-label="Close">✕</button></div><div class="gmv" id="gm-v"><canvas id="gm-c"></canvas><div class="gmw" id="gm-w"></div></div><div class="gmf" id="gm-f"></div></div>
 <div id="snow" aria-hidden="true"></div>
@@ -943,7 +993,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v35';
+var BUILD='van-v36';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -1097,7 +1147,7 @@ function shrink(file,cb){
 function huntName(id){var n='';HUNT.forEach(function(g){g[2].forEach(function(x){if(x[0]===id)n=x[1]})});return n}
 function viewPhoto(id){
   if(!photoCache[id])return;
-  openSheet('<div class="pv"><h4 style="margin-top:0">'+esc(huntName(id)||'Photo')+'</h4><img src="'+photoCache[id]+'" alt=""><div class="btns" style="justify-content:center;margin-top:12px"><label class="btn" style="position:relative">📷 Retake<input type="file" accept="image/*" capture="environment" data-photo="'+esc(id)+'"></label><button class="btn" data-delphoto="'+esc(id)+'">Remove photo</button><button class="btn pri" data-close>Done</button></div><p class="small" style="text-align:center;margin-top:10px">Photos stay on this phone.</p></div>');
+  openSheet('<div class="pv"><h4 style="margin-top:0">'+esc(huntName(id)||'Photo')+'</h4><img src="'+photoCache[id]+'" alt=""><div class="btns" style="justify-content:center;margin-top:12px"><label class="btn" style="position:relative">📷 Retake<input type="file" accept="image/*" capture="environment" data-photo="'+esc(id)+'"></label><button class="btn" data-delphoto="'+esc(id)+'">Remove photo</button>'+(albOk()?'<button class="btn" data-albhunt="'+esc(id)+'">➕ Add to the family album</button>':'')+'<button class="btn pri" data-close>Done</button></div><p class="small" style="text-align:center;margin-top:10px">'+(albOk()?'Hunt photos stay on this phone unless you add them to the family album.':'Photos stay on this phone.')+'</p></div>');
 }
 
 /* ---------- treat scorecard ---------- */
@@ -1283,13 +1333,13 @@ var lastCheck=0;
 function checkUpdate(manual){
   if(!window.fetch){if(manual)toast('Can\'t check from here');return}
   if(!manual){
-    if(Date.now()-lastCheck<20000||sheetOpen()||GM.on)return;
+    if(Date.now()-lastCheck<20000||sheetOpen()||GM.on||alb.on||alb.busy||alb.prep>0)return;
     var a=document.activeElement;if(a&&/^(INPUT|TEXTAREA)$/.test(a.tagName))return;
   }
   lastCheck=Date.now();
   fetch('index.html?b='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
     var m=/var BUILD='(van-v\d+)'/.exec(t);
-    if(m&&m[1]!==BUILD&&(manual||!(sheetOpen()||GM.on))){if(manual)toast('Updating…');location.reload();return}
+    if(m&&m[1]!==BUILD&&(manual||!(sheetOpen()||GM.on||alb.on||alb.busy||alb.prep>0))){if(manual)toast('Updating…');location.reload();return}
     if(manual)toast(m?'You have the newest version':'Couldn\'t check. Try again with a signal')}).catch(function(){if(manual)toast('Couldn\'t check. Try again with a signal')});
 }
 
@@ -1298,7 +1348,8 @@ function renderFun(){renderDoors();renderMovies();renderTreats();renderGames();r
 /* ====================================================================
    Family sharing: one shared copy of checklists, the hunt, restaurant picks,
    treat scores, tallies and "where we are" notes. Each entry is [value, time];
-   the newest wins. Photos, doors and best-moment notes stay on each phone.
+   the newest wins. Hunt photos, doors and best-moment notes stay on each phone.
+   The family photo album (further down) uses the same service and the same code.
    The service is vancouver/_build/worker.js.
    ==================================================================== */
 var SYNC_URL='https://vancouver-trip.natemonroe21.workers.dev/sync';
@@ -1368,7 +1419,7 @@ function syncNow(cb){
     if(x.status===403){syncErr='code';renderShare();if(cb)cb(false);return}
     if(x.status!==200){syncErr='net';renderShare();if(cb)cb(false);return}
     syncErr='';syncLast=Date.now();rawSet('synclast',syncLast);
-    syncApply(x.j.state||{});renderShare();renderFam();
+    syncApply(x.j.state||{});renderShare();renderFam();albSync();
     if(cb)cb(true);if(syncDirty)syncSoon();
   }).catch(function(){syncBusy=false;syncErr='net';renderShare();if(cb)cb(false)});
 }
@@ -1379,11 +1430,11 @@ function renderShare(){
   var c=$('share');if(!c)return;
   if(syncCfg&&get('synccfg',null)){
     var s=syncErr==='net'?'Can\'t reach the shared copy right now. Changes are saved on this phone and will catch up.':syncErr==='code'?'The family code changed. Disconnect, then enter the new one.':(syncLast?'Last synced '+clockTime(syncLast)+'.':'Syncing…');
-    c.innerHTML='<div style="font-weight:800;color:var(--navy)">✓ Connected as '+esc(syncCfg.who)+'</div><div class="small">'+s+'</div><div class="small" style="margin-top:6px">Shared: checklists, the hunt, restaurant picks, treat scores and "where is everybody" notes. Photos stay on each phone.</div><div class="btns"><button class="btn" data-sharenow>Sync now</button><button class="btn" data-sharedisc>Disconnect</button></div>';
+    c.innerHTML='<div style="font-weight:800;color:var(--navy)">✓ Connected as '+esc(syncCfg.who)+'</div><div class="small">'+s+'</div><div class="small" style="margin-top:6px">Shared: checklists, the hunt, restaurant picks, treat scores, "where is everybody" notes and the family photo album. Hunt photos stay on each phone.</div><div class="btns"><button class="btn" data-sharenow>Sync now</button><button class="btn" data-sharedisc>Disconnect</button></div>';
     return;
   }
   if($('share-code'))return;
-  c.innerHTML='<div class="small">Connect this phone and a tap here shows up on everyone\'s. You type the family code once.</div><div class="mini"><input id="share-code" type="text" maxlength="60" placeholder="Family code" aria-label="Family code" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div><div class="small" style="margin-top:10px">Whose phone or iPad is this?</div><div class="raters">'+['Courtenay','Nate','Amy','Vivi','Charlie'].map(function(n){return'<button class="btn'+(n===shareWho?' pri':'')+'" data-sharewho="'+n+'">'+n+'</button>'}).join('')+'</div><div class="btns"><button class="btn pri" data-shareconnect>Connect</button></div>';
+  c.innerHTML='<div class="small">Connect this phone and a tap here shows up on everyone\'s. It also opens the family photo album. You type the family code once.</div><div class="mini"><input id="share-code" type="text" maxlength="60" placeholder="Family code" aria-label="Family code" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div><div class="small" style="margin-top:10px">Whose phone or iPad is this?</div><div class="raters">'+['Courtenay','Nate','Amy','Vivi','Charlie'].map(function(n){return'<button class="btn'+(n===shareWho?' pri':'')+'" data-sharewho="'+n+'">'+n+'</button>'}).join('')+'</div><div class="btns"><button class="btn pri" data-shareconnect>Connect</button></div>';
 }
 function shareConnect(){
   var el=$('share-code'),code=el?el.value:'';
@@ -1394,9 +1445,9 @@ function shareConnect(){
     if(ok){rawSet('synccfg',syncCfg);if(el)el.blur();c2();toast('Connected ✓');return}
     var e=syncErr;syncCfg=null;syncErr='';toast(e==='code'?'That code didn\'t match':'Couldn\'t reach it. Check the signal and try again');
   });
-  function c2(){var ts=treatState();if(ts.raters.indexOf(syncCfg.who)<0)ts.raters.push(syncCfg.who);ts.cur=syncCfg.who;set('treats',ts);$('share').innerHTML='';renderShare();renderFam();renderTreats();renderHomes();kzFab();if(kzDev())openKid2(kzDev())}
+  function c2(){var ts=treatState();if(ts.raters.indexOf(syncCfg.who)<0)ts.raters.push(syncCfg.who);ts.cur=syncCfg.who;set('treats',ts);$('share').innerHTML='';renderShare();renderFam();renderTreats();renderHomes();renderAlb();albSync();kzFab();if(kzDev())openKid2(kzDev())}
 }
-function shareDisconnect(){syncCfg=null;syncErr='';try{localStorage.removeItem('van.synccfg')}catch(e){}delete mem.synccfg;$('share').innerHTML='';renderShare();renderFam();renderTreats();toast('Disconnected. This phone keeps its own copy.')}
+function shareDisconnect(){syncCfg=null;syncErr='';try{localStorage.removeItem('van.synccfg')}catch(e){}delete mem.synccfg;$('share').innerHTML='';renderShare();renderFam();renderTreats();albWipe();toast('Disconnected. This phone keeps its own copy.')}
 function famNotes(){var a=[],now=Date.now(),k,e;for(k in syncMap){e=syncMap[k];if(k.slice(0,2)==='s:'&&e[0]&&e[0].x&&now-e[1]<12*3600e3)a.push({t:e[1],w:e[0].w||'',x:e[0].x})}a.sort(function(p,q){return q.t-p.t});return a.slice(0,4)}
 function renderFam(){
   var c=$('famcard');if(!c)return;
@@ -1887,7 +1938,7 @@ function openKid2(who,di){
   h+='<div id="kz-famwrap">'+kzFam(who)+'</div>';
   h+='<div class="kzlbl">'+(v?'Our days':'The plan, day by day')+'</div><div class="kzdays" id="kz-days">'+DAYS.map(function(d,i){return'<button class="'+(i===kz.day?'on':'')+'" data-kzday="'+i+'">'+d.s+'</button>'}).join('')+'</div><div id="kz-list">'+kzDay(who,kz.day)+'</div>';
   h+='<div class="kzlbl">🎮 Play</div><div class="kzt">'+(v?kzTile('data-play="ball"','☃️','Snowball Run','Roll and catch the snow')+kzTile('data-play="fort"','🏰','Snow Fort','Draw loops in the snow')+kzTile('data-play="plane"','🛩️','Fly to Vancouver','Steer the seaplane')+kzTile('data-play="maze"','🗺️','Street Maze','Find the way'):kzTile('data-play="maze"','🗺️','Street Maze','Find the way downtown')+kzTile('data-play="fort"','🏰','Snow Fort','Draw loops, cover the town')+kzTile('data-play="ball"','☃️','Snowball Run','Roll down the streets')+kzTile('data-play="plane"','🛩️','Fly to Vancouver','Steer the seaplane north'))+'</div>';
-  h+='<div class="kzlbl">🔎 Explore</div><div class="kzt">'+kzTile('data-play="map"','🧭','My map','Find where we are')+kzTile('data-kzgo="sec-hunt"','📷','The hunt','Find it, snap it')+kzTile('data-kzgo="sec-doors"','🚪','Doors','One a day')+kzTile('data-kzgo="sec-treats"','🍩','Rate a treat','Stars for every snack')+kzTile('data-kzgo="sec-games"','🎲','Trivia and I spy','For lines and car rides')+kzTile('data-snow','❄️','Let it snow','Tap for snow')+'</div>';
+  h+='<div class="kzlbl">🔎 Explore</div><div class="kzt">'+kzTile('data-albopen','📸','Our photos','See them and add yours')+kzTile('data-play="map"','🧭','My map','Find where we are')+kzTile('data-kzgo="sec-hunt"','📷','The hunt','Find it, snap it')+kzTile('data-kzgo="sec-doors"','🚪','Doors','One a day')+kzTile('data-kzgo="sec-treats"','🍩','Rate a treat','Stars for every snack')+kzTile('data-kzgo="sec-games"','🎲','Trivia and I spy','For lines and car rides')+kzTile('data-snow','❄️','Let it snow','Tap for snow')+'</div>';
   h+='<div class="kzlbl">🍁 Different in Canada</div>'+KFACT.map(function(f){var x=v?f[1]:f[2];return x?'<div class="kzc"><div class="kzci">'+f[0]+'</div><div class="kzcb"><div class="kzcx">'+(v?kzWords(x):esc(x))+'</div><div class="kza"><button data-kzsay="'+esc(x)+'">🔊 Read to me</button></div></div></div>':''}).join('');
   if(!v)h+='<div class="kzlbl">📣 Cheer corner</div>'+KCHEER.map(function(x){return'<div class="kzc"><div class="kzci">'+x[0]+'</div><div class="kzcb"><div class="kzcx">'+esc(x[1])+'</div></div></div>'}).join('');
   h+='<div class="kzfoot" id="kz-foot">'+kzFoot(who)+'</div></div>';
@@ -2267,6 +2318,383 @@ GK.plane={start:plMenu,layout:function(){},tick:plTick,draw:plDraw,point:functio
   });
 })();
 
+/* ====================================================================
+   Family album: one set of trip photos for every phone connected with
+   the family code. A picture is made smaller on the phone, sent to the
+   family-sharing service (vancouver/_build/worker.js) with the code in
+   the request body, and kept on each phone so it opens without a signal.
+   None of it is on the public page.
+   ==================================================================== */
+var ALB_URL=SYNC_URL.replace(/sync$/,'album/'),ALB_PICK=12;
+var alb={items:get('alb',[])||[],at:get('albat',0)||0,sig:get('albsig','')||'',seen:get('albseen',0)||0,max:400,on:false,busy:false,loading:false,keeping:false,prep:0,err:'',lerr:'',hold:0,q:[],view:'',arm:'',urls:{},bufs:{},fl:[],want:{},miss:{},just:{},gone:{},fresh:{},tries:0,dirty:false,db:null,dbFail:false,io:null};
+function albOk(){return !!(syncCfg&&get('synccfg',null))}
+function albDev(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&'ontouchend' in document)?'iPad':'phone'}
+function albDb(cb){
+  if(alb.db){cb(alb.db);return}
+  if(alb.dbFail||!window.indexedDB){cb(null);return}
+  try{var r=indexedDB.open('van-album',1);
+    r.onupgradeneeded=function(){var d=r.result;d.createObjectStore('t');d.createObjectStore('f');d.createObjectStore('q')};
+    r.onsuccess=function(){alb.db=r.result;cb(alb.db)};
+    r.onerror=function(){alb.dbFail=true;cb(null)};
+  }catch(e){alb.dbFail=true;cb(null)}
+}
+function albPut(st,id,val,cb){albDb(function(db){if(!db){if(cb)cb(false);return}
+  try{var tx=db.transaction(st,'readwrite');tx.objectStore(st).put(val,id);
+    tx.oncomplete=function(){if(cb)cb(true)};tx.onerror=tx.onabort=function(){if(cb)cb(false)}}catch(e){if(cb)cb(false)}})}
+function albGetDb(st,id,cb){albDb(function(db){if(!db){cb(null);return}
+  try{var rq=db.transaction(st,'readonly').objectStore(st).get(id);rq.onsuccess=function(){cb(rq.result||null)};rq.onerror=function(){cb(null)}}catch(e){cb(null)}})}
+function albDelDb(st,id){albDb(function(db){if(!db)return;try{db.transaction(st,'readwrite').objectStore(st)['delete'](id)}catch(e){}})}
+function albRec(id){for(var i=0;i<alb.q.length;i++)if(alb.q[i].id===id)return alb.q[i];return null}
+function albAll(){return alb.q.slice().reverse().map(function(r){return{id:r.id,t:r.t,by:r.by,w:r.w,h:r.h,pend:1}}).concat(alb.items)}
+// How phones tell each other the album changed: each phone keeps one small entry of its own in the
+// shared copy ("al:" plus a random name for this phone) and stamps it whenever it adds or removes a
+// photo. A phone looks at everyone else's stamps; if any moved, it fetches the list again. A stamp
+// also names the photos that phone just removed, so they vanish everywhere without waiting for the list.
+function albMe(){var d=get('albdev','');if(!d){d=Math.random().toString(36).slice(2,8);rawSet('albdev',d)}return'al:'+d}
+function albSig(){
+  var me=albMe(),k,e,a=[],d=[],n=0,t=0;
+  for(k in syncMap){if(k.slice(0,3)!=='al:'||k===me)continue;e=syncMap[k];if(!e||!e[0]||typeof e[0]!=='object')continue;
+    a.push(k+'='+e[1]);if(e[1]>t){t=e[1];n=+e[0].n||0}
+    if(e[0].d&&e[0].d.length)d=d.concat(e[0].d)}
+  return a.length?{k:a.sort().join(','),n:n,d:d}:null;
+}
+function albTell(){
+  if(!albOk())return;
+  var now=Date.now(),d=[],k;for(k in alb.gone)if(now-alb.gone[k]<120000)d.push(k);
+  syncMap[albMe()]=[{n:alb.items.length,w:syncCfg.who,d:d.slice(-8)},stamp()];rawSet('sync',syncMap);syncSoon();
+}
+function albDrop(ids){
+  var hit=false;
+  (ids||[]).forEach(function(id){
+    if(typeof id!=='string'||!alb.items.some(function(x){return x.id===id}))return;
+    hit=true;alb.items=alb.items.filter(function(x){return x.id!==id});alb.gone[id]=Date.now();delete alb.just[id];
+    albDelDb('t',id);albDelDb('f',id);albForget(id);if(alb.view===id)albViewClose()});
+  if(hit){rawSet('alb',alb.items);albRender();renderAlb()}
+}
+function albNew(){var w=syncCfg?syncCfg.who:'';return alb.items.filter(function(x){return x.t>alb.seen&&x.by!==w})}
+function albNames(a){var o={};a.forEach(function(x){if(x.by)o[x.by]=1});return Object.keys(o).join(' and ')}
+function albCount(n){return n+(n===1?' photo':' photos')}
+function albDay(t){
+  var d=new Date(t),n=new Date(),y=new Date(n.getTime()-86400000);
+  function k(x){return x.getFullYear()+'-'+x.getMonth()+'-'+x.getDate()}
+  if(k(d)===k(n))return'Today';if(k(d)===k(y))return'Yesterday';
+  try{return d.toLocaleDateString([],{weekday:'long',month:'short',day:'numeric'})}catch(e){return d.toDateString()}
+}
+function albWhen(t){var d=new Date(t);try{return d.toLocaleDateString([],{weekday:'short'})+' '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return''}}
+
+/* talking to the service */
+var albRun=0,albWait=[];
+function albNet(fn,first){
+  if(albRun>=4){if(first)albWait.unshift(fn);else albWait.push(fn);return}
+  albRun++;fn(function(){albRun--;var n=albWait.shift();if(n)albNet(n)});
+}
+function albPost(path,body,kind,cb){
+  if(!window.fetch){cb(0);return}
+  var done=false,to=setTimeout(function(){if(!done){done=true;cb(0)}},kind==='up'?120000:45000);
+  function fin(s,d){if(done)return;done=true;clearTimeout(to);cb(s,d)}
+  try{fetch(ALB_URL+path,{method:'POST',body:body}).then(function(r){
+    return(r.status===200&&kind==='img'?r.arrayBuffer():r.json()).then(function(d){fin(r.status,d)},function(){fin(r.status,null)})
+  }).catch(function(){fin(0)})}catch(e){fin(0)}
+}
+function albRefresh(cb){
+  if(!albOk()||alb.loading){if(cb)cb(false);return}
+  alb.loading=true;albStatus();
+  var s0=albSig();
+  albPost('list',JSON.stringify({code:syncCfg.code}),'',function(s,j){
+    alb.loading=false;
+    if(s===200&&j&&j.items){
+      var old={},have={},w=syncCfg?syncCfg.who:'',now=Date.now(),fresh=[],list,kept=0;
+      alb.items.forEach(function(x){old[x.id]=1});
+      // The list can run a minute behind. Keep what this phone just added, and leave out what it just removed.
+      // (If one of them is still missing after that minute, someone removed it: look once more then.)
+      list=j.items.filter(function(x){have[x.id]=1;return!(alb.gone[x.id]&&now-alb.gone[x.id]<70000)});
+      alb.items.forEach(function(x){if(!have[x.id]&&alb.just[x.id]&&now-alb.just[x.id]<70000){list.push(x);kept++}});
+      if(kept){clearTimeout(alb.reT);alb.reT=setTimeout(function(){albRefresh()},75000)}
+      list.sort(function(a,b){return b.t-a.t});
+      list.forEach(function(x){if(!old[x.id]&&x.by!==w&&x.t>alb.seen)fresh.push(x)});
+      alb.items=list;alb.max=j.max||400;alb.at=now;alb.lerr='';if(alb.err==='full'&&list.length<alb.max){alb.err='';alb.hold=0}
+      rawSet('alb',list);rawSet('albat',now);
+      if(s0&&list.length!==s0.n&&alb.tries<3)alb.tries++;else{alb.tries=0;alb.sig=s0?s0.k:'';rawSet('albsig',alb.sig)}
+      if(alb.on){fresh.forEach(function(x){alb.fresh[x.id]=1});albSeen()}
+      else if(fresh.length&&!document.hidden)toast('📸 New '+(fresh.length===1?'photo':'photos')+' from '+(albNames(fresh)||'the family'));
+      albPrune();
+    }else alb.lerr=s===403?'code':'net';
+    albRender();renderAlb();if(cb)cb(s===200);
+  });
+}
+function albSync(){
+  if(!albOk())return;
+  if(alb.q.length&&!alb.busy&&Date.now()>alb.hold)albPump();
+  var s=albSig();
+  if(s)albDrop(s.d);
+  if(alb.loading||(alb.at&&(!s||s.k===alb.sig)))return;
+  if(alb.on||!alb.at||Date.now()-alb.at>20000)albRefresh();
+}
+function albPrune(){albDb(function(db){
+  if(!db)return;var keep={};alb.items.forEach(function(x){keep[x.id]=1});alb.q.forEach(function(x){keep[x.id]=1});
+  ['t','f'].forEach(function(st){try{var os=db.transaction(st,'readwrite').objectStore(st),rq=os.openKeyCursor?os.openKeyCursor():os.openCursor();
+    rq.onsuccess=function(){var c=rq.result;if(!c)return;if(!keep[c.key]){os['delete'](c.key);albForget(c.key)}c['continue']()}}catch(e){}});
+})}
+function albForget(id){['t:','f:'].forEach(function(p){var u=alb.urls[p+id];if(u){try{URL.revokeObjectURL(u)}catch(e){}delete alb.urls[p+id]}});delete alb.bufs[id]}
+
+/* pictures: memory first, then this phone's saved copy, then the service */
+function albSrc(k,id,cb,first){
+  var key=k+':'+id;
+  if(alb.urls[key]){cb(alb.urls[key]);return}
+  if(alb.want[key]){alb.want[key].push(cb);return}
+  alb.want[key]=[cb];
+  function fin(buf,keep){
+    var u=null,w;
+    if(buf){try{u=URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}))}catch(e){}}
+    if(u){alb.urls[key]=u;if(keep)albPut(k,id,buf);
+      if(k==='f'){alb.bufs[id]=buf;alb.fl.push(id);while(alb.fl.length>6){w=alb.fl.shift();if(w!==alb.view&&alb.fl.indexOf(w)<0){var o=alb.urls['f:'+w];if(o){try{URL.revokeObjectURL(o)}catch(e){}delete alb.urls['f:'+w]}delete alb.bufs[w]}}}}
+    w=alb.want[key]||[];delete alb.want[key];w.forEach(function(f){f(u)});
+  }
+  var r=albRec(id);
+  if(r){fin(k==='f'?r.full:r.thumb,false);return}
+  albGetDb(k,id,function(buf){
+    if(buf){fin(buf,false);return}
+    if(!albOk()||(alb.miss[key]&&Date.now()-alb.miss[key]<30000)){fin(null);return}
+    albNet(function(done){albPost('get',JSON.stringify({code:syncCfg.code,id:id,k:k}),'img',function(s,d){
+      done();var ok=s===200&&d&&d.byteLength>100;if(!ok)alb.miss[key]=Date.now();fin(ok?d:null,true)})},first);
+  });
+}
+function albShow(id,u){var a=document.querySelectorAll('img[data-albt="'+id+'"]'),i;for(i=0;i<a.length;i++)if(!a[i].getAttribute('src'))a[i].src=u}
+function albPaint(root){
+  if(!root)return;
+  var a=root.querySelectorAll('img[data-albt]'),lazy=alb.io&&root.id==='alb-b',i;
+  for(i=0;i<a.length;i++)(function(im){
+    var id=im.getAttribute('data-albt'),u=alb.urls['t:'+id];
+    if(u){im.src=u;return}
+    if(lazy){alb.io.observe(im);return}
+    albSrc('t',id,function(u2){if(u2)albShow(id,u2)});
+  })(a[i]);
+}
+function albWatch(){
+  if(alb.io||!window.IntersectionObserver)return;
+  try{alb.io=new IntersectionObserver(function(es){es.forEach(function(e){
+    if(!e.isIntersecting)return;var im=e.target,id=im.getAttribute('data-albt');alb.io.unobserve(im);
+    albSrc('t',id,function(u){if(u)albShow(id,u)})})},{root:$('alb-b'),rootMargin:'500px 0px'})}catch(e){alb.io=null}
+}
+
+/* the cards on Today and Fun */
+function albCard(){
+  var n=alb.items.length+alb.q.length,nw=albNew(),top=albAll().slice(0,4),nm=albNames(nw);
+  var h='<div class="albk">📸 Family album'+(nw.length?'<b>'+nw.length+' new</b>':'')+'</div>';
+  if(top.length)h+='<div class="albs">'+top.map(function(x){return'<button data-albv="'+x.id+'" aria-label="Open this photo"><img alt="" data-albt="'+x.id+'"></button>'}).join('')+'</div>';
+  h+='<div class="small">'+(n?albCount(n)+(nm?' · new from '+esc(nm):'')+(alb.q.length?' · '+alb.q.length+' waiting to go up':''):'No photos yet. Add the first one.')+'</div>';
+  return h+'<div class="btns"><button class="btn pri" data-albopen>Open the album</button><label class="btn" for="alb-cam">📷 Add a photo</label></div>';
+}
+function renderAlb(){
+  var ok=albOk(),c=$('albcard'),f=$('albfun');
+  if(c){c.style.display=ok?'block':'none';c.innerHTML=ok?albCard():''}
+  if(f)f.innerHTML=ok?albCard():'<div style="font-weight:800;color:var(--navy)">One album for the whole family</div><div class="small" style="margin-top:4px">Connect this '+albDev()+' to family sharing and everyone’s trip photos show up here. Only phones and iPads with the family code can see them or add to them.</div><div class="btns"><button class="btn pri" data-go="info">Connect on the Info tab</button></div>';
+  if(ok){albPaint(c);albPaint(f)}
+}
+
+/* the album itself */
+function albSeen(){var m=alb.seen;alb.items.forEach(function(x){if(x.t>m)m=x.t});if(m!==alb.seen){alb.seen=m;rawSet('albseen',m)}}
+function albOpen(id){
+  if(!albOk()){toast('Connect family sharing first, on the Info tab');return}
+  var w=syncCfg.who,s=albSig();
+  if(!alb.on){alb.fresh={};alb.items.forEach(function(x){if(x.t>alb.seen&&x.by!==w)alb.fresh[x.id]=1})}
+  alb.on=true;alb.arm='';$('alb').className='alb on';albWatch();albRender();albSeen();
+  if(!alb.at||(s&&s.k!==alb.sig)||Date.now()-alb.at>600000)albRefresh();
+  if(Date.now()>alb.hold)albPump();
+  if(id)albView(id);
+}
+function albClose(){alb.on=false;albViewClose();$('alb').className='alb';renderAlb()}
+function albStatus(){
+  var e=$('alb-st'),s=$('alb-sub'),n=alb.q.length,t='',b='',c=alb.items.length;
+  if(alb.prep>0)t='Getting '+albCount(alb.prep)+' ready…';
+  else if(alb.err==='code'||alb.lerr==='code')t='The family code changed. On the Info tab, disconnect and enter the new one.';
+  else if(n&&alb.busy)t='Adding '+albCount(n)+'…';
+  else if(n&&alb.err==='day')t='The album has taken all it can for today. '+albCount(n)+' saved on this '+albDev()+' will go up when there’s room.';
+  else if(n&&alb.err==='full')t='The album is full ('+alb.max+' photos). '+albCount(n)+' waiting on this '+albDev()+'.';
+  else if(n){t=albCount(n)+' waiting for a signal.';b='<button class="btn" data-albretry>Try now</button>'}
+  else if(alb.keeping)t='Saving every photo to this '+albDev()+'…';
+  else if(alb.lerr==='net'&&!c)t='Can’t reach the album right now. Check the signal.';
+  if(e){e.innerHTML=t?'<span>'+t+'</span>'+b:'';e.style.display=t?'flex':'none'}
+  if(s)s.textContent=alb.loading?'Checking for new photos…':albCount(c)+' · only with the family code';
+}
+function albRender(){
+  var b=$('alb-b');if(!b||!alb.on)return;
+  var L=albAll(),h='',day='',y=b.scrollTop;
+  h+='<div class="albadd"><label class="btn pri big" for="alb-cam">📷 Take a photo</label><label class="btn big" for="alb-lib">🖼️ Add from photos</label></div><div id="alb-st" class="albst"></div>';
+  if(!L.length)h+='<div class="albnone">'+(alb.loading?'Looking for photos…':'No photos yet.<br>Take one, or add a few from today.')+'</div>';
+  L.forEach(function(x){
+    var d=albDay(x.t);if(d!==day){if(day)h+='</div>';day=d;h+='<div class="albd">'+esc(d)+'</div><div class="albg">'}
+    h+='<button class="albc'+(x.pend?' pend':'')+'" data-albv="'+x.id+'" aria-label="Photo from '+esc(x.by||'the family')+'"><img alt="" data-albt="'+x.id+'">'+(x.pend?'<span>⏳</span>':alb.fresh[x.id]?'<b>new</b>':'')+'</button>';
+  });
+  if(day)h+='</div>';
+  if(alb.items.length)h+='<div class="btns" style="justify-content:center;margin-top:18px"><button class="btn" data-albkeep>⬇️ Save every photo to this '+albDev()+'</button></div>';
+  h+='<p class="albfoot">Only phones and iPads with the family code can see these. Photos are made smaller before they go up, so keep your originals. Saved copies open without a signal, which is handy on the plane. Videos don’t fit.</p>';
+  if(alb.io)alb.io.disconnect();
+  b.innerHTML=h;b.scrollTop=y;albPaint(b);albStatus();
+}
+function albCanDel(it){var w=syncCfg?syncCfg.who:'';return !!it.pend||it.by===w||!KIDZ[String(w).toLowerCase()]}
+function albView(id){
+  var L=albAll(),i=-1,k,it,v=$('alb-v');
+  for(k=0;k<L.length;k++)if(L[k].id===id)i=k;
+  if(i<0||!v)return;
+  it=L[i];alb.view=id;alb.arm='';
+  v.innerHTML='<div class="albvt"><span>'+esc(it.by||'')+(it.by?' · ':'')+esc(albWhen(it.t))+(it.pend?' · waiting to go up':'')+'<small>'+(i+1)+' of '+L.length+'</small></span><button class="albx" data-albvx aria-label="Back to the album">✕</button></div>'+
+    '<div class="albvi" id="alb-vi"><img id="alb-img" alt=""></div><div class="albvb"><button class="btn nav" data-albnav="-1"'+(i>0?'':' disabled')+' aria-label="Newer photo">←</button>'+
+    '<button class="btn pri" data-albsave>⬇️ Save or share</button>'+(albCanDel(it)?'<button class="btn" data-albdel="'+id+'">Remove</button>':'')+
+    '<button class="btn nav" data-albnav="1"'+(i<L.length-1?'':' disabled')+' aria-label="Older photo">→</button></div>';
+  v.className='albv on';
+  albSrc('t',id,function(u){var im=$('alb-img');if(im&&alb.view===id&&u&&!im.getAttribute('data-full'))im.src=u},true);
+  albSrc('f',id,function(u){var im=$('alb-img');if(!im||alb.view!==id)return;if(u){im.src=u;im.setAttribute('data-full','1')}else toast('Couldn’t load the big photo. Check the signal')},true);
+}
+function albNav(d){var L=albAll(),i=-1,k;for(k=0;k<L.length;k++)if(L[k].id===alb.view)i=k;if(i<0)return;i+=d;if(i>=0&&i<L.length)albView(L[i].id)}
+function albViewClose(){var v=$('alb-v');alb.view='';alb.arm='';if(v){v.className='albv';v.innerHTML=''}}
+function albSave(){
+  var id=alb.view,buf=alb.bufs[id],r=albRec(id),f=null,name='vancouver-'+String(id).slice(-6)+'.jpg';
+  if(!buf&&r)buf=r.full;
+  if(!buf){toast('Still loading. Try again in a moment');return}
+  try{f=new File([buf],name,{type:'image/jpeg'})}catch(e){f=null}
+  if(f&&navigator.canShare&&navigator.share){var ok=false;try{ok=navigator.canShare({files:[f]})}catch(e){}
+    if(ok){navigator.share({files:[f]})['catch'](function(){});return}}
+  try{var a=document.createElement('a');a.href=alb.urls['f:'+id]||URL.createObjectURL(new Blob([buf],{type:'image/jpeg'}));a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a)}catch(e){toast('Press and hold the photo to save it')}
+}
+function albRemove(id){
+  if(alb.busy&&alb.q[0]&&alb.q[0].id===id){toast('That one is going up right now');return}
+  if(albRec(id)){alb.q=alb.q.filter(function(x){return x.id!==id});albDelDb('q',id);albForget(id);albViewClose();albRender();renderAlb();toast('Removed');return}
+  if(!albOk())return;
+  toast('Removing…');
+  albPost('del',JSON.stringify({code:syncCfg.code,id:id}),'',function(s){
+    if(s!==200){alb.arm='';toast(s===403?'The family code changed':'Couldn’t remove it. Check the signal');if(alb.view===id)albView(id);return}
+    alb.items=alb.items.filter(function(x){return x.id!==id});rawSet('alb',alb.items);alb.gone[id]=Date.now();delete alb.just[id];
+    albDelDb('t',id);albDelDb('f',id);albForget(id);albTell();
+    if(alb.view===id)albViewClose();albRender();renderAlb();toast('Removed');
+  });
+}
+
+/* adding: shrink on the phone, line up, send one at a time, try again when the signal is back */
+function albId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function albUtf8(s){
+  if(window.TextEncoder)return new TextEncoder().encode(s);
+  var b=unescape(encodeURIComponent(s)),a=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a;
+}
+function albBlobBuf(b,cb){
+  if(b.arrayBuffer){b.arrayBuffer().then(cb,function(){cb(null)});return}
+  var r=new FileReader();r.onload=function(){cb(r.result)};r.onerror=function(){cb(null)};r.readAsArrayBuffer(b);
+}
+function albJpeg(im,W,H,max,q,cb){
+  var s=Math.min(1,max/Math.max(W,H)),c=document.createElement('canvas'),w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));
+  function out(buf){c.width=c.height=0;cb(buf,w,h)}
+  try{c.width=w;c.height=h;var g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(im,0,0,w,h);
+    if(c.toBlob)c.toBlob(function(b){if(b)albBlobBuf(b,out);else out(null)},'image/jpeg',q);
+    else{var d=atob(c.toDataURL('image/jpeg',q).split(',')[1]),a=new Uint8Array(d.length),i;for(i=0;i<d.length;i++)a[i]=d.charCodeAt(i);out(a.buffer)}
+  }catch(e){out(null)}
+}
+function albMake(src,cb){
+  var isUrl=typeof src==='string',u=isUrl?src:URL.createObjectURL(src),im=new Image();
+  function end(r){if(!isUrl){try{URL.revokeObjectURL(u)}catch(e){}}cb(r)}
+  im.onload=function(){
+    var W=im.naturalWidth||im.width,H=im.naturalHeight||im.height;if(!W||!H){end(null);return}
+    function rest(full,fw,fh){albJpeg(im,W,H,420,.72,function(th){
+      if(!th||th.byteLength>88000){end(null);return}
+      end({id:albId(),by:syncCfg?syncCfg.who:'',w:fw,h:fh,t:Date.now(),thumb:th,full:full})})}
+    albJpeg(im,W,H,1600,.82,function(full,fw,fh){
+      if(!full){end(null);return}
+      if(full.byteLength<=860000){rest(full,fw,fh);return}
+      albJpeg(im,W,H,1280,.7,function(f2,w2,h2){if(f2&&f2.byteLength<=880000)rest(f2,w2,h2);else end(null)});
+    });
+  };
+  im.onerror=function(){end(null)};im.src=u;
+}
+function albQueue(rec){alb.q.push(rec);albPut('q',rec.id,rec);albRender();renderAlb()}
+function albPick(files){
+  if(!albOk()){toast('Connect family sharing first, on the Info tab');return}
+  var a=[],i,bad=0;
+  for(i=0;i<files.length&&a.length<ALB_PICK;i++){if(!files[i].type||/^image\//.test(files[i].type))a.push(files[i])}
+  if(!a.length){toast('Pick a photo. Videos don’t fit in the album');return}
+  if(files.length>ALB_PICK)toast('Adding the first '+ALB_PICK+'. Pick the rest after');
+  alb.prep+=a.length;albStatus();if(!alb.on)toast('Getting '+albCount(a.length)+' ready…');
+  (function next(){
+    var f=a.shift();
+    if(!f){albStatus();if(bad)toast(bad===1?'Couldn’t read one photo':'Couldn’t read '+bad+' photos');alb.hold=0;albPump();return}
+    albMake(f,function(rec){alb.prep--;if(rec)albQueue(rec);else bad++;albStatus();setTimeout(next,30)});
+  })();
+}
+function albPump(){
+  if(alb.busy||!albOk()||!alb.q.length||alb.err==='code')return;
+  var rec=alb.q[0],meta=albUtf8(JSON.stringify({code:syncCfg.code,id:rec.id,by:rec.by||syncCfg.who,w:rec.w,h:rec.h}));
+  var head=new Uint8Array(8+meta.length),dv=new DataView(head.buffer);
+  dv.setUint32(0,meta.length);head.set(meta,4);dv.setUint32(4+meta.length,rec.thumb.byteLength);
+  alb.busy=true;albStatus();
+  albPost('add',new Blob([head,rec.thumb,rec.full]),'up',function(s,j){
+    alb.busy=false;
+    var drop=false,more=false;
+    if(s===200&&j&&j.item){
+      drop=true;alb.err='';alb.hold=0;alb.just[rec.id]=Date.now();alb.dirty=true;
+      albPut('t',rec.id,rec.thumb);albPut('f',rec.id,rec.full);
+      alb.items=[j.item].concat(alb.items.filter(function(x){return x.id!==rec.id}));alb.items.sort(function(a,b){return b.t-a.t});rawSet('alb',alb.items);
+      if(j.item.t>alb.seen&&alb.on)albSeen();
+    }
+    else if(s===403){alb.err='code'}
+    else if(s===429){alb.err=j&&j.error==='full'?'full':'day';alb.hold=Date.now()+15*60000}
+    else if(s===400||s===413||s===415){drop=true;toast('One photo couldn’t be added')}
+    else{alb.err='net';alb.hold=Date.now()+20000}
+    if(drop){alb.q=alb.q.filter(function(x){return x.id!==rec.id});albDelDb('q',rec.id);more=alb.q.length>0}
+    if(more){albRender();renderAlb();albPump();return}
+    if(alb.dirty){alb.dirty=false;albTell();if(!alb.q.length&&!alb.on)toast('Added to the family album ✓')}
+    albRender();renderAlb();
+  });
+}
+function albKeep(){
+  if(alb.keeping||!albOk())return;
+  var L=alb.items.slice(),n=0,got=0;alb.keeping=true;albStatus();
+  (function next(){
+    var it=L.shift();
+    if(!it||!alb.on){alb.keeping=false;albStatus();if(!it)toast(n?'Couldn’t save '+albCount(n)+'. Try again with a signal':'Every photo is saved on this '+albDev()+' ✓');return}
+    albGetDb('f',it.id,function(buf){
+      if(buf||alb.dbFail){next();return}
+      albNet(function(done){albPost('get',JSON.stringify({code:syncCfg.code,id:it.id,k:'f'}),'img',function(s,d){
+        done();if(s===200&&d&&d.byteLength>100){got++;albPut('f',it.id,d,function(){next()})}else{n++;next()}})});
+    });
+  })();
+}
+function albWipe(){
+  var k;clearTimeout(alb.reT);alb.items=[];alb.q=[];alb.at=0;alb.sig='';alb.seen=0;alb.err='';alb.lerr='';alb.hold=0;alb.fresh={};alb.just={};alb.gone={};alb.miss={};
+  ['alb','albat','albsig','albseen'].forEach(function(x){try{localStorage.removeItem('van.'+x)}catch(e){}delete mem[x]});
+  for(k in alb.urls){try{URL.revokeObjectURL(alb.urls[k])}catch(e){}}alb.urls={};alb.bufs={};alb.fl=[];
+  albDb(function(db){if(!db)return;try{var tx=db.transaction(['t','f','q'],'readwrite');tx.objectStore('t').clear();tx.objectStore('f').clear();tx.objectStore('q').clear()}catch(e){}});
+  if(alb.on)albClose();else renderAlb();
+}
+function albBoot(){
+  albDb(function(db){if(!db)return;
+    try{var a=[],rq=db.transaction('q','readonly').objectStore('q').openCursor();
+      rq.onsuccess=function(){var c=rq.result;if(c){a.push(c.value);c['continue']();return}
+        if(!albOk()||!a.length)return;
+        a.sort(function(x,y){return x.t-y.t});a.forEach(function(r){if(r&&r.id&&r.thumb&&r.full&&!albRec(r.id))alb.q.push(r)});
+        renderAlb();albRender();albPump()}}catch(e){}});
+  window.addEventListener('online',function(){if(alb.q.length){alb.hold=0;albPump()}});
+  document.addEventListener('click',function(e){
+    var t=e.target,el;
+    if(gmAttr(t,'data-albclose')){albClose();return}
+    if(gmAttr(t,'data-albopen')){albOpen();return}
+    if(gmAttr(t,'data-albvx')){albViewClose();return}
+    if((el=gmAttr(t,'data-albnav'))){if(!el.disabled)albNav(+el.getAttribute('data-albnav'));return}
+    if(gmAttr(t,'data-albsave')){albSave();return}
+    if(gmAttr(t,'data-albretry')){alb.hold=0;if(alb.err!=='code')alb.err='';albPump();albStatus();return}
+    if(gmAttr(t,'data-albfresh')){if(Date.now()-(alb.asked||0)<4000){toast('Just checked');return}alb.asked=Date.now();albRefresh(function(ok){toast(ok?'Up to date ✓':'Couldn’t check. Try again with a signal')});return}
+    if(gmAttr(t,'data-albkeep')){albKeep();return}
+    if((el=gmAttr(t,'data-albdel'))){var id=el.getAttribute('data-albdel');if(alb.arm===id){albRemove(id);return}alb.arm=id;el.textContent='Tap again to remove';el.className='btn warn';return}
+    if((el=gmAttr(t,'data-albhunt'))){var hp=photoCache[el.getAttribute('data-albhunt')];if(!hp)return;if(!albOk()){toast('Connect family sharing first, on the Info tab');return}
+      toast('Adding it to the family album…');alb.prep++;albMake(hp,function(rec){alb.prep--;if(rec){albQueue(rec);alb.hold=0;albPump()}else toast('Couldn’t read that photo')});return}
+    if((el=gmAttr(t,'data-albv'))){var vid=el.getAttribute('data-albv');if(alb.on)albView(vid);else albOpen(vid);return}
+  });
+  // The two pickers sit outside anything that gets redrawn, so a photo is never lost while the camera is open.
+  ['alb-cam','alb-lib'].forEach(function(i){var el=$(i);if(el)el.addEventListener('change',function(){
+    if(!el.files||!el.files.length)return;var a=Array.prototype.slice.call(el.files);try{el.value=''}catch(x){}albPick(a)})});
+  var sx=0,sy=0,v=$('alb-v');
+  if(v){v.addEventListener('touchstart',function(e){var p=e.touches[0];sx=p.clientX;sy=p.clientY},{passive:true});
+    v.addEventListener('touchend',function(e){var p=e.changedTouches[0],dx=p.clientX-sx,dy=p.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5&&e.target&&e.target.id==='alb-img')albNav(dx<0?1:-1)},{passive:true})}
+  document.addEventListener('keydown',function(e){if(!alb.on)return;if(e.key==='Escape'){if(alb.view)albViewClose();else albClose()}else if(alb.view&&e.key==='ArrowLeft')albNav(-1);else if(alb.view&&e.key==='ArrowRight')albNav(1)});
+}
+
 /* ---------- tabs ---------- */
 var TABS=['today','plan','eat','fun','info'];
 function go(tab,noScroll){
@@ -2276,7 +2704,7 @@ function go(tab,noScroll){
   renderTimers();set('tab',tab);if(!noScroll){var mt=document.querySelector('main');window.scrollTo(0,tab==='today'?0:Math.max(0,mt.offsetTop-2))}
   try{history.replaceState(null,'','#'+tab)}catch(e){}
 }
-function renderAll(){renderToday();renderPlan();renderEat();renderLists();renderFun();renderTimers();applyNight();renderShare();renderFam();
+function renderAll(){renderToday();renderPlan();renderEat();renderLists();renderFun();renderTimers();applyNight();renderShare();renderFam();renderAlb();
   Array.prototype.forEach.call($('mapseg').children,function(b){b.className=b.getAttribute('data-m')===mapPref?'on':''})}
 
 /* ---------- events ---------- */
@@ -2374,6 +2802,7 @@ kzFab();if(kzDev())openKid2(kzDev());
 var h=(location.hash||'').replace('#','');go(TABS.indexOf(h)>=0?h:get('tab','today'),true);
 loadWx();loadFx();syncNow();
 photosLoad(function(){if(Object.keys(photoCache).length){renderLists();renderWrapCard()}});
+albBoot();
 document.addEventListener('visibilitychange',function(){if(!document.hidden){renderToday();renderDoors();applyNight();renderTimers();loadWx();checkUpdate();syncNow()}});
 window.addEventListener('pageshow',function(){checkUpdate()});
 setInterval(function(){if(!document.hidden)checkUpdate()},300000);
