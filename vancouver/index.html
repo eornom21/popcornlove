@@ -297,6 +297,18 @@ h2.sec.fold{cursor:pointer;-webkit-tap-highlight-color:transparent}
 h2.sec.fold .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
 h2.sec.fold.open .chev{transform:rotate(90deg)}
 .folded{display:none}
+.ff{text-align:center}
+.ff .btn{width:100%;justify-content:center;font-size:18px}
+.ffbox{position:relative;height:0;overflow:hidden;transition:height .35s ease}
+.ffbox.on{height:170px}
+.ffbox i{position:absolute;top:50%;left:50%;font-style:normal;font-size:76px;line-height:1;margin:-38px 0 0 -38px;width:76px;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.ffbox .fb{font-size:46px;margin:-60px 0 0 -23px;width:46px;opacity:0}
+.ffbox.on .fl{animation:ffl 2.6s ease-in-out}
+.ffbox.on .fr{animation:ffr 2.6s ease-in-out}
+.ffbox.on .fb{animation:ffb 2.6s linear}
+@keyframes ffl{0%{transform:translateX(-200px)}22%{transform:translateX(-40px)}34%{transform:translateX(-95px)}48%{transform:translateX(-40px)}82%{transform:translateX(-40px)}100%{transform:translateX(-200px)}}
+@keyframes ffr{0%{transform:translateX(200px)}22%{transform:translateX(40px)}34%{transform:translateX(95px)}48%{transform:translateX(40px)}82%{transform:translateX(40px)}100%{transform:translateX(200px)}}
+@keyframes ffb{0%,20%{opacity:0;transform:scale(.4)}23%{opacity:1;transform:scale(1.2)}30%{opacity:0;transform:scale(.6)}46%{opacity:0;transform:scale(.4)}49%{opacity:1;transform:scale(1.4)}60%,100%{opacity:0;transform:scale(.8)}}
 .mrt{font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
 .chk .tx .lnk{display:inline-block;margin-top:3px}
 /* house hunt */
@@ -547,6 +559,7 @@ label.btn{cursor:pointer}
   <div class="card amy folded" id="amy"></div>
   <h2 class="sec">✨ If there's a spare hour</h2>
   <div id="extras"></div>
+  <div class="card ff" id="sec-finger"><button class="btn pri big" data-ff>👊 The Family Finger</button><div class="ffbox" id="ffbox" aria-hidden="true"><i class="fl">🤛</i><i class="fr">🤜</i><i class="fb">💥</i></div></div>
 </section>
 
 <!-- INFO -->
@@ -1004,7 +1017,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v39';
+var BUILD='van-v40';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -2747,6 +2760,7 @@ document.addEventListener('click',function(e){
   if(up('data-wrapsend')){wrapSend();return}
   if(up('data-wrapshare')){share(wrapText(),false);return}
   if((el=up('data-delphoto'))){if(el.getAttribute('data-sure')){photoDel(el.getAttribute('data-delphoto'),function(){closeSheet();var y9=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y9);toast('Photo removed')})}else{el.setAttribute('data-sure','1');el.textContent='Tap again to remove'}return}
+  if((el=up('data-ff'))){var fx=$('ffbox');clearTimeout(fx._t);fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');fx._t=setTimeout(function(){fx.classList.remove('on')},2900);return}
   if((el=up('data-fold'))){var fb=$(el.getAttribute('data-fold'));if(fb){fb.classList.toggle('folded');el.classList.toggle('open',!fb.classList.contains('folded'))}return}
   if((el=up('data-goto'))){go('fun',true);var gt=$(el.getAttribute('data-goto'));if(gt&&gt.getAttribute('data-fold')){var gf=$(gt.getAttribute('data-fold'));if(gf){gf.classList.remove('folded');gt.classList.add('open')}}if(gt)setTimeout(function(){window.scrollTo(0,gt.getBoundingClientRect().top+window.pageYOffset-60)},30);return}
   if(up('data-hhfind')){hhFind();return}
