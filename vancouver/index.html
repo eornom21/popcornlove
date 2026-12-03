@@ -307,13 +307,13 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
 #famcard .k{font-family:var(--cond);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:12.5px;color:#b3261e}
 @media (prefers-reduced-motion:reduce){.door.ready,.lights i{animation:none}}
 .play{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
-.pg{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:18px;padding:14px;min-height:132px;color:#fff;text-align:left;font-weight:800;font-size:18px;line-height:1.2;box-shadow:0 2px 0 rgba(0,0,0,.14)}
-.pg i{font-style:normal;font-size:36px;line-height:1.1}
-.pg small{font-weight:600;font-size:12.5px;opacity:.94}
-.pg span{margin-top:auto;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px}
-.pg.mz{background:linear-gradient(160deg,#2f6fb2,#1d3a6b)}
-.pg.sb{background:linear-gradient(160deg,#2c8a66,#1f5b45)}
-.pg:active{opacity:.85}
+.gpl{display:flex;flex-direction:column;align-items:flex-start;gap:2px;border-radius:18px;padding:14px;min-height:132px;color:#fff;text-align:left;font-weight:800;font-size:18px;line-height:1.2;box-shadow:0 2px 0 rgba(0,0,0,.14)}
+.gpl i{font-style:normal;font-size:36px;line-height:1.1}
+.gpl small{font-weight:600;font-size:12.5px;opacity:.94}
+.gpl span{margin-top:auto;font-size:12.5px;font-weight:700;background:rgba(255,255,255,.22);border-radius:999px;padding:3px 10px}
+.gpl.gpa{background:linear-gradient(160deg,#2f6fb2,#1d3a6b)}
+.gpl.gpb{background:linear-gradient(160deg,#2c8a66,#1f5b45)}
+.gpl:active{opacity:.85}
 .gm{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:60;background:#12233f;flex-direction:column;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .gm.on{display:flex}
 .gmh{display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px 16px;color:#fff}
@@ -355,7 +355,8 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
   <div class="card now" id="now"></div>
   <div class="grid">
     <a class="tile" id="home-dir" href="#"><i>🏠</i>Take us home<small>Directions to Woodward's</small></a>
-    <button class="tile" id="show-addr"><i>🚕</i>Show the driver<small>Our address, big</small></button>
+    <button class="tile" id="show-addr"><i>🪧</i>Show the driver<small>Our address, big</small></button>
+    <a class="tile" id="uber-home" href="#" target="_blank" rel="noopener"><i>🚕</i>Uber home<small>Opens Uber with the loft filled in</small></a>
     <button class="tile" data-spot><i>📍</i>Text my spot<small>Send the family your map pin</small></button>
     <button class="tile" data-kid><i>🧒</i>Kid mode<small>What's next, read aloud</small></button>
     <button class="tile" data-goto="sec-homes"><i>🏡</i>House hunt<small>Zillow, here or near you</small></button>
@@ -403,7 +404,7 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
   <h2 class="sec" id="sec-treats">🍩 Treat scorecard <small class="prog" id="p-treats"></small></h2>
   <div class="card" id="treats"></div>
   <h2 class="sec" id="sec-play">🎮 Games <small>no signal needed</small></h2>
-  <div class="play"><button class="pg mz" data-play="maze"><i>🗺️</i>Street Maze<small>Find your way around downtown</small><span id="pg-maze"></span></button><button class="pg sb" data-play="ball"><i>☃️</i>Snowball Run<small>Roll down the street and catch the snow</small><span id="pg-ball"></span></button></div>
+  <div class="play"><button class="gpl gpa" data-play="maze"><i>🗺️</i>Street Maze<small>Find your way around downtown</small><span id="pg-maze"></span></button><button class="gpl gpb" data-play="ball"><i>☃️</i>Snowball Run<small>Roll down the street and catch the snow</small><span id="pg-ball"></span></button></div>
   <h2 class="sec" id="sec-games">🎲 Line games <small>for the plane and the queues</small></h2>
   <div class="card" id="games"></div>
   <h2 class="sec" id="sec-wrap">🎁 Trip Wrapped</h2>
@@ -434,13 +435,13 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
     </div>
     <p class="small" style="margin-top:8px">Both are United flight numbers flown by Air Canada Express (Jazz), so check in and drop bags with <strong>Air Canada</strong> — Terminal 2 at SFO. Coming home you clear U.S. customs in Vancouver before boarding, which is why the plan says airport by 12:30–1. Confirmation codes are left off this page on purpose; they're in the airline app and email.</p>
   </div>
-  <h2 class="sec">🚆 Getting around</h2>
+  <h2 class="sec">🚕 Getting around</h2>
   <div class="card">
     <ul class="chk" style="font-size:15px">
-      <li><div class="tx" style="font-weight:600"><b>Airport → downtown:</b> Uber XL from the Ride App Pick-up curb at International Arrivals, about 30 to 40 minutes to Gastown. <b>The train, if you ever want it:</b> Canada Line SkyTrain between the airport and Waterfront Station, under 30 minutes, then ~7 minutes on foot. Each adult taps their own credit card or Apple Pay at the gate. Kids 12 and under ride free with a paying adult.</div></li>
-      <li><div class="tx" style="font-weight:600"><b>Taxis:</b> five of us won't fit a sedan — ask for a van, or order UberXL.<div class="btns"><a class="btn" href="tel:+16046811111">📞 Yellow Cab</a><a class="btn" href="tel:+16047311111">📞 Black Top</a></div></div></li>
+      <li><div class="tx" style="font-weight:600"><b>Airport ↔ downtown:</b> Uber XL both ways, about 30 to 40 minutes. Arriving, meet it at the Ride App Pick-up curb at International Arrivals. <b>The train, if you ever want it:</b> Canada Line SkyTrain between the airport and Waterfront Station, under 30 minutes, then ~7 minutes on foot. Each adult taps their own credit card or Apple Pay at the gate. Kids 12 and under ride free with a paying adult.</div></li>
+      <li><div class="tx" style="font-weight:600"><b>Uber and taxis:</b> five of us won't fit a sedan. Order an Uber XL, or ask a taxi company for a van.<div class="btns"><a class="btn" href="tel:+16046811111">📞 Yellow Cab</a><a class="btn" href="tel:+16047311111">📞 Black Top</a></div></div></li>
       <li><div class="tx" style="font-weight:600"><b>Granville Island:</b> Aquabus mini-ferry from downtown, 10–15 minutes.</div></li>
-      <li><div class="tx" style="font-weight:600"><b>Capilano:</b> free shuttle from Canada Place for ticket holders, or a 20–25 minute taxi.<div class="btns"><a class="btn" href="https://capbridge.com/shuttle-schedule" target="_blank" rel="noopener">Shuttle schedule</a></div></div></li>
+      <li><div class="tx" style="font-weight:600"><b>Capilano:</b> free shuttle from Canada Place for ticket holders, or an Uber XL, 20 to 25 minutes.<div class="btns"><a class="btn" href="https://capbridge.com/shuttle-schedule" target="_blank" rel="noopener">Shuttle schedule</a></div></div></li>
       <li><div class="tx" style="font-weight:600"><b>Daylight:</b> sunset is about 4:15 PM. Outdoor sights before 4, lights after.</div></li>
     </ul>
   </div>
@@ -521,7 +522,7 @@ var P={
  dinesty:{n:'Dinesty Dumpling House',a:'1719 Robson St, Vancouver, BC V6G 1C8'},
  nemesis:{n:'Nemesis Coffee Gastown',a:'302 W Hastings St, Vancouver, BC'},
  bus5:{n:'Stanley Park Pavilion',a:'610 Pipeline Rd, Vancouver, BC V6G 1Z4'},
- brock:{n:'Brockton Point Totem Poles',a:'Stanley Park, Vancouver, BC'},
+ brock:{n:'Brockton Point Totem Poles',a:'Brockton Point, Stanley Park Drive, Vancouver, BC'},
  aqua:{n:'Vancouver Aquarium',a:'845 Avison Way, Vancouver, BC V6G 3E2'},
  market:{n:'Vancouver Christmas Market',a:'Jack Poole Plaza, 1055 Canada Place, Vancouver, BC'},
  lees:{n:"Lee's Donuts Gastown",a:'199 Water St, Vancouver, BC'},
@@ -555,19 +556,20 @@ var DAYS=[
  {c:'c1',n:'Day 1',d:'Thursday, Dec 3',s:'Thu',num:'3',t:'Travel Day ✈',sub:'Hello Vancouver! ♡',art:'img/latte.jpg',items:[
   {m:555,tm:'~9:15 AM',ic:'🧳',tt:'Be at SFO — Terminal 2',sb:'Check in with Air Canada (they fly the United flight number). Passports for all five.',add:1,map:P.sfo},
   {m:685,tm:'11:25 AM',ic:'✈️',tt:'Flight UA 8504',sb:'SFO 11:25 AM → YVR 2:47 PM · Air Canada Express/Jazz'},
-  {m:930,tm:'~3:30 PM',ic:'🚕',tt:'Uber from the airport',sb:'Uber XL straight to Woodward\'s W43 in Gastown. About 30 to 40 minutes in afternoon traffic.',li:['Allow 30 to 45 minutes after landing for the border and bags.','Pickup: follow the signs to Ground Transportation and Ride App Pick-up, then cross the street to the outer curb. The Uber app shows the exact spot.','Five people plus bags means an Uber XL. Request it once you have the bags.'],map:HOME},
+  {m:930,tm:'~3:30 PM',ic:'🚕',tt:'Uber from the airport',sb:'Uber XL straight to Woodward\'s W43 in Gastown. About 30 to 40 minutes in afternoon traffic.',li:['Allow 30 to 45 minutes after landing for the border and bags.','Pickup: follow the signs to Ground Transportation and Ride App Pick-up, then cross the street to the outer curb. The Uber app shows the exact spot.','Five people plus bags means an Uber XL. Request it once you have the bags.'],map:HOME,ub:'home'},
   {m:975,tm:'~4:15 PM',ic:'🏠',tt:'Check into Woodward\'s W43',sb:'128 West Cordova Street, Gastown. Check-in opens at 4:00 PM.',li:['Getting in, wifi and everything else about the loft are in the host\'s house guide.'],home:1,links:[['🏠 House guide','https://mosocapital.ca/woodwards#unit']]},
-  {m:1035,tm:'~5:15 PM',ic:'🕰️',tt:'Steam Clock, then a cab to Robson',sb:'It\'s dark by 4:15, so Water Street is all lights. A quick look at the Steam Clock (it whistles every 15 minutes), then a 10-minute taxi to dinner.',map:P.steam},
+  {m:1035,tm:'~5:15 PM',ic:'🕰️',tt:'Steam Clock, then an Uber to Robson',sb:'It\'s dark by 4:15, so Water Street is all lights. A quick look at the Steam Clock (it whistles every 15 minutes), then an Uber XL to dinner, about 10 minutes.',map:P.steam,ub:'dinesty'},
   {m:1065,tm:'~5:45 PM',ic:'🥟',tt:'Dinner: Dinesty Dumpling House',sb:'1719 Robson St. Soup dumplings, and the kids can watch them being made in the window. On Courtenay\'s guide.',li:['Table for 5, reserved by phone. Running late? Call them from the cab.','The kitchen closes early on Thursdays, around 8:00 to 8:30.'],flag:'<b>The table is booked for 6:45.</b> Nate is calling to move it to about 5:45.',star:1,bk:1,map:P.dinesty,tel:'+16046697769',alt:'thu-dinner'},
-  {m:1140,tm:'~7:00 PM',ic:'⛸️',tt:'Robson Street & Robson Square',sb:'Walk east down Robson from dinner: shops and lights for about 15 minutes to Robson Square.',li:['Robson Square rink: free skating, rentals about $5, usually open 9–9 from the start of December. Check that it\'s open first.','From the rink it\'s a 15-minute walk or a short cab home to Gastown.'],star:1,map:P.robson,links:[['Rink status','https://www.robsonsquare.com/']]}
+  {m:1140,tm:'~7:00 PM',ic:'⛸️',tt:'Robson Street & Robson Square',sb:'Walk east down Robson from dinner: shops and lights for about 15 minutes to Robson Square.',li:['Robson Square rink: free skating, rentals about $5, usually open 9–9 from the start of December. Check that it\'s open first.','From the rink it\'s a 15-minute walk or a short Uber home to Gastown.'],star:1,map:P.robson,ub:'home',links:[['Rink status','https://www.robsonsquare.com/']]}
  ]},
- {c:'c2',n:'Day 2',d:'Friday, Dec 4',s:'Fri',num:'4',t:'Bus Tour + Family Photos + Market 🎄',sub:'Photos at the Steam Clock, then the Market ♡',art:'img/polaroid.jpg',items:[
+ {c:'c2',n:'Day 2',d:'Friday, Dec 4',s:'Fri',num:'4',t:'Bus Tour + Family Photos + Market 🎄',sub:'Photos at the totem poles, then the Market ♡',art:'img/polaroid.jpg',items:[
   {m:510,tm:'~8:30 AM',ic:'☕',tt:'Breakfast: Nemesis Coffee',sb:'Gastown, 302 W Hastings St. Counter service, four minutes from the door. The bus stop is on the way back.',star:1,map:P.nemesis,alt:'fri-breakfast'},
   {m:580,tm:'9:40 AM',ic:'🚌',tt:'Hop-on hop-off bus from Gastown',sb:'Stop 10, outside Lee\'s Donuts at 199 Water St — three minutes from the Airbnb. This is the first bus of the day. The full loop is about 75 minutes: Canada Place, Robson Street, Stanley Park, Granville Island, Yaletown and back.',li:['Tickets are bought and live in the Big Bus Tours app on Nate\'s phone. Tap Activate that morning and show the driver.','Hop off anywhere and catch a later bus. They pass every 30–40 minutes and the ticket is good all day.','Lunch is reserved for 11:30 at Canada Place, so the plan is to stay on for the whole loop. You\'re there a little after 11.','Want to hop off at Stanley Park (Stop 5, about 10:10)? Call Tap & Barrel and push lunch to 12:15 first.','Covered double-decker in winter. Lee\'s Donuts opens at 8, right at the stop.','If it pours, the Vancouver Aquarium is beside the Stanley Park stop. Tickets at the door, cards only.'],star:1,bk:1,map:P.lees,links:[['Timetable','https://www.bigbustours.com/en/vancouver/red-route-vancouver']]},
   {m:690,tm:'~11:30 AM',ic:'🍴',tt:'Lunch: Tap & Barrel · Convention Centre',sb:'Table for 5 at 11:30, reserved under Nate. At Jack Poole Plaza, right beside the Market. Kids\' menu, harbour views, seaplanes landing outside. Three minutes from the Canada Place bus stop.',li:['The table is at 11:30, so stay on the bus for the full loop. A Stanley Park hop-off would make you late.'],add:1,bk:1,map:P.tapcc,tel:'+16042359827',alt:'fri-lunch'},
-  {m:765,tm:'12:45 – 3:15 PM',ic:'🛋️',tt:'Rest at the Airbnb',sb:'A 15-minute walk back, a short cab, or the bus to the Gastown stop. Naps, then into the photo outfits.',add:1,home:1},
-  {m:930,tm:'3:30 – 4:00 PM',ic:'📸',tt:'Family photos at the Steam Clock',sb:'Water Street, three minutes from the door. Brick, cobblestones and lamplight look good in rain or fog, and the clock whistles and steams on the quarter hour. Sunset is about 4:15, so don\'t let it slide later.',li:['Clear day with the mountains out? The waterfront at Jack Poole Plaza, beside the Market, is the bonus spot.'],flag:'<b>Not booked yet.</b> Time and spot to confirm with the photographer.',map:P.steam},
-  {m:965,tm:'~4:05 PM',ic:'🚌',tt:'Bus or walk to the Market',sb:'The Big Bus stop is right there, outside Lee\'s Donuts: 5 minutes to Canada Place on the same ticket. Or walk it in 15 minutes.',li:['Buses pass every 30–40 minutes; the last one leaves this stop at 5:00. Check the live map in the Big Bus app.','No bus within 10 minutes? Walk — your Market slot is 4:30 to 5:00.'],add:1,map:P.lees},
+  {m:765,tm:'12:45 – 3:00 PM',ic:'🛋️',tt:'Rest at the Airbnb',sb:'A 15-minute walk back, a short Uber, or the bus to the Gastown stop. Naps, then into the photo outfits. Be downstairs at 3:00.',add:1,home:1},
+  {m:900,tm:'3:00 PM',ic:'🚕',tt:'Uber to Stanley Park',sb:'Uber XL to the totem poles at Brockton Point. The photographer calls it a 10-minute drive; leaving at 3:00 keeps a cushion for Friday traffic.',add:1,map:P.brock,ub:'brock'},
+  {m:930,tm:'3:30 PM',ic:'📸',tt:'Family photos at the totem poles',sb:'Stanley Park, at the Brockton Point totem poles. Yvonne, our photographer, meets us there at 3:30. Mountains and the bridge on one side, forest and the skyline on the other.',li:['Booked through Airbnb. Can\'t find her? Her number is in the Airbnb messages and in Nate\'s calendar.','Sunset is about 4:15 and the light goes fast, so be on time.','The totem poles are out in the open: bring the clear umbrellas if it\'s wet.'],bk:1,map:P.brock},
+  {m:975,tm:'~4:15 PM',ic:'🚕',tt:'Uber to the Christmas Market',sb:'From the totem poles to Jack Poole Plaza, about 15 minutes. Our Market slot is 4:30 to 5:00.',li:['Request the Uber as the photos wrap up, so it\'s there when you are.'],add:1,map:P.market,ub:'market'},
   {m:990,tm:'4:30 PM',ic:'🎪',tt:'Vancouver Christmas Market',sb:'90+ huts and the 5-storey Christmas Pyramid at Jack Poole Plaza. Gates open at 4:00 on Fridays; that first slot sold out, so ours is the 4:30–5:00 arrival. The lights are on by then.',li:['Tickets are bought. Arrive between 4:30 and 5:00, then stay as long as you like.','Santa is there all evening and Elsa walks the Market from about 5:00. Karaoke starts at 7:00, after we\'ve left for dinner.','Carousel, walk-through 35-foot tree, snow showers every 30 minutes, Santa\'s Workshop.','Kinderpunsch for the kids, Glühwein for the grown-ups.','Very little cover — hoods up if it rains.'],bk:1,map:P.market,links:[['Tickets','https://tickets.vancouverchristmasmarket.com/']]},
   {m:1095,tm:'~6:15 PM',ic:'🍩',tt:'Snack: Lee\'s Donuts',sb:'199 Water St, across from the Steam Clock — it\'s on the walk to dinner. A Vancouver classic since 1979. Grab a box of Honey Dips before they close at 7.',map:P.lees},
   {m:1110,tm:'6:30 PM',ic:'🍴',tt:'Dinner: Old Spaghetti Factory',sb:'53 Water St, Gastown. Table for 5 at 6:30, under Nate — we asked for a spot in or near the streetcar.',star:1,bk:1,map:P.osf,tel:'+16046841288',alt:'fri-dinner'},
@@ -578,7 +580,7 @@ var DAYS=[
   {m:540,tm:'9:00 AM',ic:'🍴',tt:'Breakfast: Café Medina',sb:'780 Richards St. Table for 5 at 9:00, reserved under Nate, so no waiting in the weekend line. Famous for Belgian waffles.',star:1,bk:1,map:P.medina,alt:'sat-breakfast'},
   {m:630,tm:'~10:30 AM',ic:'⛴️',tt:'Granville Island Public Market',sb:'Aquabus from downtown (10–15 min).',li:['Food stalls, artisans, Kids Market.','The original Lee\'s Donuts stall is here.'],map:P.gi,links:[['Aquabus dock',null,'Aquabus Hornby Street Dock']]},
   {m:750,tm:'~12:30 PM',ic:'🍴',tt:'Lunch: Granville Island Public Market',sb:'Graze. On the list: Nanaimo bars and candied salmon.',star:1,alt:'sat-lunch'},
-  {m:885,tm:'~2:45 PM',ic:'🚌',tt:'Head to Capilano',sb:'Free shuttle from Canada Place, or a 20–25 minute taxi over the Lions Gate Bridge.',add:1,map:P.canpl,links:[['Shuttle schedule','https://capbridge.com/shuttle-schedule']]},
+  {m:885,tm:'~2:45 PM',ic:'🚌',tt:'Head to Capilano',sb:'Free shuttle from Canada Place, or an Uber XL over the Lions Gate Bridge, 20 to 25 minutes.',add:1,map:P.canpl,ub:'cap',links:[['Shuttle schedule','https://capbridge.com/shuttle-schedule']]},
   {m:930,tm:'3:30 – 4:00 PM',ic:'🌉',tt:'Capilano Suspension Bridge Park — Canyon Lights',sb:'Arrive in daylight, stay as the lights come on around 4. Allow 1.5–2 hours.',li:['Tickets are bought and in Nate\'s email. Arrive between 3:30 and 4:00, then stay as long as you like. Sunset is about 4:15, so you get the canyon in daylight and then the lights.','Bridge, Cliffwalk and Treetops are all lit. Ask for the kids\' Activity Card (stickers → gingerbread house).','Free ponchos if it rains.'],star:1,bk:1,map:P.cap,tel:'+16049857474'},
   {m:1110,tm:'~6:30 PM',ic:'🍴',tt:'Dinner (Courtenay & kids)',sb:'Near the Airbnb — Gastown options.',alt:'sat-dinner'},
   {m:1170,tm:'Evening',ic:'🌙',tt:'Kids down early',sb:'With Courtenay.'},
@@ -589,7 +591,7 @@ var DAYS=[
   {m:540,tm:'~9:00 AM',ic:'☕',tt:'Breakfast: Café Medina',sb:'780 Richards St (opens 9:00 Sundays) — or Nemesis Coffee in Gastown.',star:1,map:P.medina,alt:'sun-breakfast'},
   {m:615,tm:'~10:15 AM',ic:'🎁',tt:'Last stroll',sb:'Water Street and Robson Street for gifts, and one more Steam Clock whistle. (The Market doesn\'t open until 11:30 on Sundays, so market gifts are a Friday job.)',flag:'<b>Check-out is 11:00 AM.</b> Be packed and out of the loft by then.',map:P.steam,links:[['🏠 House guide','https://mosocapital.ca/woodwards#unit']]},
   {m:660,tm:'Snack',ic:'🍩',tt:'Snack: Lee\'s Donuts',sb:'Gastown shop opens at 8; there\'s also one at the airport.',map:P.lees},
-  {m:705,tm:'11:45 AM',ic:'🚆',tt:'Leave for the airport',sb:'Canada Line from Waterfront (no airport fee in this direction), or a taxi van with the bags.',add:1,map:P.wf},
+  {m:705,tm:'11:45 AM',ic:'🚕',tt:'Uber to the airport',sb:'Uber XL from the loft to YVR, about 30 to 40 minutes. Tell the driver it\'s a U.S. flight: USA Departures.',add:1,map:P.yvr,ub:'yvr'},
   {m:750,tm:'12:30 – 1:00 PM',ic:'♡',tt:'Be at the airport',sb:'You clear U.S. customs here in Vancouver, before the gate.',map:P.yvr},
   {m:880,tm:'2:40 PM',ic:'✈️',tt:'Flight UA 8577',sb:'YVR 2:40 PM → SFO 4:06 PM'}
  ]}
@@ -600,7 +602,7 @@ var BOOK=[
  ['din','Dinesty Dumpling House — Thu Dec 3','Thursday dinner. Table for 5 reserved by phone for 6:45; Nate is calling (604) 669-7769 to move it to about 5:45.',null,1],
  ['osf','Old Spaghetti Factory — Fri Dec 4, 6:30 PM','Table for 5 under Nate, with a note asking for the streetcar.',null,1],
  ['bus','Big Bus hop-on hop-off — Fri Dec 4','All five tickets are bought. They\'re in Nate\'s email and the Big Bus Tours app. Activate them in the app Friday morning.',null,1],
- ['fam','Family photos — confirm with the photographer','Friday about 3:30–4:00 PM, 30 minutes, at the Steam Clock on Water Street. Not booked yet.'],
+ ['fam','Family photos — Fri Dec 4, 3:30 PM','Booked through Airbnb with Yvonne. Meet her at the totem poles in Stanley Park.',null,1],
  ['mkt','Christmas Market — Fri Dec 4, 4:30 PM slot','Tickets are bought: 3 adult + 1 youth (6 and under is free). They\'re in Nate\'s email. Arrive between 4:30 and 5:00.',null,1],
  ['cap','Capilano Canyon Lights — Sat Dec 5, 3:30–4:00 PM','Tickets are bought: 3 adults + 2 children. They\'re in Nate\'s email.',null,1],
  ['tap','Tap & Barrel — Fri Dec 4, 11:30 AM','Lunch table for 5 is reserved under Nate.',null,1],
@@ -628,7 +630,7 @@ var SPEC=[
  ['kinder','Kinderpunsch & Glühwein','At the Christmas Market.']
 ];
 var HUNT=[
- ['Around Gastown','c1',[['clock','Hear the Steam Clock whistle','Every 15 minutes'],['train','Ride at the front of the SkyTrain','No driver!'],['sea','Watch a seaplane take off','Coal Harbour, beside the Market'],['leaf','Find a maple leaf in a latte'],['car','Find the streetcar inside the restaurant','Old Spaghetti Factory']]],
+ ['Around Gastown','c1',[['clock','Hear the Steam Clock whistle','Every 15 minutes'],['flag','Find a Canadian flag','Count the points on the maple leaf'],['sea','Watch a seaplane take off','Coal Harbour, beside the Market'],['leaf','Find a maple leaf in a latte'],['car','Find the streetcar inside the restaurant','Old Spaghetti Factory']]],
  ['Stanley Park','c2',[['totem','Count the totem poles at Brockton Point'],['light','Find the red-and-white lighthouse'],['gun','Find the Nine O\'Clock Gun'],['plane','Watch a seaplane take off']]],
  ['Christmas Market','c2',[['caro','Ride the Christmas Carousel'],['tree','Walk through the giant Christmas tree','35 feet tall'],['snow','Get caught in a snow shower','Every 30 minutes'],['hans','Find Hans the Elf','Scavenger hunt'],['wish','Hang a wish in the Wishing Forest'],['punch','Drink a Kinderpunsch']]],
  ['Granville Island & Capilano','c3',[['aqb','Ride the tiny Aquabus ferry'],['dip','Eat a Honey Dip donut'],['bridge','Cross the big bridge','137 m long, 70 m up'],['tops','Walk all seven treetop bridges'],['cliff','Brave the Cliffwalk'],['stick','Collect the Rainforest Explorer stickers']]],
@@ -720,8 +722,11 @@ function vanNow(){
 function dayDiff(a,b){return Math.round((Date.parse(b+'T12:00:00Z')-Date.parse(a+'T12:00:00Z'))/864e5)}
 
 /* ---------- render helpers ---------- */
+var UB={home:[49.28295,-123.10808],dinesty:[49.29077,-123.13408],brock:[49.29922,-123.12117],market:[49.28948,-123.1174],yvr:[49.19283,-123.18291],cap:[49.3427,-123.11605]};
+function uberTo(k){var p=k==='home'?HOME:P[k],g=UB[k];return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bformatted_address%5D='+enc(p.a)+'&dropoff%5Bnickname%5D='+enc(p.n)+'&dropoff%5Blatitude%5D='+g[0]+'&dropoff%5Blongitude%5D='+g[1]}
 function btns(it){
   var h='';
+  if(it.ub)h+='<a class="btn pri" href="'+uberTo(it.ub)+'" target="_blank" rel="noopener">🚕 Open Uber</a>';
   if(it.home)h+='<a class="btn pri" href="'+dir(HOME)+'" target="_blank" rel="noopener">📍 Directions</a>';
   if(it.map)h+='<a class="btn" href="'+place(it.map)+'" target="_blank" rel="noopener">📍 Map</a>';
   if(it.map&&it.map.a)h+='<button class="btn" data-addr="'+esc(it.map.n)+'|'+esc(it.map.a)+'">🚕 Show driver</button>';
@@ -771,7 +776,7 @@ function renderToday(){
     c.innerHTML='<div class="big">Home again ♡</div><div class="lbl">Same family · New traditions</div>';
     w.className='card now';w.innerHTML='<div class="t">That\'s a wrap.</div><div class="s">The plan, the picks and the hunt are all still here.</div><div class="btns"><button class="btn pri" data-wrap>🎁 Trip Wrapped</button><button class="btn" data-go="plan">Look back</button></div>';
   }
-  $('home-dir').href=dir(HOME);$('home-dir2').href=dir(HOME);
+  $('home-dir').href=dir(HOME);$('home-dir2').href=dir(HOME);$('uber-home').href=uberTo('home');
 }
 
 /* ---------- checklists ---------- */
@@ -858,7 +863,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v31';
+var BUILD='van-v32';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -890,10 +895,9 @@ function textSpot(){
 var WXH=get('wxh',null),WXD=get('wxd',null);
 var NOWX={'0:555':1,'0:685':1,'3:750':1,'3:880':1};
 var RAIN={
- '0:1035':'Umbrellas for Water Street; the cab is the dry part.',
- '0:1140':'Skip the walk: cab straight to Robson Square, or call it a night.',
- '1:930':'Clear umbrellas look good in photos. Ask the photographer about a covered doorway.',
- '1:965':'Take the bus instead of the walk.',
+ '0:1035':'Umbrellas for Water Street; the Uber is the dry part.',
+ '0:1140':'Skip the walk: Uber straight to Robson Square, or call it a night.',
+ '1:930':'Clear umbrellas look good in photos, and there is no cover at the totem poles.',
  '1:990':'The Market is outdoors. Ponchos on, something hot in hand.',
  '2:630':'Good news: the Public Market is indoors.',
  '2:930':'Rain shells on. The lights still glow in the rain.',
@@ -955,7 +959,7 @@ function renderTimers(){
 /* ---------- countdown doors ---------- */
 var DOORS=[
  {d:'2026-11-28',e:'🪙',t:'Loonies and toonies',x:'Canadian money has nicknames. The $1 coin is a loonie, because there\'s a bird called a loon on it. The $2 coin is a toonie.',m:'Find a picture of a loon. What sound do you think it makes?'},
- {d:'2026-11-29',e:'🚝',t:'The train with no driver',x:'The SkyTrain from the airport drives itself. Sit at the very front window and it feels like you\'re the driver.',m:'Decide who gets the front window first.'},
+ {d:'2026-11-29',e:'🚝',t:'The train with no driver',x:'Vancouver\'s SkyTrain drives itself. There is no driver up front, just a big window.',m:'Ask a grown-up: would you ride a train with no driver?'},
  {d:'2026-11-30',e:'🕰️',t:'A clock that whistles',x:'The Gastown Steam Clock was built in 1977. It puffs steam and whistles a tune every 15 minutes, and it\'s three minutes from our front door.',m:'Practice your best steam whistle.'},
  {d:'2026-12-01',e:'🌉',t:'The big bridge',x:'The Capilano Suspension Bridge is 137 metres long and hangs 70 metres above the river. That\'s about as high as a 20-storey building.',m:'Who is brave enough to look down?'},
  {d:'2026-12-02',e:'🧳',t:'One more sleep',x:'Tomorrow we fly to Canada. Vancouver is on the Pacific Ocean, with snowy mountains right behind the city.',m:'Lay out your warmest hat, your gloves and one thing for the plane.'},
@@ -1490,7 +1494,7 @@ var MZ_STOPS=[
  {x:1,y:5,e:'⛸️',n:'the ice rink',f:'Robson Square: skating right in the middle of downtown.'},
  {x:4,y:9,e:'🏠',n:'our loft',f:'Home sweet home in Gastown. Time for pyjamas.'},
  {x:5,y:9,e:'🍩',n:'Lee\'s Donuts',f:'Get a Honey Dip! The double-decker bus stops right outside.'},
- {x:2,y:0,e:'🌲',n:'Stanley Park',f:'A giant forest right beside the city. The road to the Capilano bridge goes through it.'},
+ {x:2,y:0,e:'🌲',n:'Stanley Park',f:'A giant forest right beside the city. Our family photos are here, by the totem poles.'},
  {x:5,y:4,e:'🛩️',n:'the seaplanes',f:'They take off and land on the water beside Canada Place.'},
  {x:5,y:3,e:'🎄',n:'the Christmas Market',f:'It snows there every 30 minutes. Look for the giant Christmas Pyramid.'},
  {x:5,y:10,e:'🍝',n:'the Spaghetti Factory',f:'There\'s a real streetcar inside. Can you find it?'},

@@ -54,10 +54,10 @@ UID:van26-d0-1035@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T011500Z
 DTEND:20261204T014500Z
-SUMMARY:Steam Clock\, then a cab to Robson
+SUMMARY:Steam Clock\, then an Uber to Robson
 DESCRIPTION:It's dark by 4:15\, so Water Street is all lights. A quick look
-  at the Steam Clock (it whistles every 15 minutes)\, then a 10-minute taxi
-  to dinner.\n\nhttps://popcornlove.net/vancouver/
+  at the Steam Clock (it whistles every 15 minutes)\, then an Uber XL to di
+ nner\, about 10 minutes.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Gastown Steam Clock\, 305 Water St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
@@ -82,8 +82,8 @@ SUMMARY:Robson Street & Robson Square
 DESCRIPTION:Walk east down Robson from dinner: shops and lights for about 1
  5 minutes to Robson Square.\n• Robson Square rink: free skating\, rental
  s about $5\, usually open 9–9 from the start of December. Check that it'
- s open first.\n• From the rink it's a 15-minute walk or a short cab home
-  to Gastown.\n\nhttps://popcornlove.net/vancouver/
+ s open first.\n• From the rink it's a 15-minute walk or a short Uber hom
+ e to Gastown.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Robson Square Ice Rink\, 800 Robson St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
@@ -136,39 +136,52 @@ BEGIN:VEVENT
 UID:van26-d1-765@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T204500Z
-DTEND:20261204T231500Z
+DTEND:20261204T230000Z
 SUMMARY:Rest at the Airbnb
-DESCRIPTION:A 15-minute walk back\, a short cab\, or the bus to the Gastown
-  stop. Naps\, then into the photo outfits.\n\nhttps://popcornlove.net/vanc
- ouver/
+DESCRIPTION:A 15-minute walk back\, a short Uber\, or the bus to the Gastow
+ n stop. Naps\, then into the photo outfits. Be downstairs at 3:00.\n\nhttp
+ s://popcornlove.net/vancouver/
 LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
+END:VEVENT
+BEGIN:VEVENT
+UID:van26-d1-900@popcornlove.net
+DTSTAMP:20261128T000000Z
+DTSTART:20261204T230000Z
+DTEND:20261204T233000Z
+SUMMARY:Uber to Stanley Park
+DESCRIPTION:Uber XL to the totem poles at Brockton Point. The photographer 
+ calls it a 10-minute drive; leaving at 3:00 keeps a cushion for Friday tra
+ ffic.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Brockton Point Totem Poles\, Brockton Point\, Stanley Park Drive\,
+  Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-930@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T233000Z
-DTEND:20261205T000000Z
-SUMMARY:Family photos at the Steam Clock
-DESCRIPTION:Water Street\, three minutes from the door. Brick\, cobblestone
- s and lamplight look good in rain or fog\, and the clock whistles and stea
- ms on the quarter hour. Sunset is about 4:15\, so don't let it slide later
- .\n• Clear day with the mountains out? The waterfront at Jack Poole Plaz
- a\, beside the Market\, is the bonus spot.\n\nhttps://popcornlove.net/vanc
- ouver/
-LOCATION:Gastown Steam Clock\, 305 Water St\, Vancouver\, BC
+DTEND:20261205T001500Z
+SUMMARY:Family photos at the totem poles
+DESCRIPTION:Stanley Park\, at the Brockton Point totem poles. Yvonne\, our 
+ photographer\, meets us there at 3:30. Mountains and the bridge on one sid
+ e\, forest and the skyline on the other.\n• Booked through Airbnb. Can't
+  find her? Her number is in the Airbnb messages and in Nate's calendar.\n
+ • Sunset is about 4:15 and the light goes fast\, so be on time.\n• The
+  totem poles are out in the open: bring the clear umbrellas if it's wet.\n
+ \nhttps://popcornlove.net/vancouver/
+LOCATION:Brockton Point Totem Poles\, Brockton Point\, Stanley Park Drive\,
+  Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d1-965@popcornlove.net
+UID:van26-d1-975@popcornlove.net
 DTSTAMP:20261128T000000Z
-DTSTART:20261205T000500Z
+DTSTART:20261205T001500Z
 DTEND:20261205T003000Z
-SUMMARY:Bus or walk to the Market
-DESCRIPTION:The Big Bus stop is right there\, outside Lee's Donuts: 5 minut
- es to Canada Place on the same ticket. Or walk it in 15 minutes.\n• Buse
- s pass every 30–40 minutes; the last one leaves this stop at 5:00. Check
-  the live map in the Big Bus app.\n• No bus within 10 minutes? Walk — 
- your Market slot is 4:30 to 5:00.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Lee's Donuts Gastown\, 199 Water St\, Vancouver\, BC
+SUMMARY:Uber to the Christmas Market
+DESCRIPTION:From the totem poles to Jack Poole Plaza\, about 15 minutes. Ou
+ r Market slot is 4:30 to 5:00.\n• Request the Uber as the photos wrap up
+ \, so it's there when you are.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Vancouver Christmas Market\, Jack Poole Plaza\, 1055 Canada Place\
+ , Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-990@popcornlove.net
@@ -267,8 +280,8 @@ DTSTAMP:20261128T000000Z
 DTSTART:20261205T224500Z
 DTEND:20261205T233000Z
 SUMMARY:Head to Capilano
-DESCRIPTION:Free shuttle from Canada Place\, or a 20–25 minute taxi over 
- the Lions Gate Bridge.\n\nhttps://popcornlove.net/vancouver/
+DESCRIPTION:Free shuttle from Canada Place\, or an Uber XL over the Lions G
+ ate Bridge\, 20 to 25 minutes.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Canada Place\, 999 Canada Place\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
@@ -344,10 +357,12 @@ UID:van26-d3-705@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261206T194500Z
 DTEND:20261206T203000Z
-SUMMARY:Leave for the airport
-DESCRIPTION:Canada Line from Waterfront (no airport fee in this direction)\
- , or a taxi van with the bags.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Waterfront Station\, 601 W Cordova St\, Vancouver\, BC
+SUMMARY:Uber to the airport
+DESCRIPTION:Uber XL from the loft to YVR\, about 30 to 40 minutes. Tell the
+  driver it's a U.S. flight: USA Departures.\n\nhttps://popcornlove.net/van
+ couver/
+LOCATION:Vancouver International Airport (YVR)\, 3211 Grant McConachie Way\
+ , Richmond\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-750@popcornlove.net
