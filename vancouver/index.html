@@ -300,19 +300,17 @@ h2.sec.fold.open .chev{transform:rotate(90deg)}
 .ff{text-align:center}
 .ff .btn{width:100%;justify-content:center;font-size:18px}
 .ffbox{position:relative;height:0;overflow:hidden;transition:height .35s ease}
-.ffbox.on{height:170px}
-.ffbox i{position:absolute;top:50%;left:50%;font-style:normal;font-size:76px;line-height:1;margin:-38px 0 0 -38px;width:76px;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.ffbox .fb{font-size:46px;margin:-72px 0 0 -23px;width:46px;opacity:0;z-index:2}
-.ffbox .fl,.ffbox .fr{position:absolute;top:50%;left:50%;margin-top:-42px;width:130px;height:100px;transform:translateX(-260px)}
-.ffbox .fl{margin-left:-121px}
-.ffbox .fr{margin-left:-9px;transform:translateX(260px) scaleX(-1)}
-.ffbox .fl svg,.ffbox .fr svg{display:block}
-.ffbox.on .fl{animation:ffl 2.6s ease-in-out}
-.ffbox.on .fr{animation:ffr 2.6s ease-in-out}
-.ffbox.on .fb{animation:ffb 2.6s linear}
-@keyframes ffl{0%{transform:translateX(-260px)}18%{transform:translateX(-60px)}22%,25%{transform:translateX(0) rotate(-5deg)}29%{transform:translateX(-12px) rotate(2deg)}37%{transform:translateX(-60px) rotate(0)}45%,48%{transform:translateX(0) rotate(-5deg)}52%{transform:translateX(-12px) rotate(2deg)}58%,80%{transform:translateX(-8px) rotate(0)}100%{transform:translateX(-260px)}}
-@keyframes ffr{0%{transform:translateX(260px) scaleX(-1)}18%{transform:translateX(60px) scaleX(-1)}22%,25%{transform:translateX(0) scaleX(-1) rotate(-5deg)}29%{transform:translateX(12px) scaleX(-1) rotate(2deg)}37%{transform:translateX(60px) scaleX(-1) rotate(0)}45%,48%{transform:translateX(0) scaleX(-1) rotate(-5deg)}52%{transform:translateX(12px) scaleX(-1) rotate(2deg)}58%,80%{transform:translateX(8px) scaleX(-1) rotate(0)}100%{transform:translateX(260px) scaleX(-1)}}
-@keyframes ffb{0%,21%{opacity:0;transform:scale(.4)}23%{opacity:1;transform:scale(1.2)}31%{opacity:0;transform:scale(.6)}44%{opacity:0;transform:scale(.4)}46%{opacity:1;transform:scale(1.4)}55%,100%{opacity:0;transform:scale(.8)}}
+.ffbox.on{height:180px}
+.ffbox .fb{position:absolute;top:50%;left:50%;font-style:normal;line-height:1;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;font-size:48px;width:48px;margin:-86px 0 0 -24px;opacity:0;z-index:2}
+.ffbox .fl,.ffbox .fr{position:absolute;top:50%;left:50%;margin-top:-50px;width:130px;height:114px;opacity:0}
+.ffbox .fl{margin-left:-128px}
+.ffbox .fr{margin-left:-2px;transform:scaleX(-1)}
+.ffbox.on .fl{animation:ffl 2.32s ease-in-out both}
+.ffbox.on .fr{animation:ffr 2.32s ease-in-out both}
+.ffbox.on .fb{animation:ffb 2.32s linear both}
+@keyframes ffl{0.00%{transform:translate(-90px,0px);opacity:0}3.45%{transform:translate(-90px,0px);opacity:1}10.34%{transform:translate(0px,0px) rotate(-4deg);opacity:1}17.24%{transform:translate(0px,0px);opacity:1}20.69%{transform:translate(-50px,-12px);opacity:1}27.59%{transform:translate(-90px,-18px);opacity:1}44.83%{transform:translate(-90px,0px);opacity:1}51.72%{transform:translate(-70px,0px);opacity:1}58.62%{transform:translate(0px,0px) rotate(-4deg);opacity:1}65.52%{transform:translate(0px,0px);opacity:1}68.97%{transform:translate(-50px,-12px);opacity:1}79.31%{transform:translate(-90px,-18px);opacity:1}96.55%{transform:translate(-90px,0px);opacity:1}100.00%{transform:translate(-90px,0px);opacity:0}}
+@keyframes ffr{0.00%{transform:translate(90px,0px) scaleX(-1);opacity:0}3.45%{transform:translate(90px,0px) scaleX(-1);opacity:1}10.34%{transform:translate(0px,0px) scaleX(-1) rotate(-4deg);opacity:1}17.24%{transform:translate(0px,0px) scaleX(-1);opacity:1}20.69%{transform:translate(50px,-12px) scaleX(-1);opacity:1}27.59%{transform:translate(90px,-18px) scaleX(-1);opacity:1}44.83%{transform:translate(90px,0px) scaleX(-1);opacity:1}51.72%{transform:translate(70px,0px) scaleX(-1);opacity:1}58.62%{transform:translate(0px,0px) scaleX(-1) rotate(-4deg);opacity:1}65.52%{transform:translate(0px,0px) scaleX(-1);opacity:1}68.97%{transform:translate(50px,-12px) scaleX(-1);opacity:1}79.31%{transform:translate(90px,-18px) scaleX(-1);opacity:1}96.55%{transform:translate(90px,0px) scaleX(-1);opacity:1}100.00%{transform:translate(90px,0px) scaleX(-1);opacity:0}}
+@keyframes ffb{0.00%{opacity:0;transform:scale(0.4)}9.91%{opacity:0;transform:scale(0.4)}10.78%{opacity:1;transform:scale(1.25)}18.10%{opacity:0;transform:scale(0.7)}57.76%{opacity:0;transform:scale(0.4)}58.62%{opacity:1;transform:scale(1.35)}66.38%{opacity:0;transform:scale(0.7)}100.00%{opacity:0;transform:scale(0.7)}}
 .mrt{font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
 .chk .tx .lnk{display:inline-block;margin-top:3px}
 /* house hunt */
@@ -563,7 +561,7 @@ label.btn{cursor:pointer}
   <div class="card amy folded" id="amy"></div>
   <h2 class="sec">✨ If there's a spare hour</h2>
   <div id="extras"></div>
-  <div class="card ff" id="sec-finger"><button class="btn pri big" data-ff>👊 The Family Finger</button><div class="ffbox" id="ffbox" aria-hidden="true"><span class="fl"><svg viewBox="0 0 130 100" width="130" height="100"><g stroke="#b97d16" stroke-width="3" stroke-linejoin="round"><rect x="0" y="36" width="42" height="42" rx="6" fill="#1f3b6e" stroke="#142849"/><rect x="34" y="32" width="88" height="56" rx="22" fill="#f6bd45"/><rect x="47" y="40" width="21" height="44" rx="10" fill="#ffd469"/><rect x="66" y="40" width="21" height="45" rx="10" fill="#ffd469"/><rect x="85" y="42" width="19" height="42" rx="9" fill="#ffd469"/><rect x="102" y="47" width="17" height="35" rx="8" fill="#ffd469"/><rect x="38" y="25" width="54" height="19" rx="9.5" fill="#ffd469"/></g><ellipse cx="83" cy="34" rx="5.5" ry="4" fill="#ffe9b0"/></svg></span><span class="fr"><svg viewBox="0 0 130 100" width="130" height="100"><g stroke="#b97d16" stroke-width="3" stroke-linejoin="round"><rect x="0" y="36" width="42" height="42" rx="6" fill="#1f3b6e" stroke="#142849"/><rect x="34" y="32" width="88" height="56" rx="22" fill="#f6bd45"/><rect x="47" y="40" width="21" height="44" rx="10" fill="#ffd469"/><rect x="66" y="40" width="21" height="45" rx="10" fill="#ffd469"/><rect x="85" y="42" width="19" height="42" rx="9" fill="#ffd469"/><rect x="102" y="47" width="17" height="35" rx="8" fill="#ffd469"/><rect x="38" y="25" width="54" height="19" rx="9.5" fill="#ffd469"/></g><ellipse cx="83" cy="34" rx="5.5" ry="4" fill="#ffe9b0"/></svg></span><i class="fb">💥</i></div></div>
+  <div class="card ff" id="sec-finger"><button class="btn pri big" data-ff>👊 The Family Finger</button><div class="ffbox" id="ffbox" aria-hidden="true"><img class="fl" src="img/ff-fist.webp" alt=""><img class="fr" src="img/ff-fist.webp" alt=""><i class="fb">💥</i></div></div>
 </section>
 
 <!-- INFO -->
@@ -1021,7 +1019,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v41';
+var BUILD='van-v42';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -1187,7 +1185,8 @@ function treatBoard(){var s=treatState(),best=null,rated=0;
   return{champ:best,rated:rated}}
 function renderTreats(){
   var s=treatState(),b=treatBoard();
-  var h='<div class="small">Who\'s rating?</div><div class="raters">'+s.raters.map(function(n){return'<button class="btn'+(n===s.cur?' pri':'')+'" data-rater="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>'+
+  if(syncCfg&&syncCfg.who){if(s.raters.indexOf(syncCfg.who)<0)s.raters.push(syncCfg.who);if(s.cur!==syncCfg.who){s.cur=syncCfg.who;set('treats',s)}}
+  var h=(syncCfg&&syncCfg.who)?'<div class="small">Rating as <b>'+esc(s.cur)+'</b></div>':'<div class="small">Who\'s rating?</div><div class="raters">'+s.raters.map(function(n){return'<button class="btn'+(n===s.cur?' pri':'')+'" data-rater="'+esc(n)+'">'+esc(n)+'</button>'}).join('')+'</div>'+
     '<div class="mini"><input id="rater-new" type="text" maxlength="16" placeholder="Add a name" aria-label="Add a name" autocapitalize="words"><button class="btn" data-addrater>Add</button></div>';
   if(b.champ)h+='<div class="champ">🏆 In the lead: <b>'+esc(b.champ.name)+'</b> · '+b.champ.avg.toFixed(1)+' of 5</div>';
   h+='<ul class="tr">'+TREATS.concat(s.custom).map(function(t){var q=treatRow(s,t),st='';
@@ -1343,12 +1342,18 @@ function snow(){
   b.innerHTML=h;setTimeout(function(){b.innerHTML=''},15500);
 }
 var shakeOn=false;
-function armShake(){
+function armShake(fromSnow){
   if(shakeOn||!window.DeviceMotionEvent)return;
-  function on(){shakeOn=true;var last=0;window.addEventListener('devicemotion',function(e){var a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
-    if(Math.abs(a.x)+Math.abs(a.y)+Math.abs(a.z)>34&&Date.now()-last>4000){last=Date.now();snow()}})}
-  try{if(typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted'){on();toast('Shake the phone for more snow')}}).catch(function(){})}else on()}catch(e){}
+  function on(){if(shakeOn)return;shakeOn=true;set('motionok',1);var px=null,py=0,pz=0,hits=0,lastHit=0,last=0;
+    window.addEventListener('devicemotion',function(e){var a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+      var now=Date.now();if(px!==null){var d=Math.abs(a.x-px)+Math.abs(a.y-py)+Math.abs(a.z-pz);
+        if(d>18){hits=now-lastHit<700?hits+1:1;lastHit=now;if(hits>=3&&now-last>3500){last=now;hits=0;snow()}}}
+      px=a.x;py=a.y;pz=a.z})}
+  try{if(typeof DeviceMotionEvent.requestPermission==='function'){DeviceMotionEvent.requestPermission().then(function(r){if(r==='granted'){var first=!get('motionok',0);on();if(first||fromSnow)toast('Now shake the phone for more snow')}else if(fromSnow)toast('Motion is off for this app. Delete it from the home screen and add it again, then tap Allow.')}).catch(function(){})}else on()}catch(e){}
 }
+/* iPhones forget the motion OK each time the app starts, so turn it back on at the first tap once it has been allowed */
+document.addEventListener('touchend',function(){if(!shakeOn&&get('motionok',0))armShake(false)},{passive:true});
+if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission!=='function')armShake(false);
 function applyNight(){
   var n=vanNow(),on=get('night','auto')==='auto'&&(n.min>=975||n.min<470);
   if((document.body.className==='night')!==on)document.body.className=on?'night':'';
@@ -2748,7 +2753,7 @@ document.addEventListener('click',function(e){
   if(up('data-spot')){textSpot();return}
   if(up('data-kid')){openKid();return}
   if((el=up('data-say'))){say(el.getAttribute('data-say'));return}
-  if(up('data-snow')){armShake();snow();return}
+  if(up('data-snow')){armShake(true);snow();return}
   if((el=up('data-night'))){set('night',el.getAttribute('data-night'));applyNight();return}
   if((el=up('data-rater'))){var ts=treatState();ts.cur=el.getAttribute('data-rater');set('treats',ts);renderTreats();return}
   if(up('data-addrater')){var rn=($('rater-new').value||'').replace(/^\s+|\s+$/g,''),t2=treatState();if(!rn){$('rater-new').focus();return}if(t2.raters.indexOf(rn)<0)t2.raters.push(rn);t2.cur=rn;set('treats',t2);renderTreats();return}
@@ -2764,7 +2769,7 @@ document.addEventListener('click',function(e){
   if(up('data-wrapsend')){wrapSend();return}
   if(up('data-wrapshare')){share(wrapText(),false);return}
   if((el=up('data-delphoto'))){if(el.getAttribute('data-sure')){photoDel(el.getAttribute('data-delphoto'),function(){closeSheet();var y9=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y9);toast('Photo removed')})}else{el.setAttribute('data-sure','1');el.textContent='Tap again to remove'}return}
-  if((el=up('data-ff'))){var fx=$('ffbox');clearTimeout(fx._t);fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');fx._t=setTimeout(function(){fx.classList.remove('on')},2900);return}
+  if((el=up('data-ff'))){var fx=$('ffbox');clearTimeout(fx._t);fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');fx._t=setTimeout(function(){fx.classList.remove('on')},2550);return}
   if((el=up('data-fold'))){var fb=$(el.getAttribute('data-fold'));if(fb){fb.classList.toggle('folded');el.classList.toggle('open',!fb.classList.contains('folded'))}return}
   if((el=up('data-goto'))){go('fun',true);var gt=$(el.getAttribute('data-goto'));if(gt&&gt.getAttribute('data-fold')){var gf=$(gt.getAttribute('data-fold'));if(gf){gf.classList.remove('folded');gt.classList.add('open')}}if(gt)setTimeout(function(){window.scrollTo(0,gt.getBoundingClientRect().top+window.pageYOffset-60)},30);return}
   if(up('data-hhfind')){hhFind();return}
