@@ -1,0 +1,848 @@
+{
+ "steam": [
+  {
+   "title": "File:Vancouver (BC, Canada), Gastown Steam Clock -- 2022 -- 1824.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Gastown_Steam_Clock_--_2022_--_1824.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 3780,
+   "h": 6720,
+   "desc": "Gas Steam Clock in Vancouver, British Columbia, Canada",
+   "file": "steam-1.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Gastown Steam Clock -- 2022 -- 1836.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Gastown_Steam_Clock_--_2022_--_1836.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 4480,
+   "h": 4480,
+   "desc": "Gas Steam Clock in Vancouver, British Columbia, Canada",
+   "file": "steam-2.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Gastown Steam Clock -- 2022 -- 1833.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Gastown_Steam_Clock_--_2022_--_1833.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 3167,
+   "h": 6334,
+   "desc": "Gas Steam Clock in Vancouver, British Columbia, Canada",
+   "file": "steam-3.jpg"
+  }
+ ],
+ "totem": [
+  {
+   "title": "File:Vancouver (BC, Canada), Stanley Park, Totem poles, Chief Skedans mortuary totem pole -- 2022 -- 2030.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Stanley_Park,_Totem_poles,_Chief_Skedans_mortuary_totem_pole_--_2022_--_2030.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 4264,
+   "h": 5685,
+   "desc": "Totem poles (Chief Skedans mortuary totem pole, Werner True, 1964) in Stanley Park in Vancouver, British Columbia, Canada",
+   "file": "totem-1.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Stanley Park, Totem poles -- 2022 -- 2033.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Stanley_Park,_Totem_poles_--_2022_--_2033.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 6658,
+   "h": 4439,
+   "desc": "Explanatory plaque on the totem poles in Stanley Park in Vancouver, British Columbia, Canada",
+   "file": "totem-2.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Stanley Park, Totem poles -- 2022 -- 2045.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Stanley_Park,_Totem_poles_--_2022_--_2045.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 4294,
+   "h": 6441,
+   "desc": "Totem poles (Beaver Crest Totem Pole, Oscar Maltipi Totem Pole, Chief Wakas Totem Pole) in Stanley Park in Vancouver, British Columbia, Cana",
+   "file": "totem-3.jpg"
+  }
+ ],
+ "capilano": [
+  {
+   "title": "File:Capilano Suspension Bridge, Vancouver, Canada (July 2016) 1.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Capilano_Suspension_Bridge,_Vancouver,_Canada_(July_2016)_1.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Markus Säynevirta",
+   "w": 4000,
+   "h": 2248,
+   "desc": "Capilano Suspension Bridge in Vancouver, Canada. Photographed in July 2016.",
+   "file": "capilano-1.jpg"
+  },
+  {
+   "title": "File:Vancouver capilano suspension bridge. (12225426414).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_capilano_suspension_bridge._(12225426414).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "alyssa BLACK. from toronto, canada",
+   "w": 1589,
+   "h": 952,
+   "desc": "The Capilano Suspension Bridge is a simple suspension bridge crossing the Capilano River in the District of North Vancouver, British Columbi",
+   "file": "capilano-2.jpg"
+  },
+  {
+   "title": "File:Capilano suspension bridge -a.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Capilano_suspension_bridge_-a.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "David J Laporte",
+   "w": 3872,
+   "h": 2592,
+   "desc": "The following is the author's description of the photograph quoted directly from the photograph's Flickr page.\"Gotta go to Capilano Bridge w",
+   "file": "capilano-3.jpg"
+  }
+ ],
+ "lights": [
+  {
+   "title": "File:Canyon Lights at Capilano Suspension Bridge (15956012060).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Canyon_Lights_at_Capilano_Suspension_Bridge_(15956012060).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Ruth Hartnup from Vancouver, Canada",
+   "w": 3660,
+   "h": 2750,
+   "desc": "Canyon Lights at Capilano Suspension Bridge",
+   "file": "lights-1.jpg"
+  },
+  {
+   "title": "File:Canyon Lights 2012 @ Capilano Suspension Bridge (8256200861).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Canyon_Lights_2012_@_Capilano_Suspension_Bridge_(8256200861).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "GoToVan from Vancouver, Canada",
+   "w": 5616,
+   "h": 3744,
+   "desc": "Canyon Lights 2012 @ Capilano Suspension Bridge",
+   "file": "lights-2.jpg"
+  },
+  {
+   "title": "File:Canyon Lights 2012 @ Capilano Suspension Bridge (8257318390).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Canyon_Lights_2012_@_Capilano_Suspension_Bridge_(8257318390).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "GoToVan from Vancouver, Canada",
+   "w": 5616,
+   "h": 3744,
+   "desc": "Canyon Lights 2012 @ Capilano Suspension Bridge",
+   "file": "lights-3.jpg"
+  }
+ ],
+ "treetops": [
+  {
+   "title": "File:Capilano Treetops Adventure.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Capilano_Treetops_Adventure.jpg",
+   "lic": "CC BY-SA 1.0",
+   "artist": "User: (WT-shared) ぐら at  wts wikivoyage",
+   "w": 960,
+   "h": 1280,
+   "desc": "ファイルの概要\nTreetops Adventure at Capilano Suspension Bridge, by (WT-shared) ぐら(gura), 2007",
+   "file": "treetops-1.jpg"
+  },
+  {
+   "title": "File:Treetop Adventure in Capilano Suspension Bridge Park.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Treetop_Adventure_in_Capilano_Suspension_Bridge_Park.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "TONYchainsaw",
+   "w": 2048,
+   "h": 1536,
+   "desc": "Tretops Adventure in Capilano Suspension Bridge Park near Vancouver.",
+   "file": "treetops-2.jpg"
+  },
+  {
+   "title": "File:Treetops Adventure.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Treetops_Adventure.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Stilfehler",
+   "w": 1944,
+   "h": 2592,
+   "desc": "Treetops Adventure canopy walkway, seen from below. Capilano Suspension Bridge Park, North Vancouver, BC.",
+   "file": "treetops-3.jpg"
+  }
+ ],
+ "cliffwalk": [
+  {
+   "title": "File:Capilano Cliffwalk Vancouver (42913507580).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Capilano_Cliffwalk_Vancouver_(42913507580).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "dronepicr",
+   "w": 5773,
+   "h": 3849,
+   "desc": "Capilano Cliffwalk Vancouver",
+   "file": "cliffwalk-1.jpg"
+  },
+  {
+   "title": "File:Cliffwalk at Capilano Vancouver (29786537127).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Cliffwalk_at_Capilano_Vancouver_(29786537127).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "dronepicr",
+   "w": 5466,
+   "h": 3644,
+   "desc": "Cliffwalk at Capilano Vancouver",
+   "file": "cliffwalk-2.jpg"
+  },
+  {
+   "title": "File:Capilano Suspension Bridge Cliffwalk (30852585568).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Capilano_Suspension_Bridge_Cliffwalk_(30852585568).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "dronepicr",
+   "w": 5502,
+   "h": 3668,
+   "desc": "Capilano Suspension Bridge Cliffwalk",
+   "file": "cliffwalk-3.jpg"
+  }
+ ],
+ "market": [
+  {
+   "title": "File:Farmer's magazine (January-December 1920) (1920) (14595699777).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Farmer%27s_magazine_(January-December_1920)_(1920)_(14595699777).jpg",
+   "lic": "No restrictions",
+   "artist": "Don L Hawchin (Howchin ?)\n\nInternet Archive Book Images",
+   "w": 3342,
+   "h": 4426,
+   "desc": "Identifier: farmersmagazine1920toro (find matches)\nTitle: Farmer's magazine (January-December 1920)\nYear: 1920 (1920s)\nAuthors: \nSubjects:  ",
+   "file": "market-1.jpg"
+  },
+  {
+   "title": "File:Hardware merchandising September-December 1922 (1922) (14762232091).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Hardware_merchandising_September-December_1922_(1922)_(14762232091).jpg",
+   "lic": "No restrictions",
+   "artist": "Internet Archive Book Images",
+   "w": 1758,
+   "h": 506,
+   "desc": "Identifier: hardmerchsepdec1922toro (find matches)\nTitle: Hardware merchandising September-December 1922\nYear: 1922 (1920s)\nAuthors: \nSubjec",
+   "file": "market-2.jpg"
+  },
+  {
+   "title": "File:Town Crier Card Index - DPLA - 60b9d3a65a1e6ac6b4d4a128fcad911b.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Town_Crier_Card_Index_-_DPLA_-_60b9d3a65a1e6ac6b4d4a128fcad911b.jpg",
+   "lic": "Public domain",
+   "artist": "Seattle Public Library",
+   "w": 1275,
+   "h": 1650,
+   "desc": "Transcription of the Town Crier Card Index housed in the Seattle Room collection. This index, created by librarians, provides citations for ",
+   "file": "market-3.jpg"
+  }
+ ],
+ "aquabus": [
+  {
+   "title": "File:Vancouver - Aquabus on False Creek 01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_-_Aquabus_on_False_Creek_01.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Photo by Joe Mabel",
+   "w": 6000,
+   "h": 4000,
+   "desc": "Aquabus on False Creek, Vancouver, British Columbia, Canada, seen from a False Creek Ferry.",
+   "file": "aquabus-1.jpg"
+  },
+  {
+   "title": "File:Vancouver - Aquabus on False Creek 02.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_-_Aquabus_on_False_Creek_02.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Photo by Joe Mabel",
+   "w": 6000,
+   "h": 4000,
+   "desc": "Aquabus on False Creek, Vancouver, British Columbia, Canada, seen from a False Creek Ferry.",
+   "file": "aquabus-2.jpg"
+  },
+  {
+   "title": "File:False Creek - sailboats, condos and the aquabus (3389616888).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:False_Creek_-_sailboats,_condos_and_the_aquabus_(3389616888).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "David J Laporte from Nanaimo, BC, Canada",
+   "w": 3539,
+   "h": 1689,
+   "desc": "Yet another from that great day back in Oct 08",
+   "file": "aquabus-3.jpg"
+  }
+ ],
+ "gimarket": [
+  {
+   "title": "File:Granville Island Vancouver 04.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Granville_Island_Vancouver_04.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Xicotencatl",
+   "w": 6016,
+   "h": 4016,
+   "desc": "View towards Granville Street bridge from Granville Island, Vancouver, Canada",
+   "file": "gimarket-1.jpg"
+  },
+  {
+   "title": "File:Head of seagull on Granville Island.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Head_of_seagull_on_Granville_Island.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "~riley",
+   "w": 5184,
+   "h": 3456,
+   "desc": "A seagull on Granville Island, British Columbia.",
+   "file": "gimarket-2.jpg"
+  },
+  {
+   "title": "File:Granville Island 01.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Granville_Island_01.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Xicotencatl",
+   "w": 6016,
+   "h": 4016,
+   "desc": "Boats parked on Granville Island, Vancouver, Canada",
+   "file": "gimarket-3.jpg"
+  }
+ ],
+ "seaplane": [
+  {
+   "title": "File:Vancouver (BC, Canada), Vancouver Harbour Flight Centre, Wasserflugzeuge -- 2022 -- 2127.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Vancouver_Harbour_Flight_Centre,_Wasserflugzeuge_--_2022_--_2127.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 5711,
+   "h": 3807,
+   "desc": "Seaplanes (Seair Seaplanes: C-FPCG; Harbour Air: C-????) at Vancouver Harbour Flight Centre, Vancouver, British Columbia, Canada",
+   "file": "seaplane-1.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Vancouver Harbour Flight Centre -- 2022 -- 2130.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Vancouver_Harbour_Flight_Centre_--_2022_--_2130.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 6720,
+   "h": 4480,
+   "desc": "Seaplane (Harbour Air) at Vancouver Harbour Flight Centre, Vancouver, British Columbia, Canada",
+   "file": "seaplane-2.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Vancouver Harbour Flight Centre, Wasserflugzeuge -- 2022 -- 171421.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Vancouver_Harbour_Flight_Centre,_Wasserflugzeuge_--_2022_--_171421.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 4480,
+   "h": 5973,
+   "desc": "Seaplanes (Harbour Air) at Vancouver Harbour Flight Centre, Vancouver, British Columbia, Canada",
+   "file": "seaplane-3.jpg"
+  }
+ ],
+ "canadaplace": [
+  {
+   "title": "File:Vancouver (BC, Canada), Canada Place -- 2022 -- 1906 (bw).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Canada_Place_--_2022_--_1906_(bw).jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 4480,
+   "h": 4480,
+   "desc": "Five Sails at Canada Place in Vancouver, British Columbia, Canada",
+   "file": "canadaplace-1.jpg"
+  },
+  {
+   "title": "File:Vancouver dusk pano.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_dusk_pano.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Mfield, Matthew Field, http://www.photography.mattfield.com",
+   "w": 9833,
+   "h": 1000,
+   "desc": "Vancouver, BC viewed from the south with mountains behind. Blended exposure version.\n20 stitched images (original @ 50000x4000px)",
+   "file": "canadaplace-2.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Canada Place -- 2022 -- 1871.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Canada_Place_--_2022_--_1871.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 5225,
+   "h": 3919,
+   "desc": "Place names on a path on the Canada Place in Vancouver, British Columbia, Canada",
+   "file": "canadaplace-3.jpg"
+  }
+ ],
+ "lionsgate": [
+  {
+   "title": "File:Vancouver (BC, Canada), Vancouver Harbour -- 2022 -- 1997-2009.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Vancouver_Harbour_--_2022_--_1997-2009.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 23212,
+   "h": 3932,
+   "desc": "View of the north shore with harbour facilities as seen from Stanley Park, Vancouver, British Columbia, Canada",
+   "file": "lionsgate-1.jpg"
+  },
+  {
+   "title": "File:Lions Gate Bridge, Vancouver, Canada.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lions_Gate_Bridge,_Vancouver,_Canada.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "ThomasLendt",
+   "w": 2706,
+   "h": 4059,
+   "desc": "Lions Gate Bridge, Vancouver, Canada",
+   "file": "lionsgate-2.jpg"
+  },
+  {
+   "title": "File:Lions Gate Bridge - Vancouver, British Columbia, Canada - July 1990.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lions_Gate_Bridge_-_Vancouver,_British_Columbia,_Canada_-_July_1990.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Giorgio Galeotti",
+   "w": 5000,
+   "h": 7499,
+   "desc": "Lions Gate Bridge - Vancouver, British Columbia, Canada",
+   "file": "lionsgate-3.jpg"
+  }
+ ],
+ "robsonsq": [
+  {
+   "title": "File:Robson Square Ice Rink 2018.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Robson_Square_Ice_Rink_2018.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Wpcpey",
+   "w": 2736,
+   "h": 1824,
+   "desc": "Robson Square Ice Rink",
+   "file": "robsonsq-1.jpg"
+  },
+  {
+   "title": "File:Robson Square Ice Rink (15899473047).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Robson_Square_Ice_Rink_(15899473047).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Mike from Vancouver, Canada",
+   "w": 2692,
+   "h": 2020,
+   "desc": "Christmas activities as Robson Square Plaza.",
+   "file": "robsonsq-2.jpg"
+  },
+  {
+   "title": "File:Robson Square Ice Rink (15897950770).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Robson_Square_Ice_Rink_(15897950770).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Mike from Vancouver, Canada",
+   "w": 2112,
+   "h": 2816,
+   "desc": "Christmas activities as Robson Square Plaza.",
+   "file": "robsonsq-3.jpg"
+  }
+ ],
+ "gastown": [
+  {
+   "title": "File:Vancouver (BC, Canada), Gastown Steam Clock -- 2022 -- 1824.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Gastown_Steam_Clock_--_2022_--_1824.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 3780,
+   "h": 6720,
+   "desc": "Gas Steam Clock in Vancouver, British Columbia, Canada",
+   "file": "gastown-1.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Gastown Steam Clock -- 2022 -- 1827.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Gastown_Steam_Clock_--_2022_--_1827.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 5335,
+   "h": 4001,
+   "desc": "Gas Steam Clock in Vancouver, British Columbia, Canada",
+   "file": "gastown-2.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Gastown Steam Clock -- 2022 -- 1920.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Gastown_Steam_Clock_--_2022_--_1920.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 3819,
+   "h": 5728,
+   "desc": "Gas Steam Clock in Vancouver, British Columbia, Canada",
+   "file": "gastown-3.jpg"
+  }
+ ],
+ "seawall": [
+  {
+   "title": "File:Vancouver (BC, Canada), Stanley Park, Stanley Park Seawall Path -- 2022 -- 2056.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Stanley_Park,_Stanley_Park_Seawall_Path_--_2022_--_2056.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 6720,
+   "h": 4480,
+   "desc": "Stanley Park Seawall Path, Stanley Park in Vancouver, British Columbia, Canada",
+   "file": "seawall-1.jpg"
+  },
+  {
+   "title": "File:Stanley Seawall.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Stanley_Seawall.jpg",
+   "lic": "Public domain",
+   "artist": "bobanny",
+   "w": 2580,
+   "h": 1191,
+   "desc": "Stanley Park seawall, Vancouver, Canada",
+   "file": "seawall-2.jpg"
+  },
+  {
+   "title": "File:Seawall Walk (54200862821).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Seawall_Walk_(54200862821).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Enoch Leung",
+   "w": 5504,
+   "h": 8256,
+   "desc": "Stanley Park Seawall, Vancouver.\nNikon Z 8\n\nAF-S Nikkor 24-70mm f/2.8E ED VR",
+   "file": "seawall-3.jpg"
+  }
+ ],
+ "dumplings": [
+  {
+   "title": "File:Truffle Soup Dumplings at Din Tai Fung.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Truffle_Soup_Dumplings_at_Din_Tai_Fung.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Okadiputera",
+   "w": 3024,
+   "h": 2451,
+   "desc": "Truffle infused Soup Dumplings at Din Tai Fung restaurant, Taipei",
+   "file": "dumplings-1.jpg"
+  },
+  {
+   "title": "File:Soup dumplings in Handan.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Soup_dumplings_in_Handan.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "我乃野云鹤",
+   "w": 3264,
+   "h": 2448,
+   "desc": "Soup_dumplings in Handa.",
+   "file": "dumplings-2.jpg"
+  },
+  {
+   "title": "File:Soup dumplings in Handan 2.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Soup_dumplings_in_Handan_2.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "我乃野云鹤",
+   "w": 2448,
+   "h": 3264,
+   "desc": "Soup dumplings in Handan.",
+   "file": "dumplings-3.jpg"
+  }
+ ],
+ "nanaimo": [
+  {
+   "title": "File:Nanaimo bar.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Nanaimo_bar.JPG",
+   "lic": "CC BY 2.5",
+   "artist": "Stephanie Spencer",
+   "w": 2592,
+   "h": 1952,
+   "desc": "Two nanaimo bars on a blue plate",
+   "file": "nanaimo-1.jpg"
+  },
+  {
+   "title": "File:Nanaimo bar ingredients.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Nanaimo_bar_ingredients.png",
+   "lic": "CC BY-SA 4.0",
+   "artist": "GeoO",
+   "w": 1485,
+   "h": 1856,
+   "desc": "Nanaimo bar ingredients. The visual was created on the basis of free images.",
+   "file": "nanaimo-2.jpg"
+  },
+  {
+   "title": "File:Nanaimo Bars - flash.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Nanaimo_Bars_-_flash.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Sheri Terris",
+   "w": 1632,
+   "h": 1224,
+   "desc": "Nanaimo bars, with flash",
+   "file": "nanaimo-3.jpg"
+  }
+ ],
+ "bus": [
+  {
+   "title": "File:Vancouver Pink Bus Tours, Canada Place, 30 April 2011.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_Pink_Bus_Tours,_Canada_Place,_30_April_2011.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Guilhem Vellut from Vancouver, Canada",
+   "w": 3648,
+   "h": 2736,
+   "desc": "Canada Place in Vancouver, Canada. It is the starting point for two of the three hop on hop off Vancouver Pink Bus Tours. The bus wears blin",
+   "file": "bus-1.jpg"
+  }
+ ],
+ "osf": [],
+ "skyline": [
+  {
+   "title": "File:Vancouver Skyline and Mountains.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_Skyline_and_Mountains.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Kyle Pearce/ DIY Genius",
+   "w": 4416,
+   "h": 2480,
+   "desc": "I drove up to Queen Elizabeth Park after work to catch this shot of the North Shore Mountains dusted in snow.",
+   "file": "skyline-1.jpg"
+  },
+  {
+   "title": "File:Vancouver Northshore Mountains (53458897305).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_Northshore_Mountains_(53458897305).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "David Zhang from Canada",
+   "w": 9321,
+   "h": 5001,
+   "desc": "Foggy Vancouver Skyline",
+   "file": "skyline-2.jpg"
+  },
+  {
+   "title": "File:Vancouver Northshore Mountains (53457560077).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_Northshore_Mountains_(53457560077).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "David Zhang from Canada",
+   "w": 6227,
+   "h": 6281,
+   "desc": "Foggy Vancouver Skyline",
+   "file": "skyline-3.jpg"
+  }
+ ],
+ "woodwards": [
+  {
+   "title": "File:Vancouver (BC, Canada), Woodward's 43 -- 2022 -- 1909.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Woodward%27s_43_--_2022_--_1909.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 5973,
+   "h": 4480,
+   "desc": "Woodward’s 43 (as seen from Water Street) in Vancouver, British Columbia, Canada",
+   "file": "woodwards-1.jpg"
+  },
+  {
+   "title": "File:Vancouver (BC, Canada), Waterfront -- 2022 -- 1861.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Waterfront_--_2022_--_1861.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 6720,
+   "h": 4480,
+   "desc": "Waterfront in Vancouver, British Columbia, Canada",
+   "file": "woodwards-2.jpg"
+  },
+  {
+   "title": "File:Woodward's Building Vancouver 04.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Woodward%27s_Building_Vancouver_04.JPG",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Xicotencatl",
+   "w": 6000,
+   "h": 4000,
+   "desc": "Woodward's Building (left), and some older buildings showing urban decay (right), Vancouver, Canada",
+   "file": "woodwards-3.jpg"
+  }
+ ],
+ "lighthouse": [
+  {
+   "title": "File:Vancouver (BC, Canada), Brockton Point Lighthouse -- 2022 -- 2050.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Brockton_Point_Lighthouse_--_2022_--_2050.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Dietmar Rabich",
+   "w": 4480,
+   "h": 6720,
+   "desc": "Brockton Point Lighthouse in the Stanley Park in Vancouver, British Columbia, Canada",
+   "file": "lighthouse-1.jpg"
+  },
+  {
+   "title": "File:Brockton Point Lighthouse and North Vancouver.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Brockton_Point_Lighthouse_and_North_Vancouver.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Ymblanter",
+   "w": 6000,
+   "h": 4000,
+   "desc": "Brockton Point Lighthouse and North Vancouver from Stanley Park",
+   "file": "lighthouse-2.jpg"
+  },
+  {
+   "title": "File:Brockton Point Light and Vancouver.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Brockton_Point_Light_and_Vancouver.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Andrea Schaffer",
+   "w": 2048,
+   "h": 1536,
+   "desc": "Brockton Point Lighthouse at Brockton Point with Vancouver in the background, British Columbia, Canada.",
+   "file": "lighthouse-3.jpg"
+  }
+ ],
+ "loonie": [
+  {
+   "title": "File:Tim Hortons Lucky Loonie (7-15-23).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Tim_Hortons_Lucky_Loonie_(7-15-23).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "PascalHD",
+   "w": 3024,
+   "h": 4032,
+   "desc": "Lucky Loonie on the floor at Tim Horton's in Wasaga Beach, ON",
+   "file": "loonie-1.jpg"
+  },
+  {
+   "title": "File:Lucky Loonie (20111391984).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Lucky_Loonie_(20111391984).jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Evan Delshaw",
+   "w": 5472,
+   "h": 3648,
+   "desc": "Hockey Hall of Fame - Toronto, Ontario (Canada)",
+   "file": "loonie-2.jpg"
+  },
+  {
+   "title": "File:The Lucky Loonie (149539409).jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:The_Lucky_Loonie_(149539409).jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Mack Male from Edmonton, AB, Canada",
+   "w": 3072,
+   "h": 2048,
+   "desc": "The Lucky Loonie",
+   "file": "loonie-3.jpg"
+  }
+ ],
+ "yvr": [
+  {
+   "title": "File:RK 0908 9604 Spirit of Haida Gwaii the Jade Canoe.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:RK_0908_9604_Spirit_of_Haida_Gwaii_the_Jade_Canoe.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Reinhard Kraasch",
+   "w": 1600,
+   "h": 1200,
+   "desc": "Spirit of Haida Gwaii the Jade Canoe, sculpture by Bill Reid in bronze, at the Vancouver International Airport",
+   "file": "yvr-1.jpg"
+  },
+  {
+   "title": "File:Spirit of Haida Gwaii, the Jade Canoe.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Spirit_of_Haida_Gwaii,_the_Jade_Canoe.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "D. Gordon E. Robertson",
+   "w": 2272,
+   "h": 1704,
+   "desc": "\"The Spirit of Haida Gwaii, The Jade Canoe\", bronze sculpture by Bill Reid, Vancouver Airport, Richmond, British Columbia, Canada",
+   "file": "yvr-2.jpg"
+  },
+  {
+   "title": "File:Spirit of Haida Gwaii, The Jade Canoe, port side.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Spirit_of_Haida_Gwaii,_The_Jade_Canoe,_port_side.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "D. Gordon E. Robertson",
+   "w": 2272,
+   "h": 1704,
+   "desc": "\"The Spirit of Haida Gwaii, The Jade Canoe\", bronze sculpture by Bill Reid, in Vancouver Airport, Richmond, British Columbia, Canada",
+   "file": "yvr-3.jpg"
+  }
+ ],
+ "granvillebridge": [
+  {
+   "title": "File:Granville Island Public Market and Burrard Bridge - panoramio.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Granville_Island_Public_Market_and_Burrard_Bridge_-_panoramio.jpg",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Shane Smith",
+   "w": 3186,
+   "h": 2448,
+   "desc": "Granville Island Public Market and Burrard Bridge",
+   "file": "granvillebridge-1.jpg"
+  },
+  {
+   "title": "File:Burrard bridge from granville island, vancouver canada - panoramio.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Burrard_bridge_from_granville_island,_vancouver_canada_-_panoramio.jpg",
+   "lic": "CC BY 3.0",
+   "artist": "bynyalcin",
+   "w": 3648,
+   "h": 2736,
+   "desc": "burrard bridge from granville island, vancouver canada",
+   "file": "granvillebridge-2.jpg"
+  },
+  {
+   "title": "File:From Granville Island to Burarrd Bridge Vancouver Canada - panoramio.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:From_Granville_Island_to_Burarrd_Bridge_Vancouver_Canada_-_panoramio.jpg",
+   "lic": "CC BY 3.0",
+   "artist": "bynyalcin",
+   "w": 3648,
+   "h": 2736,
+   "desc": "From Granville Island to Burarrd Bridge Vancouver Canada",
+   "file": "granvillebridge-3.jpg"
+  }
+ ],
+ "kinder": [],
+ "waffle": [
+  {
+   "title": "File:Liège waffle iron in Brussels-Central railway station.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Li%C3%A8ge_waffle_iron_in_Brussels-Central_railway_station.jpg",
+   "lic": "CC0",
+   "artist": "Romaine",
+   "w": 2268,
+   "h": 4032,
+   "desc": "Liege Waffle iron in Brussels-Central railway station, Belgium",
+   "file": "waffle-1.jpg"
+  },
+  {
+   "title": "File:Belgian waffle shop at Namba station 2024.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Belgian_waffle_shop_at_Namba_station_2024.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Smiley.toerist",
+   "w": 4032,
+   "h": 3024,
+   "desc": "Belgische wafels in het station Namba van Osaka",
+   "file": "waffle-2.jpg"
+  },
+  {
+   "title": "File:Gaufres aux fruits.JPG",
+   "page": "https://commons.wikimedia.org/wiki/File:Gaufres_aux_fruits.JPG",
+   "lic": "CC BY-SA 3.0",
+   "artist": "Rebexho",
+   "w": 2149,
+   "h": 3022,
+   "desc": "Gaufres aux fruits",
+   "file": "waffle-3.jpg"
+  }
+ ],
+ "steam2": [
+  {
+   "title": "File:Gastown Steam Clock at Night.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Gastown_Steam_Clock_at_Night.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Vishaljawa",
+   "w": 3264,
+   "h": 4928,
+   "desc": "Steam clock in Vancouver",
+   "file": "steam2-1.jpg"
+  },
+  {
+   "title": "File:Gastown Steam Clock Night.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Gastown_Steam_Clock_Night.jpg",
+   "lic": "CC BY-SA 4.0",
+   "artist": "Saibo29",
+   "w": 1657,
+   "h": 2124,
+   "desc": "Gastown Steam Clock at night with the blue-lit Leckie Building in the background.",
+   "file": "steam2-2.jpg"
+  },
+  {
+   "title": "File:Gastown clock.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Gastown_clock.jpg",
+   "lic": "CC0",
+   "artist": "Manuel Ontaneda",
+   "w": 1169,
+   "h": 1463,
+   "desc": "Cute victorian clock at street full of dr0gadiction and cr1m3",
+   "file": "steam2-3.jpg"
+  }
+ ],
+ "stanleyair": [
+  {
+   "title": "File:Stanley Park Labeled Aerial Map.png",
+   "page": "https://commons.wikimedia.org/wiki/File:Stanley_Park_Labeled_Aerial_Map.png",
+   "lic": "CC BY-SA 3.0",
+   "artist": "The original uploader was Soggybread at English Wikipedia.",
+   "w": 1047,
+   "h": 699,
+   "desc": "Stanley Park Labeled Aerial Map, by Soggybread",
+   "file": "stanleyair-1.jpg"
+  },
+  {
+   "title": "File:Aerial view of Vancouver and Stanley Park, 2006-09-12.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Vancouver_and_Stanley_Park,_2006-09-12.jpg",
+   "lic": "CC BY-SA 2.0",
+   "artist": "Tim",
+   "w": 3008,
+   "h": 2000,
+   "desc": "Flying home on the float plane",
+   "file": "stanleyair-2.jpg"
+  },
+  {
+   "title": "File:Stanley Park Causeway from above.jpg",
+   "page": "https://commons.wikimedia.org/wiki/File:Stanley_Park_Causeway_from_above.jpg",
+   "lic": "CC BY 2.0",
+   "artist": "Ruth Hartnup",
+   "w": 3264,
+   "h": 2448,
+   "desc": "Stanley Park Causeway from above",
+   "file": "stanleyair-3.jpg"
+  }
+ ]
+}
