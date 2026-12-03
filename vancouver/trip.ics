@@ -336,10 +336,11 @@ UID:van26-d3-540@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261206T170000Z
 DTEND:20261206T181500Z
-SUMMARY:Breakfast: Café Medina
-DESCRIPTION:780 Richards St (opens 9:00 Sundays) — or Nemesis Coffee in G
- astown.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Café Medina\, 780 Richards St\, Vancouver\, BC V6B 3A4
+SUMMARY:Breakfast: Nemesis Coffee
+DESCRIPTION:302 W Hastings St\, a 4-minute walk from the loft. Counter serv
+ ice\, so it's quick on a packing morning.\n\nhttps://popcornlove.net/vanco
+ uver/
+LOCATION:Nemesis Coffee Gastown\, 302 W Hastings St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-615@popcornlove.net
