@@ -25,22 +25,23 @@ DESCRIPTION:SFO 11:25 AM → YVR 2:47 PM · Air Canada Express/Jazz\n\nhttp
  s://popcornlove.net/vancouver/
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d0-920@popcornlove.net
+UID:van26-d0-930@popcornlove.net
 DTSTAMP:20261128T000000Z
-DTSTART:20261203T232000Z
-DTEND:20261204T004500Z
+DTSTART:20261203T233000Z
+DTEND:20261204T001500Z
 SUMMARY:Airport to downtown
 DESCRIPTION:Canada Line SkyTrain to Waterfront Station (under 30 min)\, the
- n ~7 min walk to Woodward's W43.\n• Tap a credit card or Apple Pay at th
- e gate — one per adult. Kids ride free.\n• Sit at the very front: ther
- e's no driver\, so the kids get the windshield.\n\nhttps://popcornlove.net
- /vancouver/
+ n ~7 min walk to Woodward's W43.\n• Allow 30 to 45 minutes after landing
+  for the border and bags before you're on the train.\n• Tap a credit car
+ d or Apple Pay at the gate — one per adult. Kids ride free.\n• Sit at 
+ the very front: there's no driver\, so the kids get the windshield.\n\nhtt
+ ps://popcornlove.net/vancouver/
 LOCATION:Waterfront Station\, 601 W Cordova St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d0-1005@popcornlove.net
+UID:van26-d0-975@popcornlove.net
 DTSTAMP:20261128T000000Z
-DTSTART:20261204T004500Z
+DTSTART:20261204T001500Z
 DTEND:20261204T011500Z
 SUMMARY:Check into Woodward's W43
 DESCRIPTION:128 West Cordova Street\, Gastown. Check-in opens at 4:00 PM.\n
