@@ -297,6 +297,11 @@ h2.sec.fold{cursor:pointer;-webkit-tap-highlight-color:transparent}
 h2.sec.fold .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
 h2.sec.fold.open .chev{transform:rotate(90deg)}
 .folded{display:none}
+.cibox:empty{display:none}
+.cibox{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(63,174,124,.12);border:1.5px solid rgba(63,174,124,.45)}
+.cibox ol{margin:0 0 6px 22px;padding:0}
+.cibox li{margin:6px 0;font-size:15.5px;line-height:1.35}
+.cibox .lk{opacity:.75}
 .ff{text-align:center}
 .ff .btn{width:100%;justify-content:center;font-size:18px}
 .ffbox{position:relative;height:0;overflow:hidden;transition:height .3s ease}
@@ -572,7 +577,8 @@ label.btn{cursor:pointer}
     <div>128 West Cordova Street, Vancouver, BC V6B 0E6 · Gastown</div>
     <div class="small" style="margin-top:4px">✓ Historic Gastown · ✓ Walk to the Steam Clock and the Market · London Drugs and Nesters Market (groceries) are in the same complex.</div>
     <div style="margin-top:4px"><b>Check-in</b> 4:00 PM Thursday · <b>Check-out</b> 11:00 AM Sunday</div>
-    <div class="btns"><a class="btn pri" id="home-dir2" href="#">Directions home</a><button class="btn" id="show-addr2">Show the driver</button><a class="btn" href="https://mosocapital.ca/woodwards#unit" target="_blank" rel="noopener">🏠 House guide</a></div>
+    <div class="btns"><a class="btn pri" id="home-dir2" href="#">Directions home</a><button class="btn" id="show-addr2">Show the driver</button><button class="btn" data-ci>🔑 How to get in</button><a class="btn" href="https://mosocapital.ca/woodwards#unit" target="_blank" rel="noopener">🏠 House guide</a></div>
+    <div class="cibox"></div>
   </div>
   <h2 class="sec">👨‍👩‍👧 Family sharing</h2>
   <div class="card" id="share"></div>
@@ -711,7 +717,7 @@ var DAYS=[
   {m:555,tm:'~9:15 AM',ic:'🧳',tt:'Be at SFO — Terminal 2',sb:'Check in with Air Canada (they fly the United flight number). Passports for all five.',add:1,map:P.sfo},
   {m:685,tm:'11:25 AM',ic:'✈️',tt:'Flight UA 8504',sb:'SFO 11:25 AM → YVR 2:47 PM · Air Canada Express/Jazz'},
   {m:930,tm:'~3:30 PM',ic:'🚕',tt:'Uber from the airport',sb:'Uber XL straight to Woodward\'s W43 in Gastown. About 30 to 40 minutes in afternoon traffic.',li:['Allow 30 to 45 minutes after landing for the border and bags.','Pickup: follow the signs to Ground Transportation and Ride App Pick-up, then cross the street to the outer curb. The Uber app shows the exact spot.','Five people plus bags means an Uber XL. Request it once you have the bags.'],map:HOME,ub:'home'},
-  {m:975,tm:'~4:15 PM',ic:'🏠',tt:'Check into Woodward\'s W43',sb:'128 West Cordova Street, Gastown. Check-in opens at 4:00 PM.',li:['Getting in, wifi and everything else about the loft are in the host\'s house guide.'],home:1,links:[['🏠 House guide','https://mosocapital.ca/woodwards#unit']]},
+  {m:975,tm:'~4:15 PM',ic:'🏠',tt:'Check into Woodward\'s W43',sb:'128 West Cordova Street, Gastown. Check-in opens at 4:00 PM.',li:['Wifi and everything else about the loft are in the host\'s house guide.'],home:1,ci:1,links:[['🏠 House guide','https://mosocapital.ca/woodwards#unit']]},
   {m:1035,tm:'~5:15 PM',ic:'🕰️',tt:'Steam Clock, then an Uber to Robson',sb:'It\'s dark by 4:15, so Water Street is all lights. A quick look at the Steam Clock (it whistles every 15 minutes), then an Uber XL to dinner, about 10 minutes.',map:P.steam,ub:'dinesty'},
   {m:1065,tm:'~5:45 PM',ic:'🥟',tt:'Dinner: Dinesty Dumpling House',sb:'1719 Robson St. Soup dumplings, and the kids can watch them being made in the window. On Courtenay\'s guide.',li:['Table for 5, reserved by phone. Running late? Call them from the cab.','The kitchen closes early on Thursdays, around 8:00 to 8:30.'],flag:'<b>The table is booked for 6:45.</b> Nate is calling to move it to about 5:45.',star:1,bk:1,map:P.dinesty,tel:'+16046697769',alt:'thu-dinner'},
   {m:1140,tm:'~7:00 PM',ic:'⛸️',tt:'Robson Street & Robson Square',sb:'Walk east down Robson from dinner: shops and lights for about 15 minutes to Robson Square.',li:['Robson Square rink: free skating, rentals about $5, usually open 9–9 from the start of December. Check that it\'s open first.','From the rink it\'s a 15-minute walk or a short Uber home to Gastown.'],star:1,map:P.robson,ub:'home',links:[['Rink status','https://www.robsonsquare.com/']]}
@@ -879,6 +885,7 @@ var UB={home:[49.28295,-123.10808],dinesty:[49.29077,-123.13408],brock:[49.29922
 function uberTo(k){var p=k==='home'?HOME:P[k],g=UB[k];return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bformatted_address%5D='+enc(p.a)+'&dropoff%5Bnickname%5D='+enc(p.n)+'&dropoff%5Blatitude%5D='+g[0]+'&dropoff%5Blongitude%5D='+g[1]}
 function btns(it){
   var h='';
+  if(it.ci)h+='<button class="btn pri" data-ci>🔑 How to get in</button>';
   if(it.ub)h+='<a class="btn pri" href="'+uberTo(it.ub)+'" target="_blank" rel="noopener">🚕 Open Uber</a>';
   if(it.home)h+='<a class="btn pri" href="'+dir(HOME)+'" target="_blank" rel="noopener">📍 Directions</a>';
   if(it.map)h+='<a class="btn" href="'+place(it.map)+'" target="_blank" rel="noopener">📍 Map</a>';
@@ -886,8 +893,18 @@ function btns(it){
   (it.links||[]).forEach(function(l){h+='<a class="btn" href="'+(l[1]||place(l[2]))+'" target="_blank" rel="noopener">'+esc(l[0])+'</a>'});
   if(it.tel)h+='<a class="btn" href="tel:'+it.tel+'">📞 Call</a>';
   if(it.alt)h+='<button class="btn" data-alt="'+it.alt+'">🍴 Options</button>';
-  return h?'<div class="btns">'+h+'</div>':'';
+  return h?'<div class="btns">'+h+'</div>'+(it.ci?'<div class="cibox">'+(ciOpen?ciHtml():'')+'</div>':''):'';
 }
+/* how to get into the loft, from the host's check-in message (Dec 3). The buzzer number, floor and unit are never written in this file:
+   phones connected to family sharing get them as the shared entry x:loft, and everyone else sees a lock */
+var ciOpen=false;
+function ciHtml(){
+  var p=(syncCfg&&syncMap['x:loft']&&syncMap['x:loft'][0])||{},n=function(v){return v?'<b>'+esc(v)+'</b>':'<span class="lk">🔒</span>'},
+    st=['Go to 128 West Cordova St. Check-in is any time after 4:00 PM.','Use the buzzer intercom at the front door.','Key in buzzer number '+n(p.b)+' and press the call button.','The host buzzes you in. You then have <b>5 minutes</b> to get to the elevator.','Press floor '+n(p.f)+'.','Unit '+n(p.u)+' is on the right.','The door will be unlocked.','The keys are on the side table or the countertop.'];
+  return'<ol>'+st.map(function(x){return'<li>'+x+'</li>'}).join('')+'</ol><div class="small">'+(p.u?'No answer at the buzzer? Message the host in the Airbnb app.':'🔒 The buzzer number, floor and unit show on phones connected to family sharing (Info tab). They are also in the host\'s Airbnb message.')+'</div>';
+}
+function ciPaint(){Array.prototype.forEach.call(document.querySelectorAll('.cibox'),function(b){b.innerHTML=ciOpen?ciHtml():''})}
+function ciToggle(){ciOpen=!ciOpen;ciPaint();if(ciOpen&&syncCfg&&!syncMap['x:loft'])syncNow(function(){ciPaint()})}
 function itemHtml(it,di){
   var tag=(it.add?'<span class="tag add">added</span>':'')+(it.bk?'<span class="tag best">✓ booked</span>':'');
   return '<div class="it"><div class="ic">'+it.ic+'</div><div class="bd"><div class="tm">'+esc(it.tm)+(di===undefined?'':wxChip(di,it))+'</div><div class="tt">'+esc(it.tt)+tag+'</div><div class="sb">'+esc(it.sb)+'</div>'+
@@ -1018,7 +1035,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v48';
+var BUILD='van-v49';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -2850,6 +2867,7 @@ document.addEventListener('click',function(e){
   if(up('data-wrapshare')){share(wrapText(),false);return}
   if((el=up('data-delphoto'))){if(el.getAttribute('data-sure')){photoDel(el.getAttribute('data-delphoto'),function(){closeSheet();var y9=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y9);toast('Photo removed')})}else{el.setAttribute('data-sure','1');el.textContent='Tap again to remove'}return}
   if((el=up('data-ff'))){var fx=$('ffbox');clearTimeout(fx._t);fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');fx._t=setTimeout(function(){fx.classList.remove('on')},1450);return}
+  if(up('data-ci')){ciToggle();return}
   if((el=up('data-fold'))){var fb=$(el.getAttribute('data-fold'));if(fb){fb.classList.toggle('folded');el.classList.toggle('open',!fb.classList.contains('folded'))}return}
   if((el=up('data-goto'))){go('fun',true);var gt=$(el.getAttribute('data-goto'));if(gt&&gt.getAttribute('data-fold')){var gf=$(gt.getAttribute('data-fold'));if(gf){gf.classList.remove('folded');gt.classList.add('open')}}if(gt)setTimeout(function(){window.scrollTo(0,gt.getBoundingClientRect().top+window.pageYOffset-60)},30);return}
   if(up('data-hhfind')){hhFind();return}
