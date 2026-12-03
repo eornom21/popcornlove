@@ -863,7 +863,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v32';
+var BUILD='van-v33';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -1303,7 +1303,7 @@ function renderShare(){
     return;
   }
   if($('share-code'))return;
-  c.innerHTML='<div class="small">Connect this phone and a tap here shows up on everyone\'s. You type the family code once.</div><div class="mini"><input id="share-code" type="text" maxlength="60" placeholder="Family code" aria-label="Family code" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div><div class="small" style="margin-top:10px">Whose phone is this?</div><div class="raters">'+['Courtenay','Nate','Amy','The kids'].map(function(n){return'<button class="btn'+(n===shareWho?' pri':'')+'" data-sharewho="'+n+'">'+n+'</button>'}).join('')+'</div><div class="btns"><button class="btn pri" data-shareconnect>Connect</button></div>';
+  c.innerHTML='<div class="small">Connect this phone and a tap here shows up on everyone\'s. You type the family code once.</div><div class="mini"><input id="share-code" type="text" maxlength="60" placeholder="Family code" aria-label="Family code" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div><div class="small" style="margin-top:10px">Whose phone or iPad is this?</div><div class="raters">'+['Courtenay','Nate','Amy','Vivi','Charlie'].map(function(n){return'<button class="btn'+(n===shareWho?' pri':'')+'" data-sharewho="'+n+'">'+n+'</button>'}).join('')+'</div><div class="btns"><button class="btn pri" data-shareconnect>Connect</button></div>';
 }
 function shareConnect(){
   var el=$('share-code'),code=el?el.value:'';
@@ -1314,7 +1314,7 @@ function shareConnect(){
     if(ok){rawSet('synccfg',syncCfg);if(el)el.blur();c2();toast('Connected ✓');return}
     var e=syncErr;syncCfg=null;syncErr='';toast(e==='code'?'That code didn\'t match':'Couldn\'t reach it. Check the signal and try again');
   });
-  function c2(){$('share').innerHTML='';renderShare();renderFam();renderTreats();renderHomes()}
+  function c2(){var ts=treatState();if(ts.raters.indexOf(syncCfg.who)<0)ts.raters.push(syncCfg.who);ts.cur=syncCfg.who;set('treats',ts);$('share').innerHTML='';renderShare();renderFam();renderTreats();renderHomes()}
 }
 function shareDisconnect(){syncCfg=null;syncErr='';try{localStorage.removeItem('van.synccfg')}catch(e){}delete mem.synccfg;$('share').innerHTML='';renderShare();renderFam();renderTreats();toast('Disconnected. This phone keeps its own copy.')}
 function famNotes(){var a=[],now=Date.now(),k,e;for(k in syncMap){e=syncMap[k];if(k.slice(0,2)==='s:'&&e[0]&&e[0].x&&now-e[1]<12*3600e3)a.push({t:e[1],w:e[0].w||'',x:e[0].x})}a.sort(function(p,q){return q.t-p.t});return a.slice(0,4)}
