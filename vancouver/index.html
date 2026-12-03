@@ -293,6 +293,10 @@ details.mg>summary::-webkit-details-marker{display:none}
 details.mg>summary .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
 details.mg[open]>summary .chev{transform:rotate(90deg)}
 details.mg>ul.chk{margin-top:8px}
+h2.sec.fold{cursor:pointer;-webkit-tap-highlight-color:transparent}
+h2.sec.fold .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
+h2.sec.fold.open .chev{transform:rotate(90deg)}
+.folded{display:none}
 .mrt{font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
 .chk .tx .lnk{display:inline-block;margin-top:3px}
 /* house hunt */
@@ -537,10 +541,10 @@ label.btn{cursor:pointer}
   <div class="card" id="games"></div>
   <h2 class="sec" id="sec-wrap">🎁 Trip Wrapped</h2>
   <div class="card" id="wrapcard"></div>
-  <h2 class="sec" id="sec-homes">🏡 Courtenay's house hunt <small>on Zillow</small></h2>
-  <div class="card" id="homes"></div>
-  <h2 class="sec" id="sec-amy">💘 Amy’s Boyfriend Search <small>Vancouver edition</small></h2>
-  <div class="card amy" id="amy"></div>
+  <h2 class="sec fold" id="sec-homes" data-fold="homes">🏡 Courtenay's house hunt <small>on Zillow</small><span class="chev">▶</span></h2>
+  <div class="card folded" id="homes"></div>
+  <h2 class="sec fold" id="sec-amy" data-fold="amy">💘 Amy’s Boyfriend Search <small>Vancouver edition</small><span class="chev">▶</span></h2>
+  <div class="card amy folded" id="amy"></div>
   <h2 class="sec">✨ If there's a spare hour</h2>
   <div id="extras"></div>
 </section>
@@ -924,11 +928,13 @@ function renderList(el,key,items,prog){
   var n=items.filter(function(x){return st[x[0]]||x[4]}).length;
   if(prog)$(prog).textContent=n+' / '+items.length;
 }
+var HUNT_OPEN={}; /* hunt groups start collapsed */
 function renderHunt(){
   var st=get('hunt',{}),tot=0,dn=0;
-  $('hunt').innerHTML=HUNT.map(function(g){
-    return'<h2 class="sec">'+esc(g[0])+'</h2><div class="card '+g[1]+'" style="border-color:var(--b)"><ul class="chk">'+g[2].map(function(x){tot++;if(st[x[0]])dn++;
-      return'<li class="'+(st[x[0]]?'done':'')+'" data-k="hunt" data-id="'+x[0]+'"><div class="box">★</div><div class="tx">'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'+(photoCache[x[0]]?'<img class="th" src="'+photoCache[x[0]]+'" alt="Photo" data-view="'+x[0]+'">':'<label class="cam" data-stop aria-label="Take a photo">📷<input type="file" accept="image/*" capture="environment" data-photo="'+x[0]+'"></label>')+'</li>'}).join('')+'</ul></div>'}).join('');
+  $('hunt').innerHTML=HUNT.map(function(g,gi){var gd=0;g[2].forEach(function(x){if(st[x[0]])gd++});
+    return'<details class="card mg '+g[1]+'" data-hg="'+gi+'" style="border-color:var(--b)"'+(HUNT_OPEN[gi]?' open':'')+'><summary><span style="font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);font-size:15px">'+esc(g[0])+'</span> <span class="mrt">'+gd+' of '+g[2].length+'</span><span class="chev">▶</span></summary><ul class="chk">'+g[2].map(function(x){tot++;if(st[x[0]])dn++;
+      return'<li class="'+(st[x[0]]?'done':'')+'" data-k="hunt" data-id="'+x[0]+'"><div class="box">★</div><div class="tx">'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'+(photoCache[x[0]]?'<img class="th" src="'+photoCache[x[0]]+'" alt="Photo" data-view="'+x[0]+'">':'<label class="cam" data-stop aria-label="Take a photo">📷<input type="file" accept="image/*" capture="environment" data-photo="'+x[0]+'"></label>')+'</li>'}).join('')+'</ul></details>'}).join('');
+  var hc=$('hunt');if(!hc._hgT){hc._hgT=1;hc.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-hg')!==null)HUNT_OPEN[+d.getAttribute('data-hg')]=d.open},true)}
   $('p-hunt').textContent=dn+' of '+tot+' found'+(dn===tot?' — champions!':'');
   $('extras').innerHTML=EXTRAS.map(function(x){return'<div class="card"><div class="tt" style="font-weight:800;color:var(--navy);font-size:16.5px">'+x[0]+' '+esc(x[1])+'</div><div style="font-size:14.5px">'+esc(x[2])+'</div><div class="btns"><a class="btn" href="'+place(x[3])+'" target="_blank" rel="noopener">📍 Map</a></div></div>'}).join('');
 }
@@ -998,7 +1004,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v38';
+var BUILD='van-v39';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -2741,7 +2747,8 @@ document.addEventListener('click',function(e){
   if(up('data-wrapsend')){wrapSend();return}
   if(up('data-wrapshare')){share(wrapText(),false);return}
   if((el=up('data-delphoto'))){if(el.getAttribute('data-sure')){photoDel(el.getAttribute('data-delphoto'),function(){closeSheet();var y9=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y9);toast('Photo removed')})}else{el.setAttribute('data-sure','1');el.textContent='Tap again to remove'}return}
-  if((el=up('data-goto'))){go('fun',true);var gt=$(el.getAttribute('data-goto'));if(gt)setTimeout(function(){window.scrollTo(0,gt.getBoundingClientRect().top+window.pageYOffset-60)},30);return}
+  if((el=up('data-fold'))){var fb=$(el.getAttribute('data-fold'));if(fb){fb.classList.toggle('folded');el.classList.toggle('open',!fb.classList.contains('folded'))}return}
+  if((el=up('data-goto'))){go('fun',true);var gt=$(el.getAttribute('data-goto'));if(gt&&gt.getAttribute('data-fold')){var gf=$(gt.getAttribute('data-fold'));if(gf){gf.classList.remove('folded');gt.classList.add('open')}}if(gt)setTimeout(function(){window.scrollTo(0,gt.getBoundingClientRect().top+window.pageYOffset-60)},30);return}
   if(up('data-hhfind')){hhFind();return}
   if(up('data-hhadd')){hhAdd();return}
   if((el=up('data-hhdel'))){hhDel(el.getAttribute('data-hhdel'));return}
