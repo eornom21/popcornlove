@@ -402,7 +402,7 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
   <h2 class="sec">🚆 Getting around</h2>
   <div class="card">
     <ul class="chk" style="font-size:15px">
-      <li><div class="tx" style="font-weight:600"><b>Airport → downtown:</b> Canada Line SkyTrain to Waterfront Station, under 30 minutes, then ~7 minutes on foot. Each adult taps their own credit card or Apple Pay at the gate — no ticket needed. Kids 12 and under ride free with a paying adult. Trips <em>from</em> the airport add a $6.50 fee; trips back to it don't.</div></li>
+      <li><div class="tx" style="font-weight:600"><b>Airport → downtown:</b> Uber XL from the Ride App Pick-up curb at International Arrivals, about 30 to 40 minutes to Gastown. <b>The train, if you ever want it:</b> Canada Line SkyTrain between the airport and Waterfront Station, under 30 minutes, then ~7 minutes on foot. Each adult taps their own credit card or Apple Pay at the gate. Kids 12 and under ride free with a paying adult.</div></li>
       <li><div class="tx" style="font-weight:600"><b>Taxis:</b> five of us won't fit a sedan — ask for a van, or order UberXL.<div class="btns"><a class="btn" href="tel:+16046811111">📞 Yellow Cab</a><a class="btn" href="tel:+16047311111">📞 Black Top</a></div></div></li>
       <li><div class="tx" style="font-weight:600"><b>Granville Island:</b> Aquabus mini-ferry from downtown, 10–15 minutes.</div></li>
       <li><div class="tx" style="font-weight:600"><b>Capilano:</b> free shuttle from Canada Place for ticket holders, or a 20–25 minute taxi.<div class="btns"><a class="btn" href="https://capbridge.com/shuttle-schedule" target="_blank" rel="noopener">Shuttle schedule</a></div></div></li>
@@ -519,7 +519,7 @@ var DAYS=[
  {c:'c1',n:'Day 1',d:'Thursday, Dec 3',s:'Thu',num:'3',t:'Travel Day ✈',sub:'Hello Vancouver! ♡',art:'img/latte.jpg',items:[
   {m:555,tm:'~9:15 AM',ic:'🧳',tt:'Be at SFO — Terminal 2',sb:'Check in with Air Canada (they fly the United flight number). Passports for all five.',add:1,map:P.sfo},
   {m:685,tm:'11:25 AM',ic:'✈️',tt:'Flight UA 8504',sb:'SFO 11:25 AM → YVR 2:47 PM · Air Canada Express/Jazz'},
-  {m:930,tm:'~3:30 PM',ic:'🚆',tt:'Airport to downtown',sb:'Canada Line SkyTrain to Waterfront Station (under 30 min), then ~7 min walk to Woodward\'s W43.',li:['Allow 30 to 45 minutes after landing for the border and bags before you\'re on the train.','Tap a credit card or Apple Pay at the gate — one per adult. Kids ride free.','Sit at the very front: there\'s no driver, so the kids get the windshield.'],map:P.wf},
+  {m:930,tm:'~3:30 PM',ic:'🚕',tt:'Uber from the airport',sb:'Uber XL straight to Woodward\'s W43 in Gastown. About 30 to 40 minutes in afternoon traffic.',li:['Allow 30 to 45 minutes after landing for the border and bags.','Pickup: follow the signs to Ground Transportation and Ride App Pick-up, then cross the street to the outer curb. The Uber app shows the exact spot.','Five people plus bags means an Uber XL. Request it once you have the bags.'],map:HOME},
   {m:975,tm:'~4:15 PM',ic:'🏠',tt:'Check into Woodward\'s W43',sb:'128 West Cordova Street, Gastown. Check-in opens at 4:00 PM.',li:['Getting in, wifi and everything else about the loft are in the host\'s house guide.'],home:1,links:[['🏠 House guide','https://mosocapital.ca/woodwards#unit']]},
   {m:1035,tm:'~5:15 PM',ic:'🕰️',tt:'Steam Clock, then a cab to Robson',sb:'It\'s dark by 4:15, so Water Street is all lights. A quick look at the Steam Clock (it whistles every 15 minutes), then a 10-minute taxi to dinner.',map:P.steam},
   {m:1065,tm:'~5:45 PM',ic:'🥟',tt:'Dinner: Dinesty Dumpling House',sb:'1719 Robson St. Soup dumplings, and the kids can watch them being made in the window. On Courtenay\'s guide.',li:['Table for 5, reserved by phone. Running late? Call them from the cab.','The kitchen closes early on Thursdays, around 8:00 to 8:30.'],flag:'<b>The table is booked for 6:45.</b> Nate is calling to move it to about 5:45.',star:1,bk:1,map:P.dinesty,tel:'+16046697769',alt:'thu-dinner'},
@@ -822,7 +822,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v29';
+var BUILD='van-v30';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
