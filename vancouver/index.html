@@ -288,6 +288,11 @@ body.night{--cream:#0f1b33;background-image:radial-gradient(circle at 20% 0%,rgb
 .night nav.tabs{background:rgba(16,28,54,.96);border-top-color:#2a3d66}
 .night nav.tabs button{color:#b9c6de}
 .night nav.tabs button.on{color:#fff;background:#24386a}
+details.mg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;-webkit-tap-highlight-color:transparent}
+details.mg>summary::-webkit-details-marker{display:none}
+details.mg>summary .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
+details.mg[open]>summary .chev{transform:rotate(90deg)}
+details.mg>ul.chk{margin-top:8px}
 .mrt{font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
 .chk .tx .lnk{display:inline-block;margin-top:3px}
 /* house hunt */
@@ -993,7 +998,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v37';
+var BUILD='van-v38';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -1560,14 +1565,16 @@ function tonightsMovie(){
 function movieRow(m,st){
   return'<li class="'+(st[m[0]]?'done':'')+'" data-k="mov" data-id="'+m[0]+'"><span class="box">✓</span><div class="tx">'+esc(m[1])+' <span class="mrt">'+m[2]+' · '+m[3]+'</span><small>'+esc(m[4])+'</small><a class="lnk" data-stop href="'+watchLink(m[1])+'" target="_blank" rel="noopener">Where to watch</a></div></li>';
 }
+var MOV_OPEN={}; /* movie lists start collapsed; remembers what's open until the app reloads */
 function renderMovies(){
   var c=$('movies');if(!c)return;
   var st=get('mov',{}),seen=0,tot=0,t=tonightsMovie(),h='';
   MOVIES.forEach(function(g){g[2].forEach(function(m){tot++;if(st[m[0]])seen++})});
   if(t)h+='<div class="card now" style="margin-top:0"><div class="k">Tonight\'s movie</div><div class="t">🍿 '+esc(t[1])+'</div><div class="s">'+esc(t[4])+'</div><div class="btns"><a class="btn pri" href="'+watchLink(t[1])+'" target="_blank" rel="noopener">Where to watch</a></div></div>';
   h+='<div class="card note"><div style="font-weight:800;color:var(--navy)">Start here: "Vancouver Never Plays Itself"</div><div class="small">A short video essay by Vancouver-born Tony Zhou. Vancouver is the third-biggest filmmaking city in North America and almost never gets to be itself on screen. After this you\'ll spot it everywhere.</div><div class="btns"><a class="btn" href="https://vimeo.com/138807572" target="_blank" rel="noopener">▶ Watch the essay</a></div></div>';
-  h+=MOVIES.map(function(g){return'<div class="card chk"><div style="font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);font-size:15px">'+esc(g[0])+(g[1]?' <span class="mrt">'+esc(g[1])+'</span>':'')+'</div><ul class="chk">'+g[2].map(function(m){return movieRow(m,st)}).join('')+'</ul></div>'}).join('');
-  c.innerHTML=h;$('p-movies').textContent=seen+' of '+tot+' watched';
+  h+=MOVIES.map(function(g,gi){var gs=0;g[2].forEach(function(m){if(st[m[0]])gs++});return'<details class="card chk mg" data-mg="'+gi+'"'+(MOV_OPEN[gi]?' open':'')+'><summary><span style="font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);font-size:15px">'+esc(g[0])+'</span> <span class="mrt">'+gs+' of '+g[2].length+'</span><span class="chev">▶</span></summary><ul class="chk">'+g[2].map(function(m){return movieRow(m,st)}).join('')+'</ul></details>'}).join('');
+  c.innerHTML=h;
+  if(!c._mgT){c._mgT=1;c.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-mg')!==null)MOV_OPEN[+d.getAttribute('data-mg')]=d.open},true)}$('p-movies').textContent=seen+' of '+tot+' watched';
   var tc=$('moviecard');
   if(tc){if(t&&TRIP.indexOf(vanNow().date)<0){tc.style.display='block';tc.innerHTML='<div class="k">Tonight\'s movie</div><div class="t">🍿 '+esc(t[1])+' <span class="mrt">'+t[3]+'</span></div><div class="s">'+esc(t[4])+'</div><div class="btns"><a class="btn pri" href="'+watchLink(t[1])+'" target="_blank" rel="noopener">Where to watch</a><button class="btn" data-goto="sec-movies">All the movies</button></div>'}else tc.style.display='none'}
 }
