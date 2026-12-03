@@ -302,13 +302,17 @@ h2.sec.fold.open .chev{transform:rotate(90deg)}
 .ffbox{position:relative;height:0;overflow:hidden;transition:height .35s ease}
 .ffbox.on{height:170px}
 .ffbox i{position:absolute;top:50%;left:50%;font-style:normal;font-size:76px;line-height:1;margin:-38px 0 0 -38px;width:76px;text-align:center;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.ffbox .fb{font-size:46px;margin:-60px 0 0 -23px;width:46px;opacity:0}
+.ffbox .fb{font-size:46px;margin:-72px 0 0 -23px;width:46px;opacity:0;z-index:2}
+.ffbox .fl,.ffbox .fr{position:absolute;top:50%;left:50%;margin-top:-42px;width:130px;height:100px;transform:translateX(-260px)}
+.ffbox .fl{margin-left:-121px}
+.ffbox .fr{margin-left:-9px;transform:translateX(260px) scaleX(-1)}
+.ffbox .fl svg,.ffbox .fr svg{display:block}
 .ffbox.on .fl{animation:ffl 2.6s ease-in-out}
 .ffbox.on .fr{animation:ffr 2.6s ease-in-out}
 .ffbox.on .fb{animation:ffb 2.6s linear}
-@keyframes ffl{0%{transform:translateX(-200px)}22%{transform:translateX(-40px)}34%{transform:translateX(-95px)}48%{transform:translateX(-40px)}82%{transform:translateX(-40px)}100%{transform:translateX(-200px)}}
-@keyframes ffr{0%{transform:translateX(200px)}22%{transform:translateX(40px)}34%{transform:translateX(95px)}48%{transform:translateX(40px)}82%{transform:translateX(40px)}100%{transform:translateX(200px)}}
-@keyframes ffb{0%,20%{opacity:0;transform:scale(.4)}23%{opacity:1;transform:scale(1.2)}30%{opacity:0;transform:scale(.6)}46%{opacity:0;transform:scale(.4)}49%{opacity:1;transform:scale(1.4)}60%,100%{opacity:0;transform:scale(.8)}}
+@keyframes ffl{0%{transform:translateX(-260px)}18%{transform:translateX(-60px)}22%,25%{transform:translateX(0) rotate(-5deg)}29%{transform:translateX(-12px) rotate(2deg)}37%{transform:translateX(-60px) rotate(0)}45%,48%{transform:translateX(0) rotate(-5deg)}52%{transform:translateX(-12px) rotate(2deg)}58%,80%{transform:translateX(-8px) rotate(0)}100%{transform:translateX(-260px)}}
+@keyframes ffr{0%{transform:translateX(260px) scaleX(-1)}18%{transform:translateX(60px) scaleX(-1)}22%,25%{transform:translateX(0) scaleX(-1) rotate(-5deg)}29%{transform:translateX(12px) scaleX(-1) rotate(2deg)}37%{transform:translateX(60px) scaleX(-1) rotate(0)}45%,48%{transform:translateX(0) scaleX(-1) rotate(-5deg)}52%{transform:translateX(12px) scaleX(-1) rotate(2deg)}58%,80%{transform:translateX(8px) scaleX(-1) rotate(0)}100%{transform:translateX(260px) scaleX(-1)}}
+@keyframes ffb{0%,21%{opacity:0;transform:scale(.4)}23%{opacity:1;transform:scale(1.2)}31%{opacity:0;transform:scale(.6)}44%{opacity:0;transform:scale(.4)}46%{opacity:1;transform:scale(1.4)}55%,100%{opacity:0;transform:scale(.8)}}
 .mrt{font-family:var(--body);font-weight:700;font-size:12.5px;letter-spacing:0;text-transform:none;color:var(--muted);white-space:nowrap}
 .chk .tx .lnk{display:inline-block;margin-top:3px}
 /* house hunt */
@@ -559,7 +563,7 @@ label.btn{cursor:pointer}
   <div class="card amy folded" id="amy"></div>
   <h2 class="sec">✨ If there's a spare hour</h2>
   <div id="extras"></div>
-  <div class="card ff" id="sec-finger"><button class="btn pri big" data-ff>👊 The Family Finger</button><div class="ffbox" id="ffbox" aria-hidden="true"><i class="fl">🤛</i><i class="fr">🤜</i><i class="fb">💥</i></div></div>
+  <div class="card ff" id="sec-finger"><button class="btn pri big" data-ff>👊 The Family Finger</button><div class="ffbox" id="ffbox" aria-hidden="true"><span class="fl"><svg viewBox="0 0 130 100" width="130" height="100"><g stroke="#b97d16" stroke-width="3" stroke-linejoin="round"><rect x="0" y="36" width="42" height="42" rx="6" fill="#1f3b6e" stroke="#142849"/><rect x="34" y="32" width="88" height="56" rx="22" fill="#f6bd45"/><rect x="47" y="40" width="21" height="44" rx="10" fill="#ffd469"/><rect x="66" y="40" width="21" height="45" rx="10" fill="#ffd469"/><rect x="85" y="42" width="19" height="42" rx="9" fill="#ffd469"/><rect x="102" y="47" width="17" height="35" rx="8" fill="#ffd469"/><rect x="38" y="25" width="54" height="19" rx="9.5" fill="#ffd469"/></g><ellipse cx="83" cy="34" rx="5.5" ry="4" fill="#ffe9b0"/></svg></span><span class="fr"><svg viewBox="0 0 130 100" width="130" height="100"><g stroke="#b97d16" stroke-width="3" stroke-linejoin="round"><rect x="0" y="36" width="42" height="42" rx="6" fill="#1f3b6e" stroke="#142849"/><rect x="34" y="32" width="88" height="56" rx="22" fill="#f6bd45"/><rect x="47" y="40" width="21" height="44" rx="10" fill="#ffd469"/><rect x="66" y="40" width="21" height="45" rx="10" fill="#ffd469"/><rect x="85" y="42" width="19" height="42" rx="9" fill="#ffd469"/><rect x="102" y="47" width="17" height="35" rx="8" fill="#ffd469"/><rect x="38" y="25" width="54" height="19" rx="9.5" fill="#ffd469"/></g><ellipse cx="83" cy="34" rx="5.5" ry="4" fill="#ffe9b0"/></svg></span><i class="fb">💥</i></div></div>
 </section>
 
 <!-- INFO -->
@@ -1017,7 +1021,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v40';
+var BUILD='van-v41';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
