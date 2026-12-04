@@ -60,7 +60,7 @@ h2.sec small{font-family:var(--body);font-weight:600;letter-spacing:0;text-trans
 .day .dt{font-family:var(--script);font-size:25px;line-height:1.15;color:var(--h);margin-top:6px}
 .c1 .dt,.c3 .dt{color:var(--navy)} .c2 .dt{color:#b3261e}
 .day .ds{font-family:var(--script);font-size:15px;color:var(--navy);opacity:.85}
-.day .art{width:100%;aspect-ratio:16/8;object-fit:cover}
+.day .art{width:100%;aspect-ratio:16/5.5;object-fit:cover}
 .items{padding:6px 12px 10px}
 .it{display:flex;gap:11px;padding:11px 0;border-bottom:1px dashed var(--line)}
 .it:last-child{border-bottom:0}
@@ -293,7 +293,24 @@ details.mg>summary::-webkit-details-marker{display:none}
 details.mg>summary .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
 details.mg[open]>summary .chev{transform:rotate(90deg)}
 details.mg>ul.chk{margin-top:8px}
-h2.sec.fold{cursor:pointer;-webkit-tap-highlight-color:transparent}
+h2.sec.fold{cursor:pointer;-webkit-tap-highlight-color:transparent;background:var(--paper);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin:8px 0;font-size:18px;line-height:1.2;box-shadow:0 1px 0 rgba(29,58,107,.05)}
+h2.sec.fold.open{background:#eef3fb;border-color:#b9c9e3}
+.night h2.sec.fold{color:var(--navy)}.night h2.sec.fold small{color:var(--muted)}.night h2.sec.fold .prog{color:var(--green)}
+.secb{margin:0 0 16px;padding-left:9px;border-left:3px solid rgba(157,180,214,.75)}
+/* a stop on the Plan and a place on Eat show one or two lines; a tap opens the rest */
+.it.pf{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.it.pf>.chev,.opt.of h4>.chev{flex:0 0 auto;color:var(--muted);font-size:13px;transition:transform .2s}
+.it.pf>.chev{align-self:flex-start;line-height:1;margin-top:14px}
+.it.pf.open>.chev,.opt.of.open h4>.chev{transform:rotate(90deg)}
+.it.pf .pd{cursor:auto;padding-top:1px}
+.it.pf .fl{font-size:13px}
+.tag.now{background:#b3261e;color:#fff}.tag.pk{background:#fbe3de;color:#b3261e}
+.pall{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px 0;font-size:13px;color:var(--muted)}
+.pall button{font:inherit;font-weight:700;color:var(--navy);background:#fff;border:1.5px solid #c9d6e8;border-radius:999px;padding:5px 12px}
+.opt.of{cursor:pointer;-webkit-tap-highlight-color:transparent;margin:7px 0;padding:11px 14px}
+.opt.of h4{display:flex;align-items:flex-start;gap:8px}.opt.of h4>.nm{flex:1;min-width:0}.opt.of h4>.chev{margin-top:5px}
+.opt.of [data-pd]{cursor:auto}
+.eday{margin:0 0 14px}.eday .slot:first-child>h3{margin-top:6px}
 h2.sec.fold .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
 h2.sec.fold.open .chev{transform:rotate(90deg)}
 .folded{display:none}
@@ -515,12 +532,16 @@ label.btn{cursor:pointer}
   <div class="card" id="albcard" style="display:none"></div>
   <div class="card now" id="doorcard" style="display:none"></div>
   <div class="card now" id="moviecard" style="display:none"></div>
-  <h2 class="sec">⏱️ Right now in Vancouver</h2>
-  <div class="card"><div class="timers" id="timers"></div><div class="small" style="margin-top:8px">At the Market: snow showers every 30 minutes, a light show on the Pyramid every hour, and the Prost Show at 7:00 PM.</div><div class="btns"><button class="btn" data-snow>❄️ Let it snow</button></div></div>
   <h2 class="sec">❄️ Weather <small id="wx-src"></small></h2>
   <div class="card c3" id="wx"><div class="small">Loading Vancouver weather…</div></div>
-  <h2 class="sec">✅ Book ahead <small class="prog" id="p-book"></small></h2>
+  <h2 class="sec fold" id="sec-rightnow" data-fold="b-rightnow">⏱️ Right now in Vancouver<span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-rightnow">
+  <div class="card"><div class="timers" id="timers"></div><div class="small" style="margin-top:8px">At the Market: snow showers every 30 minutes, a light show on the Pyramid every hour, and the Prost Show at 7:00 PM.</div><div class="btns"><button class="btn" data-snow>❄️ Let it snow</button></div></div>
+  </div>
+  <h2 class="sec fold" id="sec-book" data-fold="b-book">✅ Book ahead <small class="prog" id="p-book"></small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-book">
   <div class="card"><ul class="chk" id="l-book"></ul></div>
+  </div>
 </section>
 
 <!-- PLAN -->
@@ -535,46 +556,64 @@ label.btn{cursor:pointer}
 <section class="view" id="v-eat">
   <div class="kzrow"><button class="kzp kv" data-kidhome="vivi">⭐ For Vivi</button><button class="kzp kc" data-kidhome="charlie">🧭 For Charlie</button></div>
   <div class="picks"><div class="in"><span id="pickcount">Tap ♡ to pick a spot for each meal</span><button class="btn pri" id="sharepicks">Share picks</button></div></div>
-  <div class="jump" id="jump"></div>
   <div id="slots"></div>
-  <h2 class="sec">🍁 Vancouver specialties to try <small class="prog" id="p-spec"></small></h2>
-  <div class="card"><ul class="chk" id="l-spec"></ul></div>
-  <h2 class="sec fold" id="sec-near" data-fold="near">🛒 Snacks and coffee by the loft <small>2 to 3 min walk</small><span class="chev">▶</span></h2>
-  <div class="card folded" id="near"></div>
+  <h2 class="sec fold" id="sec-spec" data-fold="b-spec">🍁 Vancouver specialties <small class="prog" id="p-spec"></small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-spec"><div class="card"><ul class="chk" id="l-spec"></ul></div></div>
+  <h2 class="sec fold" id="sec-near" data-fold="near-b">🛒 Snacks and coffee <small>by the loft</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="near-b"><div class="card" id="near"></div></div>
 </section>
 
 <!-- FUN -->
-<section class="view" id="v-fun">
+<section class="view" id="v-fun" data-acc>
   <div class="kzrow"><button class="kzp kv" data-kidhome="vivi">⭐ For Vivi</button><button class="kzp kc" data-kidhome="charlie">🧭 For Charlie</button></div>
-  <div class="jump"><button data-scroll="sec-album">Album</button><button data-scroll="sec-doors">Doors</button><button data-scroll="sec-movies">Movies</button><button data-scroll="sec-hunt">Hunt</button><button data-scroll="sec-treats">Treats</button><button data-scroll="sec-play">Games</button><button data-scroll="sec-wrap">Wrapped</button><button data-scroll="sec-homes">Houses</button><button data-scroll="sec-amy">Amy</button></div>
-  <h2 class="sec" id="sec-album">📸 Family album <small>only with the family code</small></h2>
+  <h2 class="sec fold" id="sec-album" data-fold="b-album">📸 Family album <small>only with the family code</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-album">
   <div class="card" id="albfun"></div>
-  <h2 class="sec" id="sec-doors">🚪 Countdown doors <small class="prog" id="p-doors"></small></h2>
+  </div>
+  <h2 class="sec fold" id="sec-doors" data-fold="b-doors">🚪 Countdown doors <small class="prog" id="p-doors"></small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-doors">
   <div class="doors" id="doors"></div>
-  <h2 class="sec" id="sec-movies">🎬 Movie nights before we go <small class="prog" id="p-movies"></small></h2>
+  </div>
+  <h2 class="sec fold" id="sec-movies" data-fold="b-movies">🎬 Movie nights <small class="prog" id="p-movies"></small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-movies">
   <div id="movies"></div>
-  <div class="card c2 count" id="sec-hunt" style="background:#fbe3de;border-color:#e3a59c"><div class="big" style="font-size:32px">The Great Vancouver Hunt</div><div class="lbl">Tap when you find it, or snap a 📷 for proof · <span class="prog" id="p-hunt"></span></div></div>
+  </div>
+  <h2 class="sec fold" id="sec-hunt" data-fold="b-hunt">📷 Vancouver Hunt <small class="prog" id="p-hunt"></small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-hunt">
+  <div class="card note"><div class="small" style="font-size:14px">Tap when you find it, or snap a 📷 for proof.</div></div>
   <div id="hunt"></div>
-  <h2 class="sec" id="sec-treats">🍩 Treat scorecard <small class="prog" id="p-treats"></small></h2>
+  </div>
+  <h2 class="sec fold" id="sec-treats" data-fold="b-treats">🍩 Treat scorecard <small class="prog" id="p-treats"></small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-treats">
   <div class="card" id="treats"></div>
-  <h2 class="sec" id="sec-play">🎮 Games <small>no signal needed</small></h2>
+  </div>
+  <h2 class="sec fold" id="sec-play" data-fold="b-play">🎮 Games <small>no signal needed</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-play">
   <div class="play"><button class="gpl gpa" data-play="maze"><i>🗺️</i>Street Maze<small>Find your way around downtown</small><span id="pg-maze"></span></button><button class="gpl gpb" data-play="ball"><i>☃️</i>Snowball Run<small>Race the other balls. Don’t fall off!</small><span id="pg-ball"></span></button><button class="gpl gpc" data-play="fort"><i>🏰</i>Snow Fort<small>Draw loops, cover the town</small><span id="pg-fort"></span></button><button class="gpl gpd" data-play="plane"><i>🛩️</i>Fly to Vancouver<small>Steer the seaplane north</small><span id="pg-plane"></span></button></div>
-  <h2 class="sec" id="sec-games">🎲 Line games <small>for the plane and the queues</small></h2>
+  </div>
+  <h2 class="sec fold" id="sec-games" data-fold="b-games">🎲 Line games <small>for the plane and the queues</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-games">
   <div class="card" id="games"></div>
-  <h2 class="sec" id="sec-wrap">🎁 Trip Wrapped</h2>
+  </div>
+  <h2 class="sec fold" id="sec-wrap" data-fold="b-wrap">🎁 Trip Wrapped <small>the trip so far</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-wrap">
   <div class="card" id="wrapcard"></div>
-  <h2 class="sec fold" id="sec-homes" data-fold="homes">🏡 Courtenay's house hunt <small>on Zillow</small><span class="chev">▶</span></h2>
-  <div class="card folded" id="homes"></div>
-  <h2 class="sec fold" id="sec-amy" data-fold="amy">💘 Amy’s Boyfriend Search <small>Vancouver edition</small><span class="chev">▶</span></h2>
-  <div class="card amy folded" id="amy"></div>
-  <h2 class="sec">✨ If there's a spare hour</h2>
+  </div>
+  <h2 class="sec fold" id="sec-homes" data-fold="b-homes">🏡 Courtenay's house hunt <small>on Zillow</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-homes"><div class="card" id="homes"></div></div>
+  <h2 class="sec fold" id="sec-amy" data-fold="b-amy">💘 Amy’s Boyfriend Search<span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-amy"><div class="card amy" id="amy"></div></div>
+  <h2 class="sec fold" id="sec-extras" data-fold="b-extras">✨ If there's a spare hour<span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-extras">
   <div id="extras"></div>
+  </div>
   <div class="card ff" id="sec-finger"><button class="btn pri big" data-ff>👊 The Family Fist Bump</button><div class="ffbox" id="ffbox" aria-hidden="true"><img class="fl" src="img/ff-fist-up.webp" alt=""><img class="fr" src="img/ff-fist-up.webp" alt=""><i class="fb">💥</i></div></div>
 </section>
 
 <!-- INFO -->
-<section class="view" id="v-info">
-  <h2 class="sec">🏠 Where we're staying</h2>
+<section class="view" id="v-info" data-acc>
+  <h2 class="sec fold" id="sec-stay" data-fold="b-stay">🏠 Where we're staying<span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-stay">
   <div class="card c1" style="border-color:#9cc2a4">
     <div class="tt" style="font-weight:800;font-size:18px;color:var(--navy)">Woodward's W43</div>
     <div>128 West Cordova Street, Vancouver, BC V6B 0E6 · Gastown</div>
@@ -583,9 +622,13 @@ label.btn{cursor:pointer}
     <div class="btns"><a class="btn pri" id="home-dir2" href="#">Directions home</a><button class="btn" id="show-addr2">Show the driver</button><button class="btn" data-ci>🔑 How to get in</button><a class="btn" href="https://mosocapital.ca/woodwards#unit" target="_blank" rel="noopener">🏠 House guide</a></div>
     <div class="cibox"></div>
   </div>
-  <h2 class="sec">👨‍👩‍👧 Family sharing</h2>
+  </div>
+  <h2 class="sec fold" id="sec-share" data-fold="b-share">👨‍👩‍👧 Family sharing <small id="p-share"></small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-share">
   <div class="card" id="share"></div>
-  <h2 class="sec">✈️ Flights</h2>
+  </div>
+  <h2 class="sec fold" id="sec-flights" data-fold="b-flights">✈️ Flights<span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-flights">
   <div class="card">
     <div class="kv">
       <b>Thu Dec 3</b><span><strong>UA 8504</strong><br>SFO 11:25 AM → YVR 2:47 PM</span>
@@ -593,7 +636,9 @@ label.btn{cursor:pointer}
     </div>
     <p class="small" style="margin-top:8px">Both are United flight numbers flown by Air Canada Express (Jazz), so check in and drop bags with <strong>Air Canada</strong> — Terminal 2 at SFO. Coming home you clear U.S. customs in Vancouver before boarding, which is why the plan says airport by 12:30–1. Confirmation codes are left off this page on purpose; they're in the airline app and email.</p>
   </div>
-  <h2 class="sec">🚕 Getting around</h2>
+  </div>
+  <h2 class="sec fold" id="sec-around" data-fold="b-around">🚕 Getting around<span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-around">
   <div class="card">
     <ul class="chk" style="font-size:15px">
       <li><div class="tx" style="font-weight:600"><b>Airport ↔ downtown:</b> Uber XL both ways, about 30 to 40 minutes. Arriving, meet it at the Ride App Pick-up curb at International Arrivals. <b>The train, if you ever want it:</b> Canada Line SkyTrain between the airport and Waterfront Station, under 30 minutes, then ~7 minutes on foot. Each adult taps their own credit card or Apple Pay at the gate. Kids 12 and under ride free with a paying adult.</div></li>
@@ -603,27 +648,40 @@ label.btn{cursor:pointer}
       <li><div class="tx" style="font-weight:600"><b>Daylight:</b> sunset is about 4:15 PM. Outdoor sights before 4, lights after.</div></li>
     </ul>
   </div>
-  <h2 class="sec">🎪 Christmas Market hours <small>our dates</small></h2>
+  </div>
+  <h2 class="sec fold" id="sec-market" data-fold="b-market">🎪 Christmas Market hours <small>our dates</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-market">
   <div class="card c2" style="border-color:#e3a59c">
     <div class="kv"><b>Thu Dec 3</b><span>4:00 – 9:30 PM</span><b>Fri Dec 4</b><span>4:00 – 9:30 PM</span><b>Sat Dec 5</b><span>11:30 AM – 10:00 PM</span><b>Sun Dec 6</b><span>11:30 AM – 9:30 PM</span></div>
     <p class="small" style="margin-top:8px">Jack Poole Plaza, 1055 Canada Place — about a 15-minute walk from Woodward's. Single tickets need a 30-minute arrival window; stay as long as you like. Kids 6 and under are free. Friday's 4:00 slot is sold out; ours is 4:30.</p>
   </div>
-  <h2 class="sec">💱 Money</h2>
+  </div>
+  <h2 class="sec fold" id="sec-money" data-fold="b-money">💱 Money <small>Canadian to U.S. dollars</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-money">
   <div class="card">
     <div class="small" id="fx-note">Canadian → U.S. dollars</div>
     <div class="conv"><input id="cad" type="number" inputmode="decimal" value="20" aria-label="Canadian dollars"><span class="eq" id="usd">≈ US$—</span></div>
     <p class="small" style="margin-top:8px">Cards and Apple Pay work everywhere. Tip like home.</p>
   </div>
-  <h2 class="sec">🧳 Pack <small class="prog" id="p-pack"></small></h2>
+  </div>
+  <h2 class="sec fold" id="sec-pack" data-fold="b-pack">🧳 Pack <small class="prog" id="p-pack"></small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-pack">
   <div class="card"><ul class="chk" id="l-pack"></ul></div>
-  <h2 class="sec">📍 Maps</h2>
+  </div>
+  <h2 class="sec fold" id="sec-maps" data-fold="b-maps">⚙️ Settings <small>maps app, after-dark look, 911</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-maps">
   <div class="card"><div class="small">Open map buttons in</div><div class="seg" id="mapseg"><button data-m="apple">Apple Maps</button><button data-m="google">Google Maps</button></div>
     <div class="small" style="margin-top:12px">After-dark look (twinkle lights after sunset)</div><div class="seg" id="nightseg"><button data-night="auto">On</button><button data-night="off">Off</button></div>
     <p class="small" style="margin-top:10px">Emergency in Canada: <a href="tel:911"><strong>911</strong></a>, same as home.</p></div>
-  <h2 class="sec">🖼️ The original</h2>
+  </div>
+  <h2 class="sec fold" id="sec-poster" data-fold="b-poster">🖼️ Courtenay's poster <small>share this app</small><span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-poster">
   <div class="card"><img class="poster" id="poster-thumb" src="img/poster.jpg" alt="Courtenay's Vancouver Christmas Market Trip poster" loading="lazy"><div class="btns"><button class="btn" id="open-poster2">Open full size</button><button class="btn pri" id="shareapp">Share this app</button></div></div>
-  <h2 class="sec">📷 Photo and map credits</h2>
+  </div>
+  <h2 class="sec fold" id="sec-credits" data-fold="b-credits">📷 Photo and map credits<span class="chev">▶</span></h2>
+  <div class="secb folded" id="b-credits">
   <div class="card"><div class="crd">Photos on the kids’ pages come from Wikimedia Commons and were resized: <a href="https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Gastown_Steam_Clock_--_2022_--_1836.jpg" target="_blank" rel="noopener">The Steam Clock</a>, Dietmar Rabich, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Gastown_clock.jpg" target="_blank" rel="noopener">The Steam Clock at night</a>, Manuel Ontaneda, CC0; <a href="https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Stanley_Park,_Totem_poles_--_2022_--_2045.jpg" target="_blank" rel="noopener">Totem poles at Brockton Point</a>, Dietmar Rabich, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Capilano_Suspension_Bridge,_Vancouver,_Canada_(July_2016)_1.jpg" target="_blank" rel="noopener">The Capilano Suspension Bridge</a>, Markus Säynevirta, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Canyon_Lights_at_Capilano_Suspension_Bridge_(15956012060).jpg" target="_blank" rel="noopener">Canyon Lights</a>, Ruth Hartnup from Vancouver, Canada, CC BY 2.0; <a href="https://commons.wikimedia.org/wiki/File:Treetop_Adventure_in_Capilano_Suspension_Bridge_Park.JPG" target="_blank" rel="noopener">The treetop walk</a>, TONYchainsaw, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Cliffwalk_at_Capilano_Vancouver_(29786537127).jpg" target="_blank" rel="noopener">The Cliffwalk</a>, dronepicr, CC BY 2.0; <a href="https://commons.wikimedia.org/wiki/File:Vancouver_-_Aquabus_on_False_Creek_01.jpg" target="_blank" rel="noopener">An Aquabus ferry</a>, Joe Mabel, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Granville_Island_Public_Market_and_Burrard_Bridge_-_panoramio.jpg" target="_blank" rel="noopener">Granville Island from the water</a>, Shane Smith, CC BY-SA 3.0; <a href="https://commons.wikimedia.org/wiki/File:Vancouver_(BC,_Canada),_Vancouver_Harbour_Flight_Centre,_Wasserflugzeuge_--_2022_--_2127.jpg" target="_blank" rel="noopener">Seaplanes in the harbour</a>, Dietmar Rabich, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Lions_Gate_Bridge_-_Vancouver,_British_Columbia,_Canada_-_July_1990.jpg" target="_blank" rel="noopener">The Lions Gate Bridge</a>, Giorgio Galeotti, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Robson_Square_Ice_Rink_(15899473047).jpg" target="_blank" rel="noopener">The rink at Robson Square</a>, Mike from Vancouver, Canada, CC BY-SA 2.0; <a href="https://commons.wikimedia.org/wiki/File:Stanley_Seawall.jpg" target="_blank" rel="noopener">The seawall path around Stanley Park</a>, bobanny, Public domain; <a href="https://commons.wikimedia.org/wiki/File:Truffle_Soup_Dumplings_at_Din_Tai_Fung.jpg" target="_blank" rel="noopener">Soup dumplings look like this</a>, Okadiputera, CC BY-SA 4.0; <a href="https://commons.wikimedia.org/wiki/File:Nanaimo_Bars_-_flash.jpg" target="_blank" rel="noopener">Nanaimo bars</a>, Sheri Terris, CC BY 2.0; <a href="https://commons.wikimedia.org/wiki/File:Vancouver_Skyline_and_Mountains.jpg" target="_blank" rel="noopener">The city, with the mountains behind it</a>, Kyle Pearce/ DIY Genius, CC BY-SA 2.0; <a href="https://commons.wikimedia.org/wiki/File:Brockton_Point_Light_and_Vancouver.jpg" target="_blank" rel="noopener">The lighthouse at Brockton Point</a>, Andrea Schaffer, CC BY 2.0; <a href="https://commons.wikimedia.org/wiki/File:Aerial_view_of_Vancouver_and_Stanley_Park,_2006-09-12.jpg" target="_blank" rel="noopener">Vancouver and Stanley Park from a plane</a>, Tim, CC BY-SA 2.0. The Christmas Market picture is from Courtenay’s poster. Map shapes and roads on the kids’ map: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</div></div>
+  </div>
 </section>
 
 <div class="foot">♡ Same family ♡ New traditions ♡ Vancouver ♡<small>Itinerary by Courtenay · Updated Nov 27, 2026 — hours change, so tap through before you go.</small><small id="ver"></small><button class="lnk" id="upd" style="margin-top:4px">Check for a newer version</button></div>
@@ -908,20 +966,41 @@ function ciHtml(){
 function ciPaint(){Array.prototype.forEach.call(document.querySelectorAll('.cibox'),function(b){b.innerHTML=ciOpen?ciHtml():''})}
 function ciToggle(){ciOpen=!ciOpen;ciPaint();ciFetch()}
 function ciFetch(){clearTimeout(ciFetch.t);if(!ciOpen||!syncCfg||syncMap['x:loft'])return;syncNow(function(){ciPaint()});ciFetch.t=setTimeout(ciFetch,6000)}
+/* a day reads as a short list of stops: time, name, and a mark if there is a heads-up. A tap opens that stop's details and another tap closes it.
+   PLAN_OPEN remembers what is open (key day:minute) through re-renders; everything starts closed */
+var PLAN_OPEN={},planNowKey='',planShown=0;
+function planNow(){var n=vanNow(),idx=TRIP.indexOf(n.date),cur=null;if(idx<0)return'';DAYS[idx].items.forEach(function(it){if(it.flag&&/Won't work/.test(it.flag))return;if(it.m<=n.min)cur=it});return cur?idx+':'+cur.m:''}
 function itemHtml(it,di){
-  var tag=(it.add?'<span class="tag add">added</span>':'')+(it.bk?'<span class="tag best">✓ booked</span>':'');
-  return '<div class="it"><div class="ic">'+it.ic+'</div><div class="bd"><div class="tm">'+esc(it.tm)+(di===undefined?'':wxChip(di,it))+'</div><div class="tt">'+esc(it.tt)+tag+'</div><div class="sb">'+esc(it.sb)+'</div>'+
+  var k=di+':'+it.m,open=!!PLAN_OPEN[k],
+    tag=(k===planNowKey?'<span class="tag now">now</span>':'')+(it.add?'<span class="tag add">added</span>':'')+(it.bk?'<span class="tag best">✓ booked</span>':'');
+  return '<div class="it pf'+(open?' open':'')+'" data-pstop="'+k+'"><div class="ic">'+it.ic+'</div><div class="bd"><div class="tm">'+esc(it.tm)+wxChip(di,it)+'</div><div class="tt">'+esc(it.tt)+tag+(it.flag&&!open?' <span class="fl" aria-label="Heads-up inside">⚠️</span>':'')+'</div>'+
+    (open?'<div class="pd" data-pd><div class="sb">'+esc(it.sb)+'</div>'+
     (it.li?'<ul>'+it.li.map(function(x){return'<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+
-    (it.flag?'<div class="flag">⚠️ '+it.flag+'</div>':'')+(di===undefined?'':rainNote(di,it))+btns(it)+kzChips(di,it)+'</div></div>';
+    (it.flag?'<div class="flag">⚠️ '+it.flag+'</div>':'')+rainNote(di,it)+btns(it)+kzChips(di,it)+'</div>':'')+'</div><span class="chev">▶</span></div>';
 }
+function planAny(di){return DAYS[di].items.some(function(it){return PLAN_OPEN[di+':'+it.m]})}
+function planItems(){
+  planNowKey=planNow();var c=$('pitems'),b=$('pallb');
+  if(c)c.innerHTML=DAYS[planShown].items.map(function(it){return itemHtml(it,planShown)}).join('');
+  if(b)b.textContent=planAny(planShown)?'Close all ▴':'Open all ▾';
+}
+function planToggle(k){
+  PLAN_OPEN[k]=!PLAN_OPEN[k];
+  var q=k.split(':'),di=+q[0],it=null,el=document.querySelector('#pitems [data-pstop="'+k+'"]'),b=$('pallb');
+  DAYS[di].items.forEach(function(x){if(x.m===+q[1])it=x});
+  if(!it||!el){planItems();return}
+  el.outerHTML=itemHtml(it,di);if(b)b.textContent=planAny(di)?'Close all ▴':'Open all ▾';
+}
+function planAll(){var on=!planAny(planShown);DAYS[planShown].items.forEach(function(it){PLAN_OPEN[planShown+':'+it.m]=on});planItems()}
 
 /* ---------- plan ---------- */
 var curDay=0;
 function renderPlan(){
   $('chips').innerHTML=DAYS.map(function(d,i){return'<button class="chip '+d.c+(i===curDay?' on':'')+'" data-day="'+i+'"><span>'+d.s+'</span><b>'+d.num+'</b></button>'}).join('');
-  var d=DAYS[curDay];
-  $('days').innerHTML='<div class="day '+d.c+'"><div class="dh"><div class="dn">'+d.n.toUpperCase()+'</div><div class="dd">'+d.d+'</div><div class="dt">'+esc(d.t)+'</div></div><img class="art" src="'+d.art+'" alt=""><div class="dh" style="padding:8px 12px"><div class="ds">'+esc(d.sub)+'</div></div>'+(wearLine(TRIP[curDay])?'<div class="wear">'+esc(wearLine(TRIP[curDay]))+'</div>':'')+'<div class="items">'+d.items.map(function(it){return itemHtml(it,curDay)}).join('')+'</div></div>'+
+  var d=DAYS[curDay];planShown=curDay;
+  $('days').innerHTML='<div class="day '+d.c+'"><div class="dh"><div class="dn">'+d.n.toUpperCase()+'</div><div class="dd">'+d.d+'</div><div class="dt">'+esc(d.t)+'</div></div><img class="art" src="'+d.art+'" alt=""><div class="dh" style="padding:8px 12px"><div class="ds">'+esc(d.sub)+'</div></div>'+(wearLine(TRIP[curDay])?'<div class="wear">'+esc(wearLine(TRIP[curDay]))+'</div>':'')+'<div class="pall"><span>Tap a stop for the details</span><button id="pallb" data-pall></button></div><div class="items" id="pitems"></div></div>'+
    '<div class="btns" style="justify-content:space-between;margin:0 2px 8px">'+(curDay>0?'<button class="btn" data-day="'+(curDay-1)+'">← '+DAYS[curDay-1].d.split(',')[0]+'</button>':'<span></span>')+(curDay<3?'<button class="btn pri" data-day="'+(curDay+1)+'">'+DAYS[curDay+1].d.split(',')[0]+' →</button>':'')+'</div>';
+  planItems();
 }
 
 /* ---------- today ---------- */
@@ -986,26 +1065,41 @@ var NEAR=[
  ['☕','Coffee','Timbertrain Coffee Roasters','311 W Cordova St · about 3 min','Opens 7:30 AM on weekdays, 9 AM Saturday and Sunday.']
 ];
 function renderNear(){var c=$('near');if(c)c.innerHTML=NEAR.map(function(x){return'<div class="it"><div class="ic">'+x[0]+'</div><div class="bd"><div class="tm">'+esc(x[1])+'</div><div class="tt">'+esc(x[2])+'</div><div class="sb">'+esc(x[3])+'</div><div class="sb">'+esc(x[4])+'</div><div class="btns"><a class="btn" href="'+place(x[2]+', '+x[3].split(/[,·]/)[0].trim())+'" target="_blank" rel="noopener">📍 Map</a></div></div></div>'}).join('')+'<div class="small">Hours checked Dec 3. Nemesis Coffee, Friday\'s and Sunday\'s breakfast, is 4 minutes away and opens at 8.</div>'}
-var EAT_OPEN={}; /* meals whose alternatives are showing; everything starts collapsed */
+/* The Eat tab is grouped by day and only today's day starts open (EATD_OPEN holds what the family opened or closed).
+   Each place is a short card: name, tag and one line; a tap opens its pros, trade-offs and buttons (OPT_OPEN).
+   EAT_OPEN lists the meals whose alternatives are showing. Everything else starts collapsed */
+var EAT_OPEN={},EATD_OPEN={},OPT_OPEN={},EDAYS=[['Thu','Thursday'],['Fri','Friday'],['Sat','Saturday'],['Sun','Sunday']];
+function eatDayOpen(i){
+  var d=EDAYS[i][0];if(EATD_OPEN[d]!==undefined)return EATD_OPEN[d];
+  var n=vanNow(),idx=TRIP.indexOf(n.date);return idx<0?(i===0&&dayDiff(n.date,TRIP[0])>0):idx===i;
+}
+function eatLabel(s){var w=s.id.split('-')[1];return s.id==='fri-night'?'nightcaps':s.id==='sat-night'?'dinner out':w}
 function renderEat(){
-  var picks=get('picks',{});
-  $('jump').innerHTML=SLOTS.map(function(s){return'<a href="#" data-jump="'+s.id+'">'+esc(s.t.replace(' — Courtenay & kids',''))+'</a>'}).join('');
-  $('slots').innerHTML=SLOTS.map(function(s){
+  var picks=get('picks',{}),tix=TRIP.indexOf(vanNow().date);
+  function slotHtml(s){
     var top='',rest='',cnt=0,open=EAT_OPEN[s.id];
     s.opts.forEach(function(x,i){
-      var on=picks[s.id]===x.id,tg=TAGS[x.tag];
+      var on=picks[s.id]===x.id,tg=TAGS[x.tag],ok=s.id+'|'+x.id,oo=!!OPT_OPEN[ok];
       var b='<button class="btn'+(on?' on':'')+'" data-pick="'+s.id+'|'+x.id+'">'+(on?'♥ Our pick':'♡ Pick')+'</button><a class="btn" href="'+place(x.p)+'" target="_blank" rel="noopener">📍 Map</a>';
       if(x.p&&x.p.a)b+='<button class="btn" data-addr="'+esc(x.p.n)+'|'+esc(x.p.a)+'">🚕</button>';
       if(x.res)b+='<a class="btn" href="'+x.res+'" target="_blank" rel="noopener">Reserve</a>';
       if(x.tel)b+='<a class="btn" href="tel:'+x.tel+'">📞</a>';
-      b='<div class="opt'+(on?' picked':'')+'"><h4>'+esc(x.name)+' <span class="tag '+tg[0]+'">'+tg[1]+'</span></h4><div class="meta">'+esc(x.meta)+'</div><div class="pc"><div class="p"><b>Pros</b><ul>'+x.pros.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div><div class="n"><b>Trade-offs</b><ul>'+x.cons.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div></div><div class="btns">'+b+'</div></div>';
+      b='<div class="opt of'+(on?' picked':'')+(oo?' open':'')+'" data-opt="'+ok+'"><h4><span class="nm">'+esc(x.name)+' <span class="tag '+tg[0]+'">'+tg[1]+'</span>'+(on?'<span class="tag pk">♥ our pick</span>':'')+'</span><span class="chev">▶</span></h4><div class="meta">'+esc(x.meta)+'</div>'+
+        (oo?'<div data-pd><div class="pc"><div class="p"><b>Pros</b><ul>'+x.pros.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div><div class="n"><b>Trade-offs</b><ul>'+x.cons.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div></div><div class="btns">'+b+'</div></div>':'')+'</div>';
       /* the plan (the first place, or the first two where s.n says so) and the family's pick always show */
       if(i<(s.n||1)||on)top+=b;else{rest+=b;cnt++}});
-    return'<div class="slot" id="s-'+s.id+'"><h3>'+esc(s.t)+'</h3><p class="w">'+esc(s.w)+'</p>'+top+(cnt?'<button class="btn altb" data-eatalt="'+s.id+'">'+(open?'Hide alternatives ▴':'View alternatives ('+cnt+') ▾')+'</button>'+(open?rest:''):'')+'</div>'}).join('');
+    return'<div class="slot" id="s-'+s.id+'"><h3>'+esc(s.t)+'</h3><p class="w">'+esc(s.w)+'</p>'+top+(cnt?'<button class="btn altb" data-eatalt="'+s.id+'">'+(open?'Hide alternatives ▴':'View alternatives ('+cnt+') ▾')+'</button>'+(open?rest:''):'')+'</div>';
+  }
+  $('slots').innerHTML=EDAYS.map(function(d,i){
+    var ss=SLOTS.filter(function(s){return s.day===d[0]}),open=eatDayOpen(i);if(!ss.length)return'';
+    return'<h2 class="sec fold'+(open?' open':'')+'" id="ed-'+d[0]+'" data-eday="'+d[0]+'">'+d[1]+' <small>'+(i===tix?'today · ':'')+ss.map(eatLabel).join(' · ')+'</small><span class="chev">▶</span></h2>'+(open?'<div class="eday">'+ss.map(slotHtml).join('')+'</div>':'');
+  }).join('');
   renderNear();
   var n=Object.keys(picks).filter(function(k){return picks[k]}).length;
   $('pickcount').textContent=n?n+' of '+SLOTS.length+' picked':'Tap ♡ to pick a spot for each meal and night out';
 }
+/* open a meal's day (and its alternatives) and bring the meal into view, from the Plan's "Options" button */
+function eatShow(id){var s=SLOTS.filter(function(x){return x.id===id})[0];if(!s)return;EATD_OPEN[s.day]=true;EAT_OPEN[id]=true;renderEat();go('eat',true);var e=$('s-'+id);if(e)setTimeout(function(){window.scrollTo(0,e.getBoundingClientRect().top+window.pageYOffset-64)},30)}
 function picksText(){
   var picks=get('picks',{}),out=['Vancouver eats — my picks 🍴'];
   SLOTS.forEach(function(s){var id=picks[s.id];if(!id)return;var x=s.opts.filter(function(q){return q.id===id})[0];if(x)out.push(s.t.replace(' — Courtenay & kids','')+': '+x.name)});
@@ -1052,7 +1146,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v52';
+var BUILD='van-v53';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -1493,7 +1587,8 @@ function syncSoon(){if(!syncCfg)return;syncDirty=true;clearTimeout(syncSoon.t);s
 function clockTime(t){try{return new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}catch(e){return''}}
 function ago(t){var m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'just now':m<60?m+' min ago':Math.floor(m/60)+' hr ago'}
 function renderShare(){
-  var c=$('share');if(!c)return;
+  var c=$('share'),ps=$('p-share');if(!c)return;
+  if(ps)ps.textContent=syncCfg&&get('synccfg',null)?'connected as '+syncCfg.who:'not connected yet';
   if(syncCfg&&get('synccfg',null)){
     var s=syncErr==='net'?'Can\'t reach the shared copy right now. Changes are saved on this phone and will catch up.':syncErr==='code'?'The family code changed. Disconnect, then enter the new one.':(syncLast?'Last synced '+clockTime(syncLast)+'.':'Syncing…');
     c.innerHTML='<div style="font-weight:800;color:var(--navy)">✓ Connected as '+esc(syncCfg.who)+'</div><div class="small">'+s+'</div><div class="small" style="margin-top:6px">Shared: checklists, the hunt, restaurant picks, treat scores, "where is everybody" notes and the family photo album. Hunt photos stay on each phone.</div><div class="btns"><button class="btn" data-sharenow>Sync now</button><button class="btn" data-sharedisc>Disconnect</button></div>';
@@ -2233,7 +2328,7 @@ GK.map={start:kmStart,layout:kmLayout,tick:function(){},draw:kmDraw,point:functi
     if(gmAttr(t,'data-kzfampost')){p=$('kz-famtext');if(p&&p.value){famPost(p.value);p.value='';p.blur();setTimeout(kzFamRefresh,80)}return}
     if((el=gmAttr(t,'data-kzw'))){say(el.getAttribute('data-kzw'),.8);return}
     if((el=gmAttr(t,'data-kzsay'))){say(el.getAttribute('data-kzsay'),kz.who==='vivi'?.82:.95);return}
-    if((el=gmAttr(t,'data-kzgo'))){p=el.getAttribute('data-kzgo');if(p==='sec-treats'&&KIDZ[kz.who])kzRater(kz.who);closeSheet();go('fun',true);w=$(p);if(w)setTimeout(function(){window.scrollTo(0,w.getBoundingClientRect().top+window.pageYOffset-60)},30);return}
+    if((el=gmAttr(t,'data-kzgo'))){p=el.getAttribute('data-kzgo');if(p==='sec-treats'&&KIDZ[kz.who])kzRater(kz.who);closeSheet();secGo(p);return}
     if((el=gmAttr(t,'data-kzdev'))){set('kiddev',el.getAttribute('data-kzdev'));kzFab();if($('kz-foot')&&KIDZ[kz.who])$('kz-foot').innerHTML=kzFoot(kz.who);return}
     if((el=gmAttr(t,'data-kzmap'))){km.focus=el.getAttribute('data-kzmap');openGame('map');return}
     if((el=gmAttr(t,'data-amyck'))){p=get('amy',{})||{};w=el.getAttribute('data-amyck');p[w]=!p[w];set('amy',p);renderAmy();return}
@@ -2637,7 +2732,7 @@ function albCard(){
 function renderAlb(){
   var ok=albOk(),c=$('albcard'),f=$('albfun');
   if(c){c.style.display=ok?'block':'none';c.innerHTML=ok?albCard():''}
-  if(f)f.innerHTML=ok?albCard():'<div style="font-weight:800;color:var(--navy)">One album for the whole family</div><div class="small" style="margin-top:4px">Connect this '+albDev()+' to family sharing and everyone’s trip photos show up here. Only phones and iPads with the family code can see them or add to them.</div><div class="btns"><button class="btn pri" data-go="info">Connect on the Info tab</button></div>';
+  if(f)f.innerHTML=ok?albCard():'<div style="font-weight:800;color:var(--navy)">One album for the whole family</div><div class="small" style="margin-top:4px">Connect this '+albDev()+' to family sharing and everyone’s trip photos show up here. Only phones and iPads with the family code can see them or add to them.</div><div class="btns"><button class="btn pri" data-goto="sec-share">Connect on the Info tab</button></div>';
   if(ok){albPaint(c);albPaint(f)}
 }
 
@@ -2856,6 +2951,29 @@ function go(tab,noScroll){
 function renderAll(){renderToday();renderPlan();renderEat();renderLists();renderFun();renderTimers();applyNight();renderShare();renderFam();renderAlb();
   Array.prototype.forEach.call($('mapseg').children,function(b){b.className=b.getAttribute('data-m')===mapPref?'on':''})}
 
+/* ---------- folding sections ---------- */
+/* a section header (h2.sec.fold, data-fold = the id of its block) opens and closes its block. On a tab marked data-acc
+   (Fun and Info) opening one section closes the others, so the tab stays a short menu */
+function foldSet(h,open){var b=$(h.getAttribute('data-fold'));if(!b)return;b.classList.toggle('folded',!open);h.classList.toggle('open',!!open)}
+function foldOpen(h){
+  var v=h.parentNode;
+  if(v&&v.getAttribute&&v.getAttribute('data-acc')!==null)Array.prototype.forEach.call(v.querySelectorAll('h2.sec.fold.open'),function(o){if(o!==h)foldSet(o,false)});
+  foldSet(h,true);
+}
+function foldTap(h){
+  if(h.classList.contains('open')){foldSet(h,false);return}
+  foldOpen(h);
+  /* keep the header that was tapped near the top when sections above it closed, or when it sat low on the screen */
+  var r=h.getBoundingClientRect();if(r.top<64||r.top>window.innerHeight*.45)window.scrollTo(0,r.top+window.pageYOffset-64);
+}
+/* jump to a section on any tab and open it */
+function secGo(id){
+  var h=$(id),v=h;if(!h)return;
+  while(v&&!(v.classList&&v.classList.contains('view')))v=v.parentNode;
+  go(v?v.id.slice(2):'fun',true);if(h.getAttribute('data-fold'))foldOpen(h);
+  setTimeout(function(){window.scrollTo(0,h.getBoundingClientRect().top+window.pageYOffset-64)},30);
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click',function(e){
   var t=e.target,el;
@@ -2885,8 +3003,8 @@ document.addEventListener('click',function(e){
   if((el=up('data-delphoto'))){if(el.getAttribute('data-sure')){photoDel(el.getAttribute('data-delphoto'),function(){closeSheet();var y9=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y9);toast('Photo removed')})}else{el.setAttribute('data-sure','1');el.textContent='Tap again to remove'}return}
   if((el=up('data-ff'))){var fx=$('ffbox');clearTimeout(fx._t);fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');fx._t=setTimeout(function(){fx.classList.remove('on')},1450);return}
   if(up('data-ci')){ciToggle();return}
-  if((el=up('data-fold'))){var fb=$(el.getAttribute('data-fold'));if(fb){fb.classList.toggle('folded');el.classList.toggle('open',!fb.classList.contains('folded'))}return}
-  if((el=up('data-goto'))){go('fun',true);var gt=$(el.getAttribute('data-goto'));if(gt&&gt.getAttribute('data-fold')){var gf=$(gt.getAttribute('data-fold'));if(gf){gf.classList.remove('folded');gt.classList.add('open')}}if(gt)setTimeout(function(){window.scrollTo(0,gt.getBoundingClientRect().top+window.pageYOffset-60)},30);return}
+  if((el=up('data-fold'))){foldTap(el);return}
+  if((el=up('data-goto'))){secGo(el.getAttribute('data-goto'));return}
   if(up('data-hhfind')){hhFind();return}
   if(up('data-hhadd')){hhAdd();return}
   if((el=up('data-hhdel'))){hhDel(el.getAttribute('data-hhdel'));return}
@@ -2902,9 +3020,12 @@ document.addEventListener('click',function(e){
   if((el=up('data-go'))){go(el.getAttribute('data-go'));return}
   if((el=up('data-day'))){curDay=+el.getAttribute('data-day');renderPlan();window.scrollTo(0,$('chips').offsetTop-4);return}
   if((el=up('data-eatalt'))){var ea=el.getAttribute('data-eatalt'),y4=window.pageYOffset;EAT_OPEN[ea]=!EAT_OPEN[ea];renderEat();window.scrollTo(0,y4);return}
-  if((el=up('data-alt'))){EAT_OPEN[el.getAttribute('data-alt')]=true;renderEat();go('eat',true);var s=$('s-'+el.getAttribute('data-alt'));if(s)setTimeout(function(){window.scrollTo(0,s.getBoundingClientRect().top+window.pageYOffset-64)},30);return}
-  if((el=up('data-jump'))){e.preventDefault();var s2=$('s-'+el.getAttribute('data-jump'));if(s2)window.scrollTo(0,s2.getBoundingClientRect().top+window.pageYOffset-64);return}
-  if((el=up('data-scroll'))){var s3=$(el.getAttribute('data-scroll'));if(s3)window.scrollTo(0,s3.getBoundingClientRect().top+window.pageYOffset-60);return}
+  if((el=up('data-alt'))){eatShow(el.getAttribute('data-alt'));return}
+  if(up('data-pall')){planAll();return}
+  if((el=up('data-eday'))){var ed=el.getAttribute('data-eday'),y5=window.pageYOffset;EATD_OPEN[ed]=!el.classList.contains('open');renderEat();window.scrollTo(0,y5);return}
+  /* a tap on a stop or a place opens or closes its details; taps inside the open details (buttons, links, text) are left alone */
+  if(!up('data-pd')&&(el=up('data-pstop'))){planToggle(el.getAttribute('data-pstop'));return}
+  if(!up('data-pd')&&(el=up('data-opt'))){var ok=el.getAttribute('data-opt'),y6=window.pageYOffset;OPT_OPEN[ok]=!OPT_OPEN[ok];renderEat();window.scrollTo(0,y6);return}
   if((el=up('data-pick'))){var p=el.getAttribute('data-pick').split('|'),pk=get('picks',{});pk[p[0]]=pk[p[0]]===p[1]?null:p[1];set('picks',pk);var y=window.pageYOffset;renderEat();window.scrollTo(0,y);return}
   if((el=up('data-k'))){var k=el.getAttribute('data-k'),st=get(k,{}),id=el.getAttribute('data-id');st[id]=!st[id];set(k,st);var y2=window.pageYOffset;renderLists();if(k==='mov')renderMovies();window.scrollTo(0,y2);return}
   if((el=up('data-m'))){mapPref=el.getAttribute('data-m');set('map',mapPref);renderAll();return}
@@ -2959,7 +3080,7 @@ albBoot();
 document.addEventListener('visibilitychange',function(){if(!document.hidden){renderToday();renderDoors();applyNight();renderTimers();loadWx();checkUpdate();syncNow()}});
 window.addEventListener('pageshow',function(){checkUpdate()});
 setInterval(function(){if(!document.hidden)checkUpdate()},300000);
-setInterval(function(){renderToday();renderDoors();applyNight()},60000);
+setInterval(function(){renderToday();renderDoors();applyNight();if(planNow()!==planNowKey)planItems()},60000);
 setInterval(function(){renderTimers();syncFlush()},1000);
 setInterval(function(){if(syncCfg&&!document.hidden)syncNow()},25000);
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
