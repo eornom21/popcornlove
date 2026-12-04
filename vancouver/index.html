@@ -460,6 +460,13 @@ h2.sec.fold.open .chev{transform:rotate(90deg)}
 /* family album */
 .alb{display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:57;background:#12233f;flex-direction:column}
 .alb.on{display:flex}
+.tixo{z-index:58}
+.albb.tixb{background:#fff}
+.tixb .tk{margin:0 auto 18px;max-width:760px}
+.tixb .tk b{display:block;font-size:15px;margin:0 2px 6px;color:#1d3a6b}
+.tixb .tk{text-align:center;padding-bottom:16px;border-bottom:1px solid #eee}.tixb .tk b{text-align:left}
+.tixb .tk img{display:block;width:100%;max-width:330px;margin:0 auto;height:auto;min-height:120px;background:#fff}
+.tixb .how{font-size:15px;line-height:1.45;margin:2px 2px 14px;color:#333}
 .albh{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px 16px;color:#fff}
 .albh div{flex:1;min-width:0}
 .albh b{display:block;font-family:var(--cond);font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-size:19px}
@@ -699,6 +706,7 @@ label.btn{cursor:pointer}
 <div class="ov" id="ov-poster"><button class="x" data-close>✕</button><img src="img/poster.jpg" alt="Courtenay's poster" loading="lazy"></div>
 <div class="ov" id="ov-addr"><button class="x" data-close>✕</button><div class="addr"><b>128 West Cordova Street</b><span>Woodward's W43 · Gastown<br>(at Abbott Street)</span></div></div>
 <div class="sh" id="sheet"><button class="x" data-close aria-label="Close">✕</button><div class="in" id="sheet-in"></div></div>
+<div class="alb tixo" id="tixo" role="dialog" aria-label="Tickets"><div class="albh"><div><b id="tix-t">🎟️ Tickets</b><small id="tix-s"></small></div><button class="albx" data-tixclose aria-label="Close the tickets">✕</button></div><div class="albb tixb" id="tix-b"></div></div>
 <div class="alb" id="alb" role="dialog" aria-label="Family album"><div class="albh"><div><b>📸 Family album</b><small id="alb-sub"></small></div><button class="albx rf" data-albfresh aria-label="Check for new photos">↻</button><button class="albx" data-albclose aria-label="Close the album">✕</button></div><div class="albb" id="alb-b"></div><div class="albv" id="alb-v"></div></div>
 <input class="albin" type="file" id="alb-cam" accept="image/*" capture="environment" tabindex="-1"><input class="albin" type="file" id="alb-lib" accept="image/*" multiple tabindex="-1">
 <button id="kzfab" data-kidhome=""></button>
@@ -785,13 +793,13 @@ var DAYS=[
  ]},
  {c:'c2',n:'Day 2',d:'Friday, Dec 4',s:'Fri',num:'4',t:'Bus Tour + Family Photos + Market 🎄',sub:'Photos at the totem poles, then the Market ♡',art:'img/polaroid.jpg',items:[
   {m:510,tm:'~8:30 AM',ic:'☕',tt:'Breakfast: Nemesis Coffee',sb:'Gastown, 302 W Hastings St. Counter service, four minutes from the door. The bus stop is on the way back.',star:1,map:P.nemesis,alt:'fri-breakfast'},
-  {m:580,tm:'9:40 AM',ic:'🚌',tt:'Hop-on hop-off bus from Gastown',sb:'Stop 12, "Gastown Steam Clock", in front of Lee\'s Donuts on Water Street — three minutes from the Airbnb. This is the first bus of the day. The route is one loop of about 75 minutes: Canada Place, Robson Street, Stanley Park, Granville Island, Yaletown and back to Gastown.',li:['Tickets are bought and live in the Big Bus Tours app on Nate\'s phone. Tap Activate that morning and show the driver.','Hop off anywhere and catch a later bus. They pass every 30–40 minutes and the ticket is good all day.','Gastown is the last stop on the list (12) and Canada Place is Stop 1, the very next one. You pass Canada Place about 9:45, five minutes after you board: stay on.','Lunch is reserved for 11:30 at Canada Place, so ride the whole loop and get off there the second time, a little after 11.','Want to hop off at Stanley Park (Stop 5, about 10:10)? Call Tap & Barrel and push lunch to 12:15 first.','Covered double-decker in winter. Lee\'s Donuts opens at 8, right at the stop.','If it pours, the Vancouver Aquarium is beside the Stanley Park stop. Tickets at the door, cards only.'],star:1,bk:1,map:P.lees,links:[['Timetable','https://www.bigbustours.com/en/vancouver/red-route-vancouver']]},
+  {m:580,tm:'9:40 AM',ic:'🚌',tt:'Hop-on hop-off bus from Gastown',tix:'bus',sb:'Stop 12, "Gastown Steam Clock", in front of Lee\'s Donuts on Water Street — three minutes from the Airbnb. This is the first bus of the day. The route is one loop of about 75 minutes: Canada Place, Robson Street, Stanley Park, Granville Island, Yaletown and back to Gastown.',li:['Tickets are bought and live in the Big Bus Tours app on Nate\'s phone. Tap Activate that morning and show the driver.','Hop off anywhere and catch a later bus. They pass every 30–40 minutes and the ticket is good all day.','Gastown is the last stop on the list (12) and Canada Place is Stop 1, the very next one. You pass Canada Place about 9:45, five minutes after you board: stay on.','Lunch is reserved for 11:30 at Canada Place, so ride the whole loop and get off there the second time, a little after 11.','Want to hop off at Stanley Park (Stop 5, about 10:10)? Call Tap & Barrel and push lunch to 12:15 first.','Covered double-decker in winter. Lee\'s Donuts opens at 8, right at the stop.','If it pours, the Vancouver Aquarium is beside the Stanley Park stop. Tickets at the door, cards only.'],star:1,bk:1,map:P.lees,links:[['Timetable','https://www.bigbustours.com/en/vancouver/red-route-vancouver']]},
   {m:690,tm:'~11:30 AM',ic:'🍴',tt:'Lunch: Tap & Barrel · Convention Centre',sb:'Table for 5 at 11:30, reserved under Nate. At Jack Poole Plaza, right beside the Market. Kids\' menu, harbour views, seaplanes landing outside. Three minutes from the Canada Place bus stop.',li:['The table is at 11:30, so stay on the bus for the full loop. A Stanley Park hop-off would make you late.'],add:1,bk:1,map:P.tapcc,tel:'+16042359827',alt:'fri-lunch'},
   {m:765,tm:'12:45 – 3:00 PM',ic:'🛋️',tt:'Rest at the Airbnb',sb:'A 15-minute walk back, a short Uber, or the bus to the Gastown stop. Naps, then into the photo outfits. Be downstairs at 3:00.',add:1,home:1},
   {m:900,tm:'3:00 PM',ic:'🚕',tt:'Uber to Stanley Park',sb:'Uber XL to the totem poles at Brockton Point. The photographer calls it a 10-minute drive; leaving at 3:00 keeps a cushion for Friday traffic.',add:1,map:P.brock,ub:'brock'},
   {m:930,tm:'3:30 PM',ic:'📸',tt:'Family photos at the totem poles',sb:'Stanley Park, at the Brockton Point totem poles. Yvonne, our photographer, meets us there at 3:30. Mountains and the bridge on one side, forest and the skyline on the other.',li:['Booked through Airbnb. Can\'t find her? Her number is in the Airbnb messages and in Nate\'s calendar.','Sunset is about 4:15 and the light goes fast, so be on time.','The totem poles are out in the open: bring the clear umbrellas if it\'s wet.'],bk:1,map:P.brock},
   {m:975,tm:'~4:15 PM',ic:'🚕',tt:'Uber to the Christmas Market',sb:'From the totem poles to Jack Poole Plaza, about 15 minutes. Our Market slot is 4:30 to 5:00.',li:['Request the Uber as the photos wrap up, so it\'s there when you are.'],add:1,map:P.market,ub:'market'},
-  {m:990,tm:'4:30 PM',ic:'🎪',tt:'Vancouver Christmas Market',sb:'90+ huts and the 5-storey Christmas Pyramid at Jack Poole Plaza. Gates open at 4:00 on Fridays; that first slot sold out, so ours is the 4:30–5:00 arrival. The lights are on by then.',li:['Tickets are bought. Arrive between 4:30 and 5:00, then stay as long as you like.','Santa is there all evening and Elsa walks the Market from about 5:00. Karaoke starts at 7:00, after we\'ve left for dinner.','Carousel, walk-through 35-foot tree, snow showers every 30 minutes, Santa\'s Workshop.','Kinderpunsch for the kids, Glühwein for the grown-ups.','Very little cover — hoods up if it rains.'],bk:1,map:P.market,links:[['Tickets','https://tickets.vancouverchristmasmarket.com/']]},
+  {m:990,tm:'4:30 PM',ic:'🎪',tt:'Vancouver Christmas Market',tix:'mkt',sb:'90+ huts and the 5-storey Christmas Pyramid at Jack Poole Plaza. Gates open at 4:00 on Fridays; that first slot sold out, so ours is the 4:30–5:00 arrival. The lights are on by then.',li:['Tickets are bought. Arrive between 4:30 and 5:00, then stay as long as you like.','Santa is there all evening and Elsa walks the Market from about 5:00. Karaoke starts at 7:00, after we\'ve left for dinner.','Carousel, walk-through 35-foot tree, snow showers every 30 minutes, Santa\'s Workshop.','Kinderpunsch for the kids, Glühwein for the grown-ups.','Very little cover — hoods up if it rains.'],bk:1,map:P.market,links:[['Tickets','https://tickets.vancouverchristmasmarket.com/']]},
   {m:1095,tm:'~6:15 PM',ic:'🍩',tt:'Snack: Lee\'s Donuts',sb:'199 Water St, across from the Steam Clock — it\'s on the walk to dinner. A Vancouver classic since 1979. Grab a box of Honey Dips before they close at 7.',map:P.lees},
   {m:1110,tm:'6:30 PM',ic:'🍴',tt:'Dinner: Old Spaghetti Factory',sb:'53 Water St, Gastown. Table for 5 at 6:30, under Nate — we asked for a spot in or near the streetcar.',star:1,bk:1,map:P.osf,tel:'+16046841288',alt:'fri-dinner'},
   {m:1230,tm:'~8:30 PM',ic:'🥃',tt:'Nightcap 1: Courtenay & Nate — L\'Abattoir',sb:'217 Carrall St, four minutes from the door. Amy has the kids.',star:1,map:P.abattoir,tel:'+16045681701',alt:'fri-night'},
@@ -802,7 +810,7 @@ var DAYS=[
   {m:630,tm:'~10:30 AM',ic:'⛴️',tt:'Granville Island Public Market',sb:'Aquabus from downtown (10–15 min).',li:['Food stalls, artisans, Kids Market.','The original Lee\'s Donuts stall is here.'],map:P.gi,links:[['Aquabus dock',null,'Aquabus Hornby Street Dock']]},
   {m:750,tm:'~12:30 PM',ic:'🍴',tt:'Lunch: Granville Island Public Market',sb:'Graze. On the list: Nanaimo bars and candied salmon.',star:1,alt:'sat-lunch'},
   {m:885,tm:'~2:45 PM',ic:'🚌',tt:'Head to Capilano',sb:'Free shuttle from Canada Place, or an Uber XL over the Lions Gate Bridge, 20 to 25 minutes.',add:1,map:P.canpl,ub:'cap',links:[['Shuttle schedule','https://capbridge.com/shuttle-schedule']]},
-  {m:930,tm:'3:30 – 4:00 PM',ic:'🌉',tt:'Capilano Suspension Bridge Park — Canyon Lights',sb:'Arrive in daylight, stay as the lights come on around 4. Allow 1.5–2 hours.',li:['Tickets are bought and in Nate\'s email. Arrive between 3:30 and 4:00, then stay as long as you like. Sunset is about 4:15, so you get the canyon in daylight and then the lights.','Bridge, Cliffwalk and Treetops are all lit. Ask for the kids\' Activity Card (stickers → gingerbread house).','Free ponchos if it rains.'],star:1,bk:1,map:P.cap,tel:'+16049857474'},
+  {m:930,tm:'3:30 – 4:00 PM',ic:'🌉',tt:'Capilano Suspension Bridge Park — Canyon Lights',tix:'cap',sb:'Arrive in daylight, stay as the lights come on around 4. Allow 1.5–2 hours.',li:['Tickets: tap 🎟️ Tickets below (phones connected to family sharing), or they\'re in Nate\'s email. Arrive between 3:30 and 4:00, then stay as long as you like. Sunset is about 4:15, so you get the canyon in daylight and then the lights.','Bridge, Cliffwalk and Treetops are all lit. Ask for the kids\' Activity Card (stickers → gingerbread house).','Free ponchos if it rains.'],star:1,bk:1,map:P.cap,tel:'+16049857474'},
   {m:1110,tm:'~6:30 PM',ic:'🍴',tt:'Dinner (Courtenay & kids)',sb:'Near the Airbnb — Gastown options.',alt:'sat-dinner'},
   {m:1170,tm:'Evening',ic:'🌙',tt:'Kids down early',sb:'With Courtenay.'},
   {m:1185,tm:'~7:45 PM',ic:'⭐',tt:'Nate & Amy\'s dinner: Chambar',sb:'568 Beatty St, a 10-minute walk. Table for 2 at 7:45, reserved under Nate. Belgian-inspired; mussels and frites are the order.',star:1,bk:1,map:P.chambar,tel:'+16048797119',alt:'sat-night'},
@@ -945,6 +953,7 @@ var UB={home:[49.28295,-123.10808],dinesty:[49.29077,-123.13408],brock:[49.29922
 function uberTo(k){var p=k==='home'?HOME:P[k],g=UB[k];return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bformatted_address%5D='+enc(p.a)+'&dropoff%5Bnickname%5D='+enc(p.n)+'&dropoff%5Blatitude%5D='+g[0]+'&dropoff%5Blongitude%5D='+g[1]}
 function btns(it){
   var h='';
+  if(it.tix)h+='<button class="btn pri" data-tix="'+it.tix+'">🎟️ Tickets</button>';
   if(it.ci)h+='<button class="btn pri" data-ci>🔑 How to get in</button>';
   if(it.ub)h+='<a class="btn pri" href="'+uberTo(it.ub)+'" target="_blank" rel="noopener">🚕 Open Uber</a>';
   if(it.home)h+='<a class="btn pri" href="'+dir(HOME)+'" target="_blank" rel="noopener">📍 Directions</a>';
@@ -1146,7 +1155,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v55';
+var BUILD='van-v56';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -2570,7 +2579,7 @@ GK.plane={start:plMenu,layout:function(){},tick:plTick,draw:plDraw,point:functio
    None of it is on the public page.
    ==================================================================== */
 var ALB_URL=SYNC_URL.replace(/sync$/,'album/'),ALB_PICK=12;
-var alb={items:get('alb',[])||[],at:get('albat',0)||0,sig:get('albsig','')||'',seen:get('albseen',0)||0,max:400,on:false,busy:false,loading:false,keeping:false,prep:0,err:'',lerr:'',hold:0,q:[],view:'',arm:'',urls:{},bufs:{},fl:[],want:{},miss:{},just:{},gone:{},fresh:{},tries:0,dirty:false,db:null,dbFail:false,io:null};
+var alb={tix:get('albtix',[])||[],items:get('alb',[])||[],at:get('albat',0)||0,sig:get('albsig','')||'',seen:get('albseen',0)||0,max:400,on:false,busy:false,loading:false,keeping:false,prep:0,err:'',lerr:'',hold:0,q:[],view:'',arm:'',urls:{},bufs:{},fl:[],want:{},miss:{},just:{},gone:{},fresh:{},tries:0,dirty:false,db:null,dbFail:false,io:null};
 function albOk(){return !!(syncCfg&&get('synccfg',null))}
 function albDev(){var u=navigator.userAgent||'';return /iPad/.test(u)||(/Macintosh/.test(u)&&'ontouchend' in document)?'iPad':'phone'}
 function albDb(cb){
@@ -2590,6 +2599,36 @@ function albGetDb(st,id,cb){albDb(function(db){if(!db){cb(null);return}
 function albDelDb(st,id){albDb(function(db){if(!db)return;try{db.transaction(st,'readwrite').objectStore(st)['delete'](id)}catch(e){}})}
 function albRec(id){for(var i=0;i<alb.q.length;i++)if(alb.q[i].id===id)return alb.q[i];return null}
 function albAll(){return alb.q.slice().reverse().map(function(r){return{id:r.id,t:r.t,by:r.by,w:r.w,h:r.h,pend:1}}).concat(alb.items)}
+/* ---------- tickets ----------
+   Each ticketed stop has a 🎟️ Tickets button. The Market and Capilano QR codes are kept, like the album, only in the family's
+   private store (ids tktmkt01…, tktcap01…) and on connected phones, never in this file; Big Bus tickets live in its own app */
+var TIX={
+ bus:{t:'Big Bus tickets',how:'The bus tickets are in the <b>Big Bus Tours app</b> on Nate\'s phone (all five people on one booking). Open it, go to your booking, tap <b>Activate</b>, and show the driver the activated ticket.',app:'https://apps.apple.com/ca/app/big-bus-tours/id590746945',appl:'🚌 Open the Big Bus Tours app'},
+ mkt:{t:'Christmas Market tickets',how:'Show each QR code at the gate (3 adults and 1 youth; little ones under 7 are free). Turn the screen brightness up.',ids:[['tktmkt01','Adult 1 of 3'],['tktmkt02','Adult 2 of 3'],['tktmkt03','Adult 3 of 3'],['tktmkt04','Youth']],mail:'from:showpass "European Village"'},
+ cap:{t:'Capilano Canyon Lights tickets',how:'One QR code per person, scanned at the stanchions by the main entrance (3 adults, 2 children). Turn the screen brightness up.',ids:[['tktcap01','Adult 1 of 3'],['tktcap02','Adult 2 of 3'],['tktcap03','Adult 3 of 3'],['tktcap04','Child 1 of 2'],['tktcap05','Child 2 of 2']],mail:'from:capbridge.com 8412549'}
+};
+var tixOn='';
+function tixHave(id){for(var i=0;i<alb.tix.length;i++)if(alb.tix[i].id===id)return true;return false}
+/* keep a copy of every ticket on this phone so they open with no signal */
+function tixFetch(){if(!albOk())return;alb.tix.forEach(function(x){albGetDb('f',x.id,function(b){if(!b)albSrc('f',x.id,function(){})})})}
+function tixOpen(k,again){
+  var T=TIX[k],h='';if(!T)return;tixOn=k;
+  $('tix-t').textContent='🎟️ '+T.t;$('tix-s').textContent=T.ids?T.ids.length+' tickets':'';
+  h+='<p class="how">'+T.how+'</p>';
+  if(T.app)h+='<div class="btns" style="margin-bottom:12px"><a class="btn pri big" href="'+T.app+'" target="_blank" rel="noopener">'+T.appl+'</a></div><p class="how small">If the store page opens, tap <b>Open</b>.</p>';
+  if(T.ids){
+    if(!albOk())h+='<p class="how">🔒 The tickets show here on phones connected to family sharing (Info → Family sharing). On this phone, open them from the email instead:</p>';
+    else if(!T.ids.some(function(x){return tixHave(x[0])}))h+='<p class="how">⏳ Getting the tickets… (they need a signal the first time, then stay on this phone).</p>';
+    if(albOk())T.ids.forEach(function(x){h+='<div class="tk"><b>'+esc(x[1])+'</b><img data-tixi="'+x[0]+'" alt="'+esc(T.t+', '+x[1])+'"></div>'});
+    h+='<div class="btns" style="margin-top:6px"><a class="btn" href="https://mail.google.com/mail/u/0/#search/'+encodeURIComponent(T.mail)+'" target="_blank" rel="noopener">✉️ Find the email</a></div>';
+  }
+  $('tix-b').innerHTML=h;$('tix-b').scrollTop=0;$('tixo').className='alb tixo on';
+  Array.prototype.forEach.call(document.querySelectorAll('#tix-b img[data-tixi]'),function(im){
+    albSrc('f',im.getAttribute('data-tixi'),function(u){if(u)im.src=u;else im.alt='Not on this phone yet: connect to the internet and open this again.'})});
+  if(!again&&albOk()&&T.ids&&!T.ids.every(function(x){return tixHave(x[0])}))albRefresh(function(ok){if(ok&&tixOn===k)tixOpen(k,1)});
+}
+function tixClose(){tixOn='';$('tixo').className='alb tixo';$('tix-b').innerHTML=''}
+
 // How phones tell each other the album changed: each phone keeps one small entry of its own in the
 // shared copy ("al:" plus a random name for this phone) and stamps it whenever it adds or removes a
 // photo. A phone looks at everyone else's stamps; if any moved, it fetches the list again. A stamp
@@ -2651,6 +2690,8 @@ function albRefresh(cb){
       alb.items.forEach(function(x){old[x.id]=1});
       // The list can run a minute behind. Keep what this phone just added, and leave out what it just removed.
       // (If one of them is still missing after that minute, someone removed it: look once more then.)
+      /* the family's tickets ride in the same private store under ids that start with tkt; they are kept out of the album */
+      var tk=[];j.items=j.items.filter(function(x){if(/^tkt/.test(x.id)){tk.push(x);return false}return true});alb.tix=tk;rawSet('albtix',tk);tixFetch();
       list=j.items.filter(function(x){have[x.id]=1;return!(alb.gone[x.id]&&now-alb.gone[x.id]<70000)});
       alb.items.forEach(function(x){if(!have[x.id]&&alb.just[x.id]&&now-alb.just[x.id]<70000){list.push(x);kept++}});
       if(kept){clearTimeout(alb.reT);alb.reT=setTimeout(function(){albRefresh()},75000)}
@@ -2675,7 +2716,7 @@ function albSync(){
   if(alb.on||!alb.at||Date.now()-alb.at>20000)albRefresh();
 }
 function albPrune(){albDb(function(db){
-  if(!db)return;var keep={};alb.items.forEach(function(x){keep[x.id]=1});alb.q.forEach(function(x){keep[x.id]=1});
+  if(!db)return;var keep={};alb.items.concat(alb.tix).forEach(function(x){keep[x.id]=1});alb.q.forEach(function(x){keep[x.id]=1});
   ['t','f'].forEach(function(st){try{var os=db.transaction(st,'readwrite').objectStore(st),rq=os.openKeyCursor?os.openKeyCursor():os.openCursor();
     rq.onsuccess=function(){var c=rq.result;if(!c)return;if(!keep[c.key]){os['delete'](c.key);albForget(c.key)}c['continue']()}}catch(e){}});
 })}
@@ -2901,7 +2942,7 @@ function albKeep(){
   })();
 }
 function albWipe(){
-  var k;clearTimeout(alb.reT);alb.items=[];alb.q=[];alb.at=0;alb.sig='';alb.seen=0;alb.err='';alb.lerr='';alb.hold=0;alb.fresh={};alb.just={};alb.gone={};alb.miss={};
+  var k;clearTimeout(alb.reT);alb.tix=[];rawSet('albtix',[]);alb.items=[];alb.q=[];alb.at=0;alb.sig='';alb.seen=0;alb.err='';alb.lerr='';alb.hold=0;alb.fresh={};alb.just={};alb.gone={};alb.miss={};
   ['alb','albat','albsig','albseen'].forEach(function(x){try{localStorage.removeItem('van.'+x)}catch(e){}delete mem[x]});
   for(k in alb.urls){try{URL.revokeObjectURL(alb.urls[k])}catch(e){}}alb.urls={};alb.bufs={};alb.fl=[];
   albDb(function(db){if(!db)return;try{var tx=db.transaction(['t','f','q'],'readwrite');tx.objectStore('t').clear();tx.objectStore('f').clear();tx.objectStore('q').clear()}catch(e){}});
@@ -3021,6 +3062,8 @@ document.addEventListener('click',function(e){
   if((el=up('data-day'))){curDay=+el.getAttribute('data-day');renderPlan();window.scrollTo(0,$('chips').offsetTop-4);return}
   if((el=up('data-eatalt'))){var ea=el.getAttribute('data-eatalt'),y4=window.pageYOffset;EAT_OPEN[ea]=!EAT_OPEN[ea];renderEat();window.scrollTo(0,y4);return}
   if((el=up('data-alt'))){eatShow(el.getAttribute('data-alt'));return}
+  if((el=up('data-tix'))){tixOpen(el.getAttribute('data-tix'));return}
+  if(up('data-tixclose')){tixClose();return}
   if(up('data-pall')){planAll();return}
   if((el=up('data-eday'))){var ed=el.getAttribute('data-eday'),y5=window.pageYOffset;EATD_OPEN[ed]=!el.classList.contains('open');renderEat();window.scrollTo(0,y5);return}
   /* a tap on a stop or a place opens or closes its details; taps inside the open details (buttons, links, text) are left alone */
