@@ -587,7 +587,7 @@ label.btn{cursor:pointer}
   </div>
   <h2 class="sec fold" id="sec-hunt" data-fold="b-hunt">📷 Vancouver Hunt <small class="prog" id="p-hunt"></small><span class="chev">▶</span></h2>
   <div class="secb folded" id="b-hunt">
-  <div class="card note"><div class="small" style="font-size:14px">Tap when you find it. Tap 📷 to add a photo from your library or take one.</div></div>
+  <div class="card note"><div class="small" style="font-size:14px">Tap when you find it. Tap 📷 to add a photo from your library or take one. Your hunt photos show only on your phone; when it's connected to family sharing they're also backed up privately.</div></div>
   <div id="hunt"></div>
   </div>
   <h2 class="sec fold" id="sec-treats" data-fold="b-treats">🍩 Treat scorecard <small class="prog" id="p-treats"></small><span class="chev">▶</span></h2>
@@ -723,7 +723,7 @@ var TRIP=['2026-12-03','2026-12-04','2026-12-05','2026-12-06'];
 /* ---------- storage ---------- */
 var mem={};
 function get(k,d){try{var v=localStorage.getItem('van.'+k);return v===null?d:JSON.parse(v)}catch(e){return (k in mem)?mem[k]:d}}
-function set(k,v){mem[k]=v;try{localStorage.setItem('van.'+k,JSON.stringify(v))}catch(e){}syncTouch(k,v)}
+function set(k,v){mem[k]=v;try{localStorage.setItem('van.'+k,JSON.stringify(v))}catch(e){}syncTouch(k,v);if(k==='doors'||k==='moments')bkSave(k,v)}
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function enc(s){return encodeURIComponent(s)}
@@ -1152,7 +1152,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v57';
+var BUILD='van-v58';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -1389,7 +1389,7 @@ function openWrap(){
   var h='<div class="wr"><div class="wt">Vancouver 2026</div><div class="ws">Trip Wrapped</div><div class="wg">'+stat(c.dn+' / '+c.tot,'hunt finds')+stat(c.ph,c.ph===1?'photo':'photos')+stat(c.bridges,'bridges crossed')+stat(c.doors,'doors opened')+'</div>';
   h+='<div class="tal">'+TALLY.map(function(t){return'<div><span>'+t[1]+' '+t[2]+'</span><button class="btn" data-tal="'+t[0]+'|-1" aria-label="one fewer">−</button><b id="tal-'+t[0]+'">'+(tal[t[0]]||0)+'</b><button class="btn" data-tal="'+t[0]+'|1" aria-label="one more">+</button></div>'}).join('')+'</div>';
   if(c.champ)h+='<div class="champ" style="text-align:left">🏆 Treat champion: <b>'+esc(c.champ.name)+'</b> · '+c.champ.avg.toFixed(1)+' of 5</div>';
-  h+='<h4 style="text-align:left">Best moment of each day</h4>'+DAYS.map(function(d,i){return'<label class="mo"><b>'+d.d.split(',')[0]+'</b><textarea rows="2" maxlength="160" data-moment="'+i+'" placeholder="What was the best part?">'+esc(mo[i]||'')+'</textarea></label>'}).join('');
+  h+='<h4 style="text-align:left">Best moment of each day</h4><p class="small" style="text-align:left;margin:-4px 0 6px">Only you see these. Backed up privately when this phone is connected to family sharing.</p>'+DAYS.map(function(d,i){return'<label class="mo"><b>'+d.d.split(',')[0]+'</b><textarea rows="2" maxlength="160" data-moment="'+i+'" placeholder="What was the best part?">'+esc(mo[i]||'')+'</textarea></label>'}).join('');
   if(ids.length)h+='<h4 style="text-align:left">Photos</h4><div class="pg">'+ids.map(function(id){return'<img src="'+photoCache[id]+'" alt="" data-view="'+esc(id)+'">'}).join('')+'</div>';
   h+='<div class="btns" style="justify-content:center;margin-top:16px"><button class="btn pri big" data-wrappic>Make the keepsake picture</button><button class="btn big" data-wrapshare>Share the recap</button></div><div id="wpic"></div><p class="small" style="margin-top:10px">Everything here is saved on this phone.</p></div>';
   openSheet(h,'wrap');
@@ -1585,7 +1585,7 @@ function syncNow(cb){
     if(x.status===403){syncErr='code';renderShare();if(cb)cb(false);return}
     if(x.status!==200){syncErr='net';renderShare();if(cb)cb(false);return}
     syncErr='';syncLast=Date.now();rawSet('synclast',syncLast);
-    syncApply(x.j.state||{});renderShare();renderFam();albSync();if(ciOpen)ciPaint();
+    syncApply(x.j.state||{});renderShare();renderFam();albSync();if(ciOpen)ciPaint();bkRestore();
     if(cb)cb(true);if(syncDirty)syncSoon();
   }).catch(function(){syncBusy=false;syncErr='net';renderShare();if(cb)cb(false)});
 }
@@ -2596,6 +2596,74 @@ function albGetDb(st,id,cb){albDb(function(db){if(!db){cb(null);return}
 function albDelDb(st,id){albDb(function(db){if(!db)return;try{db.transaction(st,'readwrite').objectStore(st)['delete'](id)}catch(e){}})}
 function albRec(id){for(var i=0;i<alb.q.length;i++)if(alb.q[i].id===id)return alb.q[i];return null}
 function albAll(){return alb.q.slice().reverse().map(function(r){return{id:r.id,t:r.t,by:r.by,w:r.w,h:r.h,pend:1}}).concat(alb.items)}
+/* ---------- private backup of what lives on this phone (12/4) ----------
+   Countdown doors, best-moment notes and hunt photos used to live only on each phone. When the phone is connected
+   to family sharing they are also copied to the family's private store under this person's name (doors: bd:<who>,
+   notes: bm:<who>:<day>, photos: album ids hnt<who>x<item>, kept out of the album), and put back if the phone
+   loses them. Each phone shows only its own, but anyone with the family code could reach them. */
+function bkWho(){return syncCfg&&syncCfg.who?(String(syncCfg.who).toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,8)||'me'):''}
+function bkSave(k,v){
+  var w=bkWho(),ch=false,t,i;if(!w||!v||typeof v!=='object'||!syncMap)return;
+  function put(key,val){var cur=syncMap[key];if(cur?JSON.stringify(cur[0])===JSON.stringify(val):!val)return;syncMap[key]=[val,t||(t=stamp())];ch=true}
+  if(k==='doors'){var d={};for(i in v)if(v[i])d[i]=1;put('bd:'+w,d)}
+  else for(i in v)put('bm:'+w+':'+i,String(v[i]||'').slice(0,200));
+  if(ch){rawSet('sync',syncMap);syncSoon()}
+}
+function bkRestore(){
+  var w=bkWho(),e,i,n=0,d,mo,m;if(!w)return;
+  e=syncMap['bd:'+w];d=get('doors',{})||{};
+  if(e&&e[0]&&typeof e[0]==='object')for(i in e[0])if(e[0][i]&&!d[i]){d[i]=1;n++}
+  if(n){set('doors',d);renderDoors();renderWrapCard()}else bkSave('doors',d);
+  mo=get('moments',{})||{};n=0;
+  for(i in syncMap)if((m=/^bm:([a-z0-9]+):(\d+)$/.exec(i))&&m[1]===w&&syncMap[i][0]&&!mo[m[2]]){mo[m[2]]=String(syncMap[i][0]);n++}
+  if(n){set('moments',mo);renderWrapCard()}else bkSave('moments',mo);
+}
+function hpId(h){var w=bkWho();return w?('hnt'+w+'x'+String(h).toLowerCase().replace(/[^a-z0-9]/g,'')).slice(0,24):''}
+function hpBuf(u){var b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a.buffer}
+function hpBlobs(d,cb){
+  var im=new Image();
+  im.onload=function(){try{var s=Math.min(1,300/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+    cb({full:hpBuf(d),thumb:hpBuf(c.toDataURL('image/jpeg',.7)),w:im.width,h:im.height})}catch(e){cb(null)}};
+  im.onerror=function(){cb(null)};im.src=d;
+}
+var hpBusy=false;
+function hpQueue(h){var q=get('hpq',{})||{};q[h]=1;rawSet('hpq',q);hpPump()}
+function hpPump(){
+  if(hpBusy||!albOk())return;
+  var q=get('hpq',{})||{},h=Object.keys(q)[0],d,id;if(!h)return;
+  d=photoCache[h];id=hpId(h);
+  function done(){var q2=get('hpq',{})||{};delete q2[h];rawSet('hpq',q2)}
+  if(!d||!id||!/^data:image\/jpeg/.test(d)){done();hpPump();return}
+  hpBusy=true;
+  hpBlobs(d,function(r){
+    if(!r){hpBusy=false;done();hpPump();return}
+    var meta=albUtf8(JSON.stringify({code:syncCfg.code,id:id,by:'Hunt',w:r.w,h:r.h})),head=new Uint8Array(8+meta.length),dv=new DataView(head.buffer);
+    dv.setUint32(0,meta.length);head.set(meta,4);dv.setUint32(4+meta.length,r.thumb.byteLength);
+    albPost('add',new Blob([head,r.thumb,r.full]),'up',function(s){
+      hpBusy=false;
+      if(s===200||s===400||s===413||s===415){done();hpPump()}
+      else if(s!==403){clearTimeout(hpPump.t);hpPump.t=setTimeout(hpPump,s===429?15*60000:30000)}
+    });
+  });
+}
+/* called with the album's hunt-photo entries: bring back this person's missing photos, and back up any not yet saved */
+function hpSync(list){
+  var w=bkWho(),have={},ids=[];if(!w)return;
+  HUNT.forEach(function(g){g[2].forEach(function(x){ids.push(x[0])})});
+  list.forEach(function(x){have[x.id]=1});
+  ids.forEach(function(h){
+    var id=hpId(h);
+    if(have[id]&&!photoCache[h])albSrc('f',id,function(u){
+      if(!u||!window.fetch)return;
+      fetch(u).then(function(r){return r.blob()}).then(function(b){var fr=new FileReader();fr.onload=function(){
+        if(photoCache[h])return;photoPut(h,fr.result,function(ok){if(ok){var y=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y)}})};fr.readAsDataURL(b)})['catch'](function(){});
+    });
+    else if(!have[id]&&photoCache[h]){var q=get('hpq',{})||{};if(!q[h]){q[h]=1;rawSet('hpq',q)}}
+  });
+  hpPump();
+}
+
 /* ---------- tickets ----------
    Each ticketed stop has a 🎟️ Tickets button. The Market and Capilano QR codes are kept, like the album, only in the family's
    private store (ids tktmkt01…, tktcap01…) and on connected phones, never in this file; Big Bus tickets live in its own app */
@@ -2688,7 +2756,7 @@ function albRefresh(cb){
       // The list can run a minute behind. Keep what this phone just added, and leave out what it just removed.
       // (If one of them is still missing after that minute, someone removed it: look once more then.)
       /* the family's tickets ride in the same private store under ids that start with tkt; they are kept out of the album */
-      var tk=[];j.items=j.items.filter(function(x){if(/^tkt/.test(x.id)){tk.push(x);return false}return true});alb.tix=tk;rawSet('albtix',tk);tixFetch();
+      var tk=[],hp=[];j.items=j.items.filter(function(x){if(/^tkt/.test(x.id)){tk.push(x);return false}if(/^hnt/.test(x.id)){hp.push(x);return false}return true});alb.tix=tk;rawSet('albtix',tk);tixFetch();hpSync(hp);
       list=j.items.filter(function(x){have[x.id]=1;return!(alb.gone[x.id]&&now-alb.gone[x.id]<70000)});
       alb.items.forEach(function(x){if(!have[x.id]&&alb.just[x.id]&&now-alb.just[x.id]<70000){list.push(x);kept++}});
       if(kept){clearTimeout(alb.reT);alb.reT=setTimeout(function(){albRefresh()},75000)}
@@ -3038,7 +3106,7 @@ document.addEventListener('click',function(e){
   if(up('data-wrappic')){toast('Making the picture…');wrapPicture();return}
   if(up('data-wrapsend')){wrapSend();return}
   if(up('data-wrapshare')){share(wrapText(),false);return}
-  if((el=up('data-delphoto'))){if(el.getAttribute('data-sure')){photoDel(el.getAttribute('data-delphoto'),function(){closeSheet();var y9=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y9);toast('Photo removed')})}else{el.setAttribute('data-sure','1');el.textContent='Tap again to remove'}return}
+  if((el=up('data-delphoto'))){if(el.getAttribute('data-sure')){var dp=el.getAttribute('data-delphoto'),dq=get('hpq',{})||{};delete dq[dp];rawSet('hpq',dq);if(albOk()&&hpId(dp))albPost('del',JSON.stringify({code:syncCfg.code,id:hpId(dp)}),'',function(){});photoDel(dp,function(){closeSheet();var y9=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y9);toast('Photo removed')})}else{el.setAttribute('data-sure','1');el.textContent='Tap again to remove'}return}
   if((el=up('data-ff'))){var fx=$('ffbox');clearTimeout(fx._t);fx.classList.remove('on');void fx.offsetWidth;fx.classList.add('on');fx._t=setTimeout(function(){fx.classList.remove('on')},1450);return}
   if(up('data-ci')){ciToggle();return}
   if((el=up('data-fold'))){foldTap(el);return}
@@ -3086,7 +3154,7 @@ document.addEventListener('change',function(e){
     if(!d){toast('Couldn\'t read that photo');return}
     photoPut(id,d,function(ok){
       if(!ok){toast('Couldn\'t save photos on this phone');return}
-      var st=get('hunt',{});st[id]=true;set('hunt',st);closeSheet();
+      var st=get('hunt',{});st[id]=true;set('hunt',st);closeSheet();hpQueue(id);
       var y=window.pageYOffset;renderLists();renderWrapCard();window.scrollTo(0,y);toast('Got it! ★');
     });
   });
