@@ -45,8 +45,8 @@ DTSTART:20261204T001500Z
 DTEND:20261204T011500Z
 SUMMARY:Check into Woodward's W43
 DESCRIPTION:128 West Cordova Street\, Gastown. Check-in opens at 4:00 PM.\n
- • Getting in\, wifi and everything else about the loft are in the host's
-  house guide.\n\nhttps://popcornlove.net/vancouver/
+ • Wifi and everything else about the loft are in the host's house guide.
+ \n\nhttps://popcornlove.net/vancouver/
 LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
 END:VEVENT
 BEGIN:VEVENT
@@ -103,19 +103,22 @@ DTSTAMP:20261128T000000Z
 DTSTART:20261204T174000Z
 DTEND:20261204T193000Z
 SUMMARY:Hop-on hop-off bus from Gastown
-DESCRIPTION:Stop 10\, outside Lee's Donuts at 199 Water St — three minute
- s from the Airbnb. This is the first bus of the day. The full loop is abou
- t 75 minutes: Canada Place\, Robson Street\, Stanley Park\, Granville Isla
- nd\, Yaletown and back.\n• Tickets are bought and live in the Big Bus To
- urs app on Nate's phone. Tap Activate that morning and show the driver.\n
- • Hop off anywhere and catch a later bus. They pass every 30–40 minute
- s and the ticket is good all day.\n• Lunch is reserved for 11:30 at Cana
- da Place\, so the plan is to stay on for the whole loop. You're there a li
- ttle after 11.\n• Want to hop off at Stanley Park (Stop 5\, about 10:10)
- ? Call Tap & Barrel and push lunch to 12:15 first.\n• Covered double-dec
- ker in winter. Lee's Donuts opens at 8\, right at the stop.\n• If it pou
- rs\, the Vancouver Aquarium is beside the Stanley Park stop. Tickets at th
- e door\, cards only.\n\nhttps://popcornlove.net/vancouver/
+DESCRIPTION:Stop 12\, "Gastown Steam Clock"\, in front of Lee's Donuts on W
+ ater Street — three minutes from the Airbnb. This is the first bus of th
+ e day. The route is one loop of about 75 minutes: Canada Place\, Robson St
+ reet\, Stanley Park\, Granville Island\, Yaletown and back to Gastown.\n
+ • Tickets are bought and live in the Big Bus Tours app on Nate's phone. 
+ Tap Activate that morning and show the driver.\n• Hop off anywhere and c
+ atch a later bus. They pass every 30–40 minutes and the ticket is good a
+ ll day.\n• Gastown is the last stop on the list (12) and Canada Place is
+  Stop 1\, the very next one. You pass Canada Place about 9:45\, five minut
+ es after you board: stay on.\n• Lunch is reserved for 11:30 at Canada Pl
+ ace\, so ride the whole loop and get off there the second time\, a little 
+ after 11.\n• Want to hop off at Stanley Park (Stop 5\, about 10:10)? Cal
+ l Tap & Barrel and push lunch to 12:15 first.\n• Covered double-decker i
+ n winter. Lee's Donuts opens at 8\, right at the stop.\n• If it pours\, 
+ the Vancouver Aquarium is beside the Stanley Park stop. Tickets at the doo
+ r\, cards only.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Lee's Donuts Gastown\, 199 Water St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
