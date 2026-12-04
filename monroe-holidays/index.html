@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#123B2E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Holidays">
+<title>Monroe Holidays</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Shrikhand';src:url(fonts/shrikhand.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Figtree';src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{
+  --spruce:#123B2E;--night:#0B2820;--frost:#EEF3F0;--paper:#FFFFFF;--berry:#C4243A;--berry2:#9E1729;
+  --gilt:#E2B24A;--ink:#16241E;--sub:#557064;--line:#D3DFD8;--mint:#DCEBE3;
+  --disp:'Shrikhand',Georgia,serif;--body:'Figtree',system-ui,-apple-system,sans-serif;
+  --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--frost);color:var(--ink);font:400 16.5px/1.5 var(--body);min-height:100vh;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea{font:inherit;color:var(--ink)}
+a{color:var(--berry)}
+:focus-visible{outline:3px solid var(--gilt);outline-offset:2px}
+.wrap{max-width:620px;margin:0 auto;padding:0 18px}
+
+/* ---------- top: the knit band and the bauble ---------- */
+.top{background:var(--spruce);color:#fff;padding-top:var(--sat);position:relative;overflow:hidden}
+.knit{display:block;width:100%;height:46px}
+.mast{display:flex;align-items:center;justify-content:space-between;padding:12px 18px 0;max-width:620px;margin:0 auto}
+.mast h1{font:400 27px/1 var(--disp);letter-spacing:.2px}
+.who{height:38px;min-width:38px;padding:0 12px;border-radius:19px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px}
+.who.off{background:var(--gilt);color:var(--night);border-color:var(--gilt)}
+.hero{display:flex;align-items:flex-start;gap:16px;max-width:620px;margin:0 auto;padding:0 18px 26px}
+.bauble{flex:0 0 150px;height:190px;position:relative;transform-origin:75px 0}
+.bauble svg{width:150px;height:190px;display:block}
+.swing{animation:swing 2.6s ease-out .2s both}
+@keyframes swing{0%{transform:rotate(14deg)}25%{transform:rotate(-9deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@media (prefers-reduced-motion:reduce){.swing{animation:none}}
+.bnum{position:absolute;left:0;right:0;top:86px;text-align:center;font:400 48px/1 var(--disp);color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.bnum small{display:block;font:700 11.5px/1.2 var(--body);letter-spacing:.3px;margin-top:4px;opacity:.95}
+.next{padding-top:44px;flex:1;min-width:0}
+.next .lbl{font-size:14px;color:#B9D3C7}
+.next .ttl{font:400 25px/1.12 var(--disp);margin:4px 0 6px;color:#fff}
+.next .when{font-weight:700;color:var(--gilt);font-size:15.5px}
+.next .when span{color:#cfe0d8;font-weight:500}
+
+/* ---------- tabs ---------- */
+main{padding:22px 0 calc(110px + var(--sab))}
+.pane{display:none}.pane.on{display:block}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--sab));display:flex;justify-content:center}
+nav.tabs .in{display:flex;width:100%;max-width:620px}
+nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 4px;border-radius:14px;font-size:12px;font-weight:700;color:var(--sub)}
+nav.tabs button i{font-style:normal;font-size:23px;line-height:1.1;filter:grayscale(.45);opacity:.85}
+nav.tabs button.on{color:var(--spruce);background:var(--mint)}
+nav.tabs button.on i{filter:none;opacity:1}
+nav.tabs button b{display:none;position:absolute}
+
+/* ---------- type and blocks ---------- */
+h2{font:400 26px/1.1 var(--disp);color:var(--spruce);margin:26px 0 10px}
+h2:first-child{margin-top:4px}
+h3{font-size:18px;font-weight:800;margin:0 0 4px}
+.note{font-size:14.5px;color:var(--sub)}
+.box{background:var(--paper);border-radius:22px;padding:18px;border:1px solid var(--line);margin:12px 0}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-weight:700;font-size:15.5px;color:var(--ink);text-decoration:none}
+.btn.pri{background:var(--berry);border-color:var(--berry);color:#fff}
+.btn.dark{background:var(--spruce);border-color:var(--spruce);color:#fff}
+.btn.gold{background:var(--gilt);border-color:var(--gilt);color:var(--night)}
+.btn.big{min-height:52px;font-size:17px;padding:12px 20px}
+.btn.wide{width:100%}
+.btn[disabled]{opacity:.45}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.lnk{color:var(--berry);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.field{display:block;margin:12px 0}
+.field>span{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}
+.field input,.field textarea{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:17px;-webkit-appearance:none;appearance:none}
+.field textarea{resize:vertical;min-height:88px;line-height:1.35}
+.field input:focus,.field textarea:focus{border-color:var(--spruce);outline:none;box-shadow:0 0 0 3px rgba(18,59,46,.12)}
+.scope{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--spruce);background:var(--mint);border-radius:9px;padding:4px 9px;margin:2px 0 6px}
+.scope.me{background:#FBEFD2;color:#6b4c0b}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:7px 14px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px}
+.chip.on{background:var(--spruce);border-color:var(--spruce);color:#fff}
+.chip small{font-weight:600;opacity:.65;margin-left:4px}
+.scroller{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 8px;margin:0 -18px;scrollbar-width:none}
+.scroller::-webkit-scrollbar{display:none}
+.scroller .chip{flex:0 0 auto}
+.lock{text-align:center;padding:26px 18px}
+.lock .e{font-size:40px}
+.lock p{margin:6px 0 4px}
+
+/* ---------- schedule ---------- */
+.sched{list-style:none;background:var(--paper);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.sched li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-top:1px solid var(--line)}
+.sched li:first-child{border-top:0}
+.sched .dt{flex:0 0 52px;text-align:center;line-height:1}
+.sched .dt b{display:block;font:400 26px/1 var(--disp);color:var(--berry)}
+.sched .dt small{font-size:12.5px;font-weight:800;color:var(--sub)}
+.sched .ev{flex:1;min-width:0}
+.sched .ev b{display:block;font-size:17.5px}
+.sched .ev span{font-size:14.5px;color:var(--sub)}
+.sched .ev .tba{color:#8a6a1c}
+.sched .em{font-size:26px}
+.sched li.past{opacity:.45}
+.sched li.today{background:#FFF7E3}
+
+/* ---------- fist bump ---------- */
+.ff{text-align:center}
+.ffbox{position:relative;height:0;overflow:hidden;transition:height .3s ease}
+.ffbox.on{height:220px}
+.ffbox .fb{position:absolute;top:50%;left:50%;font-style:normal;line-height:1;font-size:44px;width:44px;margin:-108px 0 0 -22px;opacity:0;z-index:2}
+.ffbox .fl,.ffbox .fr{position:absolute;top:50%;left:50%;margin-top:-72px;width:90px;height:160px;opacity:0}
+.ffbox .fl{margin-left:-88px;transform:scaleX(-1)}
+.ffbox .fr{margin-left:-2px}
+.ffbox.on .fl{animation:ffl 1s ease-in-out .25s both}
+.ffbox.on .fr{animation:ffr 1s ease-in-out .25s both}
+.ffbox.on .fb{animation:ffb 1s linear .25s both}
+@keyframes ffl{0%{transform:translateX(-70px) scaleX(-1);opacity:0}10%{transform:translateX(-70px) scaleX(-1);opacity:1}30%{transform:translateX(0) scaleX(-1) rotate(-3deg);opacity:1}38%{transform:translateX(-14px) scaleX(-1);opacity:1}46%{transform:translateX(0) scaleX(-1) rotate(-3deg);opacity:1}54%{transform:translateX(0) scaleX(-1);opacity:1}90%{transform:translateX(-170px) scaleX(-1);opacity:1}100%{transform:translateX(-170px) scaleX(-1);opacity:0}}
+@keyframes ffr{0%{transform:translateX(70px);opacity:0}10%{transform:translateX(70px);opacity:1}30%{transform:translateX(0) rotate(-3deg);opacity:1}38%{transform:translateX(14px);opacity:1}46%{transform:translateX(0) rotate(-3deg);opacity:1}54%{transform:translateX(0);opacity:1}90%{transform:translateX(170px);opacity:1}100%{transform:translateX(170px);opacity:0}}
+@keyframes ffb{0%{opacity:0;transform:scale(.4)}28.8%{opacity:0;transform:scale(.4)}30.5%{opacity:1;transform:scale(1.2)}37.5%{opacity:0;transform:scale(.7)}44.8%{opacity:0;transform:scale(.4)}46.5%{opacity:1;transform:scale(1.35)}56%{opacity:0;transform:scale(.8)}100%{opacity:0}}
+
+/* ---------- music ---------- */
+.music{display:flex;align-items:center;gap:14px;background:var(--night);color:#fff;border-radius:22px;padding:16px;text-decoration:none}
+.music .disc{flex:0 0 58px;height:58px;border-radius:50%;background:radial-gradient(circle,#111 0 9px,var(--gilt) 10px 13px,#1d1d1d 14px 100%);box-shadow:inset 0 0 0 2px #333}
+.music b{display:block;font-size:17px}
+.music span{font-size:14px;color:#B9D3C7}
+.music .go{margin-left:auto;background:#1DB954;color:#062b14;font-weight:800;border-radius:12px;padding:9px 12px;font-size:14.5px;white-space:nowrap}
+
+/* ---------- lists ---------- */
+.items{list-style:none}
+.item{display:flex;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0}
+.item .pic{flex:0 0 74px;height:74px;border-radius:12px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+.item .pic img{width:100%;height:100%;object-fit:contain;background:#fff}
+.item .tx{flex:1;min-width:0}
+.item .nm{font-weight:800;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}
+.item .meta{font-size:13.5px;color:var(--sub);margin-top:2px}
+.item .xn{font-size:14.5px;margin-top:3px;color:#33463d}
+.item .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.item .acts .btn{min-height:36px;padding:5px 11px;font-size:14px;border-radius:11px}
+.item.got{background:#F3F6F4}
+.item.got .nm{color:#55665e}
+.tag{display:inline-block;font-size:13px;font-weight:800;border-radius:8px;padding:3px 8px}
+.tag.mine{background:#FBEFD2;color:#6b4c0b}
+.tag.taken{background:#E4E9E6;color:#4d5d55}
+.peek{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--sub);margin-top:6px;min-height:20px}
+.peek img{width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line)}
+
+/* ---------- games ---------- */
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gcard{text-align:left;border-radius:20px;padding:16px 14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
+.gcard b{display:block;font:400 21px/1.1 var(--disp)}
+.gcard span{display:block;font-size:13.5px;line-height:1.3;opacity:.92;margin-top:6px}
+.gcard i{font-style:normal;font-size:34px;line-height:1}
+.gcard.wide{grid-column:1/-1;min-height:118px}
+.g1{background:var(--berry)}.g2{background:var(--spruce)}.g3{background:#2F5D8C}.g4{background:#7A4A9E}.g5{background:#B5651D}.g6{background:#3C6E47}
+.live{display:flex;align-items:center;gap:12px;background:#FFF4D6;border:1.5px solid var(--gilt);border-radius:18px;padding:12px 14px;margin:10px 0}
+.live b{display:block}
+.board{list-style:none}
+.board li{display:flex;justify-content:space-between;padding:8px 0;border-top:1px solid var(--line);font-size:15.5px}
+.board li:first-child{border-top:0}
+.board li b{font-variant-numeric:tabular-nums}
+
+/* full-screen game layer */
+.layer{position:fixed;inset:0;z-index:50;background:var(--frost);display:none;flex-direction:column;overflow:hidden}
+.layer.on{display:flex}
+.layer .bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;background:var(--spruce);color:#fff}
+.layer .bar h3{font:400 22px/1 var(--disp);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer .x{flex:0 0 42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);font-size:20px;font-weight:800;color:#fff}
+.layer .body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px calc(30px + var(--sab))}
+.layer .body .wrap{padding:0}
+.gbig{font:400 34px/1.15 var(--disp);color:var(--spruce);text-align:center;margin:14px 0}
+.center{text-align:center}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;margin:9px 0;font-size:16.5px;font-weight:600;line-height:1.35}
+.opt.sel{border-color:var(--spruce);background:var(--mint)}
+.opt.right{border-color:#2E8B57;background:#E2F4E8}
+.opt.wrong{border-color:var(--berry);background:#FBE6E9}
+.opt small{display:block;font-weight:700;font-size:13px;color:var(--sub);margin-top:4px}
+.pill{display:inline-block;background:var(--mint);color:var(--spruce);font-weight:800;border-radius:10px;padding:4px 10px;font-size:14px;margin:2px}
+.prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 14px}
+.prog i{display:block;height:100%;background:var(--berry);transition:width .3s}
+.secret{user-select:none;-webkit-user-select:none;background:var(--spruce);color:#fff;border-radius:22px;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font:400 30px/1.2 var(--disp);touch-action:none}
+.secret.hid{background:repeating-linear-gradient(45deg,var(--spruce) 0 14px,#17463a 14px 28px);font:700 17px var(--body);color:#cfe0d8}
+
+/* forehead game, full screen */
+.fh{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;text-align:center;background:var(--berry);color:#fff;padding:24px;touch-action:none;user-select:none;-webkit-user-select:none}
+.fh.on{display:flex}
+.fh .w{font:400 min(13vw,13vh,110px)/1.05 var(--disp);max-width:96vw}
+.fh .t{position:absolute;top:calc(12px + var(--sat));right:18px;font:800 26px var(--body)}
+.fh .s{position:absolute;top:calc(12px + var(--sat));left:18px;font:800 26px var(--body)}
+.fh .h{position:absolute;bottom:calc(14px + var(--sab));left:0;right:0;font-size:15px;opacity:.85}
+.fh .q{position:absolute;top:calc(12px + var(--sat));left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.2);font-size:20px;color:#fff}
+.fh.ok{background:#1F8A4C}.fh.pass{background:#C27C0E}.fh.wait{background:var(--spruce)}
+.fh .sub{font:700 20px/1.3 var(--body);margin-top:10px;opacity:.9}
+
+/* drawing */
+.draw{position:fixed;inset:0;z-index:60;background:#fff;display:none}
+.draw.on{display:block}
+.draw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.dtools{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--sab));display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:22px;padding:8px 10px;box-shadow:0 6px 24px rgba(0,0,0,.12);flex-wrap:wrap;justify-content:center;max-width:96vw}
+.dtools .c{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
+.dtools .c.on{box-shadow:0 0 0 3px var(--ink)}
+.dtools .t{min-width:44px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;padding:0 10px}
+.dtools .t.on{background:var(--spruce);color:#fff;border-color:var(--spruce)}
+.dtop{position:absolute;top:calc(10px + var(--sat));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
+.dtop>*{pointer-events:auto}
+.dclock{font:400 34px var(--disp);color:var(--spruce);background:rgba(255,255,255,.92);border-radius:18px;padding:4px 16px;min-width:96px;text-align:center}
+.dclock.low{color:var(--berry)}
+.dteams{display:flex;gap:8px}
+.dteams button{background:rgba(255,255,255,.95);border:1.5px solid var(--line);border-radius:16px;padding:6px 12px;font-weight:800;font-size:16px}
+
+/* photos */
+.agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
+.agrid button{aspect-ratio:1;background:var(--mint);border-radius:8px;overflow:hidden;position:relative}
+.agrid img{width:100%;height:100%;object-fit:cover;display:block}
+.agrid .pend{opacity:.55}
+.aday{font-weight:800;color:var(--sub);font-size:14px;margin:16px 0 0}
+.viewer{position:fixed;inset:0;z-index:70;background:#000;display:none;flex-direction:column}
+.viewer.on{display:flex}
+.viewer .vt{display:flex;align-items:center;gap:8px;color:#fff;padding:calc(10px + var(--sat)) 12px 10px;font-size:14.5px}
+.viewer .vt span{flex:1}
+.viewer .vi{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+.viewer .vi img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer .vb{display:flex;gap:8px;justify-content:center;padding:10px 12px calc(14px + var(--sab));flex-wrap:wrap}
+.viewer .vb .btn{background:#222;border-color:#333;color:#fff}
+.viewer .nav{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;color:#fff;font-size:32px;background:rgba(255,255,255,.08);border-radius:12px}
+.viewer .nav.l{left:6px}.viewer .nav.r{right:6px}
+.viewer .x{width:42px;height:42px;border-radius:50%;background:#222;color:#fff;font-size:20px;font-weight:800}
+
+/* Santa */
+.sky{background:radial-gradient(ellipse at 50% 0%,#1d4b6e 0%,#0d2238 55%,#081626 100%);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+.sky .cd{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}
+.sky .cd div{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 6px;min-width:66px;text-align:center}
+.sky .cd b{display:block;font:400 32px/1 var(--disp);color:var(--gilt)}
+.sky .cd small{font-size:12px;color:#B9D3C7;font-weight:700}
+.sky .st{font-size:15.5px;text-align:center;color:#dfe9f2}
+.sky .st b{color:#fff}
+.map{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px;background:#0b1d31}
+.map .land{fill:#21486a}
+.map .lit{fill:#2a5a83}
+.map .trail{fill:none;stroke:var(--gilt);stroke-width:.9;stroke-dasharray:2 2;opacity:.8}
+.map .stop{fill:var(--gilt)}
+.map .night{fill:rgba(0,0,0,.28)}
+.sleigh{font-size:12px}
+
+/* sheet (forms) */
+.sheet{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(11,40,32,.45)}
+.sheet.on{display:flex}
+.sheet .card{background:var(--frost);width:100%;max-width:620px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + var(--sab));-webkit-overflow-scrolling:touch}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#b9c9c0;margin:0 auto 10px}
+.sheet h2{margin-top:0}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.install{background:#FFF4D6;border:1.5px solid var(--gilt);border-radius:18px;padding:14px 16px;margin:12px 0;font-size:15px}
+.install ol{margin:6px 0 0 20px}
+.small{font-size:13.5px;color:var(--sub)}
+@media (min-width:700px){.gg{grid-template-columns:1fr 1fr 1fr}.gcard.wide{grid-column:span 3}}
+@media (orientation:landscape) and (max-height:500px){.hero{padding-bottom:16px}}
+
+</style>
+</head>
+<body>
+<header class="top">
+  <svg class="knit" id="knit" viewBox="0 0 400 46" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <div class="mast"><h1>Monroe Holidays</h1><button class="who" id="whobtn" data-act="family" aria-label="Family sharing">👪 Connect</button></div>
+  <div class="hero">
+    <div class="bauble swing" id="bauble" aria-hidden="true">
+      <svg viewBox="0 0 150 190">
+        <defs>
+          <radialGradient id="bg1" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#F0566A"/><stop offset=".45" stop-color="#C4243A"/><stop offset="1" stop-color="#6E0C19"/></radialGradient>
+          <linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#9C7420"/><stop offset=".45" stop-color="#F3D27A"/><stop offset="1" stop-color="#9C7420"/></linearGradient>
+        </defs>
+        <line x1="75" y1="0" x2="75" y2="30" stroke="#E2B24A" stroke-width="2"/>
+        <path d="M68 30 a7 7 0 0 1 14 0" fill="none" stroke="#E2B24A" stroke-width="2.5"/>
+        <rect x="60" y="30" width="30" height="16" rx="3" fill="url(#cap)"/>
+        <rect x="60" y="38" width="30" height="2" fill="#7a5a17" opacity=".5"/>
+        <circle cx="75" cy="113" r="69" fill="url(#bg1)"/>
+        <ellipse cx="50" cy="82" rx="17" ry="27" fill="#fff" opacity=".22" transform="rotate(32 50 82)"/>
+        <circle cx="44" cy="74" r="4" fill="#fff" opacity=".6"/>
+      </svg>
+      <div class="bnum" id="bnum">–<small>sleeps</small></div>
+    </div>
+    <div class="next" id="nextup"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="pane on" id="p-home">
+    <div id="install"></div>
+    <h2>The schedule</h2>
+    <ul class="sched" id="sched"></ul>
+    <p class="note" style="margin-top:8px">Times get filled in as they’re set.</p>
+
+    <h2>Music</h2>
+    <a class="music" id="music" target="_blank" rel="noopener"><div class="disc"></div><div><b id="musicname"></b><span>The classic recordings. Tap Follow in Spotify.</span></div><span class="go">Open</span></a>
+
+    <div class="box ff" style="margin-top:22px"><button class="btn gold big wide" data-act="ff">👊 The Family Fist Bump</button>
+      <div class="ffbox" id="ffbox" aria-hidden="true"><img class="fl" src="img/ff-fist-up.webp" alt=""><img class="fr" src="img/ff-fist-up.webp" alt=""><i class="fb">💥</i></div></div>
+
+    <div id="homelive"></div>
+    <div id="homefam"></div>
+  </section>
+
+  <section class="pane" id="p-lists"><div id="lists"></div></section>
+  <section class="pane" id="p-games"><div id="games"></div></section>
+  <section class="pane" id="p-photos"><div id="photos"></div></section>
+  <section class="pane" id="p-santa"><div id="santa"></div></section>
+</main>
+
+<nav class="tabs" aria-label="Sections"><div class="in">
+  <button class="on" data-tab="home"><i>🏠</i>Home</button>
+  <button data-tab="lists"><i>🎁</i>Lists</button>
+  <button data-tab="games"><i>🎲</i>Games</button>
+  <button data-tab="photos"><i>📸</i>Photos</button>
+  <button data-tab="santa"><i>🎅</i>Santa</button>
+</div></nav>
+
+<div class="layer" id="layer"><div class="bar"><h3 id="layer-t"></h3><button class="x" data-act="layerclose" aria-label="Close">✕</button></div><div class="body" id="layer-b"></div></div>
+<div class="fh" id="fh"></div>
+<div class="draw" id="draw"></div>
+<div class="viewer" id="viewer"></div>
+<div class="sheet" id="sheet"><div class="card" id="sheet-c"></div></div>
+<input type="file" id="pick" accept="image/*" multiple hidden>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 165.6L114.3 165.5L113.7 165.3L116.0 165.3L118.1 165.4L118.9 165.0L119.4 164.6L120.4 165.0ZM20.8 164.5L18.9 164.6L17.6 164.3L17.0 163.9L16.9 163.9L16.3 163.6L16.9 163.2L18.8 163.4L19.8 163.7L20.5 164.0L20.8 164.5ZM134.8 163.0L136.1 163.5L136.5 164.1L136.6 164.5L136.7 165.0L135.1 165.3L133.5 165.6L131.6 165.8L129.5 166.0L127.1 166.0L125.8 165.6L126.0 165.2L128.1 164.9L129.0 164.6L129.6 164.2L130.1 163.8L130.7 163.5L131.3 163.0L131.8 163.0L133.3 162.8L134.8 163.0ZM58.8 158.5L60.1 158.7L61.3 158.5L60.7 158.8L59.8 159.1L58.4 159.0L57.4 158.7L57.6 158.3L58.8 158.5ZM54.4 158.5L56.0 158.9L55.4 158.8L54.1 158.7L52.7 158.5L53.4 158.2L54.4 158.5ZM81.0 156.9L82.1 157.1L83.2 157.0L83.8 157.5L83.0 157.4L81.8 157.5L80.6 157.4L79.2 157.5L78.2 157.3L77.7 156.9L78.3 156.7L79.6 156.9L81.0 156.9ZM111.5 156.0L111.7 156.4L111.5 156.8L111.2 157.2L110.0 157.3L108.9 157.5L107.6 157.5L108.1 157.1L106.9 157.2L105.8 157.4L105.0 157.1L105.0 156.7L106.1 156.3L106.8 156.2L107.9 156.2L108.2 155.7L108.3 155.3L108.3 154.5L108.8 154.0L109.7 153.9L110.3 154.3L110.5 154.6L110.9 155.1L111.3 155.5L111.5 156.0ZM0.0 169.7L0.1 169.7L0.9 169.1L2.7 169.5L2.9 169.4L3.1 169.3L3.5 169.2L3.8 169.1L3.9 169.1L4.1 169.1L4.2 169.1L5.6 169.5L6.9 169.1L7.1 169.1L10.0 168.9L11.0 169.1L11.5 169.2L13.0 169.6L15.8 169.8L18.1 170.0L21.9 170.0L24.8 170.0L29.1 170.0L31.5 170.0L34.1 170.0L36.9 170.0L37.1 169.6L33.2 169.5L29.9 169.3L29.1 168.9L26.4 168.7L26.6 168.2L27.0 167.8L27.3 167.5L27.1 167.0L25.5 166.8L24.7 166.4L23.2 166.1L25.6 166.2L27.9 166.0L29.4 166.3L31.1 166.0L32.8 165.7L33.6 165.3L33.2 164.9L31.9 164.7L30.5 164.4L28.4 164.3L26.6 164.2L24.7 164.1L24.0 163.7L22.7 163.4L21.9 163.0L21.6 161.9L22.1 162.0L23.0 162.3L24.7 162.2L26.3 162.1L27.1 162.5L28.7 162.4L30.0 162.2L31.3 161.9L32.4 161.6L33.9 161.5L33.9 161.1L33.5 160.7L33.8 160.4L35.1 160.2L35.7 160.5L37.2 160.3L38.4 160.1L39.8 160.1L41.1 160.0L42.5 159.7L43.6 159.5L44.8 159.3L45.6 159.4L46.3 159.4L47.7 159.3L49.1 159.5L50.4 159.5L51.8 159.3L53.1 159.4L54.6 159.5L56.0 159.5L57.4 159.5L58.9 159.5L60.3 159.5L61.3 159.2L62.5 159.0L63.8 159.2L65.0 159.1L66.1 158.7L66.7 159.0L67.1 159.4L67.7 159.7L68.7 159.4L69.9 159.8L71.3 159.9L72.4 160.2L73.9 160.1L75.1 159.9L76.6 160.0L78.0 160.1L79.4 160.3L79.9 159.9L79.2 159.5L78.7 159.2L77.5 159.1L76.9 158.7L76.7 158.4L76.3 157.6L77.1 157.8L78.4 157.8L79.7 157.8L80.9 157.9L81.9 158.2L82.3 158.6L83.7 158.6L85.0 158.5L86.3 158.3L87.6 158.2L88.6 158.4L89.9 158.3L90.8 157.6L91.6 158.0L92.7 158.2L94.0 158.1L94.8 158.5L96.1 158.5L97.3 158.6L98.5 158.9L99.3 158.5L99.7 158.1L100.7 158.5L102.1 158.4L103.1 158.6L103.8 159.0L105.1 158.9L106.1 158.7L107.2 158.4L108.4 158.3L109.8 158.1L111.1 158.0L112.0 157.8L112.6 157.5L112.9 157.0L112.7 156.6L112.4 156.2L112.1 155.9L111.8 155.5L111.5 155.1L111.5 154.7L111.6 154.3L112.0 154.0L112.4 153.5L112.6 153.2L112.4 152.7L112.3 152.3L112.7 151.9L113.3 151.6L113.9 151.2L114.6 150.9L115.4 150.6L115.8 150.2L116.4 149.9L117.0 149.6L118.0 149.6L118.6 149.3L119.3 149.1L120.1 149.0L120.8 148.7L121.4 148.4L122.2 148.3L122.8 148.5L122.4 148.9L121.4 149.2L121.0 149.4L120.2 149.2L119.4 149.3L118.7 149.5L118.0 149.8L117.5 150.1L117.4 150.5L117.4 150.9L117.9 151.2L117.2 151.4L116.3 151.5L115.7 151.8L115.1 152.1L114.5 152.6L114.3 153.0L114.7 153.4L115.2 153.7L116.0 153.9L116.8 154.2L117.2 154.6L117.4 155.0L117.7 155.4L118.2 155.7L118.5 156.1L118.6 157.0L118.9 157.4L119.0 157.8L119.3 158.2L119.2 158.7L118.6 159.1L118.0 159.4L116.7 159.6L116.3 159.9L115.6 160.3L114.1 160.6L112.8 160.8L111.6 161.0L110.2 161.2L109.4 161.6L107.8 161.7L106.0 161.6L104.4 161.7L102.8 161.7L103.1 162.1L104.6 162.3L105.7 162.6L106.3 162.9L105.2 163.2L103.5 163.1L102.1 163.4L102.0 163.8L102.0 164.2L103.2 164.5L103.4 164.9L104.6 165.3L106.8 165.4L108.6 165.7L110.0 166.0L111.8 166.3L114.3 166.5L116.7 166.7L118.4 167.0L120.3 167.4L121.3 167.8L121.8 168.2L123.0 167.9L124.6 167.6L126.4 167.3L128.5 167.0L130.2 166.7L132.7 166.7L135.2 166.8L137.2 167.1L137.8 166.7L139.2 166.4L141.8 166.3L143.7 166.1L145.6 165.9L147.7 165.8L149.9 165.6L151.4 165.3L150.7 165.0L150.3 164.6L150.3 164.3L148.4 164.3L146.3 164.5L144.4 164.5L144.1 164.1L144.2 163.3L144.7 163.1L146.1 162.9L147.8 162.7L149.0 162.4L150.2 162.1L151.1 161.7L152.5 161.5L153.8 161.4L154.5 161.3L156.1 161.2L157.5 161.1L158.8 160.9L160.0 160.7L161.1 160.4L162.5 160.1L163.4 159.8L164.3 159.5L164.6 159.1L163.5 158.9L163.9 158.5L164.6 158.1L165.6 158.0L166.7 157.7L167.7 157.4L168.5 157.0L169.0 156.5L169.7 156.3L170.9 156.3L171.4 156.7L172.6 156.7L172.6 156.3L173.1 155.9L174.2 156.0L174.5 156.4L175.7 156.5L177.0 156.3L178.2 156.2L179.3 156.2L179.8 156.6L180.9 156.3L181.9 156.1L183.0 156.0L184.1 155.9L185.2 155.6L186.3 155.5L187.1 155.2L187.7 154.9L188.5 155.1L189.5 155.0L190.3 155.5L190.8 155.8L192.0 155.6L192.4 155.2L193.4 155.0L194.7 155.0L195.1 155.4L195.9 155.0L197.0 154.9L198.2 154.9L199.3 154.9L200.4 155.0L201.5 155.1L201.9 155.4L202.6 155.7L203.7 155.5L204.8 155.5L206.0 155.5L207.1 155.5L208.1 155.3L209.2 155.2L210.0 154.9L211.0 154.8L212.0 154.7L212.8 154.4L213.3 153.8L213.9 153.5L214.9 153.7L215.3 154.0L216.2 154.2L217.2 154.2L217.9 154.5L218.6 154.8L219.7 154.5L220.0 154.1L220.9 153.9L222.0 153.6L222.9 153.5L224.1 153.3L224.9 153.1L225.7 152.8L226.5 152.6L227.4 152.7L228.3 152.4L229.0 152.1L229.9 152.1L230.8 151.9L230.9 151.5L231.8 151.2L232.6 151.1L233.6 150.9L234.5 150.8L235.4 150.9L236.4 151.0L237.2 151.2L237.3 151.7L238.1 152.0L238.7 152.3L239.9 152.4L240.6 152.7L241.4 153.0L242.4 153.0L243.2 152.8L244.1 152.4L245.0 152.6L246.0 152.7L246.9 152.9L247.9 152.9L248.9 152.9L249.7 154.0L249.7 154.2L249.6 154.7L248.6 154.9L247.8 155.3L247.9 155.7L249.1 155.7L248.9 156.1L248.4 156.4L247.9 156.9L248.7 157.2L249.9 157.3L251.0 157.1L251.6 156.7L251.9 156.3L252.5 156.0L253.1 155.7L253.3 155.4L253.9 154.9L254.5 154.8L255.6 154.7L256.6 154.6L257.6 154.5L258.1 154.1L258.4 153.7L259.1 153.3L260.1 153.1L260.9 152.9L261.5 152.5L262.1 152.4L262.8 152.2L263.8 152.3L264.7 152.2L265.7 152.1L266.8 152.1L267.5 151.9L268.0 151.2L268.4 151.5L268.8 152.0L269.7 152.1L270.6 152.2L271.6 152.1L272.6 152.2L273.5 152.2L274.2 152.1L275.0 152.2L275.8 152.4L276.7 152.2L277.8 152.2L278.7 152.1L279.7 152.2L280.4 151.9L280.9 151.6L281.6 151.3L282.8 150.6L283.5 150.7L284.2 151.0L284.9 151.3L286.2 151.9L287.2 152.0L288.1 152.0L289.2 151.8L290.2 151.7L291.1 151.4L291.7 151.1L292.9 151.1L293.6 150.9L294.4 151.1L294.9 151.4L295.6 151.7L296.7 151.7L297.4 151.9L298.6 152.2L299.8 152.3L300.9 152.2L301.7 151.9L302.3 151.6L303.2 151.5L304.1 151.6L305.2 151.7L306.1 151.6L307.0 151.6L307.9 151.7L308.8 151.8L309.7 151.6L310.8 151.4L311.8 151.4L312.9 151.4L313.9 151.3L314.8 151.2L315.0 150.7L315.1 150.3L315.7 150.6L315.9 151.0L316.2 151.4L316.6 151.8L317.5 152.0L318.6 151.9L319.9 151.9L320.8 151.8L322.1 151.8L323.1 151.8L324.4 151.8L325.5 151.9L326.2 152.2L326.0 152.6L326.6 152.9L327.7 153.1L328.8 153.4L330.1 153.6L331.5 153.7L332.5 153.9L333.6 153.9L334.3 153.6L335.2 153.8L335.9 154.1L336.8 154.4L338.0 154.5L339.2 154.6L339.7 155.0L340.8 155.2L341.6 155.6L342.7 155.7L343.8 155.7L344.9 155.8L346.1 155.8L347.3 155.8L348.4 156.0L349.5 156.2L350.5 156.4L351.2 156.7L351.1 157.1L350.6 157.4L350.1 157.9L349.8 158.2L349.3 158.7L348.0 158.8L347.4 159.2L346.1 159.4L345.6 159.8L345.0 160.1L344.2 160.5L343.8 160.9L343.6 161.2L343.5 161.7L343.5 162.1L344.1 162.5L344.3 162.8L344.7 163.2L346.6 163.3L347.0 163.8L345.2 163.9L343.7 164.1L341.8 164.2L340.9 164.7L340.7 165.2L340.3 165.6L339.8 165.9L341.1 166.3L341.6 166.7L342.5 167.1L343.7 167.4L345.1 167.7L346.6 168.0L348.9 168.3L349.4 168.8L352.3 169.0L352.5 169.1L353.2 169.4L356.0 169.2L358.3 169.5L0.0 169.7ZM112.2 138.8L113.5 139.5L114.9 139.7L114.5 140.2L113.5 140.2L113.0 139.9L112.7 140.3L111.9 140.6L110.8 140.5L110.0 140.2L109.0 140.1L107.7 139.5L106.7 139.0L105.3 137.8L106.2 138.0L107.6 138.7L108.9 139.1L109.4 138.6L109.7 137.9L110.7 137.5L111.4 137.6L111.7 138.1L112.2 138.8ZM121.5 136.1L122.3 136.5L122.0 136.9L120.6 137.2L120.2 136.8L119.3 137.3L118.8 136.8L120.0 136.3L120.8 136.5L121.5 136.1ZM250.3 134.7L248.7 134.8L248.7 134.2L248.9 133.8L248.9 133.6L249.6 133.9L250.5 134.1L250.6 134.3L250.3 134.7ZM325.4 125.8L326.4 126.1L326.9 126.0L327.7 125.8L328.3 125.9L328.4 127.1L328.0 127.4L327.9 128.2L327.6 127.9L326.9 128.6L326.7 128.6L326.0 128.5L325.4 127.7L325.3 127.0L324.7 126.2L324.7 125.7L325.4 125.8ZM353.0 125.9L353.2 126.3L354.0 125.9L354.2 126.3L354.2 126.8L353.9 127.2L353.2 128.0L352.7 128.4L353.1 128.9L352.3 128.9L351.5 129.2L351.2 129.9L350.6 130.9L349.8 131.4L349.3 131.6L348.4 131.6L347.8 131.3L346.7 131.2L346.5 130.9L347.0 130.1L348.3 129.1L348.9 128.9L349.7 128.6L350.5 128.0L351.1 127.5L351.6 126.8L352.0 126.5L352.1 126.0L352.8 125.5L353.0 125.9ZM354.6 121.2L355.3 122.2L355.4 121.5L355.8 121.8L356.0 122.6L356.8 122.9L357.4 123.0L358.0 122.6L358.5 122.7L358.3 123.6L358.0 124.2L357.2 124.1L356.9 124.4L357.0 124.9L356.9 125.1L356.5 125.6L356.0 126.3L355.2 126.7L355.1 126.4L354.7 126.3L355.2 125.5L354.9 124.9L353.8 124.5L353.9 124.1L354.6 123.8L354.7 123.0L354.7 122.4L354.3 121.7L354.3 121.5L353.8 121.1L353.1 120.2L352.6 119.5L353.0 119.5L353.6 120.0L354.3 120.3L354.6 121.2ZM347.1 107.2L346.7 107.4L346.2 107.1L345.5 106.7L344.8 106.1L344.2 105.4L344.0 105.1L344.5 105.1L345.0 105.5L345.5 105.8L345.8 106.1L346.6 106.7L347.1 107.2ZM358.4 102.3L358.7 102.6L358.6 103.2L357.9 103.3L357.4 103.2L357.3 102.7L357.7 102.4L358.1 102.5L358.4 102.3ZM0.0 101.6L359.4 101.8L358.7 102.0L358.6 101.6L359.1 101.4L359.4 101.4L0.0 101.1L0.2 101.0L0.1 101.5L0.0 101.6ZM347.8 101.5L347.5 101.6L347.2 101.2L347.2 100.9L347.8 101.5ZM347.1 99.9L347.3 100.7L347.0 100.6L346.8 100.7L346.7 100.4L346.6 99.6L347.1 99.9ZM230.1 98.6L230.2 99.8L230.5 100.2L230.4 100.7L230.2 101.0L229.9 100.4L229.7 100.7L229.9 101.5L229.8 101.9L229.5 102.1L229.4 103.0L229.0 104.1L228.5 105.5L227.9 107.4L227.5 108.8L227.1 109.9L226.3 110.2L225.4 110.6L224.8 110.3L224.0 110.0L223.8 109.5L223.7 108.6L223.3 107.8L223.3 107.1L223.4 106.3L223.9 106.2L223.9 105.8L224.4 105.1L224.5 104.4L224.2 104.0L224.0 103.3L224.0 102.4L224.3 101.9L224.4 101.2L224.9 101.2L225.5 101.0L225.9 100.8L226.3 100.8L226.9 100.2L227.7 99.6L228.0 99.1L227.9 98.7L228.3 98.8L228.8 98.1L228.9 97.5L229.2 97.0L229.5 97.5L229.8 97.9L230.1 98.6ZM323.6 98.8L323.9 99.5L324.6 99.2L324.9 99.6L325.4 100.0L325.3 100.4L325.5 101.3L325.6 101.8L325.9 101.9L326.2 102.8L326.1 103.3L326.4 104.0L327.5 104.5L328.2 105.0L328.8 105.4L328.7 105.6L329.3 106.3L329.7 107.3L330.1 107.1L330.5 107.6L330.7 107.4L330.9 108.5L331.6 109.1L332.1 109.5L332.9 110.3L333.1 111.1L333.2 111.6L333.1 112.3L333.6 113.1L333.5 114.0L333.3 114.5L333.1 115.4L333.1 115.9L332.9 116.6L332.4 117.6L331.7 118.0L331.3 118.8L331.0 119.3L330.7 120.2L330.3 120.7L330.1 121.4L329.9 122.1L330.0 122.4L329.4 122.8L328.3 122.8L327.4 123.2L326.9 123.6L326.3 124.0L325.5 123.6L324.9 123.4L325.0 122.9L324.5 123.1L323.6 123.8L322.7 123.5L322.2 123.4L321.6 123.3L320.6 123.0L320.0 122.4L319.8 121.6L319.6 121.1L319.1 120.7L318.1 120.6L318.4 120.1L318.2 119.4L317.7 120.1L316.8 120.3L317.4 119.7L317.5 119.1L317.9 118.6L317.8 117.9L317.0 118.8L316.4 119.1L316.0 119.9L315.2 119.5L315.2 118.9L314.6 118.2L314.1 117.8L314.3 117.6L313.0 117.0L312.3 117.0L311.3 116.5L309.5 116.6L308.2 116.9L307.1 117.3L306.1 117.2L305.1 117.7L304.2 118.0L304.0 118.5L303.7 118.9L302.8 118.9L302.2 119.0L301.3 118.8L300.6 118.9L299.9 119.0L299.3 119.5L299.0 119.5L298.5 119.7L298.0 120.1L297.3 120.0L296.6 120.0L295.6 119.4L295.0 119.2L295.0 118.6L295.5 118.5L295.7 118.3L295.7 117.9L295.8 117.2L295.7 116.6L295.2 115.6L295.0 115.0L295.0 114.5L294.6 113.8L294.6 113.5L294.2 113.1L294.0 112.3L293.5 111.5L293.3 111.1L293.8 111.5L293.4 110.6L293.9 110.9L294.2 111.3L294.2 110.8L293.7 110.0L293.6 109.7L293.4 109.4L293.5 108.8L293.7 108.6L293.8 108.1L293.7 107.5L294.1 106.8L294.2 107.5L294.6 106.8L295.5 106.5L295.9 106.1L296.7 105.7L297.2 105.6L297.4 105.7L298.2 105.4L298.8 105.3L299.0 105.0L299.3 105.0L299.8 105.0L300.9 104.7L301.4 104.2L301.7 103.7L302.2 103.2L302.3 102.8L302.3 102.3L303.0 101.4L303.4 102.3L303.9 102.1L303.5 101.6L303.8 101.1L304.3 101.3L304.4 100.6L304.9 100.1L305.2 99.7L305.7 99.5L305.7 99.2L306.1 99.3L306.1 99.1L306.6 99.0L307.1 98.8L307.8 99.3L308.4 99.9L309.0 99.9L309.6 100.0L309.4 99.4L309.9 98.6L310.3 98.4L310.2 98.1L310.6 97.5L311.2 97.2L311.7 97.3L312.6 97.1L312.6 96.6L311.8 96.3L312.4 96.1L313.0 96.4L313.6 96.8L314.4 97.0L314.7 96.9L315.3 97.2L315.9 97.0L316.3 97.0L316.5 96.9L317.0 97.4L316.7 97.9L316.3 98.3L316.0 98.3L316.1 98.7L315.8 99.2L315.4 99.7L315.5 100.0L316.3 100.6L317.1 100.9L317.6 101.2L318.3 101.8L318.6 101.8L319.1 102.1L319.3 102.4L320.2 102.7L320.9 102.4L321.1 101.8L321.3 101.4L321.4 100.8L321.7 100.0L321.6 99.6L321.6 99.3L321.5 98.7L321.7 97.9L321.8 97.7L321.7 97.4L321.9 96.9L322.1 96.3L322.1 96.0L322.5 95.7L322.8 96.2L322.9 96.8L323.1 96.9L323.2 97.3L323.5 97.8L323.6 98.4L323.6 98.8ZM342.1 95.5L342.4 95.8L341.7 95.8L341.3 95.2L341.9 95.4L342.1 95.5ZM300.7 95.2L300.3 95.3L299.0 94.6L299.9 94.4L300.4 94.7L300.8 95.0L300.7 95.2ZM340.9 94.9L340.5 94.9L339.9 94.8L339.6 94.6L339.7 94.2L340.4 94.4L340.7 94.6L340.9 94.9ZM341.7 94.6L341.5 94.8L340.8 93.9L340.6 93.3L340.9 93.3L341.3 94.1L341.7 94.6ZM304.4 95.1L303.6 95.4L303.5 95.2L303.6 94.9L304.0 94.3L305.0 93.9L305.1 93.7L305.9 93.4L306.6 93.4L307.0 93.3L307.3 93.4L307.0 93.7L305.9 94.1L305.1 94.4L304.4 95.1ZM297.9 93.1L298.3 93.4L298.9 93.3L299.1 93.7L298.0 93.9L297.3 94.0L296.7 94.0L297.1 93.5L297.6 93.4L297.9 93.1ZM302.9 93.1L302.8 93.7L301.3 93.9L299.9 93.8L299.9 93.4L300.7 93.2L301.3 93.5L302.0 93.5L302.9 93.1ZM339.9 93.3L339.9 93.5L339.1 93.1L338.6 92.8L338.2 92.4L338.4 92.3L338.8 92.6L339.6 93.0L339.9 93.3ZM337.5 92.3L337.3 92.4L336.9 92.2L336.5 91.8L336.5 91.6L337.1 92.0L337.5 92.3ZM288.6 91.8L290.5 91.9L290.8 91.5L292.6 91.9L293.0 92.6L294.5 92.8L295.7 93.4L294.6 93.8L293.5 93.3L292.6 93.4L291.5 93.3L290.6 93.1L289.4 92.7L288.7 92.6L288.3 92.8L286.5 92.4L286.3 91.9L285.4 91.9L286.1 90.9L287.3 91.0L288.1 91.3L288.5 91.4L288.6 91.8ZM314.7 91.2L314.2 91.9L314.1 91.1L314.3 90.8L314.5 90.4L314.7 90.7L314.7 91.2ZM335.9 91.8L335.6 91.9L335.2 91.5L334.7 90.9L334.5 90.1L334.7 90.0L334.8 90.3L335.1 90.6L335.5 91.2L336.0 91.5L335.9 91.8ZM332.0 90.5L331.5 90.6L331.3 90.8L330.8 91.1L330.2 91.3L329.7 91.3L328.9 91.0L328.3 90.7L328.4 90.4L329.3 90.6L329.8 90.5L330.0 90.0L330.1 90.0L330.2 90.5L330.8 90.5L331.1 90.1L331.6 89.8L331.5 89.2L332.1 89.1L332.3 89.3L332.3 89.9L332.0 90.5ZM307.2 88.5L306.9 88.8L306.2 88.6L306.0 88.2L307.0 88.1L307.2 88.5ZM310.5 88.1L310.8 88.9L310.0 88.4L309.2 88.4L308.6 88.4L307.9 88.4L308.1 87.8L309.4 87.8L310.5 88.1ZM333.1 89.5L332.8 89.8L332.6 89.2L332.4 88.8L332.0 88.5L331.4 88.0L330.7 87.7L330.9 87.5L331.5 87.8L331.8 88.0L332.2 88.2L332.6 88.7L333.0 89.0L333.1 89.5ZM314.1 86.2L314.4 87.8L315.5 88.4L316.3 87.3L317.4 86.7L318.3 86.7L319.2 87.1L319.9 87.4L321.0 87.6L322.7 88.3L324.6 88.9L325.3 89.4L325.8 89.9L326.0 90.5L327.6 91.1L327.9 91.6L327.0 91.7L327.2 92.4L328.1 93.0L328.7 94.1L329.3 94.1L329.3 94.5L330.0 94.7L329.7 94.9L330.8 95.3L330.7 95.6L330.0 95.7L329.8 95.4L328.9 95.3L327.9 95.1L327.1 94.5L326.6 93.9L326.0 93.1L324.7 92.6L323.9 92.9L323.3 93.2L323.4 94.0L322.6 94.3L322.1 94.2L321.0 94.1L320.1 93.3L319.1 93.1L318.9 93.4L317.6 93.4L318.0 92.6L318.7 92.3L318.4 91.2L317.9 90.4L316.0 89.5L315.2 89.5L313.7 88.5L313.4 89.0L313.0 89.1L312.8 88.7L312.8 88.3L312.0 87.8L313.1 87.5L313.8 87.5L313.7 87.2L312.2 87.2L311.8 86.6L310.9 86.4L310.5 85.9L311.9 85.7L312.4 85.4L314.0 85.8L314.1 86.2ZM305.2 83.6L304.4 84.6L303.7 84.8L302.7 84.6L301.1 84.6L300.2 84.8L300.0 85.5L300.9 86.4L301.5 86.0L303.3 85.6L303.3 86.1L302.8 85.9L302.4 86.5L301.5 86.9L302.5 88.2L302.3 88.5L303.2 89.7L303.2 90.3L302.6 90.6L302.2 90.3L302.7 89.5L301.7 89.9L301.5 89.6L301.6 89.2L300.9 88.6L301.0 87.6L300.3 87.9L300.4 89.1L300.4 90.5L299.8 90.7L299.4 90.4L299.7 89.5L299.5 88.5L299.1 88.5L298.8 87.8L299.2 87.1L299.3 86.4L299.8 84.8L300.0 84.4L300.9 83.7L301.7 84.0L302.9 84.1L304.1 84.1L305.1 83.4L305.2 83.6ZM308.7 83.9L308.6 84.7L308.1 84.6L308.0 85.3L308.4 85.8L308.1 85.9L307.7 85.3L307.4 84.0L307.6 83.2L307.9 82.8L308.0 83.4L308.6 83.5L308.7 83.9ZM285.8 90.9L284.7 90.9L283.9 90.0L282.6 89.2L282.2 88.6L281.4 87.8L280.9 87.1L280.1 85.7L279.3 84.8L279.0 84.0L278.6 83.2L277.7 82.5L277.2 81.7L276.4 81.1L275.4 80.0L275.3 79.5L275.9 79.6L277.5 79.8L278.4 80.7L279.1 81.4L279.7 81.8L280.6 82.9L281.7 82.9L282.5 83.6L283.1 84.4L283.8 84.9L283.4 85.7L284.0 86.1L284.4 86.1L284.5 86.8L284.9 87.3L285.6 87.4L286.1 88.1L285.9 89.3L285.8 90.9ZM297.9 83.2L299.0 84.1L297.8 84.2L297.5 84.9L297.5 85.8L296.6 86.5L296.5 87.5L296.1 89.0L296.0 88.7L294.9 89.1L294.5 88.5L293.8 88.4L293.3 88.1L292.1 88.5L291.7 88.0L291.0 88.0L290.2 87.9L290.1 86.6L289.6 86.3L289.1 85.5L289.0 84.6L289.1 83.7L289.7 83.0L290.4 83.3L291.2 83.1L291.4 82.3L291.8 82.1L293.0 81.9L293.7 81.1L294.2 80.5L294.6 80.1L295.5 79.6L296.2 78.9L296.7 78.1L297.1 78.1L297.6 78.6L297.7 79.0L298.3 79.3L299.2 79.6L299.1 80.0L298.4 80.0L298.6 80.5L297.9 80.9L297.3 81.8L298.0 82.7L297.9 83.2ZM306.4 76.6L306.5 77.2L306.5 77.8L306.2 78.7L305.8 77.7L305.4 78.2L305.7 79.0L305.4 79.4L304.2 78.8L303.9 78.1L304.2 77.6L303.6 77.2L303.3 77.6L302.8 77.5L302.1 78.1L301.9 77.8L302.3 77.0L302.9 76.7L303.5 76.3L303.8 76.8L304.6 76.5L304.8 76.0L305.5 76.0L305.4 75.2L306.2 75.7L306.3 76.2L306.4 76.6ZM261.2 78.8L260.3 79.0L259.9 78.2L259.7 76.8L260.1 75.2L260.8 75.7L261.3 76.4L261.8 77.5L261.6 78.5L261.2 78.8ZM119.1 74.9L118.2 75.0L118.0 74.9L118.3 74.6L118.3 74.2L118.9 74.1L119.1 74.1L119.1 74.9ZM304.0 74.7L303.6 75.1L303.3 75.7L303.0 76.0L302.4 75.3L302.6 75.0L302.8 74.7L302.9 74.1L303.5 74.1L303.3 74.7L304.1 73.8L304.0 74.7ZM298.5 75.7L297.2 76.6L297.7 75.9L298.4 75.3L299.0 74.6L299.5 73.6L299.7 74.4L299.0 75.0L298.5 75.7ZM301.9 73.1L302.5 73.4L303.1 73.4L303.1 73.8L302.6 74.3L302.0 74.6L302.0 74.1L302.0 73.6L301.9 73.1ZM305.5 72.8L305.8 74.0L305.0 73.7L305.0 74.0L305.3 74.6L304.8 74.9L304.8 74.2L304.5 74.1L304.3 73.5L304.9 73.6L304.9 73.2L304.3 72.4L305.2 72.5L305.5 72.8ZM301.5 71.9L301.3 72.8L300.8 72.3L300.3 71.5L301.2 71.6L301.5 71.9ZM301.3 66.5L301.9 66.8L302.2 66.5L302.3 66.8L302.2 67.2L302.5 67.9L302.3 68.7L301.7 69.1L301.5 69.9L301.7 70.7L302.3 70.8L302.7 70.7L304.0 71.2L303.9 71.8L304.2 72.0L304.1 72.5L303.3 72.0L302.9 71.4L302.7 71.8L302.0 71.2L301.1 71.4L300.6 71.1L300.7 70.7L301.0 70.5L300.7 70.2L300.6 70.6L300.1 70.0L299.9 69.6L299.9 68.6L300.3 69.0L300.4 67.4L300.7 66.5L301.3 66.5ZM114.4 66.8L114.2 67.0L113.4 67.0L112.8 67.1L112.8 66.6L112.9 66.5L113.7 66.5L114.2 66.6L114.4 66.8ZM103.1 67.1L102.8 67.3L102.2 67.1L101.7 66.8L101.8 66.5L102.2 66.5L102.4 66.5L103.1 66.6L103.6 66.8L103.8 67.1L103.1 67.1ZM107.4 65.1L108.3 65.3L108.4 65.1L109.2 65.1L109.8 65.4L110.0 65.4L110.2 65.7L110.8 65.7L110.7 66.0L111.2 66.0L111.7 66.4L111.3 66.8L110.8 66.6L110.4 66.6L110.0 66.6L109.9 66.8L109.5 66.8L109.3 66.6L109.0 66.7L108.6 67.4L108.3 67.2L108.3 67.0L107.6 66.8L107.2 66.9L106.5 66.8L106.1 67.0L105.5 66.7L105.6 66.3L106.6 66.5L107.3 66.6L107.7 66.3L107.2 65.9L107.2 65.5L106.6 65.4L106.8 65.1L107.4 65.1ZM290.3 66.3L289.5 66.8L288.7 66.5L288.6 65.6L289.1 65.2L290.2 64.9L290.8 64.9L291.0 65.3L290.6 65.7L290.3 66.3ZM24.5 65.9L24.3 66.1L24.1 65.9L24.1 65.7L23.9 65.3L24.0 65.2L24.1 65.0L24.1 64.8L24.1 64.7L24.2 64.8L24.6 64.9L24.8 65.0L24.9 65.1L25.2 65.5L24.8 65.8L24.5 65.9ZM23.9 64.4L23.6 64.4L23.4 64.2L23.3 64.1L23.4 64.0L23.7 64.1L24.0 64.2L23.9 64.4ZM23.2 63.8L23.2 63.9L22.7 63.9L22.7 63.8L23.2 63.8ZM22.3 63.7L22.2 63.7L21.9 63.7L21.7 63.5L21.7 63.4L22.0 63.3L22.1 63.3L22.3 63.7ZM20.7 63.0L20.5 63.1L20.2 62.9L20.3 62.9L20.4 62.8L20.6 62.8L20.7 63.0ZM100.3 62.2L100.7 62.6L101.7 62.5L102.0 62.7L102.9 63.3L103.5 63.8L103.8 63.8L104.4 64.0L104.3 64.3L105.1 64.3L105.8 64.7L105.7 64.9L105.0 65.1L104.4 65.1L103.7 65.0L102.2 65.1L102.9 64.6L102.5 64.3L101.9 64.3L101.5 64.0L101.3 63.4L100.7 63.4L99.8 63.2L99.5 63.0L98.2 62.8L97.8 62.6L98.2 62.4L97.2 62.3L96.5 62.8L96.1 62.8L95.9 63.1L95.5 63.2L95.0 63.1L95.6 62.8L95.8 62.4L96.2 62.2L96.7 62.0L97.5 61.9L97.7 61.8L98.6 61.9L99.4 61.9L100.3 62.2ZM102.5 61.2L102.2 61.3L102.0 60.7L101.6 60.4L101.8 59.8L102.1 59.8L102.5 60.7L102.5 61.2ZM301.2 62.2L300.7 63.0L300.2 62.2L300.1 61.4L300.7 60.5L301.5 59.7L302.0 60.0L301.8 60.6L301.2 62.2ZM102.2 58.4L101.1 58.6L101.0 58.2L101.5 58.1L102.2 58.2L102.2 58.4ZM103.0 58.4L102.8 59.1L102.6 59.0L102.7 58.5L102.2 58.1L102.2 58.0L103.0 58.4ZM314.6 50.9L314.8 51.2L314.2 51.8L313.8 51.5L313.3 51.7L313.0 52.3L312.4 52.0L312.4 51.5L312.9 50.9L313.5 51.1L313.9 50.6L314.6 50.9ZM214.6 49.3L213.9 49.8L214.0 49.9L214.0 50.0L213.0 50.4L212.5 50.3L212.3 49.9L212.7 49.9L212.8 49.9L212.9 49.6L213.7 49.6L214.6 49.3ZM203.7 49.3L204.2 49.6L205.0 49.6L205.8 49.6L205.7 49.8L206.3 49.7L206.2 50.0L204.7 50.1L204.7 49.9L203.5 49.7L203.7 49.3ZM195.5 46.8L195.2 47.6L195.3 47.9L195.1 48.4L194.3 48.0L193.8 47.9L192.4 47.4L192.6 46.9L193.7 47.0L194.8 46.9L195.5 46.8ZM189.2 43.8L189.8 44.5L189.7 45.8L189.2 45.8L188.8 46.1L188.4 45.8L188.4 44.6L188.2 44.0L188.7 44.1L189.2 43.8ZM321.0 47.9L320.6 48.7L320.8 49.2L320.3 49.9L319.0 50.3L317.2 50.4L315.8 51.5L315.1 51.2L315.1 50.4L313.3 50.6L312.2 51.1L311.0 51.1L312.0 51.9L311.3 53.5L310.7 54.0L310.2 53.6L310.4 52.7L309.8 52.4L309.4 51.7L310.4 51.4L310.9 50.8L311.9 50.2L312.6 49.6L314.6 49.3L315.7 49.5L316.7 47.7L317.4 48.2L318.9 47.2L319.4 46.8L320.1 45.6L319.9 44.4L320.3 43.8L321.4 43.6L321.9 45.0L321.9 45.8L321.0 46.8L321.0 47.9ZM189.6 42.8L189.2 43.6L188.8 43.4L188.5 42.7L188.7 42.4L189.4 42.0L189.6 42.8ZM323.9 40.8L324.6 41.0L325.3 40.6L325.5 41.7L324.1 42.0L323.2 43.0L321.6 42.3L321.1 43.4L320.0 43.4L319.8 42.4L320.3 41.7L321.4 41.6L321.7 40.2L322.0 39.4L323.1 40.5L323.9 40.8ZM116.3 38.5L117.1 38.6L118.0 38.6L117.5 39.0L117.1 39.0L115.9 38.6L115.6 38.3L116.0 38.0L116.3 38.5ZM118.2 35.9L117.7 35.9L116.4 35.6L115.5 35.1L115.8 35.0L117.1 35.3L118.2 35.7L118.2 35.9ZM56.5 36.5L56.0 36.6L54.3 36.2L54.0 35.8L53.2 35.5L53.0 35.2L51.9 35.0L51.6 34.5L51.6 34.2L52.7 34.4L53.3 34.6L54.2 34.7L54.6 35.1L55.1 35.5L56.1 35.9L56.5 36.5ZM123.9 34.3L123.2 35.2L123.9 34.9L124.5 35.1L124.2 35.4L125.1 35.7L125.5 35.4L126.5 35.8L126.2 36.5L126.9 36.3L127.0 36.8L127.4 37.5L126.9 38.3L126.5 38.4L125.8 38.2L126.0 37.4L125.8 37.2L124.6 38.1L124.0 38.1L124.7 37.6L123.7 37.4L122.7 37.4L120.7 37.4L120.6 37.1L121.2 36.7L120.8 36.5L121.6 35.9L122.6 34.3L123.3 33.7L124.1 33.4L124.6 33.4L124.4 33.7L123.9 34.3ZM47.3 31.0L48.3 30.9L47.9 32.0L48.8 32.8L48.4 32.8L47.8 32.4L47.4 31.9L46.9 31.6L46.8 31.1L46.8 30.8L47.3 31.0ZM323.6 34.3L324.7 36.0L323.2 35.7L322.6 37.1L323.5 38.2L323.5 38.9L322.7 38.3L322.1 39.0L321.9 38.2L322.0 37.2L321.9 36.1L322.1 35.4L322.2 34.0L321.6 33.1L321.7 31.7L322.6 31.2L322.2 30.8L322.7 30.6L322.9 31.3L323.3 32.3L323.2 33.2L323.6 34.3ZM173.2 32.7L171.4 33.3L170.0 33.2L170.8 32.1L170.3 31.1L171.7 30.3L172.4 29.9L173.3 29.8L174.3 30.4L173.8 31.1L174.0 31.8L173.2 32.7ZM192.7 29.4L192.1 30.2L191.0 29.6L190.9 29.2L192.4 28.9L192.7 29.4ZM27.0 27.9L26.0 28.3L25.5 28.0L25.3 27.5L26.2 27.2L26.8 27.0L27.4 27.1L27.9 27.4L27.0 27.9ZM177.0 26.4L175.9 27.4L176.9 27.3L178.0 27.3L177.8 28.1L176.9 29.0L177.9 29.1L178.9 30.4L179.6 30.5L180.2 31.7L180.5 32.1L181.7 32.3L181.6 32.9L181.0 33.2L181.4 33.7L180.5 34.2L179.2 34.2L177.5 34.5L177.0 34.3L176.4 34.8L175.5 34.7L174.8 35.0L174.2 34.8L175.7 33.8L176.6 33.6L175.0 33.4L174.7 33.0L175.8 32.7L175.2 32.2L175.4 31.5L176.9 31.6L177.1 31.0L176.4 30.4L175.2 30.2L174.9 29.9L175.3 29.5L175.0 29.2L174.4 29.7L174.4 28.7L173.8 28.2L174.2 27.2L175.0 26.4L175.8 26.4L177.0 26.4ZM14.4 25.1L13.8 25.2L13.2 25.1L12.5 24.8L13.5 24.6L14.3 24.7L14.4 25.1ZM100.7 22.8L100.3 23.4L99.9 23.3L99.6 23.0L99.7 22.9L100.1 22.6L100.5 22.6L100.7 22.8ZM98.1 22.3L96.9 22.8L96.2 22.8L96.0 22.5L96.8 22.1L98.1 22.1L98.1 22.3ZM8.3 21.2L8.9 21.4L9.5 21.3L10.3 21.6L11.3 21.7L11.2 21.8L10.5 22.0L9.7 21.8L9.3 21.6L8.4 21.7L8.2 21.6L8.3 21.2ZM94.8 19.3L95.0 19.8L95.5 19.6L96.1 19.9L97.2 20.2L98.4 20.5L98.4 21.0L99.2 20.9L99.9 21.3L99.0 21.6L97.5 21.3L96.9 20.9L95.9 21.4L94.5 21.9L94.1 21.4L92.8 21.5L93.6 21.0L93.8 20.2L94.1 19.3L94.8 19.3ZM165.5 18.5L165.3 19.2L166.4 19.9L165.1 20.6L162.2 21.3L161.3 21.5L160.0 21.4L157.2 21.0L158.2 20.6L156.0 20.1L157.8 19.9L157.8 19.6L155.7 19.4L156.3 18.7L157.9 18.6L159.4 19.3L160.9 18.7L162.2 19.0L163.8 18.5L165.5 18.5ZM104.1 17.9L103.0 17.9L102.8 17.4L103.2 16.9L104.1 16.7L104.9 17.0L104.9 17.4L104.8 17.6L104.1 17.9ZM0.0 16.0L2.5 16.8L5.1 17.8L5.0 18.4L5.7 18.7L5.4 17.9L8.1 18.1L10.1 19.0L9.1 19.5L7.5 19.6L7.4 20.5L7.0 20.7L6.1 20.7L5.3 20.4L4.0 20.1L3.8 19.6L2.8 19.5L1.6 19.6L1.1 19.3L1.3 18.9L0.1 19.1L0.6 19.6L0.0 20.0L360.0 20.0L358.7 20.5L357.4 20.4L358.3 20.9L358.9 21.7L359.4 22.0L359.5 22.4L359.2 22.7L357.4 22.5L354.6 23.2L353.7 23.3L352.1 24.1L350.7 24.7L350.3 25.1L348.9 24.4L346.3 25.2L345.8 24.8L344.9 25.3L343.5 25.1L343.2 25.8L342.0 26.8L342.1 27.2L343.2 27.4L343.1 28.8L342.1 28.9L341.7 29.7L342.1 30.1L340.4 30.7L340.0 31.8L338.5 32.0L338.2 33.1L336.8 34.0L336.4 33.3L336.0 31.8L335.4 29.6L335.9 28.2L336.8 27.6L336.8 27.2L338.4 26.9L340.1 25.7L341.9 24.7L343.7 23.9L344.5 22.4L343.3 22.5L342.7 23.4L340.1 24.5L339.3 23.2L336.7 23.6L334.2 25.2L335.0 25.9L332.8 26.1L331.3 26.2L331.3 25.5L329.8 25.3L328.5 25.8L325.5 25.7L322.2 26.0L319.0 27.9L315.1 30.3L316.7 30.4L317.2 31.0L318.2 31.2L318.8 30.7L319.9 30.8L321.3 31.9L321.4 32.8L320.6 33.8L320.5 35.0L320.1 36.6L318.6 38.0L318.2 38.7L316.9 39.9L315.5 41.0L314.9 41.6L313.5 42.2L312.9 42.2L312.3 41.7L310.9 42.4L310.8 42.8L310.4 42.7L310.0 43.1L309.7 43.4L309.7 44.1L309.2 44.3L309.0 44.5L308.6 44.8L308.0 45.0L307.5 45.2L307.5 45.7L307.4 45.8L307.8 45.9L308.4 46.4L309.2 47.6L309.5 48.2L309.5 49.4L309.1 49.9L308.2 50.1L307.4 50.5L306.5 50.6L306.4 50.1L306.6 49.3L306.1 48.3L306.9 48.1L306.2 47.3L305.7 47.1L305.6 47.2L305.3 47.3L305.2 47.1L305.0 47.1L304.7 46.9L305.0 46.5L305.2 46.3L305.1 46.2L305.4 45.6L305.3 45.4L304.7 45.3L304.3 45.1L302.9 45.4L302.1 45.8L301.1 46.1L301.6 45.6L301.4 45.2L302.2 44.6L301.6 44.1L300.8 44.4L299.6 45.1L299.0 45.7L298.0 45.8L297.5 46.3L298.1 46.9L298.9 47.1L298.9 47.6L299.7 47.8L300.8 47.1L301.7 47.5L302.4 47.5L302.5 48.1L301.1 48.3L300.6 48.9L299.7 49.4L299.2 50.1L300.2 50.6L300.6 51.6L301.2 52.5L301.9 53.3L301.9 54.1L301.3 54.3L301.5 54.9L302.1 55.2L301.9 56.0L301.7 56.8L301.1 56.9L300.4 57.9L299.6 59.3L298.7 60.5L297.3 61.4L295.9 62.2L294.8 62.3L294.2 62.8L293.8 62.5L293.2 62.9L291.8 63.4L290.8 63.6L290.4 64.7L289.9 64.7L289.6 64.0L289.9 63.6L288.5 63.3L288.0 63.4L286.7 64.3L285.9 65.2L285.7 65.9L286.4 67.0L287.4 68.3L288.3 68.9L288.9 69.7L289.3 71.6L289.2 73.3L288.4 74.0L287.2 74.6L286.4 75.5L285.2 76.4L284.8 75.8L285.1 75.1L284.3 74.5L283.5 74.4L283.1 73.8L282.6 72.8L281.7 72.4L280.8 72.4L281.0 71.6L280.1 71.6L280.0 72.7L279.5 74.2L279.2 75.0L279.2 75.8L279.9 75.8L280.3 76.7L280.5 77.6L281.0 78.1L281.6 78.3L282.1 78.8L282.4 78.9L283.0 79.5L283.4 80.1L283.4 80.8L283.3 81.3L283.4 81.6L283.5 82.2L283.9 82.5L284.2 83.4L284.2 83.7L283.5 83.8L282.6 83.0L281.4 82.2L281.3 81.7L280.7 81.1L280.6 80.2L280.2 79.7L280.3 79.0L280.1 78.5L279.7 78.2L279.5 77.7L279.0 77.1L278.5 76.6L278.3 77.2L278.1 76.7L278.3 76.0L278.6 75.1L278.5 74.3L278.8 73.6L278.4 73.0L278.5 71.9L278.1 71.4L277.8 70.2L277.6 68.9L277.2 68.1L276.5 68.6L275.4 69.3L274.8 69.2L274.2 69.0L274.5 67.7L274.3 66.8L273.5 65.6L273.7 65.3L273.1 65.1L272.4 64.3L272.1 63.8L272.0 63.3L271.8 62.8L271.4 62.2L270.5 62.2L270.6 62.6L270.3 63.2L269.8 63.0L269.7 63.1L269.4 63.0L269.0 62.9L268.9 63.3L268.2 63.3L267.0 63.5L267.0 64.3L266.5 64.8L265.1 65.5L263.9 66.7L263.2 67.3L262.2 68.0L262.2 68.4L261.7 68.7L260.8 69.0L260.3 69.1L260.0 69.9L260.2 71.2L260.3 72.0L259.9 72.9L259.9 74.6L259.3 74.7L258.9 75.5L259.2 75.8L258.3 76.1L257.9 76.7L257.5 77.0L256.6 76.1L256.1 74.7L255.7 73.7L255.4 73.2L254.9 72.3L254.6 71.0L254.4 70.4L253.5 69.0L253.1 67.1L252.8 65.8L252.8 64.6L252.6 63.6L251.2 64.2L250.5 64.1L249.2 62.9L249.6 62.5L249.3 62.2L248.2 61.3L247.4 61.1L247.1 60.3L246.4 59.6L244.5 59.8L242.9 59.8L241.5 59.9L239.6 59.6L238.5 59.4L237.4 59.3L237.0 58.0L236.5 57.9L235.7 58.0L234.7 58.5L233.5 58.2L232.5 57.4L231.5 57.1L230.9 56.2L230.1 54.9L229.6 55.0L228.9 54.7L228.6 55.1L228.0 55.0L228.2 55.5L228.1 55.7L228.4 56.4L228.8 57.3L229.3 57.5L229.5 57.9L230.2 58.3L230.2 58.7L230.1 59.1L230.2 59.4L230.5 59.7L230.7 60.0L230.8 60.2L230.7 59.5L231.0 59.0L231.3 58.9L231.6 59.2L231.6 59.8L231.4 60.4L231.6 60.8L231.8 60.7L231.8 61.0L232.6 60.8L233.4 60.8L234.0 60.9L234.7 60.2L235.4 59.6L236.1 58.9L236.4 58.6L236.5 58.7L236.4 59.1L236.3 59.3L236.4 60.1L236.8 60.8L237.4 61.1L238.1 61.3L238.7 61.4L239.2 62.0L239.4 62.3L239.8 62.5L239.8 62.7L239.4 63.3L239.3 63.6L238.9 63.9L238.5 64.6L238.0 64.5L237.8 64.8L237.7 65.3L237.8 65.9L237.7 66.1L237.2 66.1L236.6 66.4L236.5 66.9L236.3 67.1L235.7 67.1L235.3 67.4L235.3 67.8L234.8 68.1L234.2 68.0L233.6 68.3L233.1 68.3L232.4 68.6L232.2 69.1L232.2 69.4L231.2 69.8L229.6 70.3L228.7 71.0L228.2 71.1L227.9 71.0L227.4 71.4L226.7 71.6L225.9 71.7L225.6 71.7L225.4 72.0L225.1 72.0L225.0 72.3L224.5 72.3L224.2 72.4L223.5 72.4L223.2 71.8L223.3 71.2L223.1 70.9L222.9 70.2L222.6 69.8L222.8 69.7L222.7 69.3L222.8 69.1L222.8 68.7L222.7 68.2L222.3 67.9L222.3 67.5L221.8 67.2L221.2 66.3L220.9 65.5L220.2 64.8L219.8 64.7L219.1 63.7L219.0 63.0L219.1 62.4L218.5 61.3L218.0 60.9L217.5 60.7L217.2 60.1L217.2 59.9L216.9 59.4L216.6 59.2L216.3 58.4L215.6 57.6L215.1 56.9L214.6 56.9L214.8 56.4L214.8 56.0L215.0 55.6L214.9 55.5L214.6 55.9L214.4 56.7L214.2 57.2L213.9 57.4L213.6 57.0L213.1 56.6L212.4 55.1L212.3 55.2L212.7 56.3L213.3 57.3L214.1 58.9L214.5 59.4L214.8 60.0L215.7 61.1L215.5 61.2L215.5 61.9L216.7 62.8L216.9 63.0L217.2 64.0L217.0 64.2L217.1 65.2L217.5 66.4L217.9 66.6L218.4 67.0L219.0 68.2L219.3 69.1L219.8 69.6L221.2 70.5L221.7 71.1L222.3 71.7L222.6 72.0L223.1 72.3L223.3 72.6L223.3 73.0L222.7 73.3L223.1 73.5L223.5 73.7L223.7 74.1L224.1 74.6L224.6 74.6L225.6 74.3L226.6 74.2L227.5 73.9L228.0 73.8L228.4 73.6L228.9 73.6L229.3 73.6L229.7 73.4L230.3 73.3L230.7 73.0L231.1 73.0L231.1 73.3L231.0 73.8L231.0 74.4L230.8 74.7L230.6 75.8L230.1 76.9L229.5 78.2L228.6 79.7L227.7 80.8L226.6 82.1L225.6 83.0L224.1 83.9L223.1 84.7L222.0 85.9L221.8 86.4L221.6 86.7L220.9 87.1L220.6 87.5L220.3 87.6L220.1 88.3L219.8 88.7L219.6 89.3L219.2 89.7L218.7 90.9L218.8 91.5L219.4 91.8L219.5 92.1L219.2 92.7L219.3 93.0L219.2 93.5L219.5 94.1L220.0 95.1L220.3 95.3L220.5 95.8L220.4 96.8L220.6 97.6L220.6 99.2L220.8 99.7L220.5 100.4L220.1 101.1L219.5 101.7L218.5 102.1L217.4 102.6L216.3 103.7L215.9 103.8L215.2 104.6L214.8 104.8L214.7 105.5L215.2 106.3L215.4 106.8L215.4 107.1L215.6 107.1L215.5 108.1L215.4 108.5L215.6 108.7L215.5 109.1L215.0 109.5L214.2 109.8L213.0 110.4L212.6 110.7L212.7 111.1L212.9 111.2L212.8 111.7L212.6 112.5L212.5 113.3L212.2 113.8L211.5 114.3L211.3 114.4L210.9 114.9L210.6 115.4L210.1 116.1L208.9 117.2L208.2 117.8L207.5 118.2L206.4 118.6L205.9 118.7L205.8 118.9L205.2 118.8L204.7 119.0L203.6 118.8L203.0 118.9L202.6 118.9L201.5 119.3L200.7 119.4L200.1 119.8L199.6 119.8L199.2 119.5L198.9 119.4L198.4 119.0L198.4 119.1L198.2 118.9L198.3 118.3L197.9 117.6L198.2 117.4L198.2 116.7L197.6 115.7L197.1 114.9L196.3 113.6L195.6 112.8L195.2 112.1L195.0 111.1L194.7 110.4L194.4 108.9L194.4 107.7L194.3 107.1L193.9 106.7L193.4 105.9L192.8 104.7L192.6 104.0L191.8 103.1L191.7 102.3L191.6 101.7L191.8 100.8L192.1 99.9L192.2 99.4L192.5 98.5L192.7 98.1L193.3 97.5L193.6 97.0L193.7 96.3L193.7 95.7L193.4 95.4L193.1 94.8L192.9 94.2L192.9 94.0L193.2 93.6L192.9 92.6L192.7 91.9L192.2 91.3L192.3 91.1L192.2 90.8L191.9 90.0L191.1 89.0L190.1 88.0L189.4 87.1L188.8 86.1L188.8 85.8L189.0 85.5L189.3 84.7L189.5 84.0L189.3 83.8L189.6 82.7L189.8 81.9L189.4 81.3L188.9 81.1L188.7 80.6L188.5 80.5L188.5 80.2L187.5 80.6L187.1 80.5L186.7 80.8L185.9 80.7L185.4 80.1L185.0 79.4L184.3 78.7L183.6 78.7L182.7 78.7L181.9 78.9L181.1 79.1L179.5 79.7L178.9 80.0L178.0 80.3L177.1 80.0L176.7 80.0L176.0 79.8L175.4 79.8L174.2 80.0L173.5 80.3L172.5 80.7L172.3 80.6L172.0 80.6L171.0 80.2L170.1 79.4L169.2 78.9L168.6 78.2L168.3 78.1L167.6 77.7L167.1 77.2L166.9 76.8L166.8 76.1L166.3 75.5L165.9 75.1L165.7 75.0L165.4 74.8L165.3 74.3L165.2 74.1L164.9 74.0L164.3 73.5L163.9 73.5L163.7 73.2L163.7 73.0L163.4 72.8L163.3 72.6L163.2 71.8L163.3 71.4L162.9 70.6L162.4 70.3L162.8 70.1L163.3 69.4L163.5 68.9L163.4 68.3L163.7 67.8L163.9 66.9L163.7 65.9L163.6 65.4L163.7 64.9L163.5 64.4L162.9 64.0L163.0 63.6L163.0 63.1L163.4 62.8L163.7 62.3L163.7 62.0L164.0 61.3L164.6 60.6L164.9 60.5L165.2 59.9L165.2 59.4L165.6 58.7L166.2 58.4L166.9 57.4L167.4 57.0L168.3 56.9L169.1 56.2L169.6 55.9L170.4 55.1L170.2 53.8L170.6 53.0L170.7 52.4L171.3 51.8L172.3 51.3L173.1 50.9L173.8 49.9L174.1 49.2L174.8 49.2L175.4 49.7L176.4 49.6L177.4 49.8L177.8 49.8L178.8 49.3L179.9 49.1L180.5 48.7L181.5 48.4L183.2 48.2L184.8 48.1L185.3 48.3L186.3 47.9L187.3 47.9L187.7 48.1L188.4 48.1L189.5 47.6L190.2 47.8L190.2 48.3L191.0 47.9L191.1 48.1L190.6 48.6L190.6 49.1L190.9 49.3L190.8 50.2L190.2 50.7L190.3 51.2L190.9 51.2L191.1 51.7L191.5 51.9L192.7 52.2L193.1 52.1L193.9 52.3L195.2 52.7L195.7 53.6L196.6 53.8L198.0 54.2L199.1 54.7L199.6 54.5L200.1 54.0L199.8 53.2L200.1 52.8L200.9 52.3L201.5 52.2L202.9 52.4L203.2 52.8L203.6 52.8L203.9 53.0L204.9 53.1L205.2 53.4L206.5 53.4L207.5 53.7L208.4 54.0L208.9 54.1L209.7 53.8L210.1 53.5L211.0 53.4L211.7 53.6L212.0 54.1L212.2 53.7L213.0 54.0L213.8 54.0L214.3 53.8L214.6 53.5L214.5 53.4L214.8 52.9L215.0 52.2L215.1 51.9L215.5 51.1L216.0 50.4L215.9 49.6L216.1 49.2L215.8 48.7L216.2 48.3L215.6 48.4L214.7 48.2L214.0 48.8L212.5 48.9L211.7 48.4L210.6 48.3L210.4 48.7L209.7 48.9L208.7 48.3L207.6 48.3L207.0 47.3L206.3 46.8L206.8 46.0L206.2 45.5L207.3 44.6L208.8 44.5L209.2 43.8L211.1 43.9L212.3 43.3L213.5 43.0L215.2 43.0L216.9 43.7L218.3 44.1L219.5 43.9L220.4 44.0L221.6 43.5L221.7 43.0L221.5 42.4L220.9 42.0L220.3 41.9L220.0 41.6L218.7 40.7L217.5 40.3L216.7 39.8L217.4 39.6L218.2 38.8L217.7 38.4L219.1 38.0L219.1 37.7L218.2 37.9L217.4 38.0L216.8 38.3L215.8 38.4L215.0 38.7L215.0 39.3L215.5 39.6L216.5 39.5L216.3 39.9L215.2 40.1L213.9 40.6L213.3 40.4L213.5 40.0L212.5 39.7L212.6 39.5L213.6 39.1L213.3 38.9L211.7 38.7L211.7 38.3L210.7 38.4L210.4 39.0L209.6 39.7L209.6 40.0L209.1 40.2L208.8 40.1L208.6 41.3L208.0 41.7L207.7 42.4L208.0 43.0L208.1 43.4L209.0 43.7L208.8 43.9L207.6 44.0L207.2 44.3L206.4 44.8L206.0 44.4L206.1 44.2L205.4 44.1L204.9 44.1L203.7 44.3L204.4 44.9L203.9 45.0L203.3 45.0L202.8 44.5L202.6 44.7L202.9 45.3L203.4 45.8L203.0 46.0L203.5 46.5L204.0 46.8L204.0 47.3L203.1 47.1L203.4 47.6L202.8 47.7L203.2 48.6L202.5 48.6L201.7 48.2L201.3 47.4L201.1 46.7L200.7 46.2L200.2 45.7L200.2 45.4L200.0 45.3L200.0 45.1L199.4 44.7L199.3 44.3L199.4 43.6L199.5 43.3L199.4 43.1L199.2 43.0L198.9 42.7L198.4 42.5L197.5 42.2L196.9 41.8L196.0 41.5L195.2 40.8L195.4 40.7L194.9 40.3L194.9 39.9L194.3 39.8L194.0 40.2L193.7 39.9L193.7 39.5L193.9 39.4L193.1 39.3L192.3 39.6L192.4 40.1L192.3 40.4L192.6 40.9L193.5 41.4L194.0 42.2L195.1 43.0L195.9 43.0L196.2 43.3L195.9 43.5L196.8 43.8L197.5 44.1L198.4 44.6L198.5 44.8L198.3 45.2L197.7 44.7L196.9 44.6L196.5 45.2L197.2 45.6L197.1 46.1L196.6 46.2L196.1 47.0L195.7 47.1L195.7 46.8L195.9 46.2L196.1 46.0L195.7 45.5L195.4 45.0L195.0 44.8L194.7 44.4L194.1 44.2L193.6 43.8L192.9 43.7L192.1 43.3L191.2 42.6L190.5 42.1L190.2 41.1L189.7 41.0L188.9 40.6L188.4 40.8L187.8 41.2L187.4 41.3L186.5 41.9L184.6 41.6L183.1 41.9L183.0 42.5L183.0 43.1L182.1 43.8L180.8 44.0L180.7 44.3L180.1 44.9L179.7 45.7L180.1 46.3L179.5 46.7L179.3 47.4L178.6 47.6L177.9 48.3L176.6 48.3L175.6 48.3L175.0 48.7L174.6 49.1L174.1 49.0L173.8 48.6L173.5 48.1L172.5 47.9L172.1 48.2L171.6 48.0L171.1 48.1L171.3 47.3L171.2 46.7L170.7 46.6L170.5 46.3L170.6 45.6L171.0 45.2L171.0 44.8L171.2 44.2L171.2 43.8L171.0 43.5L171.0 43.1L171.0 42.4L170.6 42.0L172.0 41.3L173.2 41.4L174.6 41.4L175.7 41.6L176.5 41.5L178.1 41.6L178.6 41.0L178.8 39.0L177.8 37.9L177.0 37.4L175.5 37.0L175.4 36.3L176.7 36.1L178.4 36.4L178.1 35.2L179.0 35.7L181.3 34.9L181.6 34.1L182.5 33.9L183.3 33.7L183.8 33.4L184.7 31.9L186.1 31.5L186.9 31.5L187.1 31.3L187.9 31.3L188.1 31.5L188.8 31.0L188.6 30.6L188.5 30.0L188.1 29.5L188.1 28.5L188.3 28.2L188.5 27.9L189.4 27.8L189.8 27.6L190.6 27.3L190.5 27.8L190.3 28.1L190.4 28.4L190.9 28.5L190.7 28.9L190.4 28.8L189.6 29.5L189.9 30.0L189.9 30.4L190.9 30.6L190.9 31.0L192.0 30.8L192.5 30.5L193.6 30.9L194.1 31.2L194.8 30.9L196.4 30.5L197.6 30.1L198.6 30.3L198.7 30.6L199.7 30.6L199.9 30.1L201.3 29.8L201.1 29.0L201.1 28.2L201.6 27.6L202.5 27.2L203.3 28.0L204.1 28.0L204.3 27.2L204.4 26.6L204.1 26.7L203.4 26.4L203.3 25.8L204.6 25.5L205.9 25.4L206.9 25.6L208.0 25.5L209.1 25.0L208.1 24.5L206.3 24.6L204.5 24.9L202.9 25.2L202.3 24.6L201.3 24.3L201.5 23.3L201.1 22.4L201.5 21.8L202.4 21.2L204.7 20.1L205.4 19.9L205.3 19.5L203.9 19.0L202.2 19.3L201.2 20.0L201.4 20.6L199.8 21.4L197.8 22.3L197.1 23.7L197.8 24.4L198.8 24.9L197.9 26.0L196.8 26.3L196.4 28.0L195.9 28.9L194.7 28.8L194.1 29.6L192.9 29.6L192.6 28.7L191.8 27.6L191.0 26.1L190.4 25.5L188.4 26.7L187.1 26.9L185.7 26.4L185.3 25.3L185.0 23.0L185.9 22.4L188.6 21.5L190.5 20.5L192.4 19.1L194.8 17.2L196.4 16.4L199.2 15.2L201.4 14.7L203.0 14.8L204.5 14.0L206.4 14.0L208.2 13.8L211.3 14.5L210.0 14.8L211.1 15.4L212.1 15.1L213.8 15.7L216.5 15.9L220.3 17.1L221.1 17.5L221.1 18.2L220.0 18.7L218.4 19.0L213.9 18.2L213.2 18.4L214.8 19.1L214.9 20.6L216.2 20.9L217.0 21.1L217.1 20.7L216.5 20.2L217.2 19.9L219.6 20.5L220.4 20.2L219.8 19.5L222.1 18.5L223.0 18.6L224.0 18.9L224.5 18.2L223.7 17.6L224.2 17.0L223.5 16.4L226.3 16.8L226.8 17.3L225.6 17.4L225.6 18.0L226.3 18.3L227.9 18.1L228.1 17.5L230.2 17.0L233.7 16.1L234.5 16.2L233.5 16.8L234.7 16.9L235.4 16.6L237.3 16.5L238.8 16.1L239.9 16.7L241.1 16.1L240.0 15.5L240.6 15.1L243.5 15.5L244.9 15.8L248.5 16.9L249.2 16.4L248.2 15.9L248.1 15.6L246.9 15.5L247.3 15.1L246.7 14.3L246.7 14.0L248.5 13.1L249.2 12.2L249.9 12.0L252.6 12.2L252.8 12.8L251.8 13.6L252.5 13.9L252.8 14.6L252.6 16.0L253.7 16.6L253.2 17.3L251.3 18.7L252.4 18.8L252.8 18.5L253.9 18.2L254.2 17.7L255.1 17.2L254.5 16.7L254.9 16.0L253.8 15.9L253.6 15.4L254.4 14.4L253.1 13.6L254.9 12.9L254.7 12.2L255.2 12.1L255.7 12.7L255.3 13.7L256.4 13.8L255.9 13.1L257.6 12.7L259.7 12.7L261.5 13.3L260.6 12.4L260.5 11.4L262.3 11.1L264.7 11.2L266.8 11.1L266.0 10.5L267.2 9.9L268.3 9.9L270.3 9.4L272.9 9.2L273.2 9.0L275.9 8.9L276.7 9.1L278.9 8.6L280.8 8.6L281.0 8.1L282.0 7.7L284.4 7.3L286.1 7.6L284.7 7.9L287.0 8.0L287.2 8.5L288.2 8.3L291.1 8.3L293.3 8.8L294.1 9.2L293.9 9.7L292.8 10.0L290.2 10.5L289.4 10.8L290.6 11.0L292.1 11.2L293.0 11.0L293.5 11.7L294.0 11.4L295.6 11.2L298.8 11.4L299.0 11.9L303.2 12.0L303.3 11.3L305.4 11.4L307.0 11.4L308.6 12.0L309.1 12.6L308.5 13.0L309.7 13.8L311.3 14.2L312.3 13.2L313.9 13.6L315.6 13.3L317.5 13.7L318.2 13.4L319.9 13.5L319.1 12.6L320.5 12.2L329.5 12.8L330.4 13.4L333.0 14.2L337.0 14.0L339.0 14.1L339.8 14.5L339.7 15.3L340.9 15.6L342.3 15.4L344.1 15.3L345.9 15.5L347.8 15.4L349.6 16.3L350.8 16.0L350.0 15.3L350.5 14.9L353.6 15.2L355.7 15.1L358.6 15.6L0.0 16.0ZM229.1 43.7L229.6 44.4L230.1 44.5L230.4 44.7L229.6 44.8L229.4 45.6L229.2 46.0L228.9 46.2L228.9 46.7L229.2 47.4L230.1 47.6L230.8 48.1L232.3 48.3L233.8 48.0L233.9 47.8L233.7 47.1L233.9 46.0L233.1 45.7L233.4 45.0L232.7 45.0L232.9 44.1L233.9 44.4L234.7 44.0L234.0 43.4L233.7 42.9L232.9 43.1L232.8 43.9L232.5 43.2L232.4 43.0L232.7 42.6L232.5 42.2L231.3 41.9L230.9 41.0L230.3 40.7L230.3 40.4L231.3 40.5L231.3 39.8L232.2 39.6L233.0 39.7L233.2 38.8L233.0 38.1L232.0 38.2L231.2 38.0L230.0 38.4L229.1 38.6L228.6 39.2L227.7 39.4L226.7 40.4L227.6 41.3L227.5 42.0L228.6 43.2L229.1 43.7ZM84.4 15.9L83.7 16.2L82.4 15.9L81.6 16.0L80.2 15.6L81.1 15.3L81.8 14.9L82.8 15.1L83.4 15.3L83.7 15.5L84.4 15.9ZM0.0 13.5L360.0 14.2L358.9 14.2L358.7 13.9L0.0 13.5ZM0.0 13.5L0.1 13.4L1.0 13.4L2.4 13.7L2.3 13.9L1.3 14.1L0.0 14.2L0.0 13.5ZM89.5 15.5L89.5 16.5L90.8 15.7L92.0 16.4L91.7 17.1L92.7 17.8L93.7 17.1L94.4 16.2L94.5 15.1L95.9 15.2L97.4 15.3L98.7 15.8L98.8 16.3L98.0 16.9L98.7 17.4L98.6 17.9L96.7 18.6L95.3 18.7L94.2 18.4L93.9 18.9L93.0 19.8L92.7 20.2L91.5 20.9L90.1 21.0L89.3 21.4L89.2 22.0L88.1 22.2L86.8 23.0L85.8 24.1L85.4 24.9L85.3 26.1L86.8 26.2L87.2 27.2L87.7 27.9L89.1 27.7L91.0 28.1L92.0 28.5L92.7 29.0L93.9 29.3L95.0 29.7L96.6 29.8L97.7 29.9L97.6 30.7L97.9 31.7L98.6 32.8L100.1 33.8L100.9 33.5L101.4 32.4L100.9 30.9L100.2 30.3L101.8 29.9L102.9 29.2L103.5 28.5L103.4 27.8L102.7 26.9L101.5 26.2L102.7 25.1L102.2 24.2L101.9 22.7L102.6 22.4L104.3 22.7L105.3 22.8L106.2 22.6L107.1 22.9L108.3 23.5L108.6 23.9L110.4 23.9L110.4 24.8L110.7 26.0L111.6 26.2L112.3 26.8L113.8 26.2L114.8 25.1L115.4 24.7L116.2 25.6L117.5 26.8L118.6 28.0L118.2 28.7L119.5 29.2L120.4 29.8L122.0 30.1L122.7 30.4L123.1 31.2L123.8 31.4L124.2 31.7L124.3 32.9L123.6 33.2L122.9 33.6L121.2 33.9L120.0 34.8L118.3 34.9L116.1 34.7L114.6 34.7L113.6 34.8L112.8 35.5L111.5 35.9L110.0 37.3L108.9 38.2L109.7 38.0L111.3 36.7L113.4 35.9L114.9 35.8L115.8 36.3L114.9 36.9L115.2 38.0L115.5 38.8L116.8 39.3L118.5 39.1L119.5 38.0L119.5 38.7L120.2 39.1L119.0 39.7L116.7 40.3L115.8 40.7L114.6 41.5L113.9 41.4L113.8 40.5L115.6 39.7L114.0 39.7L112.9 39.9L113.0 40.2L112.0 40.7L110.9 41.0L109.9 41.3L109.3 42.0L109.2 42.1L109.2 42.7L109.5 43.2L109.9 43.2L109.8 42.9L110.1 43.1L110.0 43.4L109.4 43.5L108.9 43.5L108.1 43.7L107.7 43.7L107.1 43.8L106.3 44.1L107.8 43.9L108.1 44.1L106.7 44.4L106.0 44.4L106.0 44.2L105.7 44.5L106.0 44.6L105.8 45.3L105.1 46.1L105.0 45.8L104.8 45.8L104.5 45.5L104.7 46.0L104.9 46.2L104.9 46.6L104.6 47.0L104.1 47.8L104.0 47.7L104.3 47.1L103.8 46.7L103.6 45.9L103.5 46.3L103.7 46.9L103.0 46.8L103.7 47.1L103.7 48.0L104.0 48.1L104.1 48.4L104.3 49.4L103.6 50.2L102.6 50.5L101.9 51.1L101.4 51.1L100.9 51.5L100.8 51.8L99.7 52.5L99.1 53.0L98.7 53.6L98.5 54.3L98.7 55.0L99.0 55.8L99.5 56.5L99.5 57.0L99.9 58.1L99.9 58.8L99.9 59.2L99.6 59.8L99.3 59.9L98.8 59.8L98.7 59.4L98.3 59.1L97.8 58.3L97.3 57.5L97.1 57.1L97.3 56.4L97.1 55.9L96.3 55.1L95.9 54.9L94.9 55.4L94.7 55.3L94.2 54.8L93.6 54.6L92.5 54.7L91.6 54.6L90.8 54.7L90.4 54.8L90.6 55.1L90.6 55.5L90.8 55.7L90.6 55.8L90.2 55.7L89.8 55.9L89.1 55.9L88.4 55.3L87.5 55.4L86.8 55.2L86.2 55.3L85.3 55.5L84.4 56.3L83.4 56.7L82.9 57.2L82.6 57.6L82.6 58.3L82.7 58.8L82.9 59.1L82.5 60.0L82.3 60.7L82.2 62.1L82.1 62.6L82.3 63.1L82.6 63.6L82.8 64.4L83.5 65.1L83.7 65.7L84.1 66.2L85.2 66.4L85.6 66.9L86.5 66.6L87.2 66.5L88.0 66.3L88.6 66.1L89.2 65.7L89.5 65.1L89.5 64.3L89.7 64.0L90.4 63.7L91.5 63.5L92.3 63.5L92.9 63.5L93.2 63.7L93.2 64.2L92.6 64.7L92.4 65.4L92.6 65.5L92.4 66.0L92.2 66.7L91.9 66.5L91.7 66.5L91.7 66.6L91.9 66.7L91.9 66.9L91.7 67.4L91.8 67.5L91.7 67.9L91.8 68.0L91.6 68.5L91.4 68.7L91.3 68.8L91.1 69.1L91.4 69.3L91.5 69.1L91.8 69.3L91.9 69.3L92.1 69.1L92.4 69.1L92.5 69.2L92.6 69.2L93.1 69.2L93.6 69.2L93.9 69.1L94.0 69.0L94.3 69.0L94.6 69.1L94.8 69.1L95.0 69.0L95.5 69.1L95.6 69.2L95.9 69.4L96.2 69.6L96.6 69.7L96.9 70.0L96.8 70.1L96.7 70.3L96.8 70.7L96.6 71.0L96.5 71.4L96.4 71.9L96.5 72.1L96.5 72.6L96.4 72.7L96.3 73.1L96.3 73.4L96.1 73.6L96.2 73.9L96.3 74.1L96.6 74.6L97.0 75.0L97.5 75.4L97.8 75.8L97.8 76.0L98.2 76.0L98.3 76.0L98.6 76.2L99.1 76.1L99.5 75.9L100.1 75.7L100.4 75.4L101.0 75.4L100.9 75.5L101.5 75.6L101.9 75.8L102.3 76.1L102.6 76.3L103.2 76.4L103.9 75.7L104.3 75.6L104.3 75.2L104.5 74.4L105.1 73.9L105.7 73.9L105.8 73.7L106.6 73.8L107.4 73.3L107.8 73.0L108.2 72.6L108.6 72.6L108.9 72.9L108.7 73.2L108.6 73.5L108.1 73.6L108.4 74.0L108.4 74.6L107.9 75.1L108.3 75.9L108.7 75.9L109.0 75.1L108.6 74.8L108.6 74.0L109.8 73.6L109.7 73.2L110.1 72.8L110.4 73.5L111.1 73.6L111.8 74.1L111.8 74.4L112.7 74.5L113.8 74.4L114.3 74.8L115.1 74.9L115.7 74.6L115.7 74.4L116.9 74.3L118.1 74.3L117.3 74.6L117.6 75.1L118.4 75.1L119.2 75.6L119.3 76.4L119.8 76.4L120.2 76.6L120.9 77.0L121.5 77.7L121.5 78.2L121.9 78.2L122.5 78.7L122.9 79.0L124.1 79.2L124.2 79.0L125.0 79.0L126.0 79.2L126.4 79.4L127.1 79.6L128.2 80.4L128.3 80.8L128.7 80.8L128.9 81.4L129.5 83.1L130.0 83.3L130.1 84.0L129.3 84.8L129.6 85.1L131.4 85.2L131.4 86.2L132.2 85.6L133.4 85.9L135.1 86.6L135.6 87.1L135.4 87.7L136.6 87.4L138.5 87.9L140.0 87.9L141.5 88.7L142.8 89.8L143.5 90.1L144.4 90.1L144.8 90.5L145.1 91.7L145.3 92.3L144.9 94.0L144.4 94.6L143.0 96.0L142.3 97.2L141.6 98.0L141.3 98.1L141.0 98.8L141.1 100.7L140.8 102.2L140.7 102.9L140.4 103.3L140.2 104.6L139.2 105.9L139.1 106.9L138.2 107.4L138.0 108.0L136.9 108.0L135.4 108.4L134.6 108.8L133.5 109.1L132.4 109.9L131.5 110.9L131.4 111.6L131.5 112.2L131.3 113.2L131.1 113.7L130.4 114.2L129.3 116.0L128.4 116.8L127.7 117.2L127.3 118.2L126.6 118.8L126.2 119.4L125.1 120.0L124.3 119.8L123.8 119.9L122.9 119.4L122.2 119.5L121.6 118.9L121.5 119.4L122.8 120.3L122.6 121.0L123.3 121.4L123.2 121.9L122.3 123.2L120.8 123.7L118.8 123.9L117.7 123.8L117.9 124.4L117.7 125.2L117.9 125.7L117.3 126.0L116.2 126.2L115.3 125.8L114.9 126.1L115.0 127.1L115.7 127.4L116.2 127.0L116.5 127.6L115.6 127.9L114.8 128.5L114.7 129.5L114.4 130.0L113.5 130.0L112.7 130.6L112.4 131.3L113.4 132.0L114.4 132.2L114.0 133.1L112.8 133.7L112.2 134.9L111.3 135.3L110.9 135.7L111.2 136.8L111.8 137.4L111.4 137.3L110.5 137.3L110.1 137.5L109.2 137.9L109.0 138.8L108.6 138.9L107.4 138.5L106.3 137.8L105.1 137.3L104.7 136.6L105.0 136.0L104.5 135.4L104.4 133.7L104.8 132.7L105.9 131.9L104.4 131.6L105.3 130.8L105.6 129.1L106.8 129.5L107.3 127.4L106.6 127.1L106.3 128.4L105.7 128.2L106.0 126.8L106.3 124.9L106.8 124.3L106.5 123.3L106.4 122.2L106.8 122.1L107.4 120.5L108.1 118.9L108.6 117.4L108.3 115.9L108.6 115.1L108.5 113.9L109.1 112.6L109.3 110.7L109.6 108.6L109.9 106.4L109.8 104.8L109.6 103.3L108.6 102.8L108.5 102.4L106.6 101.4L104.8 100.3L104.0 99.6L103.6 98.8L103.7 98.5L102.9 97.2L101.9 95.4L101.0 93.4L100.6 92.9L100.2 92.2L99.5 91.5L98.7 91.1L99.1 90.7L98.6 89.7L98.9 89.0L99.7 88.4L100.2 87.7L100.0 87.2L99.6 87.7L99.0 87.2L99.2 87.0L99.1 86.1L99.4 85.9L99.6 85.3L100.0 84.6L99.9 84.2L100.5 84.0L101.1 83.6L101.0 83.3L101.4 83.2L101.3 82.7L101.6 82.4L102.1 82.3L102.5 81.7L102.9 81.2L102.5 80.9L102.7 80.3L102.5 79.4L102.7 79.2L102.5 78.3L102.1 77.8L101.8 77.5L101.6 76.9L101.8 76.7L101.6 76.6L101.4 76.3L100.9 76.0L100.4 76.1L100.2 76.4L99.8 76.7L99.6 76.7L99.5 76.9L100.0 77.5L99.7 77.6L99.6 77.7L99.1 77.8L98.9 77.2L98.8 77.4L98.5 77.3L98.3 76.9L97.9 76.8L97.6 76.7L97.2 76.7L97.2 76.9L97.0 76.8L96.5 76.6L96.3 76.3L96.4 76.2L96.4 75.9L96.1 75.7L95.7 75.5L95.4 75.4L95.3 75.1L95.0 74.9L95.1 75.2L94.9 75.4L94.7 75.2L94.3 75.1L94.2 74.9L94.2 74.6L94.3 74.2L94.1 74.1L94.3 73.9L93.9 73.6L93.5 73.2L93.3 72.9L92.8 72.5L92.3 72.1L92.4 71.9L92.6 72.1L92.7 72.0L92.5 71.7L92.2 71.6L92.1 71.9L91.5 71.8L91.2 71.7L90.7 71.5L90.2 71.5L89.9 71.3L89.4 71.1L88.8 71.1L88.3 70.9L87.8 70.5L86.6 69.4L86.1 69.1L85.3 68.8L84.7 68.9L83.9 69.2L83.4 69.3L82.7 69.1L82.0 68.9L81.1 68.4L80.3 68.3L79.2 67.8L78.3 67.4L78.1 67.1L77.5 67.0L76.5 66.7L76.1 66.3L75.0 65.7L74.5 65.1L74.3 64.6L74.6 64.5L74.5 64.2L74.7 63.9L74.7 63.6L74.4 63.1L74.3 62.7L74.0 62.2L73.1 61.2L72.1 60.5L71.6 59.8L70.7 59.4L70.6 59.2L70.7 58.6L70.2 58.3L69.6 57.8L69.4 57.1L68.8 57.1L68.2 56.5L67.8 56.0L67.7 55.7L67.2 55.0L66.8 54.2L66.9 53.8L66.1 53.4L65.8 53.5L65.2 53.2L65.1 53.6L65.2 54.1L65.3 54.8L65.7 55.2L66.4 55.9L66.6 56.2L66.7 56.2L66.9 56.6L67.0 56.6L67.2 57.2L67.5 57.5L67.8 57.8L68.4 58.3L68.7 59.3L69.0 59.7L69.3 60.2L69.3 60.7L69.8 60.7L70.2 61.2L70.6 61.6L70.6 61.8L70.1 62.2L70.0 62.2L69.7 61.6L69.0 61.0L68.3 60.5L67.8 60.3L67.8 59.5L67.7 59.0L67.2 58.7L66.5 58.2L66.4 58.4L66.2 58.1L65.5 57.9L64.9 57.3L65.0 57.2L65.4 57.3L65.8 56.9L65.8 56.4L65.1 55.7L64.5 55.4L64.1 54.8L63.7 54.2L63.3 53.4L62.9 52.5L62.7 52.0L62.1 51.4L61.6 51.3L61.5 51.0L60.9 50.9L60.6 50.7L59.6 50.6L59.4 50.4L59.3 49.8L58.3 48.8L57.5 47.4L57.5 47.2L57.0 46.9L56.3 46.0L56.1 45.2L55.6 44.7L55.8 43.9L55.8 43.0L55.5 42.2L55.9 41.3L56.1 39.5L55.9 38.1L55.6 37.3L55.3 36.8L55.4 36.6L56.9 37.0L57.4 37.9L57.7 37.6L57.5 36.8L57.2 36.0L57.0 36.0L55.1 35.0L54.4 34.6L52.6 34.2L52.0 33.3L52.2 32.7L50.9 32.2L50.7 31.4L49.5 30.7L49.5 30.2L48.9 29.8L48.0 29.5L47.8 28.6L46.5 27.8L45.9 26.9L45.0 26.8L43.4 26.8L42.2 26.5L40.1 25.5L39.2 25.3L37.4 24.9L36.0 25.0L34.1 24.5L32.9 24.1L31.8 24.3L32.0 25.0L31.4 25.1L30.3 25.3L29.4 25.6L28.3 25.8L28.1 25.3L28.6 24.3L29.7 24.0L29.4 23.7L28.1 24.3L27.4 24.9L26.0 25.6L26.7 26.1L25.8 26.9L24.7 27.3L23.7 27.6L23.4 28.0L21.9 28.5L21.6 29.0L20.4 29.4L19.7 29.4L18.8 29.6L17.8 30.0L16.9 30.3L15.2 30.6L15.1 30.4L16.2 30.0L17.1 29.7L18.2 29.1L19.4 29.0L19.9 28.6L21.3 28.0L21.5 27.8L22.3 27.4L22.4 26.7L23.0 26.1L21.8 26.4L21.5 26.2L20.9 26.6L20.3 26.1L20.0 26.4L19.6 25.9L18.6 26.3L18.0 26.3L17.9 25.7L18.1 25.4L17.5 25.0L16.2 25.2L15.3 24.7L14.7 24.5L14.6 23.9L13.9 23.5L14.3 22.9L15.1 22.4L15.4 21.9L16.2 21.8L16.9 21.9L17.7 21.5L18.5 21.5L19.2 21.2L19.0 20.8L18.5 20.6L19.2 20.2L18.6 20.2L17.5 20.4L17.2 20.7L16.5 20.4L15.0 20.6L13.6 20.3L13.2 19.9L11.9 19.3L13.3 18.9L15.5 18.4L16.3 18.4L16.2 18.9L18.3 18.9L17.5 18.3L16.3 17.9L15.6 17.4L14.6 17.0L13.2 16.6L13.8 16.1L15.6 16.1L16.8 15.6L17.1 15.1L18.1 14.7L19.1 14.6L21.0 14.1L21.9 14.2L23.4 13.6L24.9 13.9L25.7 14.3L26.1 14.1L27.8 14.2L27.7 14.4L29.3 14.6L30.3 14.5L32.4 14.8L34.3 14.9L35.1 15.0L36.4 14.8L37.9 15.1L39.0 15.3L40.9 15.5L42.5 16.0L43.5 16.1L44.4 15.7L45.6 15.4L47.1 15.5L48.6 15.1L50.2 14.8L50.9 15.2L51.6 15.0L51.9 14.5L52.6 14.6L54.2 15.5L55.6 14.8L55.7 15.6L56.9 15.4L57.3 15.1L58.5 15.2L60.1 15.6L62.4 16.0L63.8 16.2L64.8 16.1L66.1 16.6L64.7 17.1L66.5 17.3L69.2 17.2L70.1 17.0L71.1 17.6L72.2 17.1L71.2 16.7L71.8 16.3L73.0 16.3L73.9 16.2L74.7 16.4L75.7 17.0L76.8 16.9L78.5 17.4L80.1 17.2L81.6 17.2L81.4 16.6L82.3 16.4L83.9 16.8L83.9 17.7L84.5 16.9L85.3 16.9L85.8 15.9L84.7 15.3L83.5 14.9L83.6 13.8L84.8 13.1L86.1 13.2L87.1 13.7L88.5 14.8L87.6 15.3L89.5 15.5ZM65.8 11.9L65.3 12.3L67.6 12.0L68.9 12.5L70.1 12.0L71.0 12.4L71.8 13.3L72.3 12.9L71.6 11.9L72.5 11.8L73.5 11.9L74.6 12.3L75.2 13.3L75.5 14.0L77.2 14.5L79.0 15.0L78.9 15.4L77.3 15.5L77.9 15.9L77.6 16.2L75.8 16.1L74.0 15.8L72.9 15.9L71.0 16.2L68.0 16.4L66.7 16.5L66.1 16.0L64.8 15.7L63.9 15.8L62.7 15.0L63.3 14.9L64.9 14.8L66.3 14.8L67.6 14.6L65.7 14.4L63.5 14.5L62.1 14.5L61.6 14.1L63.9 13.7L62.3 13.7L60.6 13.4L61.4 12.7L62.1 12.3L64.8 11.7L65.8 11.9ZM75.5 11.6L74.6 12.2L73.1 11.5L73.4 11.4L74.7 11.4L75.5 11.6ZM103.7 11.9L103.7 12.2L102.7 12.1L101.6 12.1L100.5 12.3L100.2 12.2L99.1 11.7L99.2 11.3L99.6 11.2L101.9 11.3L103.7 11.9ZM93.4 11.8L94.2 12.5L95.1 11.7L97.7 11.2L99.4 12.3L99.2 12.9L101.2 12.6L102.2 12.2L104.4 12.8L105.8 13.2L105.9 13.7L107.8 13.4L108.8 14.1L111.2 14.5L112.1 14.9L113.0 15.8L111.2 16.3L113.5 16.9L115.1 17.2L116.6 18.1L118.1 18.1L117.8 18.8L116.1 20.0L114.9 19.6L113.3 18.6L112.0 18.7L111.9 19.3L112.9 19.9L114.3 20.4L114.7 20.6L115.3 21.6L115.0 22.3L113.7 22.1L111.2 21.3L112.6 22.1L113.7 22.7L113.8 23.1L111.1 22.7L109.0 22.1L107.8 21.6L108.1 21.3L106.6 20.8L105.2 20.3L105.2 20.6L102.3 20.8L101.4 20.4L102.1 19.7L104.0 19.7L106.0 19.5L105.7 19.2L106.1 18.7L107.3 17.7L107.1 17.3L106.7 16.9L105.2 16.4L103.1 16.1L103.8 15.9L102.7 15.2L101.8 15.2L101.0 14.8L100.5 15.1L98.7 15.3L95.1 15.0L92.9 14.7L91.3 14.6L90.5 14.2L91.5 13.8L90.1 13.8L89.8 12.8L90.6 11.9L91.6 11.5L94.2 11.2L93.4 11.8ZM79.6 11.2L80.8 11.4L82.6 11.2L82.9 11.5L81.9 12.0L83.5 12.4L83.3 13.3L81.6 13.7L80.7 13.6L80.0 13.3L77.5 12.5L77.5 12.2L79.6 12.3L78.5 11.6L79.6 11.2ZM323.6 11.8L322.1 11.8L320.0 11.7L319.9 11.6L320.8 11.2L322.1 11.1L323.5 11.5L323.6 11.8ZM86.8 12.2L85.7 13.0L84.6 12.9L84.0 12.1L84.0 11.6L84.5 11.1L85.5 10.9L87.6 10.9L89.5 11.1L88.0 12.0L86.8 12.2ZM59.5 13.6L56.9 14.1L56.4 13.7L54.1 13.1L54.4 12.8L55.2 12.0L56.1 11.3L55.1 10.7L58.5 10.6L59.9 10.8L62.4 10.8L63.4 11.1L64.5 11.5L63.2 11.8L60.8 12.5L59.5 13.2L59.5 13.6ZM330.7 9.9L329.6 10.3L328.0 10.2L326.1 9.8L326.4 9.5L328.2 9.7L330.7 9.9ZM86.4 10.0L85.8 10.4L84.4 10.3L83.2 10.1L83.7 9.6L85.1 9.4L86.0 9.7L86.4 10.0ZM325.1 9.4L324.3 10.2L320.6 10.2L319.0 10.4L317.0 9.7L317.5 9.1L318.8 8.9L321.5 8.9L325.1 9.4ZM81.5 8.3L82.3 8.7L82.3 9.3L81.8 10.0L80.2 10.1L79.1 9.9L79.1 9.4L77.5 9.4L77.4 8.7L78.5 8.7L80.0 8.4L81.4 8.4L81.5 8.3ZM71.8 8.8L72.2 9.2L73.1 9.0L74.1 9.0L74.3 9.5L73.7 10.0L70.3 10.1L67.8 10.6L66.3 10.6L66.1 10.3L68.2 9.8L63.7 10.0L62.3 9.8L63.7 8.8L64.6 8.5L67.4 8.9L69.2 9.5L70.9 9.5L69.5 8.6L70.4 8.2L71.4 8.3L71.8 8.8ZM237.5 14.3L236.9 14.4L233.7 14.2L233.4 13.8L231.6 13.5L231.5 13.0L232.5 12.8L232.4 12.2L234.4 11.4L233.5 11.2L235.9 10.4L235.6 9.9L237.9 9.4L241.2 8.7L244.5 8.6L246.2 8.2L248.2 8.1L248.9 8.5L248.2 8.8L244.6 9.3L241.6 9.7L238.5 10.7L237.0 11.7L235.4 12.6L235.6 13.5L237.5 14.3ZM85.3 7.9L86.4 8.2L88.4 8.2L89.3 8.5L89.0 8.9L90.2 9.2L90.8 9.4L92.2 9.4L93.6 9.5L95.2 9.3L97.2 9.2L98.9 9.3L99.9 9.7L100.2 10.1L99.5 10.3L98.1 10.6L96.8 10.4L93.9 10.6L91.9 10.6L90.2 10.5L87.6 10.2L87.2 9.6L87.1 9.1L86.1 8.7L84.0 8.6L82.9 8.2L83.3 7.8L85.3 7.9ZM63.8 7.4L63.7 8.1L62.9 8.5L62.0 8.5L60.1 8.9L58.5 9.1L57.1 8.9L58.8 8.1L60.9 7.5L62.4 7.5L63.8 7.4ZM86.2 7.5L85.7 7.5L83.8 7.4L83.6 7.2L85.6 7.2L86.3 7.4L86.2 7.5ZM69.8 7.3L67.9 7.6L66.5 7.3L67.3 6.9L68.7 6.8L70.1 7.0L69.8 7.3ZM204.7 7.1L202.5 7.6L200.7 7.3L201.4 7.1L200.8 6.7L202.9 6.5L203.3 6.9L204.7 7.1ZM70.3 6.4L69.1 6.6L67.5 6.6L67.5 6.4L68.5 6.1L69.0 6.2L70.3 6.4ZM84.2 6.9L82.7 7.2L81.9 6.9L81.4 6.5L81.4 6.1L82.7 6.2L83.2 6.2L84.4 6.6L84.2 6.9ZM79.9 6.7L80.3 7.1L78.7 7.0L77.1 6.7L74.8 6.6L75.8 6.3L74.6 6.1L74.5 5.7L76.5 5.8L79.2 6.2L79.9 6.7ZM285.1 6.7L279.4 7.1L281.3 5.8L282.1 5.7L282.8 5.7L285.4 6.3L285.1 6.7ZM198.3 5.3L201.5 6.0L199.0 6.4L198.5 7.2L197.6 7.4L197.1 8.2L195.9 8.2L193.8 7.6L194.7 7.3L193.2 7.0L191.2 6.1L190.4 5.3L193.2 5.0L193.7 5.3L195.1 5.3L195.5 5.0L197.0 4.9L198.3 5.3ZM205.4 4.6L207.4 4.9L205.9 5.5L203.0 5.6L200.1 5.4L199.9 5.2L198.5 5.1L197.4 4.7L200.5 4.4L201.9 4.6L202.9 4.3L205.4 4.6ZM231.1 4.5L229.8 4.6L228.9 4.7L228.8 4.8L227.6 5.0L226.5 4.8L227.1 4.4L224.8 4.4L226.8 4.2L228.3 4.2L228.5 4.5L229.1 4.2L230.0 4.1L231.5 4.3L231.1 4.5ZM279.9 6.1L277.8 6.2L275.0 6.0L273.3 5.6L272.5 4.9L271.2 4.7L273.8 4.0L275.9 3.7L277.9 4.3L280.2 5.2L279.9 6.1ZM93.0 5.3L94.2 5.7L92.8 6.0L91.0 6.7L89.2 6.8L87.1 6.7L86.0 6.2L86.1 5.9L86.9 5.6L85.0 5.6L83.9 5.3L83.3 4.8L84.0 4.4L84.7 4.1L85.7 4.0L85.3 3.8L87.6 3.7L88.9 4.3L90.6 4.5L92.2 4.7L93.0 5.3ZM111.5 1.9L114.2 2.0L116.3 2.1L118.1 2.4L118.1 2.6L115.7 3.1L113.2 3.3L112.3 3.5L114.5 3.5L112.2 4.1L110.5 4.4L108.8 5.2L106.8 5.4L106.1 5.6L103.1 5.7L104.5 5.8L103.8 6.0L104.6 6.5L103.7 6.8L102.1 7.1L101.6 7.5L100.2 7.8L100.4 8.0L102.1 8.0L102.1 8.2L99.4 8.8L96.8 8.5L93.9 8.7L92.4 8.6L90.5 8.5L90.4 8.0L92.2 7.8L91.7 7.1L92.4 7.0L95.0 7.5L93.7 6.8L92.0 6.6L92.8 6.2L94.6 6.0L94.9 5.7L93.5 5.3L93.1 4.7L95.8 4.8L96.6 4.9L98.2 4.5L95.9 4.4L92.4 4.5L90.6 4.1L89.8 3.7L88.6 3.4L88.4 3.1L89.9 2.9L91.1 2.9L93.0 2.7L94.5 2.3L95.7 2.4L96.8 2.7L97.6 2.1L98.9 2.0L100.7 1.9L103.7 1.8L104.3 1.9L107.2 1.8L109.3 1.8L111.5 1.9ZM152.9 1.5L159.2 2.3L157.3 2.7L153.5 2.7L148.1 2.8L148.6 3.0L152.1 2.9L155.2 3.2L157.1 2.9L157.9 3.3L156.8 3.8L159.4 3.5L164.2 3.1L167.2 3.3L167.8 3.7L163.7 4.4L163.2 4.7L160.0 4.8L162.3 4.9L161.1 5.6L160.3 6.2L160.3 7.4L161.5 8.0L160.0 8.1L158.3 8.4L160.2 8.9L160.4 9.8L159.3 9.8L160.6 10.7L158.4 10.8L159.6 11.2L159.2 11.5L157.8 11.7L156.4 11.7L157.7 12.4L157.7 12.8L155.7 12.4L155.2 12.7L156.6 12.9L157.9 13.5L158.2 14.3L156.5 14.5L155.7 14.1L154.5 13.6L154.8 14.2L153.6 14.8L156.3 14.8L157.7 14.9L155.0 15.7L152.3 16.5L149.3 16.9L148.2 16.9L147.2 17.3L145.8 18.3L143.6 19.0L143.0 19.1L141.6 19.3L140.2 19.5L139.3 20.2L139.3 20.9L138.8 21.5L137.2 22.3L137.6 23.1L137.1 23.9L136.6 24.9L135.2 25.0L133.7 24.1L131.7 24.1L130.8 23.6L130.1 22.6L128.4 21.4L127.9 20.7L127.7 19.8L126.3 18.9L126.7 18.2L126.0 17.8L127.0 16.6L128.5 16.3L128.9 15.9L129.1 15.1L128.0 15.4L127.4 15.6L126.5 15.7L125.3 15.4L125.2 14.7L125.6 14.2L126.6 14.2L128.6 14.4L126.9 13.8L126.0 13.5L125.0 13.6L124.2 13.3L125.3 12.4L124.7 12.0L123.9 11.3L122.7 10.3L121.4 9.9L121.4 9.5L118.7 8.9L116.6 8.8L113.9 8.9L111.5 8.9L110.3 8.6L108.6 8.0L111.2 7.7L113.2 7.6L109.0 7.4L106.7 7.0L106.8 6.6L110.6 6.1L114.3 5.6L114.7 5.2L112.0 4.9L112.9 4.5L116.3 3.8L117.8 3.7L117.4 3.2L119.7 3.0L122.8 2.8L125.9 2.8L127.0 3.1L129.6 2.6L132.0 2.9L133.4 3.0L135.5 3.3L133.1 2.8L133.2 2.4L136.6 1.8L140.1 1.8L141.4 1.5L144.9 1.4L152.9 1.5Z";
+/* ====================================================================
+   Content. Edit here; then run python3 monroe-holidays/_build/build.py
+   ==================================================================== */
+var BUILD = 'mh-v1';
+var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
+var PLAYLIST = { name: 'Classic Christmas Originals', url: 'https://open.spotify.com/playlist/799r19InzPgPaoEYVfee9e' };
+var PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave'];
+var KIDS = { Charlie: 1, Vivi: 1 };
+
+/* The schedule. Dates are YYYY-MM-DD; leave t empty until the time is set (part is a rough time of day). */
+var EVENTS = [
+  { id: 'dave', d: '2026-12-22', t: '5:00 PM', part: 'Evening', e: '🎁', title: 'Uncle Dave’s Christmas' },
+  { id: 'skate', d: '2026-12-24', t: '', part: 'Morning', e: '⛸️', title: 'Ice skating' },
+  { id: 'fondue', d: '2026-12-24', t: '', part: 'Evening', e: '🫕', title: 'Fondue dinner' },
+  { id: 'gifts', d: '2026-12-25', t: '', part: 'Morning', e: '🎄', title: 'Presents' }
+];
+
+/* Forehead Frenzy and charades decks */
+var DECKS = [
+  { id: 'movies', name: 'Christmas movies', e: '🎬', w: ['Elf', 'Home Alone', 'The Polar Express', 'A Christmas Story', 'The Grinch', 'Frosty the Snowman', 'The Santa Clause', 'Miracle on 34th Street', 'It’s a Wonderful Life', 'Christmas Vacation', 'A Charlie Brown Christmas', 'The Nightmare Before Christmas', 'Jingle All the Way', 'Arthur Christmas', 'Klaus', 'Frozen', 'The Muppet Christmas Carol', 'White Christmas', 'Home Alone 2', 'Fred Claus', 'Rudolph the Red-Nosed Reindeer', 'A Christmas Carol', 'The Holiday', 'Four Christmases', 'Deck the Halls', 'The Nutcracker', 'Scrooged', 'Noelle', 'Die Hard', 'Love Actually'] },
+  { id: 'songs', name: 'Christmas songs', e: '🎶', w: ['Jingle Bells', 'Silent Night', 'Let It Snow', 'Deck the Halls', 'Feliz Navidad', 'All I Want for Christmas Is You', 'Jingle Bell Rock', 'Rockin’ Around the Christmas Tree', 'A Holly Jolly Christmas', 'Santa Claus Is Comin’ to Town', 'Silver Bells', 'White Christmas', 'Last Christmas', 'Here Comes Santa Claus', 'The Little Drummer Boy', 'Joy to the World', 'We Wish You a Merry Christmas', 'The Twelve Days of Christmas', 'Grandma Got Run Over by a Reindeer', 'Up on the Housetop', 'Winter Wonderland', 'Blue Christmas', 'Mele Kalikimaka', 'Run Rudolph Run', 'Sleigh Ride', 'Frosty the Snowman', 'It’s Beginning to Look a Lot Like Christmas', 'O Christmas Tree', 'Away in a Manger', 'Rudolph the Red-Nosed Reindeer'] },
+  { id: 'act', name: 'Act it out', e: '🎭', w: ['Ice skating', 'Wrapping a present', 'Building a snowman', 'Decorating the tree', 'Snowball fight', 'Sledding', 'Opening presents', 'Hanging stockings', 'Making hot cocoa', 'Untangling Christmas lights', 'Shoveling snow', 'Christmas caroling', 'Baking cookies', 'Santa stuck in the chimney', 'Eating fondue', 'Writing a letter to Santa', 'Making a snow angel', 'Riding in a sleigh', 'Wearing an ugly sweater', 'Building a gingerbread house', 'A reindeer taking off', 'An elf making toys', 'Catching snowflakes on your tongue', 'Falling on the ice', 'Waiting for Santa', 'Hanging the star on top', 'Kissing under the mistletoe', 'Peeking at presents', 'Mailing Christmas cards', 'Sitting on Santa’s lap'] },
+  { id: 'things', name: 'Santa’s workshop', e: '🧸', w: ['Candy cane', 'Snow globe', 'Nutcracker', 'Gingerbread man', 'Stocking', 'Wreath', 'Ornament', 'Tinsel', 'Sleigh', 'Chimney', 'Reindeer', 'Mistletoe', 'Snowflake', 'Mittens', 'Fireplace', 'Elf', 'North Pole', 'Christmas lights', 'Hot cocoa', 'Marshmallow', 'Fruitcake', 'Eggnog', 'Toy train', 'Teddy bear', 'Jingle bell', 'Advent calendar', 'Poinsettia', 'Icicle', 'Wrapping paper', 'Igloo'] },
+  { id: 'food', name: 'Holiday food', e: '🍪', w: ['Fondue', 'Eggnog', 'Gingerbread', 'Fruitcake', 'Hot cocoa', 'Sugar cookies', 'Ham', 'Mashed potatoes', 'Pumpkin pie', 'Peppermint bark', 'Tamales', 'Cinnamon rolls', 'Apple cider', 'Fudge', 'Pecan pie', 'Roasted chestnuts', 'Prime rib', 'Candy canes', 'Milk and cookies', 'Popcorn', 'Pancakes', 'Cheese board', 'Mac and cheese', 'Cranberry sauce', 'Stuffing', 'Green bean casserole', 'Dinner rolls', 'Chocolate', 'Whipped cream', 'Marshmallows'] }
+];
+
+/* Christmas trivia: q, choices (first one listed is the right one; they're shuffled when shown), k = easy enough for kids */
+var TRIVIA = [
+  { q: 'How many reindeer pull Santa’s sleigh in “’Twas the Night Before Christmas”?', a: ['Eight', 'Nine', 'Six', 'Twelve'], k: 1 },
+  { q: 'Which reindeer is NOT in that poem?', a: ['Rudolph', 'Comet', 'Prancer', 'Vixen'], k: 1 },
+  { q: 'Rudolph first appeared in a 1939 booklet given away by which store?', a: ['Montgomery Ward', 'Macy’s', 'Sears', 'Woolworth’s'] },
+  { q: 'In “Home Alone,” where is Kevin’s family flying?', a: ['Paris', 'London', 'Florida', 'Rome'], k: 1 },
+  { q: 'What do the burglars in “Home Alone” call themselves?', a: ['The Wet Bandits', 'The Sticky Bandits', 'The Midnight Crew', 'The Christmas Crooks'] },
+  { q: 'How many sizes does the Grinch’s heart grow?', a: ['Three', 'Two', 'Ten', 'One'], k: 1 },
+  { q: 'What is the name of the Grinch’s dog?', a: ['Max', 'Rex', 'Buddy', 'Spot'], k: 1 },
+  { q: 'What does Buddy the Elf pour on his spaghetti?', a: ['Maple syrup', 'Hot cocoa', 'Ketchup', 'Eggnog'], k: 1 },
+  { q: 'Buddy the Elf’s four main food groups are candy, candy canes, candy corn and…', a: ['Syrup', 'Cookies', 'Cake', 'Gumdrops'] },
+  { q: 'In “A Christmas Story,” what does Ralphie want for Christmas?', a: ['A Red Ryder BB gun', 'A bicycle', 'A football', 'A toy train'] },
+  { q: 'What prize does Ralphie’s dad win in “A Christmas Story”?', a: ['A leg lamp', 'A car', 'A turkey', 'A television'] },
+  { q: 'In “The Polar Express,” what is the first gift of Christmas?', a: ['A sleigh bell', 'A golden ticket', 'A snow globe', 'A cup of cocoa'], k: 1 },
+  { q: 'What is Frosty the Snowman’s nose made of?', a: ['A button', 'A carrot', 'A piece of coal', 'A pinecone'], k: 1 },
+  { q: 'Poinsettias first come from which country?', a: ['Mexico', 'Brazil', 'Spain', 'India'] },
+  { q: 'Which country sends London a giant Christmas tree for Trafalgar Square every year?', a: ['Norway', 'Canada', 'Germany', 'Sweden'] },
+  { q: 'Decorating a Christmas tree indoors started in which country?', a: ['Germany', 'England', 'France', 'Italy'] },
+  { q: 'What was the first song ever played in space, in 1965?', a: ['Jingle Bells', 'Silent Night', 'Twinkle Twinkle Little Star', 'Fly Me to the Moon'] },
+  { q: 'Which song is the best-selling single of all time?', a: ['White Christmas', 'Jingle Bells', 'All I Want for Christmas Is You', 'Silent Night'] },
+  { q: 'Who sang “White Christmas” on the record that sold the most?', a: ['Bing Crosby', 'Frank Sinatra', 'Elvis Presley', 'Nat King Cole'] },
+  { q: 'What year did Mariah Carey release “All I Want for Christmas Is You”?', a: ['1994', '1989', '1999', '2004'] },
+  { q: '“Silent Night” was first sung in 1818 in which country?', a: ['Austria', 'Germany', 'Switzerland', 'England'] },
+  { q: 'Counting every day, how many gifts are given in “The Twelve Days of Christmas”?', a: ['364', '78', '144', '12'] },
+  { q: 'What is given on the fifth day of Christmas?', a: ['Five golden rings', 'Five calling birds', 'Five geese a-laying', 'Five french hens'], k: 1 },
+  { q: 'In Iceland, how many Yule Lads visit before Christmas?', a: ['13', '7', '12', '24'] },
+  { q: 'In Italy, which kind old witch brings gifts on the night of January 5?', a: ['La Befana', 'La Strega', 'Nonna Natale', 'La Fata'] },
+  { q: 'Who composed the music for “The Nutcracker” ballet?', a: ['Tchaikovsky', 'Mozart', 'Beethoven', 'Bach'] },
+  { q: 'Who wrote “A Christmas Carol”?', a: ['Charles Dickens', 'Mark Twain', 'Jane Austen', 'Dr. Seuss'] },
+  { q: 'What was the name of Scrooge’s dead business partner?', a: ['Jacob Marley', 'Bob Cratchit', 'Fred Fezziwig', 'Tiny Tim'] },
+  { q: 'Counting Marley, how many ghosts visit Scrooge?', a: ['Four', 'Three', 'Two', 'Five'] },
+  { q: 'In “It’s a Wonderful Life,” every time a bell rings…', a: ['An angel gets his wings', 'A child gets a toy', 'Santa leaves the North Pole', 'It starts to snow'] },
+  { q: 'What is the angel’s name in “It’s a Wonderful Life”?', a: ['Clarence', 'Gabriel', 'George', 'Harry'] },
+  { q: 'Which U.S. state has a town named Santa Claus?', a: ['Indiana', 'Alaska', 'Vermont', 'Maine'] },
+  { q: 'In real reindeer, who grows antlers?', a: ['Both boys and girls', 'Only boys', 'Only girls', 'Only babies'], k: 1 },
+  { q: 'What day is Boxing Day?', a: ['December 26', 'December 24', 'January 1', 'December 23'] },
+  { q: 'How many nights does Hanukkah last?', a: ['Eight', 'Seven', 'Twelve', 'Three'], k: 1 },
+  { q: 'In Russia, the gift-giver Ded Moroz is called…', a: ['Grandfather Frost', 'Uncle Snow', 'Father Winter', 'Old Man Ice'] },
+  { q: 'NORAD started tracking Santa in 1955 because of what?', a: ['A misprinted phone number in a newspaper ad', 'A radar mistake', 'A letter from the President', 'A kid’s science project'] },
+  { q: 'How many lights does Clark Griswold put on his house in “Christmas Vacation”?', a: ['25,000', '2,500', '250,000', '10,000'] },
+  { q: 'In “A Charlie Brown Christmas,” what kind of tree does Charlie Brown bring back?', a: ['A small, droopy real tree', 'A pink aluminum tree', 'A giant spruce', 'A palm tree'], k: 1 },
+  { q: 'What does Santa traditionally get left on the table in the UK?', a: ['Mince pies', 'Fondue', 'Tamales', 'Pancakes'] },
+  { q: 'What color is the Grinch?', a: ['Green', 'Red', 'Blue', 'Purple'], k: 1 },
+  { q: 'Which plant do people kiss under?', a: ['Mistletoe', 'Holly', 'Poinsettia', 'Ivy'], k: 1 },
+  { q: 'Where does Santa live?', a: ['The North Pole', 'The South Pole', 'Iceland', 'Canada'], k: 1 },
+  { q: 'What does Rudolph’s nose do?', a: ['It glows red', 'It plays music', 'It sneezes snow', 'It turns blue'], k: 1 }
+];
+
+/* Holiday Balderdash: real but strange words. m is the true meaning, written the way a player would. */
+var BALDER = [
+  { w: 'Tió de Nadal', m: 'A smiling log from Catalonia that kids feed and cover with a blanket, then whack with sticks on Christmas Eve until it “poops out” presents.' },
+  { w: 'Caganer', m: 'A little figure of a man squatting to go to the bathroom, hidden in Catalan nativity scenes for good luck.' },
+  { w: 'Julebukking', m: 'A Scandinavian custom of dressing in disguise and going door to door between Christmas and New Year’s while neighbors guess who you are.' },
+  { w: 'Hogmanay', m: 'The Scottish name for New Year’s Eve and its big celebration.' },
+  { w: 'Jólabókaflóð', m: 'Iceland’s “Christmas book flood”: everyone gives books on Christmas Eve and spends the night reading.' },
+  { w: 'Jólakötturinn', m: 'The Yule Cat of Iceland, a giant cat said to eat people who didn’t get new clothes for Christmas.' },
+  { w: 'Mari Lwyd', m: 'A Welsh tradition of carrying a horse’s skull on a pole, draped in a sheet, from house to house singing for treats.' },
+  { w: 'Befana', m: 'A kind old witch in Italy who flies on her broom on January 5 to fill children’s stockings.' },
+  { w: 'Lussekatter', m: 'Swedish S-shaped saffron buns with raisins, eaten on St. Lucia’s Day, December 13.' },
+  { w: 'Kallikantzaroi', m: 'Greek goblins said to come up from underground and cause mischief during the twelve days of Christmas.' },
+  { w: 'Wren Day', m: 'An Irish St. Stephen’s Day custom (December 26) of parading through town in straw costumes and old clothes, playing music.' },
+  { w: 'Plough Monday', m: 'The first Monday after Twelfth Night, when English farm workers went back to work, often dragging a decorated plough through the village.' },
+  { w: 'Kissing bough', m: 'An English decoration from before Christmas trees: a hoop of evergreens with candles and mistletoe hung from the ceiling.' },
+  { w: 'Christingle', m: 'An orange with a candle stuck in it, a red ribbon around it, and sweets on toothpicks, used in children’s Christmas services.' },
+  { w: 'Stir-up Sunday', m: 'The last Sunday before Advent, when English families each take a turn stirring the Christmas pudding and make a wish.' },
+  { w: 'Barbara branches', m: 'Cherry branches cut on December 4 and put in water indoors so they bloom by Christmas, a German and Austrian custom.' },
+  { w: 'Wigilia', m: 'The Polish Christmas Eve supper, which starts when the first star appears and has an extra place set for an unexpected guest.' },
+  { w: 'Opłatek', m: 'A thin Christmas wafer that Polish families break and share with each other while trading good wishes.' },
+  { w: 'Kutia', m: 'A Ukrainian Christmas Eve dish of wheat berries, poppy seeds and honey.' },
+  { w: 'Didukh', m: 'A Ukrainian Christmas decoration made from a sheaf of wheat, standing for the family’s ancestors and the harvest.' },
+  { w: 'Joulupukki', m: 'The Finnish Santa Claus; the name means “Yule goat.”' },
+  { w: 'Noche de Rábanos', m: 'The “Night of the Radishes” in Oaxaca, Mexico, on December 23, when people carve giant radishes into scenes and figures.' },
+  { w: 'Simbang Gabi', m: 'Nine early-morning church services in the Philippines from December 16 to 24.' },
+  { w: 'Parol', m: 'A bright star-shaped lantern hung in the Philippines at Christmas.' },
+  { w: 'Kūčios', m: 'The Lithuanian Christmas Eve supper of twelve meatless dishes.' },
+  { w: 'Grýla', m: 'A giant troll mother in Icelandic folklore who comes down from the mountains at Christmas looking for naughty children.' },
+  { w: 'Bredele', m: 'Small Christmas cookies from Alsace, in France, baked in many shapes and flavors through Advent.' },
+  { w: 'Kransekake', m: 'A Norwegian and Danish cake made of almond rings stacked into a tall cone.' },
+  { w: 'Snapdragon', m: 'A Victorian Christmas parlor game: snatching raisins out of a bowl of burning brandy and eating them.' },
+  { w: 'Wassailing the orchard', m: 'An English Twelfth Night custom of singing and shouting to apple trees and pouring cider on their roots for a good harvest.' },
+  { w: 'Hodening', m: 'An old Kent, England custom of carrying a wooden horse’s head with snapping jaws from house to house at Christmas.' },
+  { w: 'Tamalada', m: 'A party where family and friends get together to make a big batch of tamales for Christmas.' },
+  { w: 'Las Posadas', m: 'Nine nights of processions from December 16 to 24, acting out Mary and Joseph’s search for a place to stay.' },
+  { w: 'Klausjagen', m: 'A Swiss St. Nicholas Eve parade in Küssnacht with huge glowing paper hats lit from inside and lots of cowbells.' },
+  { w: 'Speculaas', m: 'Thin, crunchy Dutch spice cookies pressed into wooden molds with pictures on them.' },
+  { w: 'Pōhutukawa', m: 'New Zealand’s “Christmas tree,” a coastal tree that blooms bright red in December.' }
+];
+
+/* Emoji guess: e, answer */
+var EMOJI = [
+  ['🏠😱🧒', 'Home Alone'], ['⛄🎩✨', 'Frosty the Snowman'], ['🧝🍝🍁', 'Elf'], ['🚂❄️🎫', 'The Polar Express'],
+  ['💚😠🎄', 'The Grinch'], ['🔴👃🦌', 'Rudolph the Red-Nosed Reindeer'], ['👻👻👻💰', 'A Christmas Carol'],
+  ['🔔👼🪽', 'It’s a Wonderful Life'], ['🎃💀🎄', 'The Nightmare Before Christmas'], ['❄️👸⛄', 'Frozen'],
+  ['🔔🔔🪨', 'Jingle Bell Rock'], ['🤫🌙', 'Silent Night'], ['🎅🛷🏙️', 'Santa Claus Is Comin’ to Town'],
+  ['🌨️🌨️🌨️', 'Let It Snow'], ['🥁👦', 'The Little Drummer Boy'], ['💙🎄', 'Blue Christmas'], ['🎄🎸🕺', 'Rockin’ Around the Christmas Tree'],
+  ['👵🦌💥', 'Grandma Got Run Over by a Reindeer'], ['🛷🚗💡', 'Christmas Vacation'], ['🔫👁️📻', 'A Christmas Story'],
+  ['🎅🕵️‍♂️⚖️', 'Miracle on 34th Street'], ['🐻🎶🎄', 'The Muppet Christmas Carol'], ['🦃🎄🥶', 'Winter Wonderland'], ['🐥🐥🐥🐥🐥💍', 'The Twelve Days of Christmas']
+];
+
+/* Santa's night: where it's just past midnight. [place, longitude, latitude, UTC offset on Christmas Eve] */
+var SANTA_STOPS = [
+  ['Kiritimati', -157.4, 1.9, 14], ['Tonga', -175.2, -21.1, 13], ['Auckland', 174.8, -36.8, 13], ['Fiji', 178.4, -18.1, 12],
+  ['Sydney', 151.2, -33.9, 11], ['Brisbane', 153, -27.5, 10], ['Tokyo', 139.7, 35.7, 9], ['Seoul', 127, 37.6, 9], ['Beijing', 116.4, 39.9, 8],
+  ['Manila', 121, 14.6, 8], ['Bangkok', 100.5, 13.8, 7], ['Dhaka', 90.4, 23.8, 6], ['New Delhi', 77.2, 28.6, 5.5], ['Dubai', 55.3, 25.2, 4],
+  ['Moscow', 37.6, 55.8, 3], ['Nairobi', 36.8, -1.3, 3], ['Cairo', 31.2, 30, 2], ['Cape Town', 18.4, -33.9, 2], ['Rome', 12.5, 41.9, 1],
+  ['Paris', 2.35, 48.9, 1], ['London', -0.1, 51.5, 0], ['Reykjavik', -21.9, 64.1, 0], ['the Azores', -25.7, 37.7, -1],
+  ['Rio de Janeiro', -43.2, -22.9, -3], ['Buenos Aires', -58.4, -34.6, -3], ['Halifax', -63.6, 44.6, -4], ['New York', -74, 40.7, -5],
+  ['Chicago', -87.6, 41.9, -6], ['Denver', -105, 39.7, -7], ['California', -120.9, 37.5, -8], ['Anchorage', -149.9, 61.2, -9],
+  ['Honolulu', -157.9, 21.3, -10], ['American Samoa', -170.7, -14.3, -11]
+];
+
+/* ====================================================================
+   Basics: storage, small helpers, tabs, the header and Home.
+   ==================================================================== */
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+var mem = {};
+function get(k, d) { if (k in mem) return mem[k]; try { var v = localStorage.getItem('mh.' + k); if (v != null) return (mem[k] = JSON.parse(v)); } catch (e) {} return d; }
+function set(k, v) { mem[k] = v; try { localStorage.setItem('mh.' + k, JSON.stringify(v)); } catch (e) {} }
+function del(k) { delete mem[k]; try { localStorage.removeItem('mh.' + k); } catch (e) {} }
+function uid() { return (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(-12); }
+function shuffle(a, seed) {
+  a = a.slice(); var s = seed == null ? Math.random() * 1e9 : seed;
+  function rnd() { s = (s * 9301 + 49297) % 233280; return s / 233280; }
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor((seed == null ? Math.random() : rnd()) * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function hash(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
+var toastT;
+function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, 2400); }
+function standalone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+function isIOS() { var u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && 'ontouchend' in document); }
+function day0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+function dateOf(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function daysUntil(s) { return Math.round((dateOf(s) - day0(new Date())) / 86400000); }
+var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/* ---------- the knit band: a sweater stripe of red, white and green stitches ---------- */
+function knit() {
+  var W = 100, P = 4, rows = [
+    'R', 'W', 'G', 'zig', 'G', 'flake', 'G', 'zig2', 'G', 'W', 'R'
+  ];
+  var col = { R: '#C4243A', W: '#F4F7F5', G: '#123B2E', D: '#0B2820', Y: '#E2B24A' };
+  var flake = ['00100', '10101', '01110', '11011', '01110', '10101', '00100'];
+  var out = '', y = 0, i, x;
+  function px(x, y, c) { out += '<rect x="' + x * P + '" y="' + y * P / 2 + '" width="' + P + '" height="' + (P / 2 + 0.4) + '" fill="' + c + '"/>'; }
+  // a simple layout: 2px half-rows; draw background bands then motifs
+  out += '<rect width="400" height="46" fill="' + col.G + '"/>';
+  out += '<rect width="400" height="5" fill="' + col.R + '"/><rect y="41" width="400" height="5" fill="' + col.R + '"/>';
+  out += '<rect y="5" width="400" height="2" fill="' + col.W + '"/><rect y="39" width="400" height="2" fill="' + col.W + '"/>';
+  for (x = 0; x < W; x++) { // zigzags
+    var z = x % 4, zy = z < 2 ? z : 4 - z;
+    out += '<rect x="' + x * P + '" y="' + (9 + zy * 2) + '" width="' + P + '" height="2" fill="' + col.Y + '"/>';
+    out += '<rect x="' + x * P + '" y="' + (35 - zy * 2) + '" width="' + P + '" height="2" fill="' + col.Y + '"/>';
+  }
+  for (x = 2; x < W; x += 9) { // snowflakes
+    for (y = 0; y < 7; y++) for (i = 0; i < 5; i++) if (flake[y][i] === '1')
+      out += '<rect x="' + (x + i) * P + '" y="' + (16 + y * 2) + '" width="' + P + '" height="2" fill="' + col.W + '"/>';
+    out += '<rect x="' + (x + 7) * P + '" y="21" width="' + P + '" height="4" fill="' + col.R + '"/>';
+  }
+  $('knit').innerHTML = out;
+}
+
+/* ---------- countdown in the bauble, and what's next ---------- */
+function xmasInfo() {
+  var now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  if (m === 11 && (d === 25 || d === 26)) return { merry: true };
+  var target = new Date(m === 11 && d > 26 ? y + 1 : y, 11, 25);
+  return { sleeps: Math.round((target - day0(now)) / 86400000) };
+}
+function eventWhen(ev) {
+  var dt = dateOf(ev.d), n = daysUntil(ev.d), dd = WDL[dt.getDay()] + ', ' + MO[dt.getMonth()] + ' ' + dt.getDate();
+  var rel = n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? WDL[dt.getDay()] : dd;
+  return { rel: rel, full: dd, time: ev.t || '', part: ev.part || '' };
+}
+function renderTop() {
+  var x = xmasInfo(), b = $('bnum');
+  if (x.merry) b.innerHTML = '🎄<small>Merry Christmas!</small>';
+  else b.innerHTML = x.sleeps + '<small>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till Christmas</small>';
+  var nx = null;
+  EVENTS.forEach(function (ev) { if (!nx && daysUntil(ev.d) >= 0) nx = ev; });
+  var h = '';
+  if (nx) {
+    var w = eventWhen(nx);
+    h = '<div class="lbl">Next up</div><div class="ttl">' + esc(nx.e + ' ' + nx.title) + '</div><div class="when">' + esc(w.rel) + (nx.t ? ' · ' + esc(nx.t) : ' <span>· ' + esc(nx.part ? nx.part.toLowerCase() + ', time to come' : 'time to come') + '</span>') + '</div>';
+  } else h = '<div class="lbl">That’s a wrap</div><div class="ttl">Merry Christmas, Monroes</div>';
+  $('nextup').innerHTML = h;
+}
+function renderSched() {
+  $('sched').innerHTML = EVENTS.map(function (ev) {
+    var dt = dateOf(ev.d), n = daysUntil(ev.d);
+    return '<li class="' + (n < 0 ? 'past' : n === 0 ? 'today' : '') + '"><div class="dt"><b>' + dt.getDate() + '</b><small>' + WD[dt.getDay()] + '</small></div><div class="ev"><b>' + esc(ev.title) + '</b><span>' +
+      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span></div><div class="em">' + ev.e + '</div></li>';
+  }).join('');
+}
+function renderInstall() {
+  var c = $('install');
+  if (standalone() || get('instx', 0)) { c.innerHTML = ''; return; }
+  c.innerHTML = '<div class="install"><b>Put this on your home screen</b><ol>' +
+    (isIOS() ? '<li>Open this page in <b>Safari</b> (a link texted to you opens there).</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
+    '</ol><p class="small" style="margin-top:8px">' + (isIOS() ? 'The home-screen app keeps its own storage, so enter the family code again after you add it. ' : '') + 'Links opened inside Gmail, Facebook or Instagram can’t be added: open them in the browser first.</p><div class="btns"><button class="btn" data-act="instx">Got it</button></div></div>';
+}
+function ffGo() {
+  var b = $('ffbox'); if (!b) return;
+  b.className = 'ffbox'; void b.offsetWidth; b.className = 'ffbox on';
+  if (navigator.vibrate) setTimeout(function () { navigator.vibrate([30, 120, 40]); }, 550);
+  clearTimeout(ffGo.t); ffGo.t = setTimeout(function () { b.className = 'ffbox'; }, 1700);
+}
+
+/* ---------- tabs ---------- */
+var TAB = 'home';
+function showTab(t) {
+  TAB = t;
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.className = b.getAttribute('data-tab') === t ? 'on' : ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });
+  if (t === 'lists') renderLists();
+  if (t === 'games') renderGames();
+  if (t === 'photos') { renderPhotos(); albMaybeRefresh(); }
+  if (t === 'santa') renderSanta();
+  window.scrollTo(0, 0);
+  set('tab', t);
+}
+
+/* ---------- sheets ---------- */
+function openSheet(h) { $('sheet-c').innerHTML = '<div class="grab"></div>' + h; $('sheet').className = 'sheet on'; $('sheet-c').scrollTop = 0; }
+function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; }
+function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
+
+/* ====================================================================
+   Family sharing: one shared copy of lists, "I'm getting this" marks,
+   scores and games. Each entry is [value, time]; the newest wins.
+   The service is monroe-holidays/_build/worker.js.
+   ==================================================================== */
+var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', fast: false, lastTry: 0, ls: 0 };
+function connected() { return !!(S.cfg && S.cfg.code); }
+function me() { return S.cfg ? S.cfg.who : ''; }
+function stamp() { S.ls = Math.max(Date.now(), S.ls + 1); return S.ls; }
+function val(k) { var e = S.map[k]; return e ? e[0] : undefined; }
+function put(k, v, quick) { S.map[k] = [v, stamp()]; set('sync', S.map); if (quick) syncNow(); else syncSoon(); }
+function syncSoon() { if (!connected()) return; S.dirty = true; clearTimeout(syncSoon.t); syncSoon.t = setTimeout(function () { syncNow(); }, 900); }
+function syncNow(cb) {
+  if (!connected() || !window.fetch) { if (cb) cb(false); return; }
+  if (S.busy) { S.dirty = true; if (cb) cb(false); return; }
+  S.busy = true; S.dirty = false; S.lastTry = Date.now();
+  var to = setTimeout(function () { if (S.busy) { S.busy = false; S.err = 'net'; renderWho(); } }, 20000);
+  fetch(SYNC_URL + '/sync', { method: 'POST', body: JSON.stringify({ code: S.cfg.code, state: S.map }) })
+    .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+    .then(function (x) {
+      clearTimeout(to); S.busy = false;
+      if (x.s === 403) S.err = 'code';
+      else if (x.s !== 200) S.err = 'net';
+      else { S.err = ''; S.last = Date.now(); set('last', S.last); syncApply(x.j.state || {}); }
+      renderWho(); if (cb) cb(x.s === 200);
+      if (S.dirty) syncSoon();
+    })['catch'](function () { clearTimeout(to); S.busy = false; S.err = 'net'; renderWho(); if (cb) cb(false); });
+}
+function syncApply(remote) {
+  var ch = false, alb = false, k, r, l;
+  for (k in remote) {
+    r = remote[k]; l = S.map[k];
+    if (!r || r.length !== 2) continue;
+    if (!l || r[1] > l[1] || (r[1] === l[1] && JSON.stringify(r[0]) > JSON.stringify(l[0]))) { S.map[k] = r; ch = true; if (k.slice(0, 3) === 'al:') alb = true; }
+  }
+  if (!ch) return;
+  set('sync', S.map);
+  if (alb) albRefresh();
+  onShared();
+}
+// redraw whatever shows shared things, without losing what someone is typing
+function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
+function onShared() {
+  if (bdOn()) bdRender();
+  if (typing()) { onShared.wait = true; return; }
+  onShared.wait = false;
+  var y = window.pageYOffset;
+  if (TAB === 'lists' && !sheetOpen()) renderLists();
+  if (TAB === 'games') renderGames();
+  renderHomeLive();
+  window.scrollTo(0, y);
+}
+setInterval(function () {
+  if (!connected() || document.hidden) return;
+  if (onShared.wait && !typing()) onShared();
+  var iv = S.fast ? 2500 : 40000;
+  if (Date.now() - S.lastTry > iv) syncNow();
+}, 1000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderTop(); renderSched(); if (connected()) syncNow(); } });
+
+function renderWho() {
+  var b = $('whobtn');
+  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : '') + esc(me()); }
+  else { b.className = 'who off'; b.innerHTML = '👪 Connect'; }
+  if (sheetOpen() && $('fam-st')) famStatus();
+}
+var pickWho = '';
+function famSheet() {
+  var h = '<h2>Family sharing</h2>';
+  if (connected()) {
+    h += '<p>This phone is connected as <b>' + esc(me()) + '</b>.</p><p class="note" id="fam-st"></p>' +
+      '<div class="box"><b>What’s shared with the family</b><p class="note">Christmas lists, who’s getting what (never shown to the list’s owner), game scores, Balderdash answers and the photo album. Only phones with the family code can see any of it.</p></div>' +
+      '<div class="btns"><button class="btn dark" data-act="syncnow">Sync now</button><button class="btn" data-act="disconnect">Disconnect</button></div>';
+  } else {
+    h += '<p>Type the family code once. Then your Christmas list, the photos and the games show up on everyone’s phone.</p>' +
+      '<label class="field"><span>Family code</span><input id="fam-code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="The code from Nate"></label>' +
+      '<div class="field"><span>Whose phone or iPad is this?</span><div class="chips" id="fam-who">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === pickWho ? ' on' : '') + '" data-who="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div></div>' +
+      '<label class="field"><span>Someone else?</span><input id="fam-other" type="text" maxlength="20" placeholder="Type a first name"></label>' +
+      '<div class="btns"><button class="btn pri big wide" data-act="connect">Connect</button></div>' +
+      '<p class="small" style="margin-top:10px">Nothing you add is on the public page. It lives in the family’s private store, behind the code.</p>';
+  }
+  openSheet(h); famStatus();
+}
+function famStatus() {
+  var e = $('fam-st'); if (!e) return;
+  e.textContent = S.err === 'code' ? 'The family code changed. Disconnect, then type the new one.' : S.err === 'net' ? 'Can’t reach the family store right now. What you add is saved on this phone and catches up later.' : S.last ? 'Last synced ' + new Date(S.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : 'Syncing…';
+}
+function famConnect() {
+  var code = ($('fam-code').value || '').trim(), other = ($('fam-other').value || '').trim().replace(/[<>]/g, '').slice(0, 20), who = other || pickWho;
+  if (code.replace(/[^a-z0-9]/gi, '').length < 6) { toast('Type the family code'); return; }
+  if (!who) { toast('Pick whose phone this is'); return; }
+  S.cfg = { code: code, who: who }; S.err = ''; toast('Connecting…');
+  syncNow(function (ok) {
+    if (ok) { set('cfg', S.cfg); closeSheet(); toast('Connected as ' + who); renderWho(); onShared(); albRefresh(); if (TAB !== 'home') showTab(TAB); return; }
+    var e = S.err; S.cfg = null; S.err = ''; renderWho();
+    toast(e === 'code' ? 'That code didn’t match' : 'Couldn’t reach it. Check the signal and try again');
+  });
+}
+function famDisconnect() { S.cfg = null; del('cfg'); S.err = ''; albWipe(); closeSheet(); renderWho(); showTab(TAB); toast('Disconnected'); }
+function lockCard(what) {
+  return '<div class="box lock"><div class="e">🔒</div><p><b>' + esc(what) + '</b></p><p class="note">Only phones with the family code can see this.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="family">Connect with the family code</button></div></div>';
+}
+
+/* ====================================================================
+   Christmas lists. Each item is w:<id> = {o: whose list, n: name, u: link,
+   i: picture, x: note, a: who added it}. A claim is c:<id> = {b: who's buying}.
+   The list's owner never sees claims on their own list.
+   ==================================================================== */
+var LV = get('lv', '');
+function listItems(owner) {
+  var a = [], k, v;
+  for (k in S.map) if (k.slice(0, 2) === 'w:' && (v = S.map[k][0]) && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: v.o, n: v.n, u: v.u, i: v.i, x: v.x, a: v.a, t: S.map[k][1] });
+  a.sort(function (p, q) { return p.t - q.t; });
+  return a;
+}
+function claim(id) { var v = val('c:' + id); return v && v.b ? v : null; }
+function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+function cleanLink(u) {
+  u = String(u || '').trim(); var m = /https?:\/\/[^\s<>"']+/.exec(u); if (!m) return '';
+  u = m[0];
+  var a = /amazon\.[a-z.]+\/(?:[^\/]+\/)?(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i.exec(u);
+  if (a) return 'https://www.amazon.com/dp/' + a[1].toUpperCase();
+  try { var x = new URL(u); if (/walmart\.com|homedepot\.com|target\.com|lowes\.com|costco\.com|bestbuy\.com/.test(x.hostname)) { x.search = ''; x.hash = ''; return x.toString(); } } catch (e) {}
+  return u.slice(0, 600);
+}
+function storeEmoji(u) { var h = host(u); return /amazon/.test(h) ? '📦' : /walmart/.test(h) ? '🛒' : /homedepot|lowes/.test(h) ? '🔨' : /target/.test(h) ? '🎯' : '🎁'; }
+function renderLists() {
+  var c = $('lists');
+  if (!connected()) { c.innerHTML = '<h2>Christmas lists</h2>' + lockCard('Everyone’s Christmas lists'); return; }
+  if (!LV) LV = me();
+  var all = listItems(), counts = {}, mine = me();
+  all.forEach(function (x) { counts[x.o] = (counts[x.o] || 0) + 1; });
+  var ppl = PEOPLE.slice(); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
+  var mineFirst = [mine].concat(ppl.filter(function (p) { return p !== mine; }));
+  var h = '<h2>Christmas lists</h2><div class="scroller">' + mineFirst.map(function (p) {
+    return '<button class="chip' + (p === LV ? ' on' : '') + '" data-lv="' + esc(p) + '">' + esc(p === mine ? 'My list' : p) + (counts[p] ? '<small>' + counts[p] + '</small>' : '') + '</button>';
+  }).join('') + '<button class="chip' + (LV === '#shop' ? ' on' : '') + '" data-lv="#shop">🛍️ I’m getting</button></div>';
+  if (LV === '#shop') h += renderShop();
+  else {
+    var own = LV === mine, items = listItems(LV);
+    h += own ? '<span class="scope">👪 Shared with the family</span><p class="note">Paste links from Amazon, Walmart, Home Depot or anywhere. You won’t see who’s getting what from your list.</p>'
+      : '<span class="scope">👪 Shared with the family</span><p class="note">Tap “I’m getting this” so nobody doubles up. ' + esc(LV) + ' won’t see it.</p>';
+    h += '<div class="btns"><button class="btn pri big" data-act="additem">＋ Add to ' + esc(own ? 'my list' : LV + '’s list') + '</button></div>';
+    h += items.length ? '<ul class="items">' + items.map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
+      : '<div class="box center"><p class="note">' + (own ? 'Nothing here yet. Add the first thing you’d love.' : esc(LV) + ' hasn’t added anything yet.') + '</p></div>';
+  }
+  c.innerHTML = h;
+}
+function itemHtml(x, own) {
+  var cl = own ? null : claim(x.id), mineClaim = cl && cl.b === me(), canEdit = own || x.a === me();
+  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + storeEmoji(x.u) + '\'">' : storeEmoji(x.u);
+  var h = '<li class="item' + (cl && !mineClaim ? ' got' : '') + '"><div class="pic">' + pic + '</div><div class="tx"><div class="nm">' + esc(x.n || 'Something from ' + (host(x.u) || 'a store')) + '</div>' +
+    '<div class="meta">' + esc(host(x.u) || 'No link') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
+  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
+  h += '<div class="acts">' + (x.u ? '<a class="btn" href="' + esc(x.u) + '" target="_blank" rel="noopener">Open</a>' : '');
+  if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + x.id + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + x.id + '">I’m getting this</button>';
+  if (canEdit) h += '<button class="btn" data-edititem="' + x.id + '">Edit</button>';
+  return h + '</div></div></li>';
+}
+function renderShop() {
+  var mine = me(), got = listItems().filter(function (x) { var c = x.o !== mine && claim(x.id); return c && c.b === mine; });
+  if (!got.length) return '<div class="box center"><p class="note">Nothing yet. On someone’s list, tap “I’m getting this.”</p></div>';
+  var by = {}; got.forEach(function (x) { (by[x.o] = by[x.o] || []).push(x); });
+  return '<span class="scope me">🔒 Just for you</span>' + Object.keys(by).map(function (p) {
+    return '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + by[p].map(function (x) { return itemHtml(x, false); }).join('') + '</ul>';
+  }).join('');
+}
+var peekSeq = 0, peekRes = null;
+function itemSheet(id) {
+  var x = id ? listItems().filter(function (y) { return y.id === id; })[0] : null, owner = x ? x.o : LV;
+  if (id && !x) return;
+  peekRes = x ? { t: x.n, i: x.i } : null;
+  openSheet('<h2>' + (x ? 'Edit' : 'Add to ' + esc(owner === me() ? 'my list' : owner + '’s list')) + '</h2>' +
+    '<label class="field"><span>Link</span><input id="it-u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste a link from the store" value="' + esc(x ? x.u : '') + '"></label>' +
+    '<div class="peek" id="it-peek">' + (x && x.i ? '<img src="' + esc(x.i) + '" alt="">' : '') + '</div>' +
+    '<label class="field"><span>What is it?</span><input id="it-n" type="text" maxlength="140" placeholder="Fills in from the link when it can" value="' + esc(x ? x.n : '') + '"></label>' +
+    '<label class="field"><span>Note <span class="small">(size, color, “any brand is fine”)</span></span><input id="it-x" type="text" maxlength="160" value="' + esc(x ? x.x || '' : '') + '"></label>' +
+    '<p class="small">Shared with the family.</p>' +
+    '<div class="btns"><button class="btn pri big" data-saveitem="' + (x ? x.id : '') + '" data-owner="' + esc(owner) + '">' + (x ? 'Save' : 'Add it') + '</button>' + (x ? '<button class="btn" data-delitem="' + x.id + '">Remove</button>' : '') + '<button class="btn" data-act="sheetclose">Cancel</button></div>');
+}
+function itemPeek() {
+  var el = $('it-u'); if (!el) return;
+  var u = cleanLink(el.value), p = $('it-peek'); if (!u) { p.innerHTML = ''; return; }
+  if (u !== el.value) el.value = u;
+  var seq = ++peekSeq; p.innerHTML = '<span>Looking it up…</span>';
+  fetch(SYNC_URL + '/peek', { method: 'POST', body: JSON.stringify({ code: S.cfg.code, url: u }) }).then(function (r) { return r.json(); }).then(function (j) {
+    if (seq !== peekSeq || !$('it-peek')) return;
+    peekRes = j;
+    if (j.u && /amazon\./.test(j.u) && !/amazon\./.test(u)) { var cu = cleanLink(j.u); if (/\/dp\//.test(cu)) $('it-u').value = cu; }
+    var n = $('it-n'); if (j.t && n && !n.value) n.value = j.t;
+    $('it-peek').innerHTML = (j.i ? '<img src="' + esc(j.i) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + (j.t ? 'Found it.' : 'The store wouldn’t say what it is. Type a short name.') + '</span>';
+  })['catch'](function () { if (seq === peekSeq && $('it-peek')) $('it-peek').innerHTML = '<span>Couldn’t look it up. Type a short name.</span>'; });
+}
+function itemSave(id, owner) {
+  var u = cleanLink($('it-u').value), n = ($('it-n').value || '').trim().slice(0, 140), x = ($('it-x').value || '').trim().slice(0, 160);
+  if (!u && !n) { toast('Paste a link or type what it is'); return; }
+  var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u ? peekRes.i : '';
+  if (old && old.u === u && !pic) pic = old.i || '';
+  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, a: old ? old.a : me() }, true);
+  closeSheet(); renderLists(); toast(id ? 'Saved' : 'Added to ' + (owner === me() ? 'your list' : owner + '’s list'));
+}
+
+/* home: a live Balderdash round, and the connect nudge */
+function renderHomeLive() {
+  var c = $('homelive'); if (!c) return;
+  var r = bdCur();
+  c.innerHTML = r && r.st !== 'end' ? '<div class="live"><span style="font-size:28px">🃏</span><div class="grow"><b>Balderdash is on</b><span class="note">' + esc(r.h) + ' is reading. Jump in.</span></div><button class="btn pri" data-game="bd">Join</button></div>' : '';
+  var f = $('homefam');
+  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>👪 Connect this phone</h3><p class="note">Type the family code once to see everyone’s Christmas lists, add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
+}
+
+/* ====================================================================
+   Family album. A photo is made smaller on the phone (1600px, plus a 400px
+   preview), sent to the family store with the code in the request body, and
+   kept on each phone so it opens without a signal. Never on the public page.
+   ==================================================================== */
+var ALB = { items: get('alb', []), at: 0, loading: false, q: [], urls: {}, db: null, dbFail: false, view: -1, err: '' };
+function albDb(cb) {
+  if (ALB.db) { cb(ALB.db); return; }
+  if (ALB.dbFail || !window.indexedDB) { cb(null); return; }
+  try {
+    var r = indexedDB.open('mh-album', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('t'); r.result.createObjectStore('f'); };
+    r.onsuccess = function () { ALB.db = r.result; cb(ALB.db); };
+    r.onerror = function () { ALB.dbFail = true; cb(null); };
+  } catch (e) { ALB.dbFail = true; cb(null); }
+}
+function albDbGet(st, id, cb) { albDb(function (db) { if (!db) { cb(null); return; } try { var q = db.transaction(st).objectStore(st).get(id); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
+function albDbPut(st, id, v) { albDb(function (db) { if (!db) return; try { db.transaction(st, 'readwrite').objectStore(st).put(v, id); } catch (e) {} }); }
+function albWipe() { ALB.items = []; set('alb', []); albDb(function (db) { if (!db) return; ['t', 'f'].forEach(function (s) { try { db.transaction(s, 'readwrite').objectStore(s).clear(); } catch (e) {} }); }); }
+function albPost(path, body, kind, cb) {
+  if (!window.fetch || !connected()) { cb(0); return; }
+  var done = false, to = setTimeout(function () { if (!done) { done = true; cb(0); } }, kind === 'up' ? 120000 : 40000);
+  fetch(SYNC_URL + '/album/' + path, { method: 'POST', body: body }).then(function (r) {
+    return (r.status === 200 && kind === 'img' ? r.arrayBuffer() : r.json()).then(function (d) { if (!done) { done = true; clearTimeout(to); cb(r.status, d); } });
+  })['catch'](function () { if (!done) { done = true; clearTimeout(to); cb(0); } });
+}
+function albRefresh(cb) {
+  if (!connected() || ALB.loading) { if (cb) cb(); return; }
+  ALB.loading = true;
+  albPost('list', JSON.stringify({ code: S.cfg.code }), '', function (s, j) {
+    ALB.loading = false;
+    if (s === 200 && j && j.items) { ALB.items = j.items; ALB.at = Date.now(); ALB.err = ''; set('alb', j.items); }
+    else ALB.err = s === 403 ? 'code' : 'net';
+    if (TAB === 'photos') renderPhotos();
+    if (cb) cb();
+  });
+}
+function albMaybeRefresh() { if (connected() && Date.now() - ALB.at > 15000) albRefresh(); }
+function albTell() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } put('al:' + d, { n: ALB.items.length }, true); }
+function albSrc(k, id, cb) {
+  var key = k + id; if (ALB.urls[key]) { cb(ALB.urls[key]); return; }
+  albDbGet(k, id, function (buf) {
+    function fin(b) { if (!b) { cb(null); return; } var u = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); ALB.urls[key] = u; cb(u); }
+    if (buf) { fin(buf); return; }
+    albPost('get', JSON.stringify({ code: S.cfg.code, id: id, k: k }), 'img', function (s, d) {
+      if (s === 200 && d && d.byteLength > 100) { albDbPut(k, id, d); fin(d); } else cb(null);
+    });
+  });
+}
+function albDayLabel(t) { var d = new Date(t); return WDL[d.getDay()] + ', ' + MO[d.getMonth()] + ' ' + d.getDate(); }
+function renderPhotos() {
+  var c = $('photos');
+  if (!connected()) { c.innerHTML = '<h2>Family photos</h2>' + lockCard('The family photo album'); return; }
+  var h = '<h2>Family photos</h2><span class="scope">👪 Only phones with the family code</span>' +
+    '<div class="btns"><button class="btn pri big" data-act="addphoto">📷 Add photos</button><button class="btn" data-act="albrefresh">Refresh</button></div>';
+  if (ALB.q.length) h += '<p class="note" style="margin-top:10px">Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…</p>';
+  if (ALB.err === 'net' && !ALB.items.length) h += '<p class="note" style="margin-top:10px">Can’t reach the album right now. Check the signal.</p>';
+  var day = '', list = ALB.items;
+  if (!list.length && !ALB.q.length) h += '<div class="box center" style="margin-top:14px"><p class="note">No photos yet. Add the first one.</p></div>';
+  list.forEach(function (x, i) {
+    var d = albDayLabel(x.t); if (d !== day) { if (day) h += '</div>'; day = d; h += '<div class="aday">' + esc(d) + '</div><div class="agrid">'; }
+    h += '<button data-albv="' + i + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + x.id + '" alt=""></button>';
+  });
+  if (day) h += '</div>';
+  h += '<p class="small" style="margin-top:14px">Photos are made smaller before they go up, so keep your originals. Videos don’t fit.</p>';
+  c.innerHTML = h;
+  Array.prototype.forEach.call(c.querySelectorAll('img[data-th]'), function (im) { albSrc('t', im.getAttribute('data-th'), function (u) { if (u) im.src = u; }); });
+}
+function shrinkPhoto(file, cb) {
+  var u = URL.createObjectURL(file), im = new Image();
+  im.onload = function () {
+    function at(max, q) { var s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }
+    try { var f = at(1600, .82); if (f.length * .75 > 880 * 1024) f = at(1300, .75); var t = at(400, .7); URL.revokeObjectURL(u); cb({ full: dataBuf(f), thumb: dataBuf(t), w: im.width, h: im.height }); }
+    catch (e) { URL.revokeObjectURL(u); cb(null); }
+  };
+  im.onerror = function () { URL.revokeObjectURL(u); cb(null); };
+  im.src = u;
+}
+function dataBuf(d) { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function albAdd(files) {
+  files = Array.prototype.slice.call(files || [], 0, 20); if (!files.length) return;
+  ALB.q = ALB.q.concat(files); renderPhotos(); albPump();
+}
+function albPump() {
+  if (albPump.busy || !ALB.q.length) return;
+  albPump.busy = true;
+  var f = ALB.q[0];
+  shrinkPhoto(f, function (r) {
+    if (!r) { ALB.q.shift(); albPump.busy = false; toast('One photo couldn’t be read'); renderPhotos(); albPump(); return; }
+    var id = uid(), meta = new TextEncoder().encode(JSON.stringify({ code: S.cfg.code, id: id, by: me(), w: r.w, h: r.h })), head = new Uint8Array(8 + meta.length), dv = new DataView(head.buffer);
+    dv.setUint32(0, meta.length); head.set(meta, 4); dv.setUint32(4 + meta.length, r.thumb.length);
+    albPost('add', new Blob([head, r.thumb, r.full]), 'up', function (s, j) {
+      albPump.busy = false;
+      if (s === 200) { ALB.q.shift(); albDbPut('t', id, r.thumb.buffer); albDbPut('f', id, r.full.buffer); if (j && j.item) ALB.items.unshift(j.item); set('alb', ALB.items); albTell(); renderPhotos(); albPump(); }
+      else if (s === 429) { ALB.q = []; toast(j && j.error === 'full' ? 'The album is full' : 'The album has taken all it can today'); renderPhotos(); }
+      else if (s === 403) { ALB.q = []; toast('The family code changed'); renderPhotos(); }
+      else { toast('No signal. Try adding them again in a bit'); ALB.q = []; renderPhotos(); }
+    });
+  });
+}
+function albView(i) {
+  var L = ALB.items, x = L[i], v = $('viewer'); if (!x) return;
+  ALB.view = i;
+  var canDel = x.by === me() || me() === 'Nate' || me() === 'Courtenay';
+  v.innerHTML = '<div class="vt"><span>' + esc(x.by || '') + ' · ' + esc(albDayLabel(x.t)) + ' · ' + (i + 1) + ' of ' + L.length + '</span><button class="x" data-act="viewclose" aria-label="Close">✕</button></div>' +
+    '<div class="vi"><img id="vimg" alt=""><button class="nav l" data-albnav="-1" aria-label="Previous">‹</button><button class="nav r" data-albnav="1" aria-label="Next">›</button></div>' +
+    '<div class="vb"><button class="btn" data-act="albshare">Save or share</button>' + (canDel ? '<button class="btn" data-act="albdel">Remove</button>' : '') + '</div>';
+  v.className = 'viewer on';
+  albSrc('t', x.id, function (u) { var im = $('vimg'); if (u && im && !im.getAttribute('src')) im.src = u; });
+  albSrc('f', x.id, function (u) { var im = $('vimg'); if (u && im && ALB.view === i) im.src = u; });
+}
+function albShare() {
+  var x = ALB.items[ALB.view]; if (!x) return;
+  albSrc('f', x.id, function (u) {
+    if (!u) { toast('Not on this phone yet'); return; }
+    fetch(u).then(function (r) { return r.blob(); }).then(function (b) {
+      var file = new File([b], 'monroe-holidays-' + x.id + '.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] })['catch'](function () {});
+      else { var a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); }
+    });
+  });
+}
+function albDelete() {
+  var x = ALB.items[ALB.view]; if (!x) return;
+  if (albDelete.arm !== x.id) { albDelete.arm = x.id; toast('Tap Remove again to take it out of the album'); setTimeout(function () { albDelete.arm = ''; }, 4000); return; }
+  albPost('del', JSON.stringify({ code: S.cfg.code, id: x.id }), '', function (s) {
+    if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
+    ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albTell();
+    $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; renderPhotos(); toast('Removed');
+  });
+}
+
+/* ====================================================================
+   Games: Holiday Balderdash (multi-phone), Forehead Frenzy, trivia,
+   Sketch-Off (iPad drawing for the TV), charades, emoji guess.
+   ==================================================================== */
+var GAME = '';
+function openLayer(t, id) { GAME = id; $('layer-t').textContent = t; $('layer').className = 'layer on'; $('layer-b').scrollTop = 0; S.fast = id === 'bd'; }
+function closeLayer() { GAME = ''; S.fast = false; $('layer').className = 'layer'; $('layer-b').innerHTML = ''; stopClock(); if (TAB === 'games') renderGames(); }
+function body(h) { $('layer-b').innerHTML = '<div class="wrap">' + h + '</div>'; }
+function bestOf(prefix) {
+  var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && (v = S.map[k][0]) && v.b != null) a.push([k.slice(prefix.length), v.b]);
+  return a.sort(function (p, q) { return q[1] - p[1]; });
+}
+function saveBest(key, score) {
+  if (!connected()) return false;
+  var k = key + me(), v = val(k) || { b: 0, n: 0 }, best = score > (v.b || 0);
+  put(k, { b: Math.max(v.b || 0, score), n: (v.n || 0) + 1, l: score }, true);
+  return best;
+}
+function renderGames() {
+  var c = $('games'), r = bdCur();
+  var h = '<h2>Games</h2>';
+  if (r && r.st !== 'end') h += '<div class="live"><span style="font-size:28px">🃏</span><div class="grow"><b>A Balderdash round is on</b><span class="note">' + esc(r.h) + ' is reading.</span></div><button class="btn pri" data-game="bd">Join</button></div>';
+  h += '<div class="gg">' +
+    '<button class="gcard g1 wide" data-game="bd"><i>🃏</i><div><b>Holiday Balderdash</b><span>Real holiday words nobody knows. Write a fake meaning on your phone, then vote for the real one.</span></div></button>' +
+    '<button class="gcard g2" data-game="ff"><i>🤳</i><div><b>Forehead Frenzy</b><span>Phone on your forehead. Everyone gives clues.</span></div></button>' +
+    '<button class="gcard g3" data-game="triv"><i>❓</i><div><b>Christmas Trivia</b><span>Ten questions. Beat the family.</span></div></button>' +
+    '<button class="gcard g4" data-game="draw"><i>✏️</i><div><b>Sketch-Off</b><span>Draw on the iPad, mirrored to the TV.</span></div></button>' +
+    '<button class="gcard g5" data-game="char"><i>🎭</i><div><b>Charades</b><span>Secret cards and a timer.</span></div></button>' +
+    '<button class="gcard g6 wide" data-game="emoji"><i>🎄😱🏠</i><div><b>Emoji Guess</b><span>Name the movie or song from the emojis.</span></div></button></div>';
+  h += '<h2>Scoreboard</h2>';
+  if (!connected()) h += '<div class="box"><p class="note">Connect with the family code and scores show up here for everyone.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
+  else {
+    var bd = bdTotals(), tv = bestOf('s:triv:'), fh = bestOf('s:ff:');
+    function board(t, a, unit) { return '<div class="box"><h3>' + t + '</h3>' + (a.length ? '<ul class="board">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>' + x[1] + unit + '</b></li>'; }).join('') + '</ul>' : '<p class="note">No scores yet.</p>') + '</div>'; }
+    h += board('🃏 Balderdash, this game', bd, ' pts') + board('❓ Trivia, best of 10', tv, '') + board('🤳 Forehead Frenzy, best round', fh, '');
+    h += '<p class="small">👪 Scores are shared with the family.</p>';
+  }
+  c.innerHTML = h;
+}
+
+/* ---------- Holiday Balderdash ----------
+   bd:game = {id}; bd:cur = {r, i, h, st: write|vote|reveal|end, g}; bd:<r>:x = {i, h, g, done};
+   bd:<r>:f:<who> = fake meaning; bd:<r>:v:<who> = 'real' or the faker's name. */
+var bdDraft = '', bdPaper = null;
+function bdOn() { return GAME === 'bd'; }
+function bdCur() { var e = S.map['bd:cur']; if (!e || !e[0] || !e[0].r) return null; if (Date.now() - e[1] > 4 * 3600e3) return null; return e[0]; }
+function bdGameId() { var g = val('bd:game'); return g && g.id ? g.id : ''; }
+function bdPart(r, kind) { var p = 'bd:' + r + ':' + kind + ':', o = {}, k; for (k in S.map) if (k.indexOf(p) === 0 && S.map[k][0]) o[k.slice(p.length)] = S.map[k][0]; return o; }
+function bdRounds() { var a = [], k, m, g = bdGameId(); for (k in S.map) if ((m = /^bd:([a-z0-9]+):x$/.exec(k)) && S.map[k][0] && S.map[k][0].g === g) a.push({ r: m[1], x: S.map[k][0], t: S.map[k][1] }); return a.sort(function (p, q) { return p.t - q.t; }); }
+function bdPoints(r, host) {
+  var votes = bdPart(r, 'v'), pts = {}, anyReal = false, n = 0, v;
+  for (v in votes) { n++; var k = votes[v]; if (k === 'real') { anyReal = true; pts[v] = (pts[v] || 0) + 2; } else if (k !== v) pts[k] = (pts[k] || 0) + 1; }
+  if (n && !anyReal) pts[host] = (pts[host] || 0) + 3;
+  return pts;
+}
+function bdTotals() {
+  var t = {}; bdRounds().forEach(function (o) { if (!o.x.done) return; var p = bdPoints(o.r, o.x.h), k; for (k in p) t[k] = (t[k] || 0) + p[k]; });
+  return Object.keys(t).map(function (k) { return [k, t[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+}
+function bdOptions(cur) {
+  var f = bdPart(cur.r, 'f'), o = [{ k: 'real', t: BALDER[cur.i].m }], k;
+  for (k in f) o.push({ k: k, t: String(f[k]) });
+  return shuffle(o.sort(function (a, b) { return a.k < b.k ? -1 : 1; }), hash(cur.r));
+}
+function bdStart() {
+  if (!connected()) { bdPaperStart(); return; }
+  var g = bdGameId(); if (!g) { g = uid(); put('bd:game', { id: g }); }
+  var used = {}; bdRounds().forEach(function (o) { used[o.x.i] = 1; });
+  var pool = []; BALDER.forEach(function (c, i) { if (!used[i]) pool.push(i); }); if (!pool.length) pool = BALDER.map(function (c, i) { return i; });
+  var i = pool[Math.floor(Math.random() * pool.length)], r = uid();
+  bdDraft = '';
+  put('bd:' + r + ':x', { i: i, h: me(), g: g });
+  put('bd:cur', { r: r, i: i, h: me(), st: 'write', g: g }, true);
+  bdRender();
+}
+function bdSet(st) { var c = bdCur(); if (!c) return; c = Object.assign({}, c, { st: st }); if (st === 'reveal') { var x = val('bd:' + c.r + ':x') || {}; put('bd:' + c.r + ':x', Object.assign({}, x, { done: true })); } put('bd:cur', c, true); bdRender(); }
+function bdNewGame() { put('bd:game', { id: uid() }); var c = bdCur(); if (c) put('bd:cur', Object.assign({}, c, { st: 'end' })); syncNow(); bdRender(); renderGames(); toast('New game: scores start at zero'); }
+function bdBoard() {
+  var t = bdTotals();
+  return '<div class="box"><h3>Scores this game</h3>' + (t.length ? '<ul class="board">' + t.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>' + x[1] + '</b></li>'; }).join('') + '</ul>' : '<p class="note">No rounds yet.</p>') +
+    '<p class="small" style="margin-top:8px">2 points for picking the real meaning. 1 point for every vote your fake gets. The reader gets 3 if nobody finds the real one.</p></div>';
+}
+function bdRender() {
+  if (!bdOn()) return;
+  if (bdPaper) { bdPaperRender(); return; }
+  if (typing() && $('bd-fake')) { bdStatusOnly(); return; }
+  var c = bdCur(), h = '', mine = me();
+  if (!connected()) {
+    h = '<p class="gbig">Holiday Balderdash</p><p>One person reads a strange (but real) holiday word. Everyone else makes up a meaning that sounds real. Then everyone guesses which one is true.</p>' +
+      '<div class="box"><b>Play on everyone’s phone</b><p class="note">Connect with the family code and each person writes and votes on their own phone, with the scores kept for you.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>' +
+      '<div class="box"><b>Or play with paper</b><p class="note">One phone, everybody else writes on slips of paper.</p><div class="btns"><button class="btn dark" data-act="bdpaper">Paper version</button></div></div>';
+    body(h); return;
+  }
+  if (!c || c.st === 'end') {
+    h = '<p class="gbig">Holiday Balderdash</p><p>You read a strange (but real) holiday word out loud. Everyone else writes a meaning that sounds real on their own phone. Then everybody votes for the one they think is true.</p>' +
+      '<div class="btns"><button class="btn pri big wide" data-act="bdstart">Start a round (I’ll read)</button></div>' + bdBoard() +
+      '<div class="btns"><button class="btn" data-act="bdpaper">Paper version</button><button class="btn" data-act="bdnew">New game (scores to zero)</button></div>';
+    body(h); return;
+  }
+  var card = BALDER[c.i], host = c.h === mine, fakes = bdPart(c.r, 'f'), votes = bdPart(c.r, 'v'), nf = Object.keys(fakes).length, nv = Object.keys(votes).length;
+  h += '<p class="center note">' + esc(c.h) + ' is reading</p><p class="gbig">' + esc(card.w) + '</p>';
+  if (c.st === 'write') {
+    if (host) {
+      h += '<div class="box"><b>Read the word out loud.</b> Spell it if you need to. Everyone writes a fake meaning on their phone.</div>' +
+        '<div class="secret hid" id="bd-real" data-hold="1">Press and hold to peek at the real meaning</div>' +
+        '<h3 style="margin-top:16px">Meanings in: ' + nf + '</h3><p class="note" id="bd-st">' + (nf ? Object.keys(fakes).map(esc).join(', ') : 'Waiting for the first one…') + '</p>' +
+        '<div class="btns"><button class="btn pri big wide" data-act="bdvote"' + (nf ? '' : ' disabled') + '>Everyone’s in: start voting</button></div>';
+    } else {
+      var mineF = fakes[mine];
+      h += '<label class="field"><span>Make up a meaning that sounds real</span><textarea id="bd-fake" maxlength="300" placeholder="It’s a…">' + esc(bdDraft || mineF || '') + '</textarea></label>' +
+        '<div class="btns"><button class="btn pri big wide" data-act="bdsend">' + (mineF ? 'Update my meaning' : 'Send my meaning') + '</button></div>' +
+        '<p class="note center" id="bd-st" style="margin-top:10px">' + (mineF ? '✓ Sent. You can change it until voting starts.' : '') + ' ' + nf + ' in so far.</p>';
+    }
+  } else if (c.st === 'vote') {
+    if (host) {
+      h += '<div class="box"><b>Read every meaning out loud, in this order.</b> Then everyone votes on their phone.</div>' +
+        bdOptions(c).map(function (o, n) { return '<div class="opt">' + (n + 1) + '. ' + esc(o.t) + '</div>'; }).join('') +
+        '<h3 style="margin-top:16px">Votes in: ' + nv + '</h3><p class="note" id="bd-st">' + (nv ? Object.keys(votes).map(esc).join(', ') : 'Waiting…') + '</p>' +
+        '<div class="btns"><button class="btn pri big wide" data-act="bdreveal">Reveal the real one</button></div>';
+    } else {
+      var my = votes[mine];
+      h += '<p class="center"><b>Which one is the real meaning?</b></p>' + bdOptions(c).map(function (o, n) {
+        if (o.k === mine) return '<div class="opt" style="opacity:.5">' + (n + 1) + '. ' + esc(o.t) + '<small>Yours. You can’t vote for it.</small></div>';
+        return '<button class="opt' + (my === o.k ? ' sel' : '') + '" data-bdv="' + esc(o.k) + '">' + (n + 1) + '. ' + esc(o.t) + '</button>';
+      }).join('') + '<p class="note center" id="bd-st">' + (my ? '✓ Voted. Tap another to change it.' : '') + '</p>';
+    }
+  } else if (c.st === 'reveal') {
+    var pts = bdPoints(c.r, c.h), voters = {};
+    Object.keys(votes).forEach(function (v) { (voters[votes[v]] = voters[votes[v]] || []).push(v); });
+    h += '<div class="opt right"><b>The real meaning:</b> ' + esc(card.m) + (voters.real ? '<small>Found it: ' + voters.real.map(esc).join(', ') + '</small>' : '<small>Nobody found it. ' + esc(c.h) + ' gets 3.</small>') + '</div>';
+    Object.keys(fakes).forEach(function (k) {
+      h += '<div class="opt">' + esc(fakes[k]) + '<small>by ' + esc(k) + (voters[k] ? ' · fooled ' + voters[k].map(esc).join(', ') : ' · fooled nobody') + '</small></div>';
+    });
+    var pk = Object.keys(pts);
+    if (pk.length) h += '<p class="center" style="margin-top:10px">' + pk.map(function (k) { return '<span class="pill">' + esc(k) + ' +' + pts[k] + '</span>'; }).join(' ') + '</p>';
+    h += '<div class="btns"><button class="btn pri big wide" data-act="bdstart">Next round (I’ll read)</button></div>' + bdBoard() +
+      '<div class="btns"><button class="btn" data-act="bdnew">New game (scores to zero)</button></div>';
+  }
+  body(h);
+}
+function bdStatusOnly() {
+  var c = bdCur(), e = $('bd-st'); if (!c || !e) return;
+  if (c.st !== 'write') { var t = $('bd-fake'); if (t) t.blur(); setTimeout(bdRender, 50); return; }
+  var nf = Object.keys(bdPart(c.r, 'f')).length; e.textContent = nf + ' in so far.';
+}
+function bdSend() {
+  var c = bdCur(), t = $('bd-fake'); if (!c || !t) return;
+  var v = t.value.trim().slice(0, 300); if (v.length < 3) { toast('Write a meaning first'); return; }
+  t.blur(); bdDraft = ''; put('bd:' + c.r + ':f:' + me(), v, true); toast('Sent'); bdRender();
+}
+function bdVote(k) { var c = bdCur(); if (!c || c.st !== 'vote' || k === me()) return; put('bd:' + c.r + ':v:' + me(), k, true); bdRender(); }
+/* paper version: one phone, slips of paper */
+function bdPaperStart() { bdPaper = { order: shuffle(BALDER.map(function (c, i) { return i; })), n: 0, show: false }; bdPaperRender(); }
+function bdPaperRender() {
+  var p = bdPaper, card = BALDER[p.order[p.n % p.order.length]];
+  body('<p class="center note">Paper version · word ' + (p.n + 1) + '</p><p class="gbig">' + esc(card.w) + '</p>' +
+    '<div class="box"><ol style="margin-left:20px"><li>Read the word out loud.</li><li>Everyone writes a fake meaning on a slip of paper and hands it to you.</li><li>Mix in the real one, read them all, and everyone votes.</li></ol></div>' +
+    (p.show ? '<div class="opt right"><b>Real meaning:</b> ' + esc(card.m) + '</div>' : '<div class="btns"><button class="btn dark big wide" data-act="bdpshow">Show me the real meaning</button></div>') +
+    '<div class="btns"><button class="btn pri big wide" data-act="bdpnext">Next word</button></div>' +
+    (connected() ? '<div class="btns"><button class="btn" data-act="bdphones">Play on everyone’s phones instead</button></div>' : ''));
+}
+
+/* ---------- a shared one-minute clock ---------- */
+var CLK = { t: 0, end: 0, el: null, cb: null };
+function startClock(sec, el, cb) { stopClock(); CLK.end = Date.now() + sec * 1000; CLK.el = el; CLK.cb = cb; tickClock(); CLK.t = setInterval(tickClock, 200); }
+function tickClock() {
+  var left = Math.max(0, Math.ceil((CLK.end - Date.now()) / 1000)), el = typeof CLK.el === 'string' ? $(CLK.el) : CLK.el;
+  if (el) { el.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2); el.className = el.className.replace(/ ?low/, '') + (left <= 10 ? ' low' : ''); }
+  if (left <= 0) { var cb = CLK.cb; stopClock(); if (navigator.vibrate) navigator.vibrate(400); if (cb) cb(); }
+}
+function stopClock() { clearInterval(CLK.t); CLK.t = 0; }
+
+/* ---------- Forehead Frenzy ---------- */
+var FF = { on: false, deck: null, words: [], i: 0, got: [], pass: [], arm: true, phase: '', motion: false };
+function ffMenu() {
+  body('<p class="gbig">Forehead Frenzy</p><div class="box"><ol style="margin-left:20px"><li>Hold the phone sideways on your forehead, screen facing out.</li><li>Everyone shouts clues (no saying the word!).</li><li>Tip the screen <b>down</b> when you get it. Tip it <b>up</b> to pass.</li><li>Or tap the right side for “got it,” the left side to pass.</li></ol><p class="note">60 seconds a round.</p></div>' +
+    '<h3>Pick a deck</h3>' + DECKS.map(function (d) { return '<button class="opt" data-ffdeck="' + d.id + '">' + d.e + ' ' + esc(d.name) + '</button>'; }).join('') +
+    '<button class="opt" data-ffdeck="mix">🎲 Mix of everything</button>' +
+    '<p class="small" style="margin-top:10px">On iPhone, tap Allow when it asks about motion. ' + (get('fflip', 0) ? 'Tilt is flipped. ' : '') + '<button class="lnk" data-act="fflip">Tilt working backwards? Flip it</button></p>');
+}
+function ffStart(deckId) {
+  var words = deckId === 'mix' ? DECKS.reduce(function (a, d) { return a.concat(d.w); }, []) : DECKS.filter(function (d) { return d.id === deckId; })[0].w;
+  FF.words = shuffle(words); FF.i = 0; FF.got = []; FF.pass = []; FF.arm = false; FF.on = true; FF.deck = deckId;
+  function go() { ffShow('wait'); var n = 3, el = $('fh'); el.innerHTML = '<button class="q" data-act="ffquit" aria-label="Stop">✕</button><div><div class="w">Get ready</div><div class="sub">Phone on your forehead, screen out</div></div>';
+    setTimeout(function tick() { if (!FF.on) return; if (n === 0) { ffRun(); return; } el.innerHTML = '<button class="q" data-act="ffquit" aria-label="Stop">✕</button><div class="w">' + n + '</div>'; n--; setTimeout(tick, 900); }, 1400); }
+  if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission().then(function (s) { FF.motion = s === 'granted'; go(); })['catch'](function () { FF.motion = false; go(); });
+  } else { FF.motion = !!window.DeviceMotionEvent; go(); }
+}
+function ffShow(cls) { $('fh').className = 'fh on ' + cls; }
+function ffRun() {
+  FF.phase = 'play'; FF.arm = true; ffWord();
+  startClock(60, 'fh-t', ffDone);
+}
+function ffWord() {
+  if (FF.i >= FF.words.length) { ffDone(); return; }
+  ffShow(''); $('fh').innerHTML = '<span class="s">' + FF.got.length + '</span><button class="q" data-act="ffquit" aria-label="Stop">✕</button><span class="t" id="fh-t"></span><div class="w">' + esc(FF.words[FF.i]) + '</div><div class="h">Down = got it · Up = pass · or tap right / left</div>';
+  tickClock();
+}
+function ffMark(ok) {
+  if (FF.phase !== 'play') return;
+  (ok ? FF.got : FF.pass).push(FF.words[FF.i]); FF.i++;
+  if (navigator.vibrate) navigator.vibrate(ok ? 60 : [30, 40, 30]);
+  ffShow(ok ? 'ok' : 'pass'); $('fh').innerHTML = '<div class="w">' + (ok ? 'Got it!' : 'Pass') + '</div>';
+  FF.phase = 'flash'; setTimeout(function () { if (FF.on && FF.phase === 'flash') { FF.phase = 'play'; ffWord(); } }, 650);
+}
+function ffDone() {
+  if (!FF.on) return; stopClock(); FF.on = false; FF.phase = '';
+  $('fh').className = 'fh'; $('fh').innerHTML = '';
+  var best = saveBest('s:ff:', FF.got.length);
+  body('<p class="gbig">' + FF.got.length + ' right!</p>' + (best ? '<p class="center"><span class="pill">🏆 Your best yet</span></p>' : '') +
+    '<div class="box"><h3>Got them</h3><p>' + (FF.got.map(esc).join(', ') || '—') + '</p><h3 style="margin-top:10px">Passed</h3><p>' + (FF.pass.map(esc).join(', ') || '—') + '</p></div>' +
+    '<div class="btns"><button class="btn pri big" data-ffdeck="' + FF.deck + '">Play again</button><button class="btn" data-act="ffmenu">Pick a deck</button></div>' +
+    (connected() ? '<p class="small">👪 Score shared with the family as ' + esc(me()) + '.</p>' : ''));
+}
+function ffQuit() { FF.on = false; FF.phase = ''; stopClock(); $('fh').className = 'fh'; $('fh').innerHTML = ''; ffMenu(); }
+window.addEventListener('devicemotion', function (e) {
+  if (!FF.on || FF.phase !== 'play' && FF.phase !== 'flash') return;
+  var g = e.accelerationIncludingGravity; if (!g || g.z == null) return;
+  var z = g.z * (isIOS() ? 1 : -1) * (get('fflip', 0) ? -1 : 1); // screen toward the floor = positive
+  if (Math.abs(z) < 3.5) { FF.arm = true; return; }
+  if (!FF.arm || FF.phase !== 'play') return;
+  if (z > 7) { FF.arm = false; ffMark(true); } else if (z < -7) { FF.arm = false; ffMark(false); }
+});
+$('fh').addEventListener('click', function (e) {
+  if (e.target.closest('[data-act]')) return;
+  if (FF.phase !== 'play') return;
+  ffMark(e.clientX > window.innerWidth / 2);
+});
+
+/* ---------- Christmas trivia ---------- */
+var TV = null;
+function tvMenu() {
+  var who = connected() ? me() : (TV && TV.who) || '';
+  body('<p class="gbig">Christmas Trivia</p><p class="center">Ten questions. Pass the phone or each play your own.</p>' +
+    (connected() ? '<p class="center note">Playing as <b>' + esc(me()) + '</b></p>' : '<div class="field"><span>Who’s playing?</span><div class="chips">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === who ? ' on' : '') + '" data-tvwho="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div></div>') +
+    '<button class="opt" data-tvgo="all">🎄 Everybody questions</button><button class="opt" data-tvgo="kids">⭐ Kid questions</button>');
+}
+function tvStart(level) {
+  var pool = TRIVIA.filter(function (q) { return level === 'kids' ? q.k : true; });
+  TV = { who: connected() ? me() : (TV && TV.who) || '', qs: shuffle(pool).slice(0, 10), n: 0, score: 0, picked: -1, level: level };
+  tvShow();
+}
+function tvShow() {
+  var q = TV.qs[TV.n]; if (!q) { tvDone(); return; }
+  if (!q.order) q.order = shuffle([0, 1, 2, 3]);
+  var h = '<div class="prog"><i style="width:' + (TV.n * 10) + '%"></i></div><p class="note">Question ' + (TV.n + 1) + ' of ' + TV.qs.length + ' · ' + TV.score + ' right</p><h3 style="font-size:21px;margin:8px 0 6px">' + esc(q.q) + '</h3>';
+  h += q.order.map(function (o) {
+    var cls = TV.picked < 0 ? '' : o === 0 ? ' right' : o === TV.picked ? ' wrong' : '';
+    return '<button class="opt' + cls + '" data-tva="' + o + '"' + (TV.picked >= 0 ? ' disabled' : '') + '>' + esc(q.a[o]) + '</button>';
+  }).join('');
+  if (TV.picked >= 0) h += '<div class="btns"><button class="btn pri big wide" data-act="tvnext">' + (TV.n + 1 < TV.qs.length ? 'Next question' : 'See my score') + '</button></div>';
+  body(h);
+}
+function tvAnswer(o) { if (TV.picked >= 0) return; TV.picked = o; if (o === 0) TV.score++; if (navigator.vibrate) navigator.vibrate(o === 0 ? 50 : [40, 50, 40]); tvShow(); }
+function tvNext() { TV.n++; TV.picked = -1; tvShow(); }
+function tvDone() {
+  var best = connected() && saveBest('s:triv:', TV.score);
+  body('<p class="gbig">' + TV.score + ' out of ' + TV.qs.length + '</p><p class="center">' + (TV.score >= 9 ? 'Christmas genius! 🌟' : TV.score >= 6 ? 'Nicely done! 🎄' : 'The elves are proud of you. 🧝') + '</p>' + (best ? '<p class="center"><span class="pill">🏆 Your best yet</span></p>' : '') +
+    '<div class="btns"><button class="btn pri big" data-tvgo="' + TV.level + '">Play again</button><button class="btn" data-act="tvmenu">Change player</button></div>');
+}
+
+/* ---------- Sketch-Off: drawing screen for the iPad, secret words on a phone ---------- */
+var DRAW_WORDS = ['Snowman', 'Candy cane', 'Reindeer', 'Christmas tree', 'Santa', 'Elf', 'Present', 'Stocking', 'Gingerbread man', 'Sleigh', 'Snowflake', 'Ornament', 'Wreath', 'Fireplace', 'Igloo', 'Penguin', 'Polar bear', 'Hot cocoa', 'Mittens', 'Ice skates', 'Sled', 'Bell', 'Star', 'Angel', 'Chimney', 'Cookies and milk', 'North Pole', 'Nutcracker', 'Snow globe', 'Grinch', 'Rudolph', 'Frosty', 'Train', 'Teddy bear', 'Fondue', 'Ugly sweater', 'Snowball fight', 'Mistletoe', 'Lights', 'Scarf', 'Pine cone', 'Elf on the shelf', 'Gift bow', 'Candle', 'Owl', 'Cabin', 'Hat', 'Moose', 'Christmas lights', 'Sleeping in'];
+function drawMenu() {
+  body('<p class="gbig">Sketch-Off</p><div class="box"><b>How to play</b><ol style="margin:6px 0 0 20px"><li>Mirror the iPad to the TV: open Control Center, tap Screen Mirroring, pick the Apple TV.</li><li>On the iPad, open the drawing screen.</li><li>The person drawing gets a secret word on their own phone.</li><li>One minute to draw it. Teams shout guesses.</li></ol></div>' +
+    '<button class="opt" data-act="drawopen">🖍️ This is the drawing screen (iPad)</button><button class="opt" data-act="wordcard">🤫 Give me a secret word (drawer’s phone)</button>');
+}
+var DW = { strokes: [], color: '#16241E', size: 6, cur: null, cv: null, ctx: null, red: 0, green: 0, words: null, n: 0 };
+var DCOL = ['#16241E', '#C4243A', '#1F8A4C', '#2F5D8C', '#E2B24A', '#7A4A9E', '#B5651D', '#F28DB2'];
+function drawOpen() {
+  var d = $('draw');
+  d.innerHTML = '<canvas id="dcv"></canvas><div class="dtop"><button class="dclock" id="dclock" data-act="dclock">1:00</button><div class="dteams"><button data-act="dred">🔴 <span id="dred">' + DW.red + '</span></button><button data-act="dgreen">🟢 <span id="dgreen">' + DW.green + '</span></button><button data-act="drawclose" aria-label="Close" style="min-width:44px">✕</button></div></div>' +
+    '<div class="dtools">' + DCOL.map(function (c) { return '<button class="c' + (c === DW.color ? ' on' : '') + '" style="background:' + c + '" data-dcol="' + c + '" aria-label="Color"></button>'; }).join('') +
+    '<button class="t' + (DW.color === '#ffffff' ? ' on' : '') + '" data-dcol="#ffffff">Eraser</button><button class="t" data-dsize="3">S</button><button class="t" data-dsize="8">M</button><button class="t" data-dsize="18">L</button><button class="t" data-act="dundo">Undo</button><button class="t" data-act="dclear">Clear</button></div>';
+  d.className = 'draw on';
+  var cv = $('dcv'); DW.cv = cv; DW.ctx = cv.getContext('2d'); drawSize();
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} DW.cur = { c: DW.color, s: DW.size, p: [[e.clientX, e.clientY]] }; DW.strokes.push(DW.cur); drawAll(); });
+  cv.addEventListener('pointermove', function (e) { if (!DW.cur) return; e.preventDefault(); var ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; ev.forEach(function (q) { DW.cur.p.push([q.clientX, q.clientY]); }); drawSeg(DW.cur); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cv.addEventListener(t, function () { DW.cur = null; }); });
+}
+function drawSize() { var cv = DW.cv; if (!cv) return; var r = window.devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; DW.ctx.setTransform(r, 0, 0, r, 0, 0); drawAll(); }
+window.addEventListener('resize', function () { if ($('draw').className.indexOf('on') > 0) drawSize(); });
+function strokePath(s, from) {
+  var x = DW.ctx; x.strokeStyle = s.c; x.lineWidth = s.c === '#ffffff' ? s.s * 3 : s.s; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); var p = s.p, i = Math.max(0, from); x.moveTo(p[i][0], p[i][1]); if (p.length === 1) x.lineTo(p[0][0] + .1, p[0][1]); for (i++; i < p.length; i++) x.lineTo(p[i][0], p[i][1]); x.stroke();
+}
+function drawSeg(s) { strokePath(s, s.p.length - 4); }
+function drawAll() { var x = DW.ctx; x.fillStyle = '#fff'; x.fillRect(0, 0, innerWidth, innerHeight); DW.strokes.forEach(function (s) { strokePath(s, 0); }); }
+function drawClose() { stopClock(); $('draw').className = 'draw'; $('draw').innerHTML = ''; DW.cv = null; }
+function wordCard() {
+  if (!DW.words) DW.words = shuffle(DRAW_WORDS);
+  var w = DW.words[DW.n % DW.words.length];
+  body('<p class="center note">Only you look at this one.</p><div class="secret hid" data-hold="1" data-word="' + esc(w) + '">Press and hold to see your word</div>' +
+    '<div class="btns"><button class="btn pri big wide" data-act="wordnext">Next word</button></div><p class="small center" style="margin-top:8px">Start the clock on the iPad when you’re ready.</p>');
+}
+
+/* ---------- Charades ---------- */
+var CH = { deck: 'act', words: null, n: 0 };
+function chMenu() {
+  body('<p class="gbig">Charades</p><p class="center">No talking! Act it out for your team.</p>' + DECKS.filter(function (d) { return d.id !== 'food'; }).map(function (d) {
+    return '<button class="opt" data-chdeck="' + d.id + '">' + d.e + ' ' + esc(d.name) + '</button>'; }).join(''));
+}
+function chCard() {
+  var w = CH.words[CH.n % CH.words.length];
+  body('<p class="center note">' + esc(DECKS.filter(function (d) { return d.id === CH.deck; })[0].name) + '</p><div class="secret hid" data-hold="1" data-word="' + esc(w) + '">Press and hold to see your card</div>' +
+    '<p class="gbig" id="chclock" style="font-size:46px">1:00</p><div class="btns"><button class="btn dark big" data-act="chgo">Start the clock</button><button class="btn pri big" data-act="chnext">Next card</button><button class="btn" data-act="chmenu">Decks</button></div>');
+}
+
+/* ---------- Emoji guess ---------- */
+var EM = { order: null, n: 0, show: false };
+function emShow() {
+  if (!EM.order) EM.order = shuffle(EMOJI.map(function (x, i) { return i; }));
+  var e = EMOJI[EM.order[EM.n % EM.order.length]];
+  body('<p class="center note">' + (EM.n + 1) + ' of ' + EMOJI.length + ' · a Christmas movie or song</p><p class="center" style="font-size:74px;line-height:1.2;margin:18px 0">' + e[0] + '</p>' +
+    (EM.show ? '<p class="gbig">' + esc(e[1]) + '</p>' : '<div class="btns"><button class="btn dark big wide" data-act="emshow">Show the answer</button></div>') +
+    '<div class="btns"><button class="btn pri big wide" data-act="emnext">Next one</button></div>');
+}
+
+/* ---------- press-and-hold cards ---------- */
+function holdOn(el) {
+  if (!el) return;
+  if (el.id === 'bd-real') { var c = bdCur(); if (c) el.textContent = BALDER[c.i].m; }
+  else el.textContent = el.getAttribute('data-word');
+  el.className = 'secret';
+}
+function holdOff(el) {
+  if (!el) return;
+  el.className = 'secret hid';
+  el.textContent = el.id === 'bd-real' ? 'Press and hold to peek at the real meaning' : 'Press and hold to see your ' + (GAME === 'char' ? 'card' : 'word');
+}
+document.addEventListener('pointerdown', function (e) { var h = e.target.closest && e.target.closest('[data-hold]'); if (h) { e.preventDefault(); holdOn(h); } });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { document.addEventListener(t, function (e) { var h = e.target.closest && e.target.closest('[data-hold]'); if (h) holdOff(h); }, true); });
+document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-hold]')) e.preventDefault(); });
+
+function openGame(id) {
+  if (id === 'bd') { bdPaper = null; openLayer('Holiday Balderdash', 'bd'); bdRender(); if (connected()) syncNow(); }
+  else if (id === 'ff') { openLayer('Forehead Frenzy', 'ff'); ffMenu(); }
+  else if (id === 'triv') { openLayer('Christmas Trivia', 'triv'); tvMenu(); }
+  else if (id === 'draw') { openLayer('Sketch-Off', 'draw'); drawMenu(); }
+  else if (id === 'char') { openLayer('Charades', 'char'); chMenu(); }
+  else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
+}
+
+/* ====================================================================
+   Santa tracker: a countdown to takeoff, then his night on a map. He's
+   wherever it has just turned midnight on Christmas morning.
+   ==================================================================== */
+function nowT() { return window.__fakeNow ? +window.__fakeNow : Date.now(); }
+function santaYear() { var d = new Date(nowT()); return d.getMonth() === 0 ? d.getFullYear() - 1 : d.getFullYear(); }
+function stopTime(s, y) { return Date.UTC(y, 11, 25, 0, 0) - s[3] * 3600e3; }
+function santaState() {
+  var y = santaYear(), t = nowT(), stops = SANTA_STOPS.map(function (s) { return { s: s, t: stopTime(s, y) }; }).sort(function (a, b) { return a.t - b.t; });
+  var start = stops[0].t, end = stops[stops.length - 1].t + 3600e3, done = stops.filter(function (x) { return x.t <= t; });
+  return { y: y, t: t, stops: stops, start: start, end: end, done: done, phase: t < start ? 'before' : t < end ? 'flying' : 'home', cal: stops.filter(function (x) { return x.s[0] === 'California'; })[0] };
+}
+function px(lon, lat) { return [(lon + 180).toFixed(1), (85 - lat).toFixed(1)]; }
+function santaMap(st) {
+  var h = '<svg class="map" viewBox="0 0 360 170" role="img" aria-label="Map of Santa’s trip"><path class="land" d="' + LAND + '"/>';
+  // the trail, split wherever it would jump across the map
+  if (st.phase !== 'before' && st.done.length) {
+    var segs = [[px(st.done[0].s[1], 84).join(',')]], prev = st.done[0].s[1];
+    st.done.forEach(function (x) { if (Math.abs(x.s[1] - prev) > 90) segs.push([]); segs[segs.length - 1].push(px(x.s[1], x.s[2]).join(',')); prev = x.s[1]; });
+    segs.forEach(function (sg) { if (sg.length > 1) h += '<polyline class="trail" points="' + sg.join(' ') + '"/>'; });
+  }
+  st.stops.forEach(function (x) { var p = px(x.s[1], x.s[2]), on = x.t <= st.t; h += '<circle class="stop" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (on ? 1.6 : 0.9) + '" opacity="' + (on ? 1 : .35) + '"/>'; });
+  var at = st.phase === 'flying' && st.done.length ? st.done[st.done.length - 1].s : null, sp = at ? px(at[1], at[2]) : px(-20, 80);
+  h += '<text class="sleigh" x="' + (+sp[0] - 7) + '" y="' + (+sp[1] - 3) + '">🎅</text>';
+  return h + '</svg>';
+}
+function two(n) { return ('0' + n).slice(-2); }
+function renderSanta() {
+  var c = $('santa'); if (!c) return;
+  var st = santaState(), key = st.phase + st.done.length, h = '';
+  if (st.phase === 'before') {
+    var ms = st.start - st.t, d = Math.floor(ms / 864e5), hr = Math.floor(ms / 36e5) % 24, mi = Math.floor(ms / 6e4) % 60, se = Math.floor(ms / 1e3) % 60;
+    var take = new Date(st.start);
+    h += '<div class="st">Santa takes off from the North Pole in</div><div class="cd"><div><b>' + d + '</b><small>days</small></div><div><b>' + two(hr) + '</b><small>hours</small></div><div><b>' + two(mi) + '</b><small>min</small></div><div><b>' + two(se) + '</b><small>sec</small></div></div>' +
+      '<div class="st">That’s ' + WDL[take.getDay()] + ', ' + MO[take.getMonth()] + ' ' + take.getDate() + ' at ' + take.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' our time. His first stop is the Pacific, where Christmas starts.</div>';
+  } else if (st.phase === 'flying') {
+    var last = st.done[st.done.length - 1], next = st.stops[st.done.length];
+    h += '<div class="st" style="font-size:17px">Santa is over <b>' + esc(last.s[0]) + '</b> right now.</div>' + (next ? '<div class="st">Next: ' + esc(next.s[0]) + ' at ' + new Date(next.t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + ' our time.</div>' : '') +
+      '<div class="st" style="margin-top:6px">' + (st.t < st.cal.t ? 'He reaches California around midnight. Bedtime! 🛏️' : 'He’s been to California. Go to sleep! 🤫') + '</div>';
+  } else {
+    h += '<div class="st" style="font-size:17px"><b>Santa’s back at the North Pole.</b></div><div class="st">Every stop done. Merry Christmas! 🎄</div>';
+  }
+  if ($('sk-txt') && renderSanta.key === key) { $('sk-txt').innerHTML = h; return; }
+  renderSanta.key = key;
+  h = '<h2>Santa tracker</h2><div class="sky"><div id="sk-txt">' + h + '</div>' + santaMap(st) + '</div>';
+  h += '<h2>Track him live</h2><div class="box"><p class="note">The big trackers run all day on Christmas Eve, with Santa’s Village games before then.</p><div class="btns"><a class="btn dark" href="https://www.noradsanta.org/" target="_blank" rel="noopener">NORAD Tracks Santa</a><a class="btn dark" href="https://santatracker.google.com/" target="_blank" rel="noopener">Google Santa Tracker</a></div>' +
+    '<p class="small" style="margin-top:10px">Kids can call NORAD’s Santa line on Christmas Eve: 1-877-HI-NORAD.</p></div>';
+  c.innerHTML = h;
+}
+setInterval(function () { if (TAB === 'santa' && !document.hidden) renderSanta(); }, 1000);
+
+/* ====================================================================
+   Taps, startup and updates.
+   ==================================================================== */
+document.addEventListener('click', function (e) {
+  var t = e.target, el;
+  function at(a) { return (el = t.closest && t.closest('[' + a + ']')) ? el.getAttribute(a) : null; }
+  var v;
+  if ((v = at('data-tab')) !== null) { showTab(v); return; }
+  if ((v = at('data-game')) !== null) { openGame(v); return; }
+  if ((v = at('data-who')) !== null) { pickWho = v; var o = $('fam-other'); if (o) o.value = ''; Array.prototype.forEach.call(document.querySelectorAll('#fam-who .chip'), function (b) { b.className = 'chip' + (b.getAttribute('data-who') === v ? ' on' : ''); }); return; }
+  if ((v = at('data-lv')) !== null) { LV = v; set('lv', v); renderLists(); return; }
+  if ((v = at('data-claim')) !== null) { put('c:' + v, { b: me() }, true); renderLists(); toast('Marked. Nobody else will double up'); return; }
+  if ((v = at('data-unclaim')) !== null) { put('c:' + v, null, true); renderLists(); return; }
+  if ((v = at('data-edititem')) !== null) { itemSheet(v); return; }
+  if ((v = at('data-saveitem')) !== null) { itemSave(v, el.getAttribute('data-owner')); return; }
+  if ((v = at('data-delitem')) !== null) { put('w:' + v, null, true); closeSheet(); renderLists(); toast('Removed'); return; }
+  if ((v = at('data-albv')) !== null) { albView(+v); return; }
+  if ((v = at('data-albnav')) !== null) { var n = ALB.view + (+v); if (n >= 0 && n < ALB.items.length) albView(n); return; }
+  if ((v = at('data-bdv')) !== null) { bdVote(v); return; }
+  if ((v = at('data-ffdeck')) !== null) { ffStart(v); return; }
+  if ((v = at('data-tvwho')) !== null) { TV = TV || {}; TV.who = v; tvMenu(); return; }
+  if ((v = at('data-tvgo')) !== null) { tvStart(v); return; }
+  if ((v = at('data-tva')) !== null) { tvAnswer(+v); return; }
+  if ((v = at('data-chdeck')) !== null) { CH.deck = v; CH.words = shuffle(DECKS.filter(function (d) { return d.id === v; })[0].w); CH.n = 0; chCard(); return; }
+  if ((v = at('data-dcol')) !== null) { DW.color = v; Array.prototype.forEach.call(document.querySelectorAll('[data-dcol]'), function (b) { b.className = b.className.replace(/ ?on/, '') + (b.getAttribute('data-dcol') === v ? ' on' : ''); }); return; }
+  if ((v = at('data-dsize')) !== null) { DW.size = +v; if (DW.color === '#ffffff') DW.color = '#16241E'; return; }
+  if ((v = at('data-act')) === null) {
+    if (t === $('sheet')) closeSheet();
+    return;
+  }
+  switch (v) {
+    case 'family': famSheet(); break;
+    case 'connect': famConnect(); break;
+    case 'disconnect': famDisconnect(); break;
+    case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t reach it'); }); break;
+    case 'sheetclose': closeSheet(); break;
+    case 'instx': set('instx', 1); renderInstall(); break;
+    case 'ff': ffGo(); break;
+    case 'additem': itemSheet(''); break;
+    case 'addphoto': $('pick').click(); break;
+    case 'albrefresh': albRefresh(); toast('Checking for new photos'); break;
+    case 'viewclose': $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; ALB.view = -1; break;
+    case 'albshare': albShare(); break;
+    case 'albdel': albDelete(); break;
+    case 'layerclose': closeLayer(); break;
+    case 'bdstart': bdPaper = null; bdStart(); break;
+    case 'bdsend': bdSend(); break;
+    case 'bdvote': bdSet('vote'); break;
+    case 'bdreveal': bdSet('reveal'); break;
+    case 'bdnew': bdNewGame(); break;
+    case 'bdpaper': bdPaperStart(); break;
+    case 'bdpshow': bdPaper.show = true; bdPaperRender(); break;
+    case 'bdpnext': bdPaper.n++; bdPaper.show = false; bdPaperRender(); $('layer-b').scrollTop = 0; break;
+    case 'bdphones': bdPaper = null; bdRender(); break;
+    case 'ffmenu': ffMenu(); break;
+    case 'ffquit': ffQuit(); break;
+    case 'fflip': set('fflip', get('fflip', 0) ? 0 : 1); ffMenu(); toast(get('fflip', 0) ? 'Tilt flipped' : 'Tilt back to normal'); break;
+    case 'tvnext': tvNext(); $('layer-b').scrollTop = 0; break;
+    case 'tvmenu': tvMenu(); break;
+    case 'drawopen': drawOpen(); break;
+    case 'drawclose': drawClose(); break;
+    case 'dclock': if (CLK.t) { stopClock(); $('dclock').textContent = '1:00'; $('dclock').className = 'dclock'; } else startClock(60, 'dclock', function () { toast('Time’s up!'); }); break;
+    case 'dred': DW.red++; $('dred').textContent = DW.red; break;
+    case 'dgreen': DW.green++; $('dgreen').textContent = DW.green; break;
+    case 'dundo': DW.strokes.pop(); drawAll(); break;
+    case 'dclear': if (drawClear.arm) { DW.strokes = []; drawAll(); drawClear.arm = 0; } else { drawClear.arm = 1; toast('Tap Clear again to wipe the drawing'); setTimeout(function () { drawClear.arm = 0; }, 3000); } break;
+    case 'wordcard': DW.n = 0; wordCard(); break;
+    case 'wordnext': DW.n++; wordCard(); break;
+    case 'chgo': startClock(60, 'chclock', function () { toast('Time’s up!'); }); break;
+    case 'chnext': CH.n++; stopClock(); chCard(); break;
+    case 'chmenu': stopClock(); chMenu(); break;
+    case 'emshow': EM.show = true; emShow(); break;
+    case 'emnext': EM.n++; EM.show = false; emShow(); break;
+  }
+});
+function drawClear() {}
+$('pick').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
+document.addEventListener('input', function (e) { if (e.target.id === 'bd-fake') bdDraft = e.target.value; });
+document.addEventListener('change', function (e) { if (e.target.id === 'it-u') itemPeek(); });
+document.addEventListener('paste', function (e) { if (e.target.id === 'it-u') setTimeout(itemPeek, 60); });
+document.addEventListener('focusout', function () { setTimeout(function () { if (onShared.wait && !typing()) onShared(); }, 300); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape') { if ($('viewer').className.indexOf('on') > 0) { $('viewer').className = 'viewer'; } else if (sheetOpen()) closeSheet(); else if (GAME) closeLayer(); }
+  if (FF.on && FF.phase === 'play') { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') ffMark(true); if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ffMark(false); }
+});
+
+/* ---------- start ---------- */
+knit();
+$('music').href = PLAYLIST.url; $('musicname').textContent = PLAYLIST.name;
+renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive();
+showTab(get('tab', 'home') || 'home');
+setInterval(function () { renderTop(); }, 60000);
+if (connected()) { syncNow(); albRefresh(); }
+
+/* updates: open copies check for a newer build and reload when nothing is in progress */
+if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }
+var lastCheck = 0;
+function checkUpdate() {
+  if (Date.now() - lastCheck < 30000 || GAME || sheetOpen() || ALB.q.length || typing()) return;
+  lastCheck = Date.now();
+  fetch('index.html?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var m = /var BUILD = '(mh-v\d+)'/.exec(t);
+    if (m && m[1] !== BUILD && !GAME && !sheetOpen()) location.reload();
+  })['catch'](function () {});
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+setInterval(checkUpdate, 5 * 60000);
+
+</script>
+</body>
+</html>

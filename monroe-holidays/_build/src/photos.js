@@ -1,0 +1,131 @@
+/* ====================================================================
+   Family album. A photo is made smaller on the phone (1600px, plus a 400px
+   preview), sent to the family store with the code in the request body, and
+   kept on each phone so it opens without a signal. Never on the public page.
+   ==================================================================== */
+var ALB = { items: get('alb', []), at: 0, loading: false, q: [], urls: {}, db: null, dbFail: false, view: -1, err: '' };
+function albDb(cb) {
+  if (ALB.db) { cb(ALB.db); return; }
+  if (ALB.dbFail || !window.indexedDB) { cb(null); return; }
+  try {
+    var r = indexedDB.open('mh-album', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('t'); r.result.createObjectStore('f'); };
+    r.onsuccess = function () { ALB.db = r.result; cb(ALB.db); };
+    r.onerror = function () { ALB.dbFail = true; cb(null); };
+  } catch (e) { ALB.dbFail = true; cb(null); }
+}
+function albDbGet(st, id, cb) { albDb(function (db) { if (!db) { cb(null); return; } try { var q = db.transaction(st).objectStore(st).get(id); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
+function albDbPut(st, id, v) { albDb(function (db) { if (!db) return; try { db.transaction(st, 'readwrite').objectStore(st).put(v, id); } catch (e) {} }); }
+function albWipe() { ALB.items = []; set('alb', []); albDb(function (db) { if (!db) return; ['t', 'f'].forEach(function (s) { try { db.transaction(s, 'readwrite').objectStore(s).clear(); } catch (e) {} }); }); }
+function albPost(path, body, kind, cb) {
+  if (!window.fetch || !connected()) { cb(0); return; }
+  var done = false, to = setTimeout(function () { if (!done) { done = true; cb(0); } }, kind === 'up' ? 120000 : 40000);
+  fetch(SYNC_URL + '/album/' + path, { method: 'POST', body: body }).then(function (r) {
+    return (r.status === 200 && kind === 'img' ? r.arrayBuffer() : r.json()).then(function (d) { if (!done) { done = true; clearTimeout(to); cb(r.status, d); } });
+  })['catch'](function () { if (!done) { done = true; clearTimeout(to); cb(0); } });
+}
+function albRefresh(cb) {
+  if (!connected() || ALB.loading) { if (cb) cb(); return; }
+  ALB.loading = true;
+  albPost('list', JSON.stringify({ code: S.cfg.code }), '', function (s, j) {
+    ALB.loading = false;
+    if (s === 200 && j && j.items) { ALB.items = j.items; ALB.at = Date.now(); ALB.err = ''; set('alb', j.items); }
+    else ALB.err = s === 403 ? 'code' : 'net';
+    if (TAB === 'photos') renderPhotos();
+    if (cb) cb();
+  });
+}
+function albMaybeRefresh() { if (connected() && Date.now() - ALB.at > 15000) albRefresh(); }
+function albTell() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } put('al:' + d, { n: ALB.items.length }, true); }
+function albSrc(k, id, cb) {
+  var key = k + id; if (ALB.urls[key]) { cb(ALB.urls[key]); return; }
+  albDbGet(k, id, function (buf) {
+    function fin(b) { if (!b) { cb(null); return; } var u = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); ALB.urls[key] = u; cb(u); }
+    if (buf) { fin(buf); return; }
+    albPost('get', JSON.stringify({ code: S.cfg.code, id: id, k: k }), 'img', function (s, d) {
+      if (s === 200 && d && d.byteLength > 100) { albDbPut(k, id, d); fin(d); } else cb(null);
+    });
+  });
+}
+function albDayLabel(t) { var d = new Date(t); return WDL[d.getDay()] + ', ' + MO[d.getMonth()] + ' ' + d.getDate(); }
+function renderPhotos() {
+  var c = $('photos');
+  if (!connected()) { c.innerHTML = '<h2>Family photos</h2>' + lockCard('The family photo album'); return; }
+  var h = '<h2>Family photos</h2><span class="scope">👪 Only phones with the family code</span>' +
+    '<div class="btns"><button class="btn pri big" data-act="addphoto">📷 Add photos</button><button class="btn" data-act="albrefresh">Refresh</button></div>';
+  if (ALB.q.length) h += '<p class="note" style="margin-top:10px">Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…</p>';
+  if (ALB.err === 'net' && !ALB.items.length) h += '<p class="note" style="margin-top:10px">Can’t reach the album right now. Check the signal.</p>';
+  var day = '', list = ALB.items;
+  if (!list.length && !ALB.q.length) h += '<div class="box center" style="margin-top:14px"><p class="note">No photos yet. Add the first one.</p></div>';
+  list.forEach(function (x, i) {
+    var d = albDayLabel(x.t); if (d !== day) { if (day) h += '</div>'; day = d; h += '<div class="aday">' + esc(d) + '</div><div class="agrid">'; }
+    h += '<button data-albv="' + i + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + x.id + '" alt=""></button>';
+  });
+  if (day) h += '</div>';
+  h += '<p class="small" style="margin-top:14px">Photos are made smaller before they go up, so keep your originals. Videos don’t fit.</p>';
+  c.innerHTML = h;
+  Array.prototype.forEach.call(c.querySelectorAll('img[data-th]'), function (im) { albSrc('t', im.getAttribute('data-th'), function (u) { if (u) im.src = u; }); });
+}
+function shrinkPhoto(file, cb) {
+  var u = URL.createObjectURL(file), im = new Image();
+  im.onload = function () {
+    function at(max, q) { var s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }
+    try { var f = at(1600, .82); if (f.length * .75 > 880 * 1024) f = at(1300, .75); var t = at(400, .7); URL.revokeObjectURL(u); cb({ full: dataBuf(f), thumb: dataBuf(t), w: im.width, h: im.height }); }
+    catch (e) { URL.revokeObjectURL(u); cb(null); }
+  };
+  im.onerror = function () { URL.revokeObjectURL(u); cb(null); };
+  im.src = u;
+}
+function dataBuf(d) { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function albAdd(files) {
+  files = Array.prototype.slice.call(files || [], 0, 20); if (!files.length) return;
+  ALB.q = ALB.q.concat(files); renderPhotos(); albPump();
+}
+function albPump() {
+  if (albPump.busy || !ALB.q.length) return;
+  albPump.busy = true;
+  var f = ALB.q[0];
+  shrinkPhoto(f, function (r) {
+    if (!r) { ALB.q.shift(); albPump.busy = false; toast('One photo couldn’t be read'); renderPhotos(); albPump(); return; }
+    var id = uid(), meta = new TextEncoder().encode(JSON.stringify({ code: S.cfg.code, id: id, by: me(), w: r.w, h: r.h })), head = new Uint8Array(8 + meta.length), dv = new DataView(head.buffer);
+    dv.setUint32(0, meta.length); head.set(meta, 4); dv.setUint32(4 + meta.length, r.thumb.length);
+    albPost('add', new Blob([head, r.thumb, r.full]), 'up', function (s, j) {
+      albPump.busy = false;
+      if (s === 200) { ALB.q.shift(); albDbPut('t', id, r.thumb.buffer); albDbPut('f', id, r.full.buffer); if (j && j.item) ALB.items.unshift(j.item); set('alb', ALB.items); albTell(); renderPhotos(); albPump(); }
+      else if (s === 429) { ALB.q = []; toast(j && j.error === 'full' ? 'The album is full' : 'The album has taken all it can today'); renderPhotos(); }
+      else if (s === 403) { ALB.q = []; toast('The family code changed'); renderPhotos(); }
+      else { toast('No signal. Try adding them again in a bit'); ALB.q = []; renderPhotos(); }
+    });
+  });
+}
+function albView(i) {
+  var L = ALB.items, x = L[i], v = $('viewer'); if (!x) return;
+  ALB.view = i;
+  var canDel = x.by === me() || me() === 'Nate' || me() === 'Courtenay';
+  v.innerHTML = '<div class="vt"><span>' + esc(x.by || '') + ' · ' + esc(albDayLabel(x.t)) + ' · ' + (i + 1) + ' of ' + L.length + '</span><button class="x" data-act="viewclose" aria-label="Close">✕</button></div>' +
+    '<div class="vi"><img id="vimg" alt=""><button class="nav l" data-albnav="-1" aria-label="Previous">‹</button><button class="nav r" data-albnav="1" aria-label="Next">›</button></div>' +
+    '<div class="vb"><button class="btn" data-act="albshare">Save or share</button>' + (canDel ? '<button class="btn" data-act="albdel">Remove</button>' : '') + '</div>';
+  v.className = 'viewer on';
+  albSrc('t', x.id, function (u) { var im = $('vimg'); if (u && im && !im.getAttribute('src')) im.src = u; });
+  albSrc('f', x.id, function (u) { var im = $('vimg'); if (u && im && ALB.view === i) im.src = u; });
+}
+function albShare() {
+  var x = ALB.items[ALB.view]; if (!x) return;
+  albSrc('f', x.id, function (u) {
+    if (!u) { toast('Not on this phone yet'); return; }
+    fetch(u).then(function (r) { return r.blob(); }).then(function (b) {
+      var file = new File([b], 'monroe-holidays-' + x.id + '.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] })['catch'](function () {});
+      else { var a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); }
+    });
+  });
+}
+function albDelete() {
+  var x = ALB.items[ALB.view]; if (!x) return;
+  if (albDelete.arm !== x.id) { albDelete.arm = x.id; toast('Tap Remove again to take it out of the album'); setTimeout(function () { albDelete.arm = ''; }, 4000); return; }
+  albPost('del', JSON.stringify({ code: S.cfg.code, id: x.id }), '', function (s) {
+    if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
+    ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albTell();
+    $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; renderPhotos(); toast('Removed');
+  });
+}

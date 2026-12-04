@@ -1,0 +1,343 @@
+/* ====================================================================
+   Games: Holiday Balderdash (multi-phone), Forehead Frenzy, trivia,
+   Sketch-Off (iPad drawing for the TV), charades, emoji guess.
+   ==================================================================== */
+var GAME = '';
+function openLayer(t, id) { GAME = id; $('layer-t').textContent = t; $('layer').className = 'layer on'; $('layer-b').scrollTop = 0; S.fast = id === 'bd'; }
+function closeLayer() { GAME = ''; S.fast = false; $('layer').className = 'layer'; $('layer-b').innerHTML = ''; stopClock(); if (TAB === 'games') renderGames(); }
+function body(h) { $('layer-b').innerHTML = '<div class="wrap">' + h + '</div>'; }
+function bestOf(prefix) {
+  var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && (v = S.map[k][0]) && v.b != null) a.push([k.slice(prefix.length), v.b]);
+  return a.sort(function (p, q) { return q[1] - p[1]; });
+}
+function saveBest(key, score) {
+  if (!connected()) return false;
+  var k = key + me(), v = val(k) || { b: 0, n: 0 }, best = score > (v.b || 0);
+  put(k, { b: Math.max(v.b || 0, score), n: (v.n || 0) + 1, l: score }, true);
+  return best;
+}
+function renderGames() {
+  var c = $('games'), r = bdCur();
+  var h = '<h2>Games</h2>';
+  if (r && r.st !== 'end') h += '<div class="live"><span style="font-size:28px">🃏</span><div class="grow"><b>A Balderdash round is on</b><span class="note">' + esc(r.h) + ' is reading.</span></div><button class="btn pri" data-game="bd">Join</button></div>';
+  h += '<div class="gg">' +
+    '<button class="gcard g1 wide" data-game="bd"><i>🃏</i><div><b>Holiday Balderdash</b><span>Real holiday words nobody knows. Write a fake meaning on your phone, then vote for the real one.</span></div></button>' +
+    '<button class="gcard g2" data-game="ff"><i>🤳</i><div><b>Forehead Frenzy</b><span>Phone on your forehead. Everyone gives clues.</span></div></button>' +
+    '<button class="gcard g3" data-game="triv"><i>❓</i><div><b>Christmas Trivia</b><span>Ten questions. Beat the family.</span></div></button>' +
+    '<button class="gcard g4" data-game="draw"><i>✏️</i><div><b>Sketch-Off</b><span>Draw on the iPad, mirrored to the TV.</span></div></button>' +
+    '<button class="gcard g5" data-game="char"><i>🎭</i><div><b>Charades</b><span>Secret cards and a timer.</span></div></button>' +
+    '<button class="gcard g6 wide" data-game="emoji"><i>🎄😱🏠</i><div><b>Emoji Guess</b><span>Name the movie or song from the emojis.</span></div></button></div>';
+  h += '<h2>Scoreboard</h2>';
+  if (!connected()) h += '<div class="box"><p class="note">Connect with the family code and scores show up here for everyone.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
+  else {
+    var bd = bdTotals(), tv = bestOf('s:triv:'), fh = bestOf('s:ff:');
+    function board(t, a, unit) { return '<div class="box"><h3>' + t + '</h3>' + (a.length ? '<ul class="board">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>' + x[1] + unit + '</b></li>'; }).join('') + '</ul>' : '<p class="note">No scores yet.</p>') + '</div>'; }
+    h += board('🃏 Balderdash, this game', bd, ' pts') + board('❓ Trivia, best of 10', tv, '') + board('🤳 Forehead Frenzy, best round', fh, '');
+    h += '<p class="small">👪 Scores are shared with the family.</p>';
+  }
+  c.innerHTML = h;
+}
+
+/* ---------- Holiday Balderdash ----------
+   bd:game = {id}; bd:cur = {r, i, h, st: write|vote|reveal|end, g}; bd:<r>:x = {i, h, g, done};
+   bd:<r>:f:<who> = fake meaning; bd:<r>:v:<who> = 'real' or the faker's name. */
+var bdDraft = '', bdPaper = null;
+function bdOn() { return GAME === 'bd'; }
+function bdCur() { var e = S.map['bd:cur']; if (!e || !e[0] || !e[0].r) return null; if (Date.now() - e[1] > 4 * 3600e3) return null; return e[0]; }
+function bdGameId() { var g = val('bd:game'); return g && g.id ? g.id : ''; }
+function bdPart(r, kind) { var p = 'bd:' + r + ':' + kind + ':', o = {}, k; for (k in S.map) if (k.indexOf(p) === 0 && S.map[k][0]) o[k.slice(p.length)] = S.map[k][0]; return o; }
+function bdRounds() { var a = [], k, m, g = bdGameId(); for (k in S.map) if ((m = /^bd:([a-z0-9]+):x$/.exec(k)) && S.map[k][0] && S.map[k][0].g === g) a.push({ r: m[1], x: S.map[k][0], t: S.map[k][1] }); return a.sort(function (p, q) { return p.t - q.t; }); }
+function bdPoints(r, host) {
+  var votes = bdPart(r, 'v'), pts = {}, anyReal = false, n = 0, v;
+  for (v in votes) { n++; var k = votes[v]; if (k === 'real') { anyReal = true; pts[v] = (pts[v] || 0) + 2; } else if (k !== v) pts[k] = (pts[k] || 0) + 1; }
+  if (n && !anyReal) pts[host] = (pts[host] || 0) + 3;
+  return pts;
+}
+function bdTotals() {
+  var t = {}; bdRounds().forEach(function (o) { if (!o.x.done) return; var p = bdPoints(o.r, o.x.h), k; for (k in p) t[k] = (t[k] || 0) + p[k]; });
+  return Object.keys(t).map(function (k) { return [k, t[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
+}
+function bdOptions(cur) {
+  var f = bdPart(cur.r, 'f'), o = [{ k: 'real', t: BALDER[cur.i].m }], k;
+  for (k in f) o.push({ k: k, t: String(f[k]) });
+  return shuffle(o.sort(function (a, b) { return a.k < b.k ? -1 : 1; }), hash(cur.r));
+}
+function bdStart() {
+  if (!connected()) { bdPaperStart(); return; }
+  var g = bdGameId(); if (!g) { g = uid(); put('bd:game', { id: g }); }
+  var used = {}; bdRounds().forEach(function (o) { used[o.x.i] = 1; });
+  var pool = []; BALDER.forEach(function (c, i) { if (!used[i]) pool.push(i); }); if (!pool.length) pool = BALDER.map(function (c, i) { return i; });
+  var i = pool[Math.floor(Math.random() * pool.length)], r = uid();
+  bdDraft = '';
+  put('bd:' + r + ':x', { i: i, h: me(), g: g });
+  put('bd:cur', { r: r, i: i, h: me(), st: 'write', g: g }, true);
+  bdRender();
+}
+function bdSet(st) { var c = bdCur(); if (!c) return; c = Object.assign({}, c, { st: st }); if (st === 'reveal') { var x = val('bd:' + c.r + ':x') || {}; put('bd:' + c.r + ':x', Object.assign({}, x, { done: true })); } put('bd:cur', c, true); bdRender(); }
+function bdNewGame() { put('bd:game', { id: uid() }); var c = bdCur(); if (c) put('bd:cur', Object.assign({}, c, { st: 'end' })); syncNow(); bdRender(); renderGames(); toast('New game: scores start at zero'); }
+function bdBoard() {
+  var t = bdTotals();
+  return '<div class="box"><h3>Scores this game</h3>' + (t.length ? '<ul class="board">' + t.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>' + x[1] + '</b></li>'; }).join('') + '</ul>' : '<p class="note">No rounds yet.</p>') +
+    '<p class="small" style="margin-top:8px">2 points for picking the real meaning. 1 point for every vote your fake gets. The reader gets 3 if nobody finds the real one.</p></div>';
+}
+function bdRender() {
+  if (!bdOn()) return;
+  if (bdPaper) { bdPaperRender(); return; }
+  if (typing() && $('bd-fake')) { bdStatusOnly(); return; }
+  var c = bdCur(), h = '', mine = me();
+  if (!connected()) {
+    h = '<p class="gbig">Holiday Balderdash</p><p>One person reads a strange (but real) holiday word. Everyone else makes up a meaning that sounds real. Then everyone guesses which one is true.</p>' +
+      '<div class="box"><b>Play on everyone’s phone</b><p class="note">Connect with the family code and each person writes and votes on their own phone, with the scores kept for you.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>' +
+      '<div class="box"><b>Or play with paper</b><p class="note">One phone, everybody else writes on slips of paper.</p><div class="btns"><button class="btn dark" data-act="bdpaper">Paper version</button></div></div>';
+    body(h); return;
+  }
+  if (!c || c.st === 'end') {
+    h = '<p class="gbig">Holiday Balderdash</p><p>You read a strange (but real) holiday word out loud. Everyone else writes a meaning that sounds real on their own phone. Then everybody votes for the one they think is true.</p>' +
+      '<div class="btns"><button class="btn pri big wide" data-act="bdstart">Start a round (I’ll read)</button></div>' + bdBoard() +
+      '<div class="btns"><button class="btn" data-act="bdpaper">Paper version</button><button class="btn" data-act="bdnew">New game (scores to zero)</button></div>';
+    body(h); return;
+  }
+  var card = BALDER[c.i], host = c.h === mine, fakes = bdPart(c.r, 'f'), votes = bdPart(c.r, 'v'), nf = Object.keys(fakes).length, nv = Object.keys(votes).length;
+  h += '<p class="center note">' + esc(c.h) + ' is reading</p><p class="gbig">' + esc(card.w) + '</p>';
+  if (c.st === 'write') {
+    if (host) {
+      h += '<div class="box"><b>Read the word out loud.</b> Spell it if you need to. Everyone writes a fake meaning on their phone.</div>' +
+        '<div class="secret hid" id="bd-real" data-hold="1">Press and hold to peek at the real meaning</div>' +
+        '<h3 style="margin-top:16px">Meanings in: ' + nf + '</h3><p class="note" id="bd-st">' + (nf ? Object.keys(fakes).map(esc).join(', ') : 'Waiting for the first one…') + '</p>' +
+        '<div class="btns"><button class="btn pri big wide" data-act="bdvote"' + (nf ? '' : ' disabled') + '>Everyone’s in: start voting</button></div>';
+    } else {
+      var mineF = fakes[mine];
+      h += '<label class="field"><span>Make up a meaning that sounds real</span><textarea id="bd-fake" maxlength="300" placeholder="It’s a…">' + esc(bdDraft || mineF || '') + '</textarea></label>' +
+        '<div class="btns"><button class="btn pri big wide" data-act="bdsend">' + (mineF ? 'Update my meaning' : 'Send my meaning') + '</button></div>' +
+        '<p class="note center" id="bd-st" style="margin-top:10px">' + (mineF ? '✓ Sent. You can change it until voting starts.' : '') + ' ' + nf + ' in so far.</p>';
+    }
+  } else if (c.st === 'vote') {
+    if (host) {
+      h += '<div class="box"><b>Read every meaning out loud, in this order.</b> Then everyone votes on their phone.</div>' +
+        bdOptions(c).map(function (o, n) { return '<div class="opt">' + (n + 1) + '. ' + esc(o.t) + '</div>'; }).join('') +
+        '<h3 style="margin-top:16px">Votes in: ' + nv + '</h3><p class="note" id="bd-st">' + (nv ? Object.keys(votes).map(esc).join(', ') : 'Waiting…') + '</p>' +
+        '<div class="btns"><button class="btn pri big wide" data-act="bdreveal">Reveal the real one</button></div>';
+    } else {
+      var my = votes[mine];
+      h += '<p class="center"><b>Which one is the real meaning?</b></p>' + bdOptions(c).map(function (o, n) {
+        if (o.k === mine) return '<div class="opt" style="opacity:.5">' + (n + 1) + '. ' + esc(o.t) + '<small>Yours. You can’t vote for it.</small></div>';
+        return '<button class="opt' + (my === o.k ? ' sel' : '') + '" data-bdv="' + esc(o.k) + '">' + (n + 1) + '. ' + esc(o.t) + '</button>';
+      }).join('') + '<p class="note center" id="bd-st">' + (my ? '✓ Voted. Tap another to change it.' : '') + '</p>';
+    }
+  } else if (c.st === 'reveal') {
+    var pts = bdPoints(c.r, c.h), voters = {};
+    Object.keys(votes).forEach(function (v) { (voters[votes[v]] = voters[votes[v]] || []).push(v); });
+    h += '<div class="opt right"><b>The real meaning:</b> ' + esc(card.m) + (voters.real ? '<small>Found it: ' + voters.real.map(esc).join(', ') + '</small>' : '<small>Nobody found it. ' + esc(c.h) + ' gets 3.</small>') + '</div>';
+    Object.keys(fakes).forEach(function (k) {
+      h += '<div class="opt">' + esc(fakes[k]) + '<small>by ' + esc(k) + (voters[k] ? ' · fooled ' + voters[k].map(esc).join(', ') : ' · fooled nobody') + '</small></div>';
+    });
+    var pk = Object.keys(pts);
+    if (pk.length) h += '<p class="center" style="margin-top:10px">' + pk.map(function (k) { return '<span class="pill">' + esc(k) + ' +' + pts[k] + '</span>'; }).join(' ') + '</p>';
+    h += '<div class="btns"><button class="btn pri big wide" data-act="bdstart">Next round (I’ll read)</button></div>' + bdBoard() +
+      '<div class="btns"><button class="btn" data-act="bdnew">New game (scores to zero)</button></div>';
+  }
+  body(h);
+}
+function bdStatusOnly() {
+  var c = bdCur(), e = $('bd-st'); if (!c || !e) return;
+  if (c.st !== 'write') { var t = $('bd-fake'); if (t) t.blur(); setTimeout(bdRender, 50); return; }
+  var nf = Object.keys(bdPart(c.r, 'f')).length; e.textContent = nf + ' in so far.';
+}
+function bdSend() {
+  var c = bdCur(), t = $('bd-fake'); if (!c || !t) return;
+  var v = t.value.trim().slice(0, 300); if (v.length < 3) { toast('Write a meaning first'); return; }
+  t.blur(); bdDraft = ''; put('bd:' + c.r + ':f:' + me(), v, true); toast('Sent'); bdRender();
+}
+function bdVote(k) { var c = bdCur(); if (!c || c.st !== 'vote' || k === me()) return; put('bd:' + c.r + ':v:' + me(), k, true); bdRender(); }
+/* paper version: one phone, slips of paper */
+function bdPaperStart() { bdPaper = { order: shuffle(BALDER.map(function (c, i) { return i; })), n: 0, show: false }; bdPaperRender(); }
+function bdPaperRender() {
+  var p = bdPaper, card = BALDER[p.order[p.n % p.order.length]];
+  body('<p class="center note">Paper version · word ' + (p.n + 1) + '</p><p class="gbig">' + esc(card.w) + '</p>' +
+    '<div class="box"><ol style="margin-left:20px"><li>Read the word out loud.</li><li>Everyone writes a fake meaning on a slip of paper and hands it to you.</li><li>Mix in the real one, read them all, and everyone votes.</li></ol></div>' +
+    (p.show ? '<div class="opt right"><b>Real meaning:</b> ' + esc(card.m) + '</div>' : '<div class="btns"><button class="btn dark big wide" data-act="bdpshow">Show me the real meaning</button></div>') +
+    '<div class="btns"><button class="btn pri big wide" data-act="bdpnext">Next word</button></div>' +
+    (connected() ? '<div class="btns"><button class="btn" data-act="bdphones">Play on everyone’s phones instead</button></div>' : ''));
+}
+
+/* ---------- a shared one-minute clock ---------- */
+var CLK = { t: 0, end: 0, el: null, cb: null };
+function startClock(sec, el, cb) { stopClock(); CLK.end = Date.now() + sec * 1000; CLK.el = el; CLK.cb = cb; tickClock(); CLK.t = setInterval(tickClock, 200); }
+function tickClock() {
+  var left = Math.max(0, Math.ceil((CLK.end - Date.now()) / 1000)), el = typeof CLK.el === 'string' ? $(CLK.el) : CLK.el;
+  if (el) { el.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2); el.className = el.className.replace(/ ?low/, '') + (left <= 10 ? ' low' : ''); }
+  if (left <= 0) { var cb = CLK.cb; stopClock(); if (navigator.vibrate) navigator.vibrate(400); if (cb) cb(); }
+}
+function stopClock() { clearInterval(CLK.t); CLK.t = 0; }
+
+/* ---------- Forehead Frenzy ---------- */
+var FF = { on: false, deck: null, words: [], i: 0, got: [], pass: [], arm: true, phase: '', motion: false };
+function ffMenu() {
+  body('<p class="gbig">Forehead Frenzy</p><div class="box"><ol style="margin-left:20px"><li>Hold the phone sideways on your forehead, screen facing out.</li><li>Everyone shouts clues (no saying the word!).</li><li>Tip the screen <b>down</b> when you get it. Tip it <b>up</b> to pass.</li><li>Or tap the right side for “got it,” the left side to pass.</li></ol><p class="note">60 seconds a round.</p></div>' +
+    '<h3>Pick a deck</h3>' + DECKS.map(function (d) { return '<button class="opt" data-ffdeck="' + d.id + '">' + d.e + ' ' + esc(d.name) + '</button>'; }).join('') +
+    '<button class="opt" data-ffdeck="mix">🎲 Mix of everything</button>' +
+    '<p class="small" style="margin-top:10px">On iPhone, tap Allow when it asks about motion. ' + (get('fflip', 0) ? 'Tilt is flipped. ' : '') + '<button class="lnk" data-act="fflip">Tilt working backwards? Flip it</button></p>');
+}
+function ffStart(deckId) {
+  var words = deckId === 'mix' ? DECKS.reduce(function (a, d) { return a.concat(d.w); }, []) : DECKS.filter(function (d) { return d.id === deckId; })[0].w;
+  FF.words = shuffle(words); FF.i = 0; FF.got = []; FF.pass = []; FF.arm = false; FF.on = true; FF.deck = deckId;
+  function go() { ffShow('wait'); var n = 3, el = $('fh'); el.innerHTML = '<button class="q" data-act="ffquit" aria-label="Stop">✕</button><div><div class="w">Get ready</div><div class="sub">Phone on your forehead, screen out</div></div>';
+    setTimeout(function tick() { if (!FF.on) return; if (n === 0) { ffRun(); return; } el.innerHTML = '<button class="q" data-act="ffquit" aria-label="Stop">✕</button><div class="w">' + n + '</div>'; n--; setTimeout(tick, 900); }, 1400); }
+  if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') {
+    DeviceMotionEvent.requestPermission().then(function (s) { FF.motion = s === 'granted'; go(); })['catch'](function () { FF.motion = false; go(); });
+  } else { FF.motion = !!window.DeviceMotionEvent; go(); }
+}
+function ffShow(cls) { $('fh').className = 'fh on ' + cls; }
+function ffRun() {
+  FF.phase = 'play'; FF.arm = true; ffWord();
+  startClock(60, 'fh-t', ffDone);
+}
+function ffWord() {
+  if (FF.i >= FF.words.length) { ffDone(); return; }
+  ffShow(''); $('fh').innerHTML = '<span class="s">' + FF.got.length + '</span><button class="q" data-act="ffquit" aria-label="Stop">✕</button><span class="t" id="fh-t"></span><div class="w">' + esc(FF.words[FF.i]) + '</div><div class="h">Down = got it · Up = pass · or tap right / left</div>';
+  tickClock();
+}
+function ffMark(ok) {
+  if (FF.phase !== 'play') return;
+  (ok ? FF.got : FF.pass).push(FF.words[FF.i]); FF.i++;
+  if (navigator.vibrate) navigator.vibrate(ok ? 60 : [30, 40, 30]);
+  ffShow(ok ? 'ok' : 'pass'); $('fh').innerHTML = '<div class="w">' + (ok ? 'Got it!' : 'Pass') + '</div>';
+  FF.phase = 'flash'; setTimeout(function () { if (FF.on && FF.phase === 'flash') { FF.phase = 'play'; ffWord(); } }, 650);
+}
+function ffDone() {
+  if (!FF.on) return; stopClock(); FF.on = false; FF.phase = '';
+  $('fh').className = 'fh'; $('fh').innerHTML = '';
+  var best = saveBest('s:ff:', FF.got.length);
+  body('<p class="gbig">' + FF.got.length + ' right!</p>' + (best ? '<p class="center"><span class="pill">🏆 Your best yet</span></p>' : '') +
+    '<div class="box"><h3>Got them</h3><p>' + (FF.got.map(esc).join(', ') || '—') + '</p><h3 style="margin-top:10px">Passed</h3><p>' + (FF.pass.map(esc).join(', ') || '—') + '</p></div>' +
+    '<div class="btns"><button class="btn pri big" data-ffdeck="' + FF.deck + '">Play again</button><button class="btn" data-act="ffmenu">Pick a deck</button></div>' +
+    (connected() ? '<p class="small">👪 Score shared with the family as ' + esc(me()) + '.</p>' : ''));
+}
+function ffQuit() { FF.on = false; FF.phase = ''; stopClock(); $('fh').className = 'fh'; $('fh').innerHTML = ''; ffMenu(); }
+window.addEventListener('devicemotion', function (e) {
+  if (!FF.on || FF.phase !== 'play' && FF.phase !== 'flash') return;
+  var g = e.accelerationIncludingGravity; if (!g || g.z == null) return;
+  var z = g.z * (isIOS() ? 1 : -1) * (get('fflip', 0) ? -1 : 1); // screen toward the floor = positive
+  if (Math.abs(z) < 3.5) { FF.arm = true; return; }
+  if (!FF.arm || FF.phase !== 'play') return;
+  if (z > 7) { FF.arm = false; ffMark(true); } else if (z < -7) { FF.arm = false; ffMark(false); }
+});
+$('fh').addEventListener('click', function (e) {
+  if (e.target.closest('[data-act]')) return;
+  if (FF.phase !== 'play') return;
+  ffMark(e.clientX > window.innerWidth / 2);
+});
+
+/* ---------- Christmas trivia ---------- */
+var TV = null;
+function tvMenu() {
+  var who = connected() ? me() : (TV && TV.who) || '';
+  body('<p class="gbig">Christmas Trivia</p><p class="center">Ten questions. Pass the phone or each play your own.</p>' +
+    (connected() ? '<p class="center note">Playing as <b>' + esc(me()) + '</b></p>' : '<div class="field"><span>Who’s playing?</span><div class="chips">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === who ? ' on' : '') + '" data-tvwho="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div></div>') +
+    '<button class="opt" data-tvgo="all">🎄 Everybody questions</button><button class="opt" data-tvgo="kids">⭐ Kid questions</button>');
+}
+function tvStart(level) {
+  var pool = TRIVIA.filter(function (q) { return level === 'kids' ? q.k : true; });
+  TV = { who: connected() ? me() : (TV && TV.who) || '', qs: shuffle(pool).slice(0, 10), n: 0, score: 0, picked: -1, level: level };
+  tvShow();
+}
+function tvShow() {
+  var q = TV.qs[TV.n]; if (!q) { tvDone(); return; }
+  if (!q.order) q.order = shuffle([0, 1, 2, 3]);
+  var h = '<div class="prog"><i style="width:' + (TV.n * 10) + '%"></i></div><p class="note">Question ' + (TV.n + 1) + ' of ' + TV.qs.length + ' · ' + TV.score + ' right</p><h3 style="font-size:21px;margin:8px 0 6px">' + esc(q.q) + '</h3>';
+  h += q.order.map(function (o) {
+    var cls = TV.picked < 0 ? '' : o === 0 ? ' right' : o === TV.picked ? ' wrong' : '';
+    return '<button class="opt' + cls + '" data-tva="' + o + '"' + (TV.picked >= 0 ? ' disabled' : '') + '>' + esc(q.a[o]) + '</button>';
+  }).join('');
+  if (TV.picked >= 0) h += '<div class="btns"><button class="btn pri big wide" data-act="tvnext">' + (TV.n + 1 < TV.qs.length ? 'Next question' : 'See my score') + '</button></div>';
+  body(h);
+}
+function tvAnswer(o) { if (TV.picked >= 0) return; TV.picked = o; if (o === 0) TV.score++; if (navigator.vibrate) navigator.vibrate(o === 0 ? 50 : [40, 50, 40]); tvShow(); }
+function tvNext() { TV.n++; TV.picked = -1; tvShow(); }
+function tvDone() {
+  var best = connected() && saveBest('s:triv:', TV.score);
+  body('<p class="gbig">' + TV.score + ' out of ' + TV.qs.length + '</p><p class="center">' + (TV.score >= 9 ? 'Christmas genius! 🌟' : TV.score >= 6 ? 'Nicely done! 🎄' : 'The elves are proud of you. 🧝') + '</p>' + (best ? '<p class="center"><span class="pill">🏆 Your best yet</span></p>' : '') +
+    '<div class="btns"><button class="btn pri big" data-tvgo="' + TV.level + '">Play again</button><button class="btn" data-act="tvmenu">Change player</button></div>');
+}
+
+/* ---------- Sketch-Off: drawing screen for the iPad, secret words on a phone ---------- */
+var DRAW_WORDS = ['Snowman', 'Candy cane', 'Reindeer', 'Christmas tree', 'Santa', 'Elf', 'Present', 'Stocking', 'Gingerbread man', 'Sleigh', 'Snowflake', 'Ornament', 'Wreath', 'Fireplace', 'Igloo', 'Penguin', 'Polar bear', 'Hot cocoa', 'Mittens', 'Ice skates', 'Sled', 'Bell', 'Star', 'Angel', 'Chimney', 'Cookies and milk', 'North Pole', 'Nutcracker', 'Snow globe', 'Grinch', 'Rudolph', 'Frosty', 'Train', 'Teddy bear', 'Fondue', 'Ugly sweater', 'Snowball fight', 'Mistletoe', 'Lights', 'Scarf', 'Pine cone', 'Elf on the shelf', 'Gift bow', 'Candle', 'Owl', 'Cabin', 'Hat', 'Moose', 'Christmas lights', 'Sleeping in'];
+function drawMenu() {
+  body('<p class="gbig">Sketch-Off</p><div class="box"><b>How to play</b><ol style="margin:6px 0 0 20px"><li>Mirror the iPad to the TV: open Control Center, tap Screen Mirroring, pick the Apple TV.</li><li>On the iPad, open the drawing screen.</li><li>The person drawing gets a secret word on their own phone.</li><li>One minute to draw it. Teams shout guesses.</li></ol></div>' +
+    '<button class="opt" data-act="drawopen">🖍️ This is the drawing screen (iPad)</button><button class="opt" data-act="wordcard">🤫 Give me a secret word (drawer’s phone)</button>');
+}
+var DW = { strokes: [], color: '#16241E', size: 6, cur: null, cv: null, ctx: null, red: 0, green: 0, words: null, n: 0 };
+var DCOL = ['#16241E', '#C4243A', '#1F8A4C', '#2F5D8C', '#E2B24A', '#7A4A9E', '#B5651D', '#F28DB2'];
+function drawOpen() {
+  var d = $('draw');
+  d.innerHTML = '<canvas id="dcv"></canvas><div class="dtop"><button class="dclock" id="dclock" data-act="dclock">1:00</button><div class="dteams"><button data-act="dred">🔴 <span id="dred">' + DW.red + '</span></button><button data-act="dgreen">🟢 <span id="dgreen">' + DW.green + '</span></button><button data-act="drawclose" aria-label="Close" style="min-width:44px">✕</button></div></div>' +
+    '<div class="dtools">' + DCOL.map(function (c) { return '<button class="c' + (c === DW.color ? ' on' : '') + '" style="background:' + c + '" data-dcol="' + c + '" aria-label="Color"></button>'; }).join('') +
+    '<button class="t' + (DW.color === '#ffffff' ? ' on' : '') + '" data-dcol="#ffffff">Eraser</button><button class="t" data-dsize="3">S</button><button class="t" data-dsize="8">M</button><button class="t" data-dsize="18">L</button><button class="t" data-act="dundo">Undo</button><button class="t" data-act="dclear">Clear</button></div>';
+  d.className = 'draw on';
+  var cv = $('dcv'); DW.cv = cv; DW.ctx = cv.getContext('2d'); drawSize();
+  cv.addEventListener('pointerdown', function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} DW.cur = { c: DW.color, s: DW.size, p: [[e.clientX, e.clientY]] }; DW.strokes.push(DW.cur); drawAll(); });
+  cv.addEventListener('pointermove', function (e) { if (!DW.cur) return; e.preventDefault(); var ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; ev.forEach(function (q) { DW.cur.p.push([q.clientX, q.clientY]); }); drawSeg(DW.cur); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { cv.addEventListener(t, function () { DW.cur = null; }); });
+}
+function drawSize() { var cv = DW.cv; if (!cv) return; var r = window.devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; DW.ctx.setTransform(r, 0, 0, r, 0, 0); drawAll(); }
+window.addEventListener('resize', function () { if ($('draw').className.indexOf('on') > 0) drawSize(); });
+function strokePath(s, from) {
+  var x = DW.ctx; x.strokeStyle = s.c; x.lineWidth = s.c === '#ffffff' ? s.s * 3 : s.s; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); var p = s.p, i = Math.max(0, from); x.moveTo(p[i][0], p[i][1]); if (p.length === 1) x.lineTo(p[0][0] + .1, p[0][1]); for (i++; i < p.length; i++) x.lineTo(p[i][0], p[i][1]); x.stroke();
+}
+function drawSeg(s) { strokePath(s, s.p.length - 4); }
+function drawAll() { var x = DW.ctx; x.fillStyle = '#fff'; x.fillRect(0, 0, innerWidth, innerHeight); DW.strokes.forEach(function (s) { strokePath(s, 0); }); }
+function drawClose() { stopClock(); $('draw').className = 'draw'; $('draw').innerHTML = ''; DW.cv = null; }
+function wordCard() {
+  if (!DW.words) DW.words = shuffle(DRAW_WORDS);
+  var w = DW.words[DW.n % DW.words.length];
+  body('<p class="center note">Only you look at this one.</p><div class="secret hid" data-hold="1" data-word="' + esc(w) + '">Press and hold to see your word</div>' +
+    '<div class="btns"><button class="btn pri big wide" data-act="wordnext">Next word</button></div><p class="small center" style="margin-top:8px">Start the clock on the iPad when you’re ready.</p>');
+}
+
+/* ---------- Charades ---------- */
+var CH = { deck: 'act', words: null, n: 0 };
+function chMenu() {
+  body('<p class="gbig">Charades</p><p class="center">No talking! Act it out for your team.</p>' + DECKS.filter(function (d) { return d.id !== 'food'; }).map(function (d) {
+    return '<button class="opt" data-chdeck="' + d.id + '">' + d.e + ' ' + esc(d.name) + '</button>'; }).join(''));
+}
+function chCard() {
+  var w = CH.words[CH.n % CH.words.length];
+  body('<p class="center note">' + esc(DECKS.filter(function (d) { return d.id === CH.deck; })[0].name) + '</p><div class="secret hid" data-hold="1" data-word="' + esc(w) + '">Press and hold to see your card</div>' +
+    '<p class="gbig" id="chclock" style="font-size:46px">1:00</p><div class="btns"><button class="btn dark big" data-act="chgo">Start the clock</button><button class="btn pri big" data-act="chnext">Next card</button><button class="btn" data-act="chmenu">Decks</button></div>');
+}
+
+/* ---------- Emoji guess ---------- */
+var EM = { order: null, n: 0, show: false };
+function emShow() {
+  if (!EM.order) EM.order = shuffle(EMOJI.map(function (x, i) { return i; }));
+  var e = EMOJI[EM.order[EM.n % EM.order.length]];
+  body('<p class="center note">' + (EM.n + 1) + ' of ' + EMOJI.length + ' · a Christmas movie or song</p><p class="center" style="font-size:74px;line-height:1.2;margin:18px 0">' + e[0] + '</p>' +
+    (EM.show ? '<p class="gbig">' + esc(e[1]) + '</p>' : '<div class="btns"><button class="btn dark big wide" data-act="emshow">Show the answer</button></div>') +
+    '<div class="btns"><button class="btn pri big wide" data-act="emnext">Next one</button></div>');
+}
+
+/* ---------- press-and-hold cards ---------- */
+function holdOn(el) {
+  if (!el) return;
+  if (el.id === 'bd-real') { var c = bdCur(); if (c) el.textContent = BALDER[c.i].m; }
+  else el.textContent = el.getAttribute('data-word');
+  el.className = 'secret';
+}
+function holdOff(el) {
+  if (!el) return;
+  el.className = 'secret hid';
+  el.textContent = el.id === 'bd-real' ? 'Press and hold to peek at the real meaning' : 'Press and hold to see your ' + (GAME === 'char' ? 'card' : 'word');
+}
+document.addEventListener('pointerdown', function (e) { var h = e.target.closest && e.target.closest('[data-hold]'); if (h) { e.preventDefault(); holdOn(h); } });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { document.addEventListener(t, function (e) { var h = e.target.closest && e.target.closest('[data-hold]'); if (h) holdOff(h); }, true); });
+document.addEventListener('contextmenu', function (e) { if (e.target.closest && e.target.closest('[data-hold]')) e.preventDefault(); });
+
+function openGame(id) {
+  if (id === 'bd') { bdPaper = null; openLayer('Holiday Balderdash', 'bd'); bdRender(); if (connected()) syncNow(); }
+  else if (id === 'ff') { openLayer('Forehead Frenzy', 'ff'); ffMenu(); }
+  else if (id === 'triv') { openLayer('Christmas Trivia', 'triv'); tvMenu(); }
+  else if (id === 'draw') { openLayer('Sketch-Off', 'draw'); drawMenu(); }
+  else if (id === 'char') { openLayer('Charades', 'char'); chMenu(); }
+  else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
+}
