@@ -220,11 +220,9 @@ UID:van26-d1-1110@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T023000Z
 DTEND:20261205T043000Z
-SUMMARY:Dinner: Old Spaghetti Factory
-DESCRIPTION:53 Water St\, Gastown. Table for 5 at 6:30\, under Nate — we 
- asked for a spot in or near the streetcar.\n\nhttps://popcornlove.net/vanc
- ouver/
-LOCATION:The Old Spaghetti Factory\, 53 Water St\, Vancouver\, BC V6B 1A1
+SUMMARY:Dinner: wing it
+DESCRIPTION:No reservation. Eat at the Market\, or pick a spot on the way h
+ ome. Tap Options for ideas.\n\nhttps://popcornlove.net/vancouver/
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-1230@popcornlove.net
