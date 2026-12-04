@@ -114,11 +114,10 @@ DESCRIPTION:Stop 12\, "Gastown Steam Clock"\, in front of Lee's Donuts on W
   Stop 1\, the very next one. You pass Canada Place about 9:45\, five minut
  es after you board: stay on.\n• Lunch is reserved for 11:30 at Canada Pl
  ace\, so ride the whole loop and get off there the second time\, a little 
- after 11.\n• Want to hop off at Stanley Park (Stop 5\, about 10:10)? Cal
- l Tap & Barrel and push lunch to 12:15 first.\n• Covered double-decker i
- n winter. Lee's Donuts opens at 8\, right at the stop.\n• If it pours\, 
- the Vancouver Aquarium is beside the Stanley Park stop. Tickets at the doo
- r\, cards only.\n\nhttps://popcornlove.net/vancouver/
+ after 11.\n• Covered double-decker in winter. Lee's Donuts opens at 8\, 
+ right at the stop.\n• If it pours\, the Vancouver Aquarium is beside the
+  Stanley Park stop. Tickets at the door\, cards only.\n\nhttps://popcornlo
+ ve.net/vancouver/
 LOCATION:Lee's Donuts Gastown\, 199 Water St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
@@ -126,14 +125,15 @@ UID:van26-d1-690@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T193000Z
 DTEND:20261204T204500Z
-SUMMARY:Lunch: Tap & Barrel · Convention Centre
-DESCRIPTION:Table for 5 at 11:30\, reserved under Nate. At Jack Poole Plaza
- \, right beside the Market. Kids' menu\, harbour views\, seaplanes landing
-  outside. Three minutes from the Canada Place bus stop.\n• The table is 
- at 11:30\, so stay on the bus for the full loop. A Stanley Park hop-off wo
- uld make you late.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Tap & Barrel Convention Centre\, 1055 Canada Place\, Vancouver\, B
- C
+SUMMARY:Lunch: Coal Harbour Bar · Pan Pacific
+DESCRIPTION:Inside the Pan Pacific Hotel\, the building with the white sail
+ s at Canada Place. It's on the lobby level: take the escalator or elevator
+  up from the main entrance. Harbour\, Stanley Park and mountain views.\n
+ • Pizzas\, salads you can top with shrimp or salmon\, and fish and chips
+ . Open from 11:30.\n• No kids' menu was listed\, so ask what they can do
+  for the girls.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Coal Harbour Bar\, Pan Pacific Vancouver\, 999 Canada Place\, Vanc
+ ouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-765@popcornlove.net
