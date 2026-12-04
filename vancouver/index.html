@@ -580,7 +580,7 @@ label.btn{cursor:pointer}
   </div>
   <h2 class="sec fold" id="sec-hunt" data-fold="b-hunt">📷 Vancouver Hunt <small class="prog" id="p-hunt"></small><span class="chev">▶</span></h2>
   <div class="secb folded" id="b-hunt">
-  <div class="card note"><div class="small" style="font-size:14px">Tap when you find it, or snap a 📷 for proof.</div></div>
+  <div class="card note"><div class="small" style="font-size:14px">Tap when you find it. Tap 📷 to add a photo from your library or take one.</div></div>
   <div id="hunt"></div>
   </div>
   <h2 class="sec fold" id="sec-treats" data-fold="b-treats">🍩 Treat scorecard <small class="prog" id="p-treats"></small><span class="chev">▶</span></h2>
@@ -1046,7 +1046,7 @@ function renderHunt(){
   var st=get('hunt',{}),tot=0,dn=0;
   $('hunt').innerHTML=HUNT.map(function(g,gi){var gd=0;g[2].forEach(function(x){if(st[x[0]])gd++});
     return'<details class="card mg '+g[1]+'" data-hg="'+gi+'" style="border-color:var(--b)"'+(HUNT_OPEN[gi]?' open':'')+'><summary><span style="font-family:var(--cond);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy);font-size:15px">'+esc(g[0])+'</span> <span class="mrt">'+gd+' of '+g[2].length+'</span><span class="chev">▶</span></summary><ul class="chk">'+g[2].map(function(x){tot++;if(st[x[0]])dn++;
-      return'<li class="'+(st[x[0]]?'done':'')+'" data-k="hunt" data-id="'+x[0]+'"><div class="box">★</div><div class="tx">'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'+(photoCache[x[0]]?'<img class="th" src="'+photoCache[x[0]]+'" alt="Photo" data-view="'+x[0]+'">':'<label class="cam" data-stop aria-label="Take a photo">📷<input type="file" accept="image/*" capture="environment" data-photo="'+x[0]+'"></label>')+'</li>'}).join('')+'</ul></details>'}).join('');
+      return'<li class="'+(st[x[0]]?'done':'')+'" data-k="hunt" data-id="'+x[0]+'"><div class="box">★</div><div class="tx">'+esc(x[1])+(x[2]?'<small>'+esc(x[2])+'</small>':'')+'</div>'+(photoCache[x[0]]?'<img class="th" src="'+photoCache[x[0]]+'" alt="Photo" data-view="'+x[0]+'">':'<label class="cam" data-stop aria-label="Add a photo">📷<input type="file" accept="image/*" data-photo="'+x[0]+'"></label>')+'</li>'}).join('')+'</ul></details>'}).join('');
   var hc=$('hunt');if(!hc._hgT){hc._hgT=1;hc.addEventListener('toggle',function(e){var d=e.target;if(d&&d.getAttribute&&d.getAttribute('data-hg')!==null)HUNT_OPEN[+d.getAttribute('data-hg')]=d.open},true)}
   $('p-hunt').textContent=dn+' of '+tot+' found'+(dn===tot?' — champions!':'');
   $('extras').innerHTML=EXTRAS.map(function(x){return'<div class="card"><div class="tt" style="font-weight:800;color:var(--navy);font-size:16.5px">'+x[0]+' '+esc(x[1])+'</div><div style="font-size:14.5px">'+esc(x[2])+'</div><div class="btns"><a class="btn" href="'+place(x[3])+'" target="_blank" rel="noopener">📍 Map</a></div></div>'}).join('');
@@ -1146,7 +1146,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v54';
+var BUILD='van-v55';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -1300,7 +1300,7 @@ function shrink(file,cb){
 function huntName(id){var n='';HUNT.forEach(function(g){g[2].forEach(function(x){if(x[0]===id)n=x[1]})});return n}
 function viewPhoto(id){
   if(!photoCache[id])return;
-  openSheet('<div class="pv"><h4 style="margin-top:0">'+esc(huntName(id)||'Photo')+'</h4><img src="'+photoCache[id]+'" alt=""><div class="btns" style="justify-content:center;margin-top:12px"><label class="btn" style="position:relative">📷 Retake<input type="file" accept="image/*" capture="environment" data-photo="'+esc(id)+'"></label><button class="btn" data-delphoto="'+esc(id)+'">Remove photo</button>'+(albOk()?'<button class="btn" data-albhunt="'+esc(id)+'">➕ Add to the family album</button>':'')+'<button class="btn pri" data-close>Done</button></div><p class="small" style="text-align:center;margin-top:10px">'+(albOk()?'Hunt photos stay on this phone unless you add them to the family album.':'Photos stay on this phone.')+'</p></div>');
+  openSheet('<div class="pv"><h4 style="margin-top:0">'+esc(huntName(id)||'Photo')+'</h4><img src="'+photoCache[id]+'" alt=""><div class="btns" style="justify-content:center;margin-top:12px"><label class="btn" style="position:relative">📷 Change photo<input type="file" accept="image/*" data-photo="'+esc(id)+'"></label><button class="btn" data-delphoto="'+esc(id)+'">Remove photo</button>'+(albOk()?'<button class="btn" data-albhunt="'+esc(id)+'">➕ Add to the family album</button>':'')+'<button class="btn pri" data-close>Done</button></div><p class="small" style="text-align:center;margin-top:10px">'+(albOk()?'Hunt photos stay on this phone unless you add them to the family album.':'Photos stay on this phone.')+'</p></div>');
 }
 
 /* ---------- treat scorecard ---------- */
