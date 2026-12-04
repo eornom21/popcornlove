@@ -297,6 +297,7 @@ h2.sec.fold{cursor:pointer;-webkit-tap-highlight-color:transparent}
 h2.sec.fold .chev{margin-left:auto;color:var(--muted);font-size:14px;transition:transform .2s}
 h2.sec.fold.open .chev{transform:rotate(90deg)}
 .folded{display:none}
+.slot>.altb{display:flex;width:100%;justify-content:center;margin:10px 0 2px}
 .cibox:empty{display:none}
 .cibox{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(63,174,124,.12);border:1.5px solid rgba(63,174,124,.45)}
 .cibox ol{margin:0 0 6px 22px;padding:0}
@@ -719,7 +720,7 @@ var DAYS=[
   {m:930,tm:'~3:30 PM',ic:'🚕',tt:'Uber from the airport',sb:'Uber XL straight to Woodward\'s W43 in Gastown. About 30 to 40 minutes in afternoon traffic.',li:['Allow 30 to 45 minutes after landing for the border and bags.','Pickup: follow the signs to Ground Transportation and Ride App Pick-up, then cross the street to the outer curb. The Uber app shows the exact spot.','Five people plus bags means an Uber XL. Request it once you have the bags.'],map:HOME,ub:'home'},
   {m:975,tm:'~4:15 PM',ic:'🏠',tt:'Check into Woodward\'s W43',sb:'128 West Cordova Street, Gastown. Check-in opens at 4:00 PM.',li:['Wifi and everything else about the loft are in the host\'s house guide.'],home:1,ci:1,links:[['🏠 House guide','https://mosocapital.ca/woodwards#unit']]},
   {m:1035,tm:'~5:15 PM',ic:'🕰️',tt:'Steam Clock, then an Uber to Robson',sb:'It\'s dark by 4:15, so Water Street is all lights. A quick look at the Steam Clock (it whistles every 15 minutes), then an Uber XL to dinner, about 10 minutes.',map:P.steam,ub:'dinesty'},
-  {m:1065,tm:'~5:45 PM',ic:'🥟',tt:'Dinner: Dinesty Dumpling House',sb:'1719 Robson St. Soup dumplings, and the kids can watch them being made in the window. On Courtenay\'s guide.',li:['Table for 5, reserved by phone. Running late? Call them from the cab.','The kitchen closes early on Thursdays, around 8:00 to 8:30.'],flag:'<b>The table is booked for 6:45.</b> Nate is calling to move it to about 5:45.',star:1,bk:1,map:P.dinesty,tel:'+16046697769',alt:'thu-dinner'},
+  {m:1065,tm:'~5:45 PM',ic:'🥟',tt:'Dinner: Dinesty Dumpling House',sb:'1719 Robson St. Soup dumplings, and the kids can watch them being made in the window. On Courtenay\'s guide.',li:['Table for 5, reserved by phone. Running late? Call them from the cab.','The kitchen closes early on Thursdays, around 8:00 to 8:30.'],flag:'<b>The table is booked for 6:45.</b> Nate is calling to move it to about 5:45.',star:1,bk:1,map:P.dinesty,tel:'+16046697769'},
   {m:1140,tm:'~7:00 PM',ic:'⛸️',tt:'Robson Street & Robson Square',sb:'Walk east down Robson from dinner: shops and lights for about 15 minutes to Robson Square.',li:['Robson Square rink: free skating, rentals about $5, usually open 9–9 from the start of December. Check that it\'s open first.','From the rink it\'s a 15-minute walk or a short Uber home to Gastown.'],star:1,map:P.robson,ub:'home',links:[['Rink status','https://www.robsonsquare.com/']]}
  ]},
  {c:'c2',n:'Day 2',d:'Friday, Dec 4',s:'Fri',num:'4',t:'Bus Tour + Family Photos + Market 🎄',sub:'Photos at the totem poles, then the Market ♡',art:'img/polaroid.jpg',items:[
@@ -807,11 +808,7 @@ var EXTRAS=[
 function o(id,name,tag,meta,pros,cons,x){x=x||{};x.id=id;x.name=name;x.tag=tag;x.meta=meta;x.pros=pros;x.cons=cons;return x}
 var SLOTS=[
  {id:'thu-dinner',day:'Thu',t:'Thursday dinner',w:'Dumplings on Robson, from Courtenay\'s guide. The table is reserved.',opts:[
-  o('dinesty','Dinesty Dumpling House','star','The plan · reserved · Robson St, 10 min taxi · $$',['Soup dumplings; kids can watch them being made','Shareable, quick and good value','Robson Street and the rink are a walk away afterwards'],['Closes around 8:00 to 8:30 on Thursdays','Ten-minute taxi each way','Loud and brisk'],{p:P.dinesty,tel:'+16046697769'}),
-  o('water','Water St. Café','alt','Alternative · 4 min walk · $$–$$$',['Across from the Steam Clock — ask for a window','Fresh pasta, BC salmon: something for everyone','Takes reservations'],['Dressier and pricier than a travel-day dinner needs','Kitchen closes at 9 PM','Kids are ordering pasta'],{p:P.water,tel:'+16046892832',res:'https://www.exploretock.com/waterstcafe'}),
-  o('steam','Steamworks Brew Pub','best','Best bet if the flight runs late · 6 min walk · $$',['Big, loud room — nobody notices tired kids','Pizza, burgers, fish and chips; harbour views','Open till midnight, so no clock-watching'],['It\'s a brewpub: noisy','Food is solid, not special','No promise of a kids\' menu — pizza covers it'],{p:P.steamworks,tel:'+16046892739',res:'https://steamworks.com/brew-pub/'}),
-  o('taco','Tacofino Taco Bar','alt','Alternative · 2 min walk · $$',['Closest good dinner; the fish tacos are the thing','Burrito Bar take-out counter next door — carry it home','Fast'],['Bar energy picks up as the night goes on','Spicier menu than picky kids like','Entrance is off Blood Alley, a dim lane'],{p:P.tacofino,tel:'+16048997907'}),
-  o('beppe','Di Beppe','alt','Alternative · 2 min walk · $$',['Pizza and pasta — the easy kid win','Takes bookings'],['Lively and loud at dinner','Tight tables for five'],{p:P.dibeppe})
+  o('dinesty','Dinesty Dumpling House','star','The plan · reserved · Robson St, 10 min taxi · $$',['Soup dumplings; kids can watch them being made','Shareable, quick and good value','Robson Street and the rink are a walk away afterwards'],['Closes around 8:00 to 8:30 on Thursdays','Ten-minute taxi each way','Loud and brisk'],{p:P.dinesty,tel:'+16046697769'})
  ]},
  {id:'fri-breakfast',day:'Fri',t:'Friday breakfast',w:'The first bus leaves the Gastown stop at 9:40. Quick beats fancy.',opts:[
   o('nem','Nemesis Coffee','star','On the poster · 4 min walk · $$',['Best coffee of the trip, serious pastries','Bright, big-window room','London Fog: check'],['A café counter, not a sit-down breakfast','Line builds through the morning','Thin for picky eaters'],{p:P.nemesis}),
@@ -843,9 +840,12 @@ var SLOTS=[
   o('cliff','Eat at Capilano before leaving','best','Best bet · no extra stop · $$–$$$',['Cliff House Restaurant is inside the park','Kids eat while they\'re still excited, then straight to bed'],['Park-restaurant prices','Fills up on Canyon Lights nights'],{p:P.cap}),
   o('burrito','Tacofino Burrito Bar, to go','alt','Alternative · 2 min from the door · $',['Dinner in pyjamas','Open late'],['Burritos, again'],{p:P.tacofino}),
   o('nuba','Nuba','alt','Alternative · 2 min walk · $$',['Lebanese: falafel, chicken shawarma, big shareable plates','Casual room'],['A stretch for picky eaters'],{p:P.nuba}),
-  o('osf2','Old Spaghetti Factory','alt','Alternative · 3 min walk · $$',['If Friday went another way, the streetcar is still there'],['Saturday night wait'],{p:P.osf,tel:'+16046841288'})
+  o('osf2','Old Spaghetti Factory','alt','Alternative · 3 min walk · $$',['If Friday went another way, the streetcar is still there'],['Saturday night wait'],{p:P.osf,tel:'+16046841288'}),
+  o('steam','Steamworks Brew Pub','alt','Alternative · 6 min walk · $$',['Big, loud room — nobody notices tired kids','Pizza, burgers, fish and chips; harbour views','Open till midnight, so no clock-watching'],['It\'s a brewpub: noisy','Food is solid, not special','No promise of a kids\' menu — pizza covers it'],{p:P.steamworks,tel:'+16046892739',res:'https://steamworks.com/brew-pub/'}),
+  o('beppe','Di Beppe','alt','Alternative · 2 min walk · $$',['Pizza and pasta — the easy kid win','Takes bookings'],['Lively and loud at dinner','Tight tables for five'],{p:P.dibeppe}),
+  o('water','Water St. Café','alt','Alternative · 4 min walk · $$–$$$',['Across from the Steam Clock — ask for a window','Fresh pasta, BC salmon: something for everyone','Takes reservations'],['Dressier and pricier than a tired-kids dinner needs','Kitchen closes at 9 PM','Kids are ordering pasta'],{p:P.water,tel:'+16046892832',res:'https://www.exploretock.com/waterstcafe'})
  ]},
- {id:'fri-night',day:'Fri',t:'Friday nightcaps — the split evening',w:'From Courtenay\'s guide: two rounds, with one grown-up home with the kids each time. Both rooms wind down by about 11, so the first round wants to start by 8:30.',opts:[
+ {id:'fri-night',day:'Fri',n:2,t:'Friday nightcaps — the split evening',w:'From Courtenay\'s guide: two rounds, with one grown-up home with the kids each time. Both rooms wind down by about 11, so the first round wants to start by 8:30.',opts:[
   o('abattoir','L\'Abattoir','star','Courtenay & Nate · 4 min walk · $$$$',['On the site of Vancouver\'s first jail, between Gaoler\'s Mews and Blood Alley','One of the city\'s best bar programs; walk-ins at the bar','Closest of the two'],['Kitchen closes around 10 on Fridays','Fine-dining prices'],{p:P.abattoir,tel:'+16045681701',res:'https://www.labattoir.ca'}),
   o('lavantine','Lavantine','star','Courtenay & Amy · rooftop · short cab or 14 min walk · $$$',['14th-floor rooftop restaurant and skybar at the Azur hotel','Covered, all-season rooftop with skyline views','Middle Eastern small plates if anyone is still hungry'],['Listed hours are Tuesday–Saturday, 4 to 11 PM — confirm before walking over','Farther than L\'Abattoir: go second only if you leave by 9:45'],{p:P.lavantine}),
   o('pour2','Pourhouse','alt','Backup · 2 min walk · $$$',['Open to 1 AM Friday and Saturday — the late option if a round runs long','Century-old tavern room with a 38-foot bar'],['Fills up Friday night — sit at the bar'],{p:P.pour,tel:'+16045687022'}),
@@ -976,17 +976,22 @@ function renderLists(){
 
 /* ---------- eat ---------- */
 var TAGS={star:['star','★ On the poster'],best:['best','Best bet'],alt:['alt','Alternative']};
+var EAT_OPEN={}; /* meals whose alternatives are showing; everything starts collapsed */
 function renderEat(){
   var picks=get('picks',{});
   $('jump').innerHTML=SLOTS.map(function(s){return'<a href="#" data-jump="'+s.id+'">'+esc(s.t.replace(' — Courtenay & kids',''))+'</a>'}).join('');
   $('slots').innerHTML=SLOTS.map(function(s){
-    return'<div class="slot" id="s-'+s.id+'"><h3>'+esc(s.t)+'</h3><p class="w">'+esc(s.w)+'</p>'+s.opts.map(function(x){
+    var top='',rest='',cnt=0,open=EAT_OPEN[s.id];
+    s.opts.forEach(function(x,i){
       var on=picks[s.id]===x.id,tg=TAGS[x.tag];
       var b='<button class="btn'+(on?' on':'')+'" data-pick="'+s.id+'|'+x.id+'">'+(on?'♥ Our pick':'♡ Pick')+'</button><a class="btn" href="'+place(x.p)+'" target="_blank" rel="noopener">📍 Map</a>';
       if(x.p&&x.p.a)b+='<button class="btn" data-addr="'+esc(x.p.n)+'|'+esc(x.p.a)+'">🚕</button>';
       if(x.res)b+='<a class="btn" href="'+x.res+'" target="_blank" rel="noopener">Reserve</a>';
       if(x.tel)b+='<a class="btn" href="tel:'+x.tel+'">📞</a>';
-      return'<div class="opt'+(on?' picked':'')+'"><h4>'+esc(x.name)+' <span class="tag '+tg[0]+'">'+tg[1]+'</span></h4><div class="meta">'+esc(x.meta)+'</div><div class="pc"><div class="p"><b>Pros</b><ul>'+x.pros.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div><div class="n"><b>Trade-offs</b><ul>'+x.cons.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div></div><div class="btns">'+b+'</div></div>'}).join('')+'</div>'}).join('');
+      b='<div class="opt'+(on?' picked':'')+'"><h4>'+esc(x.name)+' <span class="tag '+tg[0]+'">'+tg[1]+'</span></h4><div class="meta">'+esc(x.meta)+'</div><div class="pc"><div class="p"><b>Pros</b><ul>'+x.pros.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div><div class="n"><b>Trade-offs</b><ul>'+x.cons.map(function(p){return'<li>'+esc(p)+'</li>'}).join('')+'</ul></div></div><div class="btns">'+b+'</div></div>';
+      /* the plan (the first place, or the first two where s.n says so) and the family's pick always show */
+      if(i<(s.n||1)||on)top+=b;else{rest+=b;cnt++}});
+    return'<div class="slot" id="s-'+s.id+'"><h3>'+esc(s.t)+'</h3><p class="w">'+esc(s.w)+'</p>'+top+(cnt?'<button class="btn altb" data-eatalt="'+s.id+'">'+(open?'Hide alternatives ▴':'View alternatives ('+cnt+') ▾')+'</button>'+(open?rest:''):'')+'</div>'}).join('');
   var n=Object.keys(picks).filter(function(k){return picks[k]}).length;
   $('pickcount').textContent=n?n+' of '+SLOTS.length+' picked':'Tap ♡ to pick a spot for each meal and night out';
 }
@@ -1036,7 +1041,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v50';
+var BUILD='van-v51';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -2885,7 +2890,8 @@ document.addEventListener('click',function(e){
   if((el=up('data-tab'))){go(el.getAttribute('data-tab'));return}
   if((el=up('data-go'))){go(el.getAttribute('data-go'));return}
   if((el=up('data-day'))){curDay=+el.getAttribute('data-day');renderPlan();window.scrollTo(0,$('chips').offsetTop-4);return}
-  if((el=up('data-alt'))){go('eat',true);var s=$('s-'+el.getAttribute('data-alt'));if(s)setTimeout(function(){window.scrollTo(0,s.getBoundingClientRect().top+window.pageYOffset-64)},30);return}
+  if((el=up('data-eatalt'))){var ea=el.getAttribute('data-eatalt'),y4=window.pageYOffset;EAT_OPEN[ea]=!EAT_OPEN[ea];renderEat();window.scrollTo(0,y4);return}
+  if((el=up('data-alt'))){EAT_OPEN[el.getAttribute('data-alt')]=true;renderEat();go('eat',true);var s=$('s-'+el.getAttribute('data-alt'));if(s)setTimeout(function(){window.scrollTo(0,s.getBoundingClientRect().top+window.pageYOffset-64)},30);return}
   if((el=up('data-jump'))){e.preventDefault();var s2=$('s-'+el.getAttribute('data-jump'));if(s2)window.scrollTo(0,s2.getBoundingClientRect().top+window.pageYOffset-64);return}
   if((el=up('data-scroll'))){var s3=$(el.getAttribute('data-scroll'));if(s3)window.scrollTo(0,s3.getBoundingClientRect().top+window.pageYOffset-60);return}
   if((el=up('data-pick'))){var p=el.getAttribute('data-pick').split('|'),pk=get('picks',{});pk[p[0]]=pk[p[0]]===p[1]?null:p[1];set('picks',pk);var y=window.pageYOffset;renderEat();window.scrollTo(0,y);return}
