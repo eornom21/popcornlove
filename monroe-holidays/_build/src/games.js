@@ -26,6 +26,7 @@ function renderGames() {
     '<button class="gcard g3" data-game="triv"><i>❓</i><div><b>Christmas Trivia</b><span>Ten questions. Beat the family.</span></div></button>' +
     '<button class="gcard g4" data-game="draw"><i>✏️</i><div><b>Sketch-Off</b><span>Draw on the iPad, mirrored to the TV.</span></div></button>' +
     '<button class="gcard g5" data-game="char"><i>🎭</i><div><b>Charades</b><span>Secret cards and a timer.</span></div></button>' +
+    '<button class="gcard g7 wide" data-game="deck"><i>🎄🧦🔥</i><div><b>Deck the Wall</b><span>A real-looking fireplace wall, bare. Drag on stockings, garland, a tree and more, then save it to the family album.</span></div></button>' +
     '<button class="gcard g6 wide" data-game="emoji"><i>🎄😱🏠</i><div><b>Emoji Guess</b><span>Name the movie or song from the emojis.</span></div></button></div>';
   h += '<h2>Scoreboard</h2>';
   if (!connected()) h += '<div class="box"><p class="note">Connect with the family code and scores show up here for everyone.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
@@ -339,5 +340,6 @@ function openGame(id) {
   else if (id === 'triv') { openLayer('Christmas Trivia', 'triv'); tvMenu(); }
   else if (id === 'draw') { openLayer('Sketch-Off', 'draw'); drawMenu(); }
   else if (id === 'char') { openLayer('Charades', 'char'); chMenu(); }
+  else if (id === 'deck') { deckOpen(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
 }
