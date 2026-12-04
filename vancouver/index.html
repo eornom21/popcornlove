@@ -539,6 +539,8 @@ label.btn{cursor:pointer}
   <div id="slots"></div>
   <h2 class="sec">🍁 Vancouver specialties to try <small class="prog" id="p-spec"></small></h2>
   <div class="card"><ul class="chk" id="l-spec"></ul></div>
+  <h2 class="sec fold" id="sec-near" data-fold="near">🛒 Snacks and coffee by the loft <small>2 to 3 min walk</small><span class="chev">▶</span></h2>
+  <div class="card folded" id="near"></div>
 </section>
 
 <!-- FUN -->
@@ -976,6 +978,14 @@ function renderLists(){
 
 /* ---------- eat ---------- */
 var TAGS={star:['star','★ On the poster'],best:['best','Best bet'],alt:['alt','Alternative']};
+/* a market and morning coffee a few minutes' walk from the loft. Checked 12/3: the JJ Bean and the London Drugs that used to be in the Woodward's building have both closed */
+var NEAR=[
+ ['🛒','Snacks and groceries','Nesters Market','333 Abbott St, in the Woodward\'s complex · about 2 min','Open 8 AM to 9 PM every day. Snacks, fruit, drinks and breakfast things.'],
+ ['☕','Earliest coffee','Revolver','325 Cambie St · about 2 min','Opens 7:30 AM Monday to Saturday. Closed Sunday.'],
+ ['🥐','Coffee and baked goods','Purebread Bakery + Coffee','159 W Hastings St · about 2 min','8 AM to 4 PM every day.'],
+ ['☕','Coffee','Timbertrain Coffee Roasters','311 W Cordova St · about 3 min','Opens 7:30 AM on weekdays, 9 AM Saturday and Sunday.']
+];
+function renderNear(){var c=$('near');if(c)c.innerHTML=NEAR.map(function(x){return'<div class="it"><div class="ic">'+x[0]+'</div><div class="bd"><div class="tm">'+esc(x[1])+'</div><div class="tt">'+esc(x[2])+'</div><div class="sb">'+esc(x[3])+'</div><div class="sb">'+esc(x[4])+'</div><div class="btns"><a class="btn" href="'+place(x[2]+', '+x[3].split(/[,·]/)[0].trim())+'" target="_blank" rel="noopener">📍 Map</a></div></div></div>'}).join('')+'<div class="small">Hours checked Dec 3. Nemesis Coffee, Friday\'s and Sunday\'s breakfast, is 4 minutes away and opens at 8.</div>'}
 var EAT_OPEN={}; /* meals whose alternatives are showing; everything starts collapsed */
 function renderEat(){
   var picks=get('picks',{});
@@ -992,6 +1002,7 @@ function renderEat(){
       /* the plan (the first place, or the first two where s.n says so) and the family's pick always show */
       if(i<(s.n||1)||on)top+=b;else{rest+=b;cnt++}});
     return'<div class="slot" id="s-'+s.id+'"><h3>'+esc(s.t)+'</h3><p class="w">'+esc(s.w)+'</p>'+top+(cnt?'<button class="btn altb" data-eatalt="'+s.id+'">'+(open?'Hide alternatives ▴':'View alternatives ('+cnt+') ▾')+'</button>'+(open?rest:''):'')+'</div>'}).join('');
+  renderNear();
   var n=Object.keys(picks).filter(function(k){return picks[k]}).length;
   $('pickcount').textContent=n?n+' of '+SLOTS.length+' picked':'Tap ♡ to pick a spot for each meal and night out';
 }
@@ -1041,7 +1052,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v51';
+var BUILD='van-v52';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
