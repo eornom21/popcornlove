@@ -786,3 +786,20 @@ nav.tabs button[hidden]{display:none}
 .kz-v .kz-tx p,.kz-v .kz-q{font-size:21px;line-height:1.4}
 .kz-v .kz-tx b{font-size:21px}
 @media (prefers-reduced-motion:reduce){.kz-say{transition:none}.kz-say.kz-on{animation:none}}
+
+/* ---------- v28: the page is the painting's night sky (Nate: the pale page felt stark) ----------
+   Only the page itself turns dark; cards, sheets, layers and the welcome keep the pale --bg.
+   --onp and --onp2 are for words that sit straight on the page. */
+:root{--page:#1E2654;--onp:#FFF3D6;--onp2:#DCE0F6}
+html{background:#1E2654}
+body{background:var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23E9C46A'%3E%3Cpath fill-opacity='.42' d='M40 22l1.700 4.600 4.600 1.700-4.600 1.700-1.700 4.600-1.700-4.600-4.600-1.700 4.600-1.700z'/%3E%3Cpath fill-opacity='.3' d='M158 128l1.300 3.500 3.500 1.300-3.500 1.300-1.300 3.500-1.300-3.500-3.500-1.300 3.500-1.300z'/%3E%3Cpath fill-opacity='.24' d='M96 190l1 2.700 2.700 1-2.700 1-1 2.700-1-2.700-2.700-1 2.700-1z'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='120' cy='40' r='1.200' fill-opacity='.3'/%3E%3Ccircle cx='190' cy='70' r='1' fill-opacity='.22'/%3E%3Ccircle cx='70' cy='104' r='1.100' fill-opacity='.26'/%3E%3Ccircle cx='22' cy='150' r='1' fill-opacity='.2'/%3E%3Ccircle cx='200' cy='186' r='1.200' fill-opacity='.24'/%3E%3Ccircle cx='138' cy='82' r='.8' fill-opacity='.2'/%3E%3Ccircle cx='52' cy='206' r='.8' fill-opacity='.18'/%3E%3C/g%3E%3C/svg%3E")}
+main h2{color:var(--onp)}
+main .box h2,main .install h2{color:var(--deep)}
+.pane>.note,.uponly>.note,.verbox .small,.lhint,.pane>.small{color:var(--onp2)}
+.ftcard,.kz-hi,.sky,.music{box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.3)}
+.pane .small,.pane h3.forh{color:var(--onp2)}
+.pane .box .small,.pane .install .small{color:var(--sub)}
+.pane h3.forh{color:var(--onp)}
+.lhint .ic{color:var(--onp2)}
+main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var(--gilt);color:#33230A}
+.sched .ev .evw{display:block;font-size:13.5px;line-height:1.35;color:var(--sub);margin-top:3px}

@@ -1,7 +1,7 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v27';
+var BUILD = 'mh-v28';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -15,9 +15,9 @@ var KIDS = { Charlie: 1, Vivi: 1 };
 /* The schedule. Dates are YYYY-MM-DD; leave t empty until the time is set (part is a rough time of day). */
 var EVENTS = [
   { id: 'dave', d: '2026-12-22', t: '5:00 PM', part: 'Evening', e: '🎁', title: 'Uncle Dave’s Christmas' },
-  { id: 'skate', d: '2026-12-24', t: '', part: 'Morning', e: '⛸️', title: 'Ice skating' },
+  { id: 'skate', d: '2026-12-24', t: '10:00 AM', part: 'Morning', e: '⛸️', title: 'Ice skating', w: 'Modesto On Ice. Be there by 9:45. Charlie, Courtenay and Vivi are skating so far; everyone else comes to watch.' },
   { id: 'fondue', d: '2026-12-24', t: '', part: 'Evening', e: '🫕', title: 'Fondue dinner' },
-  { id: 'gifts', d: '2026-12-25', t: '', part: 'Morning', e: '🎄', title: 'Presents' }
+  { id: 'gifts', d: '2026-12-25', t: '10:00 AM', part: 'Morning', e: '🎄', title: 'Presents', w: 'Christmas Day wraps up at 3:00 PM.' }
 ];
 
 /* Forehead Frenzy and charades decks */

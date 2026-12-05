@@ -53,7 +53,7 @@ function renderSched() {
   $('sched').innerHTML = EVENTS.map(function (ev) {
     var dt = dateOf(ev.d), n = daysUntil(ev.d);
     return '<li class="' + (n < 0 ? 'past' : n === 0 ? 'today' : '') + '"><div class="dt"><b>' + dt.getDate() + '</b><small>' + (n === 0 ? 'Today' : WD[dt.getDay()]) + '</small></div><div class="ev"><b>' + esc(ev.title) + '</b><span>' +
-      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span></div><div class="em">' + ev.e + '</div></li>';
+      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span>' + (ev.w ? '<span class="evw">' + esc(ev.w) + '</span>' : '') + '</div><div class="em">' + ev.e + '</div></li>';
   }).join('');
 }
 function renderInstall() {

@@ -807,6 +807,23 @@ nav.tabs button[hidden]{display:none}
 .kz-v .kz-tx b{font-size:21px}
 @media (prefers-reduced-motion:reduce){.kz-say{transition:none}.kz-say.kz-on{animation:none}}
 
+/* ---------- v28: the page is the painting's night sky (Nate: the pale page felt stark) ----------
+   Only the page itself turns dark; cards, sheets, layers and the welcome keep the pale --bg.
+   --onp and --onp2 are for words that sit straight on the page. */
+:root{--page:#1E2654;--onp:#FFF3D6;--onp2:#DCE0F6}
+html{background:#1E2654}
+body{background:var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cg fill='%23E9C46A'%3E%3Cpath fill-opacity='.42' d='M40 22l1.700 4.600 4.600 1.700-4.600 1.700-1.700 4.600-1.700-4.600-4.600-1.700 4.600-1.700z'/%3E%3Cpath fill-opacity='.3' d='M158 128l1.300 3.500 3.500 1.300-3.500 1.300-1.300 3.500-1.300-3.500-3.500-1.300 3.500-1.300z'/%3E%3Cpath fill-opacity='.24' d='M96 190l1 2.700 2.700 1-2.700 1-1 2.700-1-2.700-2.700-1 2.700-1z'/%3E%3C/g%3E%3Cg fill='%23fff'%3E%3Ccircle cx='120' cy='40' r='1.200' fill-opacity='.3'/%3E%3Ccircle cx='190' cy='70' r='1' fill-opacity='.22'/%3E%3Ccircle cx='70' cy='104' r='1.100' fill-opacity='.26'/%3E%3Ccircle cx='22' cy='150' r='1' fill-opacity='.2'/%3E%3Ccircle cx='200' cy='186' r='1.200' fill-opacity='.24'/%3E%3Ccircle cx='138' cy='82' r='.8' fill-opacity='.2'/%3E%3Ccircle cx='52' cy='206' r='.8' fill-opacity='.18'/%3E%3C/g%3E%3C/svg%3E")}
+main h2{color:var(--onp)}
+main .box h2,main .install h2{color:var(--deep)}
+.pane>.note,.uponly>.note,.verbox .small,.lhint,.pane>.small{color:var(--onp2)}
+.ftcard,.kz-hi,.sky,.music{box-shadow:0 0 0 1px rgba(255,255,255,.16),0 10px 24px rgba(0,0,0,.3)}
+.pane .small,.pane h3.forh{color:var(--onp2)}
+.pane .box .small,.pane .install .small{color:var(--sub)}
+.pane h3.forh{color:var(--onp)}
+.lhint .ic{color:var(--onp2)}
+main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var(--gilt);color:#33230A}
+.sched .ev .evw{display:block;font-size:13.5px;line-height:1.35;color:var(--sub);margin-top:3px}
+
 </style>
 </head>
 <body>
@@ -875,7 +892,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v27';
+var BUILD = 'mh-v28';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -889,9 +906,9 @@ var KIDS = { Charlie: 1, Vivi: 1 };
 /* The schedule. Dates are YYYY-MM-DD; leave t empty until the time is set (part is a rough time of day). */
 var EVENTS = [
   { id: 'dave', d: '2026-12-22', t: '5:00 PM', part: 'Evening', e: '🎁', title: 'Uncle Dave’s Christmas' },
-  { id: 'skate', d: '2026-12-24', t: '', part: 'Morning', e: '⛸️', title: 'Ice skating' },
+  { id: 'skate', d: '2026-12-24', t: '10:00 AM', part: 'Morning', e: '⛸️', title: 'Ice skating', w: 'Modesto On Ice. Be there by 9:45. Charlie, Courtenay and Vivi are skating so far; everyone else comes to watch.' },
   { id: 'fondue', d: '2026-12-24', t: '', part: 'Evening', e: '🫕', title: 'Fondue dinner' },
-  { id: 'gifts', d: '2026-12-25', t: '', part: 'Morning', e: '🎄', title: 'Presents' }
+  { id: 'gifts', d: '2026-12-25', t: '10:00 AM', part: 'Morning', e: '🎄', title: 'Presents', w: 'Christmas Day wraps up at 3:00 PM.' }
 ];
 
 /* Forehead Frenzy and charades decks */
@@ -1224,7 +1241,7 @@ function renderSched() {
   $('sched').innerHTML = EVENTS.map(function (ev) {
     var dt = dateOf(ev.d), n = daysUntil(ev.d);
     return '<li class="' + (n < 0 ? 'past' : n === 0 ? 'today' : '') + '"><div class="dt"><b>' + dt.getDate() + '</b><small>' + (n === 0 ? 'Today' : WD[dt.getDay()]) + '</small></div><div class="ev"><b>' + esc(ev.title) + '</b><span>' +
-      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span></div><div class="em">' + ev.e + '</div></li>';
+      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span>' + (ev.w ? '<span class="evw">' + esc(ev.w) + '</span>' : '') + '</div><div class="em">' + ev.e + '</div></li>';
   }).join('');
 }
 function renderInstall() {
