@@ -34,6 +34,28 @@ function gameTile(id, big) {
   var g = GAMES.filter(function (x) { return x[0] === id; })[0];
   return '<button class="gt' + (big ? ' big' : '') + '" data-game="' + g[0] + '"><img src="img/tiles/' + g[0] + '.webp" alt="" width="540" height="360"><span class="gtx"><b>' + g[1] + '</b><span>' + g[2] + '</span></span></button>';
 }
+/* The Games tab is a bookcase (v26): each game is a box stood face-out on a shelf. One case a shelf group,
+   two shelves a case; a shelf is a painted picture (img/shelf/a-d.webp) and the boxes stand on its board.
+   BOX: the box's colour and its darker edge. SHELVES: which picture, then what stands on it, left to right
+   (a game id, or p-<name> for a decoration from img/shelf/). */
+var BOX = { bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'],
+  deck: ['#7A3A1C', '#48200D'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
+var SHELVES = [
+  ['t', 'Play together', [['a', ['bd', 'ff', 'draw']], ['b', ['char', 'emoji', 'p-nutcracker', 'p-snowglobe']]]],
+  ['s', 'On your own', [['c', ['deck', 'triv', 'rank']], ['d', ['p-tabletree', 'sb', 'nn', 'p-lantern']]]]
+];
+function gameBox(id, n) {
+  var g = GAMES.filter(function (x) { return x[0] === id; })[0], c = BOX[id] || ['#252E5E', '#131838'];
+  return '<button class="bx bx' + n + '" data-game="' + g[0] + '" aria-label="' + esc(g[1] + '. ' + g[2]) + '" style="--bxc:' + c[0] + ';--bxd:' + c[1] + '"><span class="bx-f"><img src="img/tiles/' + g[0] + '.webp" alt="" width="540" height="360"><b>' + g[1] + '</b></span></button>';
+}
+function bookcase(sh) {
+  return '<div class="bkc"><div class="bkc-top"><h2>' + sh[1] + '</h2></div>' + sh[2].map(function (row) {
+    var n = 0;
+    return '<div class="bkc-row"><img class="bkc-bg" src="img/shelf/' + row[0] + '.webp" alt="" width="1120" height="627"><div class="bkc-on">' + row[1].map(function (it) {
+      return it.slice(0, 2) === 'p-' ? '<img class="bkc-p ' + it + '" src="img/shelf/' + it + '.webp" alt="">' : gameBox(it, n++);
+    }).join('') + '</div></div>';
+  }).join('') + '<div class="bkc-base"></div></div>';
+}
 var SB_OPEN = false;
 function scoreCard() {
   if (!connected()) return '<div class="box sbrd off">' + ico('trophy') + '<div class="grow"><b>Scoreboard</b><p class="note">Connect with the family code and everyone’s scores show up here.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div></div>';
@@ -49,9 +71,7 @@ function scoreCard() {
 function renderGames() {
   var c = $('games'), r = bdCur(), h = '';
   if (r && r.st !== 'end') h += '<div class="live"><img class="lth" src="img/tiles/bd.webp" alt=""><div class="grow"><b>A Balderdash round is on</b><span class="note">' + esc(r.h) + ' is reading.</span></div><button class="btn pri" data-game="bd">Join</button></div>';
-  [['t', 'Play together'], ['s', 'On your own']].forEach(function (sh) {
-    h += '<h2>' + sh[1] + '</h2><div class="gs">' + GAMES.filter(function (g) { return g[3] === sh[0]; }).map(function (g, i) { return gameTile(g[0], i === 0); }).join('') + '</div>';
-  });
+  h += '<div class="bkcs">' + SHELVES.map(bookcase).join('') + '</div>';
   h += scoreCard();
   if (renderGames.h === h && c.firstChild) return;   /* nothing changed since it was last drawn: leave the pictures alone (this runs every time the family's copy is checked) */
   renderGames.h = h; c.innerHTML = h;

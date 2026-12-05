@@ -48,7 +48,7 @@ document.addEventListener('click', function (e) {
     case 'pk': pkTap(); break;
     case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
     case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
-    case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text on the lists, the schedule and the rest' : 'Back to regular text'); break;
+    case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text everywhere but inside the games' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
     case 'trsave': trSave(); break;

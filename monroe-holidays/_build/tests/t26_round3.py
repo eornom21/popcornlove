@@ -70,9 +70,13 @@ async def main():
                 check('Escape closes the sheet and focus goes back to the button', await ev("!sheetOpen() && document.activeElement === document.getElementById('fab')"))
                 # ---- Games ----
                 await ev("showTab('games')"); await pg.wait_for_timeout(1500)
-                tiles = await ev("Array.prototype.map.call(document.querySelectorAll('#games .gt img'), function (i) { return i.complete && i.naturalWidth > 0; })")
-                check('ten game tiles, every picture loaded', len(tiles) == 10 and all(tiles), tiles)
-                check('two shelves, each led by a wide tile', await ev("document.querySelectorAll('#games .gs').length === 2 && document.querySelectorAll('#games .gs > .gt.big:first-child').length === 2"))
+                tiles = await ev("Array.prototype.map.call(document.querySelectorAll('#games .bx img'), function (i) { return i.complete && i.naturalWidth > 0; })")
+                check('ten game boxes, every picture loaded', len(tiles) == 10 and all(tiles), tiles)
+                check('two bookcases of two shelves, every shelf picture and prop loaded (v26)', await ev("document.querySelectorAll('#games .bkc').length === 2 && document.querySelectorAll('#games .bkc-row').length === 4 && Array.prototype.every.call(document.querySelectorAll('#games .bkc-bg, #games .bkc-p'), function (i) { return i.complete && i.naturalWidth > 0; })"))
+                stand = await ev("Array.prototype.map.call(document.querySelectorAll('#games .bkc-row'), function (r) { var R = r.getBoundingClientRect(); return Array.prototype.map.call(r.querySelectorAll('.bx, .bkc-p'), function (x) { var q = x.getBoundingClientRect(); return [Math.round((q.bottom - R.top) / R.height * 100), Math.round((q.top - R.top) / R.height * 100), q.left >= R.left && q.right <= R.right]; }); })")
+                check('every box and prop stands on its shelf board, under the garland and inside the case', all(84 <= x[0] <= 93 and x[1] >= 18 and x[2] for r in stand for x in r), stand)
+                check('each box is named for a screen reader with its one-line pitch', await ev("Array.prototype.every.call(document.querySelectorAll('#games .bx'), function (b) { var n = b.getAttribute('aria-label'); return n.indexOf(b.textContent.trim()) === 0 && n.length > b.textContent.trim().length + 8; })"))
+                check('Lists is the furthest-right tab (v26)', await ev("Array.prototype.map.call(document.querySelectorAll('nav.tabs button'), function (b) { return b.getAttribute('data-tab'); }).join()") == 'home,games,photos,santa,lists')
                 gh = await ev("document.documentElement.scrollHeight")
                 check('the Games tab is under two and a half screens long', gh < 844 * 2.5, '%d px' % gh)
                 lead = await ev("document.querySelector('#sbrd summary .note').textContent")
@@ -128,6 +132,33 @@ async def main():
                 check('not connected: Lists is the lock card, no floating button', await ev("!!document.querySelector('#lists .lock') && document.getElementById('fab').hidden"))
                 await ev("showTab('games')"); await pg.wait_for_timeout(300)
                 check('not connected: the scoreboard card offers Connect', await ev("!!document.querySelector('#games .sbrd.off [data-act=family]')"))
+            # ---- Charlie and Vivi: no Lists tab, and no list anyone can add to (v26) ----
+            KSEED = dict(SEED); KSEED['w:itemkid00001'] = [{'o': 'Vivi', 'n': 'An old idea', 'u': '', 'i': '', 'x': '', 'p': 0, 'a': 'Amy', 'c': T - 5000}, T - 5000]
+            async with phone(p, site, who='Vivi', seed=dict(KSEED), browser=b, extra={'mh.tab': '"lists"', 'mh.lv': '"Nate"'}) as pg:
+                ev = pg.evaluate
+                await pg.wait_for_timeout(400)
+                check('a kid who was left on Lists opens on Home', await ev("TAB") == 'home' and await ev("document.querySelector('#p-home').classList.contains('on')"))
+                check('a kid has four tabs and no Lists button', await ev("Array.prototype.filter.call(document.querySelectorAll('nav.tabs button'), function (b) { return b.offsetParent !== null; }).map(function (b) { return b.getAttribute('data-tab'); }).join()") == 'home,games,photos,santa')
+                await ev("showTab('lists')")
+                check('a kid cannot be sent to Lists', await ev("TAB") == 'home' and await ev("document.getElementById('fab').hidden"))
+                await ev("WEL.step = 'in'; welDraw()")
+                wt = await ev("document.getElementById('welc').textContent")
+                check('a kid is welcomed without the Lists line, with snow and the peekers', 'Lists' not in wt and 'Let it snow' in wt and 'Peekers' in wt and 'score a point' in wt, wt[:200])
+            async with phone(p, site, who='Amy', seed=dict(KSEED), browser=b, extra={'mh.lv': '"Vivi"', 'mh.lvp': '"Charlie"'}) as pg:
+                ev = pg.evaluate
+                await ev("showTab('lists')"); await pg.wait_for_timeout(300)
+                chips = await ev("Array.prototype.map.call(document.querySelectorAll('#lists .chip[data-lv]'), function (c) { return c.getAttribute('data-lv'); })")
+                check('nobody is offered a list for Charlie or Vivi, even where an old item exists', 'Charlie' not in chips and 'Vivi' not in chips and 'Nate' in chips and len(chips) == 7, chips)
+                check('a phone that was last on a kid\'s list lands on its own', await ev("LV") == 'Amy', await ev("LV"))
+                await ev("document.querySelector('#lists [data-lv=\"#shop\"]').click()"); await ev("document.querySelector('#lists [data-lv=\"#lists\"]').click()"); await pg.wait_for_timeout(200)
+                check('and coming back from I\'m getting does not reopen it', await ev("LV") == 'Amy' and not await ev("!!document.querySelector('#lists [data-lv=Charlie]')"), await ev("LV"))
+                await ev("WEL.step = 'in'; welDraw()")
+                wt = await ev("document.getElementById('welc').textContent")
+                check('a grown-up is welcomed with Lists, snow and the peekers', 'Lists:' in wt and 'Let it snow' in wt and 'Peekers' in wt)
+                await ev("WEL.step = 'home'; welDraw()")
+                wt = await ev("document.getElementById('welc').textContent")
+                check('the add-to-phone steps say three lines and Monroe Xmas, and "home screen" only as the button\'s own name', 'three lines' in wt and 'Monroe Xmas' in wt and wt.lower().count('home screen') == 1 and 'Add to Home Screen' in wt, wt[:300])
+                check('the app is labelled Monroe Xmas', await ev("document.querySelector('meta[name=apple-mobile-web-app-title]').content") == 'Monroe Xmas')
             # ---- a small phone ----
             async with phone(p, site, who='Courtenay', seed=dict(SEED), browser=b, viewport=(320, 568)) as pg:
                 ev = pg.evaluate

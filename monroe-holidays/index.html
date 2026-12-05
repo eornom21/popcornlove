@@ -11,7 +11,7 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Holidays">
+<meta name="apple-mobile-web-app-title" content="Monroe Xmas">
 <title>Monroe Holidays</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -745,6 +745,37 @@ html.bigtx .lseg button .ic{display:none}
 #ttl.pic .tt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pk.elf{width:min(30vw,124px)}
 
+/* ---------- v26: the Games bookcase (bkc-, bx-) ---------- */
+nav.tabs button[hidden]{display:none}
+.bkcs{display:grid;gap:20px;margin:4px 0 22px}
+.bkc{border-radius:14px 14px 8px 8px;overflow:hidden;background:#2a1309;box-shadow:0 12px 26px rgba(37,46,94,.3),0 2px 5px rgba(37,46,94,.25)}
+.bkc-top{height:44px;display:flex;align-items:center;justify-content:center;background:linear-gradient(#77401f,#59290f 45%,#33160a);box-shadow:inset 0 1px 0 rgba(255,214,160,.35),inset 0 -4px 6px rgba(0,0,0,.5)}
+.bkc-top h2{margin:0;font:400 17px/1 var(--disp);color:#3a2708;padding:6px 18px 5px;border-radius:5px;background:linear-gradient(#f3dc9c,#d2ab55 55%,#b38a37);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(90,60,10,.5),0 2px 4px rgba(0,0,0,.55);text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.bkc-row{position:relative;aspect-ratio:1120/627;background:#3b1d0f;overflow:hidden}
+.bkc-bg{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
+.bkc-on{position:absolute;left:5%;right:5%;bottom:10.5%;display:flex;align-items:flex-end;justify-content:space-evenly}
+.bkc-base{height:12px;background:linear-gradient(#4a2410,#1e0c05)}
+.bkc-p{display:block;height:auto;flex:none;filter:drop-shadow(-5px 3px 4px rgba(0,0,0,.55))}
+.bkc-p.p-nutcracker{width:9.5%}.bkc-p.p-snowglobe{width:16%}.bkc-p.p-tabletree{width:14.5%}.bkc-p.p-lantern{width:11.5%}
+.bx{position:relative;flex:none;width:31%;padding:0;transform-origin:50% 100%;transition:transform .09s ease,filter .09s ease}
+.bx::after{content:"";position:absolute;left:-7%;right:-7%;bottom:-5px;height:11px;background:radial-gradient(ellipse at center,rgba(0,0,0,.6),rgba(0,0,0,0) 70%)}
+.bx-f{position:relative;z-index:1;display:block;border-radius:3px;overflow:hidden;background:var(--bxc);box-shadow:1px -1px 0 var(--bxd),2px -2px 0 var(--bxd),3px -3px 0 var(--bxd),4px -4px 0 var(--bxd),-9px 5px 14px rgba(0,0,0,.55)}
+.bx2 .bx-f{box-shadow:-1px -1px 0 var(--bxd),-2px -2px 0 var(--bxd),-3px -3px 0 var(--bxd),-4px -4px 0 var(--bxd),9px 5px 14px rgba(0,0,0,.55)}
+.bx1 .bx-f{box-shadow:0 -1px 0 var(--bxd),0 -2px 0 var(--bxd),0 -3px 0 var(--bxd),0 6px 14px rgba(0,0,0,.55)}
+.bx-f::after{content:"";position:absolute;inset:0;border-radius:3px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);background:linear-gradient(112deg,rgba(255,255,255,.26),rgba(255,255,255,0) 32%);pointer-events:none}
+.bx-f img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;background:var(--bxd)}
+.bx-f b{display:flex;align-items:center;justify-content:center;min-height:2.55em;padding:3px 4px 4px;color:#FFF7E6;font-weight:800;font-size:11.5px;line-height:1.14;text-align:center;text-wrap:balance}
+.bx0{transform:rotate(-1.2deg)}.bx2{transform:rotate(1deg)}
+.bx:active{transform:scale(.96);filter:brightness(.92)}
+.bx:focus-visible{outline:3px solid #FFE9A8;outline-offset:3px;border-radius:4px}
+@media (min-width:420px){.bx-f b{font-size:12.5px}}
+@media (min-width:700px){.bkcs{grid-template-columns:1fr 1fr;gap:18px}}
+@media (prefers-reduced-motion:reduce){.bx{transition:none}}
+/* the three lines of Safari's menu, drawn for the add-to-phone steps */
+.mnu{display:inline-block;width:18px;height:14px;vertical-align:-1px;margin:0 1px;background:linear-gradient(#1d6fd6,#1d6fd6) 0 1px/100% 2px no-repeat,linear-gradient(#1d6fd6,#1d6fd6) 0 6px/100% 2px no-repeat,linear-gradient(#1d6fd6,#1d6fd6) 0 11px/100% 2px no-repeat}
+.welalt{display:block;font-size:14px;color:var(--sub);margin-top:3px}
+.weld .ic{width:18px;height:18px;vertical-align:-3px}
+
 </style>
 </head>
 <body>
@@ -791,10 +822,10 @@ html.bigtx .lseg button .ic{display:none}
 
 <nav class="tabs" aria-label="Sections"><div class="in">
   <button class="on" data-tab="home" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><span>Home</span></button>
-  <button data-tab="lists"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gift"/></svg><span>Lists</span></button>
   <button data-tab="games"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-die"/></svg><span>Games</span></button>
   <button data-tab="photos"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>Photos</span></button>
   <button data-tab="santa"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hat"/></svg><span>Santa</span></button>
+  <button data-tab="lists"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gift"/></svg><span>Lists</span></button>
 </div></nav>
 
 <button class="fab" id="fab" data-act="additem" hidden></button>
@@ -812,7 +843,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v25';
+var BUILD = 'mh-v26';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -1122,9 +1153,9 @@ function renderSched() {
 function renderInstall() {
   var c = $('install');
   if (standalone() || get('instx', 0)) { c.innerHTML = ''; return; }
-  c.innerHTML = '<div class="install"><b>Put this on your home screen</b><ol>' +
-    (isIOS() ? '<li>Open this page in <b>Safari</b> (a link texted to you opens there).</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
-    '</ol><p class="small" style="margin-top:8px">' + (isIOS() ? 'The home-screen app keeps its own storage, so enter the family code again after you add it. ' : '') + 'Links opened inside Gmail, Facebook or Instagram can’t be added: open them in the browser first.</p><div class="btns"><button class="btn" data-act="instx">Got it</button></div></div>';
+  c.innerHTML = '<div class="install"><b>Add this to your phone like an app</b><ol>' +
+    (isIOS() ? '<li>Open this page in <b>Safari</b> (a link texted to you opens there).</li><li>Tap the <b>three lines</b> <span class="mnu" aria-hidden="true"></span> in Safari’s bar, then <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Now find the new <b>Monroe Xmas</b> app on your phone and tap it.</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
+    '</ol><p class="small" style="margin-top:8px">' + (isIOS() ? 'The new app keeps its own storage, so enter the family code again in it. ' : '') + 'Links opened inside Gmail, Facebook or Instagram can’t be added: open them in the browser first.</p><div class="btns"><button class="btn" data-act="instx">Got it</button></div></div>';
 }
 function ffGo() {
   var b = $('ffbox'); if (!b) return;
@@ -1135,8 +1166,11 @@ function ffGo() {
 
 /* ---------- tabs ---------- */
 var TAB = 'home', TITLES = { home: 'Monroe Holidays', lists: 'Lists', games: 'Games', photos: 'Photos', santa: 'Santa' };
+/* Charlie and Vivi (KIDS) have no Lists tab, and nobody keeps a list for them (Nate, 12/5) */
+function isKid(n) { return !!KIDS[n === undefined ? me() : n]; }
+function kidApply() { var b = document.querySelector('nav.tabs button[data-tab="lists"]'); if (b) b.hidden = isKid(); if (isKid() && TAB === 'lists') showTab('home'); }
 function showTab(t) {
-  if (!TITLES[t]) t = 'home';
+  if (!TITLES[t] || (t === 'lists' && isKid())) t = 'home';
   TAB = t;
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { var on = b.getAttribute('data-tab') === t; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });
@@ -1366,7 +1400,7 @@ setInterval(function () {
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderTop(); renderSched(); if (connected()) syncNow(); } });
 
 function renderWho() {
-  var b = $('whobtn');
+  var b = $('whobtn'); kidApply();
   if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? ico('warn') : S.wsig ? ico('wait') : '') + '<span>' + esc(me()) + '</span>'; b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', can’t reach family sharing' : S.wsig ? ', changes waiting to be shared' : '')); }
   else { b.className = 'who off'; b.innerHTML = ico('people') + '<span>Connect</span>'; b.setAttribute('aria-label', 'Connect to family sharing'); }
   if (sheetOpen() && $('fam-st')) famStatus();
@@ -1376,7 +1410,7 @@ function famSheet() {
   var h = '<h2>Family sharing</h2>';
   if (connected()) {
     h += '<p>This phone is connected as <b>' + esc(me()) + '</b>.</p><p class="note" id="fam-st"></p>' +
-      '<div class="box"><b>What’s shared with the family</b><p class="note">Christmas lists, who’s getting what (never shown to the list’s owner), game scores, Balderdash answers and the photo album. Only phones with the family code can see any of it.</p></div>' +
+      '<div class="box"><b>What’s shared with the family</b><p class="note">' + (isKid() ? 'Game scores' : 'Christmas lists, who’s getting what (never shown to the list’s owner), game scores') + ', Balderdash answers and the photo album. Only phones with the family code can see any of it.</p></div>' +
       '<div class="btns"><button class="btn dark" data-act="syncnow">Sync now</button><button class="btn" data-act="disconnect">Disconnect</button></div>';
   } else {
     h += '<p>Type the family code once. Then your Christmas list, the photos and the games show up on everyone’s phone.</p>' +
@@ -1427,12 +1461,12 @@ function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').in
 function welDraw() {
   var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><img class="weli" src="img/ttl/home.webp" alt="Monroe Holidays"></div><div class="welb">';
   if (s === 'home') {
-    h += '<h2>First, put it on your home screen</h2><p class="note">It opens full screen from there, like any other app.</p>' +
-      '<ol class="wels"><li>Tap <b>Share</b> <span class="shr" aria-hidden="true"></span> in Safari’s bar.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Holidays</b> from your home screen.</li></ol>' +
+    h += '<h2>First, add it to your phone</h2><p class="note">Then it opens like any other app.</p>' +
+      '<ol class="wels"><li>Tap the <b>three lines</b> <span class="mnu" aria-hidden="true"></span> in Safari’s bar, then <b>Share</b> <span class="shr" aria-hidden="true"></span>. <span class="welalt">No three lines? Look for three dots, or the Share square.</span></li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Now find the new <b>Monroe Xmas</b> app on your phone and tap it.</li></ol>' +
       '<p class="note">It will ask who you are, and for the family code, there.</p>' +
       '<div class="btns"><button class="btn" data-act="welhere">Use it here in the browser instead</button></div>';
   } else if (s === 'who') {
-    h += '<h2>Who’s this?</h2><p class="note">So your Christmas list and your scores have your name on them.</p>' +
+    h += '<h2>Who’s this?</h2><p class="note">So your scores and photos have your name on them.</p>' +
       '<div class="chips" id="wel-who">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === WEL.who ? ' on' : '') + '" data-welwho="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
       '<label class="field"><span>Someone else?</span><input id="wel-other" type="text" maxlength="20" autocomplete="off" placeholder="Type a first name"></label><p class="welerr" id="wel-err" role="alert"></p>' +
       '<div class="btns"><button class="btn pri big wide" data-act="welnext">Next</button></div><div class="btns center"><button class="lnk" data-act="welskip">Just look around</button></div>';
@@ -1441,7 +1475,7 @@ function welDraw() {
       '<label class="field"><span>Family code</span><input id="wel-code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label><p class="welerr" id="wel-err" role="alert"></p>' +
       '<div class="btns"><button class="btn pri big wide" data-act="welconnect">Connect</button></div><div class="btns center"><button class="lnk" data-act="welback">Not ' + esc(WEL.who) + '?</button></div>';
   } else {
-    h += '<h2>You’re in, ' + esc(me()) + '.</h2><ul class="weld"><li><b>Lists:</b> add what you’d love, and tap “I’m getting this” on other people’s.</li><li><b>Home:</b> tap the cottage in the picture and see what wakes up.</li><li><b>Games and Photos</b> are for everyone, any time.</li></ul>' +
+    h += '<h2>You’re in, ' + esc(me()) + '.</h2><ul class="weld">' + (isKid() ? '' : '<li><b>Lists:</b> add what you’d love, and tap “I’m getting this” on other people’s.</li>') + '<li><b>Home:</b> tap the cottage in the picture and see what wakes up.</li><li><b>Let it snow:</b> tap the snowflake ' + ico('snow') + ' at the top of the screen.</li><li><b>Peekers:</b> a reindeer, a snowman and an elf peek out now and then. Tap one before it hides and you score a point. Their switch is at the bottom of Home.</li><li><b>Games and Photos</b> are for everyone, any time.</li></ul>' +
       '<div class="btns"><button class="btn pri big wide" data-act="weldone">Let’s go</button></div>';
   }
   $('welc').innerHTML = h + '</div>'; $('welc').scrollTop = 0;
@@ -1542,14 +1576,14 @@ function addLabel(owner) { return owner === me() ? 'Add to my list' : 'Add to ' 
 function renderLists() {
   var c = $('lists');
   if (!connected()) { renderLists.h = ''; c.innerHTML = lockCard('Everyone’s Christmas lists'); fabShow(); return; }
-  if (!LV) LV = me();
+  if (!LV || (isKid(LV) && LV !== me())) { LV = me(); set('lv', LV); }
   var all = listItems(), counts = {}, mine = me(), shop = LV === '#shop', nGet = myClaims().length;
   all.forEach(function (x) { counts[x.o] = (counts[x.o] || 0) + 1; });
   var h = '<div class="lseg" role="group" aria-label="Which lists"><button class="' + (shop ? '' : 'on') + '" data-lv="#lists" aria-pressed="' + !shop + '">' + ico('gift') + '<span>Everyone’s lists</span></button>' +
     '<button class="' + (shop ? 'on' : '') + '" data-lv="#shop" aria-pressed="' + shop + '">' + ico('bag') + '<span>I’m getting</span>' + (nGet ? '<small>' + nGet + '</small>' : '') + '</button></div>';
   if (shop) h += renderShop();
   else {
-    var ppl = PEOPLE.slice(); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
+    var ppl = PEOPLE.filter(function (p) { return !isKid(p); }); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0 && !isKid(x.o)) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
     if (ppl.indexOf(LV) < 0) ppl.push(LV);
     var mineFirst = [mine].concat(ppl.filter(function (p) { return p !== mine; }));
     var own = LV === mine, items = listItems(LV);
@@ -1642,7 +1676,7 @@ function renderHomeLive() {
   var r = bdCur();
   c.innerHTML = r && r.st !== 'end' ? '<div class="live"><img class="lth" src="img/tiles/bd.webp" alt=""><div class="grow"><b>Balderdash is on</b><span class="note">' + esc(r.h) + ' is reading. Jump in.</span></div><button class="btn pri" data-game="bd">Join</button></div>' : '';
   var f = $('homefam');
-  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>' + ico('people') + ' Connect this phone</h3><p class="note">Type the family code once to see everyone’s Christmas lists, add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
+  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>' + ico('people') + ' Connect this phone</h3><p class="note">Type the family code once to ' + (isKid() ? '' : 'see everyone’s Christmas lists, ') + 'add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
 }
 
 /* ====================================================================
@@ -1821,6 +1855,28 @@ function gameTile(id, big) {
   var g = GAMES.filter(function (x) { return x[0] === id; })[0];
   return '<button class="gt' + (big ? ' big' : '') + '" data-game="' + g[0] + '"><img src="img/tiles/' + g[0] + '.webp" alt="" width="540" height="360"><span class="gtx"><b>' + g[1] + '</b><span>' + g[2] + '</span></span></button>';
 }
+/* The Games tab is a bookcase (v26): each game is a box stood face-out on a shelf. One case a shelf group,
+   two shelves a case; a shelf is a painted picture (img/shelf/a-d.webp) and the boxes stand on its board.
+   BOX: the box's colour and its darker edge. SHELVES: which picture, then what stands on it, left to right
+   (a game id, or p-<name> for a decoration from img/shelf/). */
+var BOX = { bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'],
+  deck: ['#7A3A1C', '#48200D'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
+var SHELVES = [
+  ['t', 'Play together', [['a', ['bd', 'ff', 'draw']], ['b', ['char', 'emoji', 'p-nutcracker', 'p-snowglobe']]]],
+  ['s', 'On your own', [['c', ['deck', 'triv', 'rank']], ['d', ['p-tabletree', 'sb', 'nn', 'p-lantern']]]]
+];
+function gameBox(id, n) {
+  var g = GAMES.filter(function (x) { return x[0] === id; })[0], c = BOX[id] || ['#252E5E', '#131838'];
+  return '<button class="bx bx' + n + '" data-game="' + g[0] + '" aria-label="' + esc(g[1] + '. ' + g[2]) + '" style="--bxc:' + c[0] + ';--bxd:' + c[1] + '"><span class="bx-f"><img src="img/tiles/' + g[0] + '.webp" alt="" width="540" height="360"><b>' + g[1] + '</b></span></button>';
+}
+function bookcase(sh) {
+  return '<div class="bkc"><div class="bkc-top"><h2>' + sh[1] + '</h2></div>' + sh[2].map(function (row) {
+    var n = 0;
+    return '<div class="bkc-row"><img class="bkc-bg" src="img/shelf/' + row[0] + '.webp" alt="" width="1120" height="627"><div class="bkc-on">' + row[1].map(function (it) {
+      return it.slice(0, 2) === 'p-' ? '<img class="bkc-p ' + it + '" src="img/shelf/' + it + '.webp" alt="">' : gameBox(it, n++);
+    }).join('') + '</div></div>';
+  }).join('') + '<div class="bkc-base"></div></div>';
+}
 var SB_OPEN = false;
 function scoreCard() {
   if (!connected()) return '<div class="box sbrd off">' + ico('trophy') + '<div class="grow"><b>Scoreboard</b><p class="note">Connect with the family code and everyone’s scores show up here.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div></div>';
@@ -1836,9 +1892,7 @@ function scoreCard() {
 function renderGames() {
   var c = $('games'), r = bdCur(), h = '';
   if (r && r.st !== 'end') h += '<div class="live"><img class="lth" src="img/tiles/bd.webp" alt=""><div class="grow"><b>A Balderdash round is on</b><span class="note">' + esc(r.h) + ' is reading.</span></div><button class="btn pri" data-game="bd">Join</button></div>';
-  [['t', 'Play together'], ['s', 'On your own']].forEach(function (sh) {
-    h += '<h2>' + sh[1] + '</h2><div class="gs">' + GAMES.filter(function (g) { return g[3] === sh[0]; }).map(function (g, i) { return gameTile(g[0], i === 0); }).join('') + '</div>';
-  });
+  h += '<div class="bkcs">' + SHELVES.map(bookcase).join('') + '</div>';
   h += scoreCard();
   if (renderGames.h === h && c.firstChild) return;   /* nothing changed since it was last drawn: leave the pictures alone (this runs every time the family's copy is checked) */
   renderGames.h = h; c.innerHTML = h;
@@ -3239,7 +3293,7 @@ document.addEventListener('click', function (e) {
     case 'pk': pkTap(); break;
     case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
     case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
-    case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text on the lists, the schedule and the rest' : 'Back to regular text'); break;
+    case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text everywhere but inside the games' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
     case 'trsave': trSave(); break;

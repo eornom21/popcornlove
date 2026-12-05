@@ -59,9 +59,9 @@ function renderSched() {
 function renderInstall() {
   var c = $('install');
   if (standalone() || get('instx', 0)) { c.innerHTML = ''; return; }
-  c.innerHTML = '<div class="install"><b>Put this on your home screen</b><ol>' +
-    (isIOS() ? '<li>Open this page in <b>Safari</b> (a link texted to you opens there).</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>.</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
-    '</ol><p class="small" style="margin-top:8px">' + (isIOS() ? 'The home-screen app keeps its own storage, so enter the family code again after you add it. ' : '') + 'Links opened inside Gmail, Facebook or Instagram can’t be added: open them in the browser first.</p><div class="btns"><button class="btn" data-act="instx">Got it</button></div></div>';
+  c.innerHTML = '<div class="install"><b>Add this to your phone like an app</b><ol>' +
+    (isIOS() ? '<li>Open this page in <b>Safari</b> (a link texted to you opens there).</li><li>Tap the <b>three lines</b> <span class="mnu" aria-hidden="true"></span> in Safari’s bar, then <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Now find the new <b>Monroe Xmas</b> app on your phone and tap it.</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
+    '</ol><p class="small" style="margin-top:8px">' + (isIOS() ? 'The new app keeps its own storage, so enter the family code again in it. ' : '') + 'Links opened inside Gmail, Facebook or Instagram can’t be added: open them in the browser first.</p><div class="btns"><button class="btn" data-act="instx">Got it</button></div></div>';
 }
 function ffGo() {
   var b = $('ffbox'); if (!b) return;
@@ -72,8 +72,11 @@ function ffGo() {
 
 /* ---------- tabs ---------- */
 var TAB = 'home', TITLES = { home: 'Monroe Holidays', lists: 'Lists', games: 'Games', photos: 'Photos', santa: 'Santa' };
+/* Charlie and Vivi (KIDS) have no Lists tab, and nobody keeps a list for them (Nate, 12/5) */
+function isKid(n) { return !!KIDS[n === undefined ? me() : n]; }
+function kidApply() { var b = document.querySelector('nav.tabs button[data-tab="lists"]'); if (b) b.hidden = isKid(); if (isKid() && TAB === 'lists') showTab('home'); }
 function showTab(t) {
-  if (!TITLES[t]) t = 'home';
+  if (!TITLES[t] || (t === 'lists' && isKid())) t = 'home';
   TAB = t;
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { var on = b.getAttribute('data-tab') === t; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });
@@ -303,7 +306,7 @@ setInterval(function () {
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderTop(); renderSched(); if (connected()) syncNow(); } });
 
 function renderWho() {
-  var b = $('whobtn');
+  var b = $('whobtn'); kidApply();
   if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? ico('warn') : S.wsig ? ico('wait') : '') + '<span>' + esc(me()) + '</span>'; b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', can’t reach family sharing' : S.wsig ? ', changes waiting to be shared' : '')); }
   else { b.className = 'who off'; b.innerHTML = ico('people') + '<span>Connect</span>'; b.setAttribute('aria-label', 'Connect to family sharing'); }
   if (sheetOpen() && $('fam-st')) famStatus();
@@ -313,7 +316,7 @@ function famSheet() {
   var h = '<h2>Family sharing</h2>';
   if (connected()) {
     h += '<p>This phone is connected as <b>' + esc(me()) + '</b>.</p><p class="note" id="fam-st"></p>' +
-      '<div class="box"><b>What’s shared with the family</b><p class="note">Christmas lists, who’s getting what (never shown to the list’s owner), game scores, Balderdash answers and the photo album. Only phones with the family code can see any of it.</p></div>' +
+      '<div class="box"><b>What’s shared with the family</b><p class="note">' + (isKid() ? 'Game scores' : 'Christmas lists, who’s getting what (never shown to the list’s owner), game scores') + ', Balderdash answers and the photo album. Only phones with the family code can see any of it.</p></div>' +
       '<div class="btns"><button class="btn dark" data-act="syncnow">Sync now</button><button class="btn" data-act="disconnect">Disconnect</button></div>';
   } else {
     h += '<p>Type the family code once. Then your Christmas list, the photos and the games show up on everyone’s phone.</p>' +
@@ -364,12 +367,12 @@ function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').in
 function welDraw() {
   var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><img class="weli" src="img/ttl/home.webp" alt="Monroe Holidays"></div><div class="welb">';
   if (s === 'home') {
-    h += '<h2>First, put it on your home screen</h2><p class="note">It opens full screen from there, like any other app.</p>' +
-      '<ol class="wels"><li>Tap <b>Share</b> <span class="shr" aria-hidden="true"></span> in Safari’s bar.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Holidays</b> from your home screen.</li></ol>' +
+    h += '<h2>First, add it to your phone</h2><p class="note">Then it opens like any other app.</p>' +
+      '<ol class="wels"><li>Tap the <b>three lines</b> <span class="mnu" aria-hidden="true"></span> in Safari’s bar, then <b>Share</b> <span class="shr" aria-hidden="true"></span>. <span class="welalt">No three lines? Look for three dots, or the Share square.</span></li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Now find the new <b>Monroe Xmas</b> app on your phone and tap it.</li></ol>' +
       '<p class="note">It will ask who you are, and for the family code, there.</p>' +
       '<div class="btns"><button class="btn" data-act="welhere">Use it here in the browser instead</button></div>';
   } else if (s === 'who') {
-    h += '<h2>Who’s this?</h2><p class="note">So your Christmas list and your scores have your name on them.</p>' +
+    h += '<h2>Who’s this?</h2><p class="note">So your scores and photos have your name on them.</p>' +
       '<div class="chips" id="wel-who">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === WEL.who ? ' on' : '') + '" data-welwho="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
       '<label class="field"><span>Someone else?</span><input id="wel-other" type="text" maxlength="20" autocomplete="off" placeholder="Type a first name"></label><p class="welerr" id="wel-err" role="alert"></p>' +
       '<div class="btns"><button class="btn pri big wide" data-act="welnext">Next</button></div><div class="btns center"><button class="lnk" data-act="welskip">Just look around</button></div>';
@@ -378,7 +381,7 @@ function welDraw() {
       '<label class="field"><span>Family code</span><input id="wel-code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label><p class="welerr" id="wel-err" role="alert"></p>' +
       '<div class="btns"><button class="btn pri big wide" data-act="welconnect">Connect</button></div><div class="btns center"><button class="lnk" data-act="welback">Not ' + esc(WEL.who) + '?</button></div>';
   } else {
-    h += '<h2>You’re in, ' + esc(me()) + '.</h2><ul class="weld"><li><b>Lists:</b> add what you’d love, and tap “I’m getting this” on other people’s.</li><li><b>Home:</b> tap the cottage in the picture and see what wakes up.</li><li><b>Games and Photos</b> are for everyone, any time.</li></ul>' +
+    h += '<h2>You’re in, ' + esc(me()) + '.</h2><ul class="weld">' + (isKid() ? '' : '<li><b>Lists:</b> add what you’d love, and tap “I’m getting this” on other people’s.</li>') + '<li><b>Home:</b> tap the cottage in the picture and see what wakes up.</li><li><b>Let it snow:</b> tap the snowflake ' + ico('snow') + ' at the top of the screen.</li><li><b>Peekers:</b> a reindeer, a snowman and an elf peek out now and then. Tap one before it hides and you score a point. Their switch is at the bottom of Home.</li><li><b>Games and Photos</b> are for everyone, any time.</li></ul>' +
       '<div class="btns"><button class="btn pri big wide" data-act="weldone">Let’s go</button></div>';
   }
   $('welc').innerHTML = h + '</div>'; $('welc').scrollTop = 0;
@@ -479,14 +482,14 @@ function addLabel(owner) { return owner === me() ? 'Add to my list' : 'Add to ' 
 function renderLists() {
   var c = $('lists');
   if (!connected()) { renderLists.h = ''; c.innerHTML = lockCard('Everyone’s Christmas lists'); fabShow(); return; }
-  if (!LV) LV = me();
+  if (!LV || (isKid(LV) && LV !== me())) { LV = me(); set('lv', LV); }
   var all = listItems(), counts = {}, mine = me(), shop = LV === '#shop', nGet = myClaims().length;
   all.forEach(function (x) { counts[x.o] = (counts[x.o] || 0) + 1; });
   var h = '<div class="lseg" role="group" aria-label="Which lists"><button class="' + (shop ? '' : 'on') + '" data-lv="#lists" aria-pressed="' + !shop + '">' + ico('gift') + '<span>Everyone’s lists</span></button>' +
     '<button class="' + (shop ? 'on' : '') + '" data-lv="#shop" aria-pressed="' + shop + '">' + ico('bag') + '<span>I’m getting</span>' + (nGet ? '<small>' + nGet + '</small>' : '') + '</button></div>';
   if (shop) h += renderShop();
   else {
-    var ppl = PEOPLE.slice(); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
+    var ppl = PEOPLE.filter(function (p) { return !isKid(p); }); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0 && !isKid(x.o)) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
     if (ppl.indexOf(LV) < 0) ppl.push(LV);
     var mineFirst = [mine].concat(ppl.filter(function (p) { return p !== mine; }));
     var own = LV === mine, items = listItems(LV);
@@ -579,5 +582,5 @@ function renderHomeLive() {
   var r = bdCur();
   c.innerHTML = r && r.st !== 'end' ? '<div class="live"><img class="lth" src="img/tiles/bd.webp" alt=""><div class="grow"><b>Balderdash is on</b><span class="note">' + esc(r.h) + ' is reading. Jump in.</span></div><button class="btn pri" data-game="bd">Join</button></div>' : '';
   var f = $('homefam');
-  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>' + ico('people') + ' Connect this phone</h3><p class="note">Type the family code once to see everyone’s Christmas lists, add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
+  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>' + ico('people') + ' Connect this phone</h3><p class="note">Type the family code once to ' + (isKid() ? '' : 'see everyone’s Christmas lists, ') + 'add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
 }
