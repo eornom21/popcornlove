@@ -911,7 +911,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v31';
+var BUILD = 'mh-v32';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -2759,16 +2759,29 @@ function fxInit() {
   var s2 = document.createElement('canvas'); s2.width = s2.height = 32; var g2 = s2.getContext('2d'), gr2 = g2.createRadialGradient(16, 16, 0, 16, 16, 16);
   gr2.addColorStop(0, 'rgba(255,255,255,1)'); gr2.addColorStop(0.45, 'rgba(255,255,255,.8)'); gr2.addColorStop(1, 'rgba(255,255,255,0)'); g2.fillStyle = gr2; g2.fillRect(0, 0, 32, 32); FX.soft = s2;
   fxSize(); window.addEventListener('resize', fxSize);
+  [300, 1200, 3000].forEach(function (ms) { setTimeout(fxWhere, ms); });
+  window.addEventListener('pageshow', fxWhere); document.addEventListener('visibilitychange', function () { if (!document.hidden) fxWhere(); });
+  try { new ResizeObserver(function () { fxWhere(); }).observe(document.querySelector('nav.tabs'), { box: 'border-box' }); } catch (e) {}   /* border-box: the home bar's space is padding */
 }
 function fxSize() {
   var c = FX.cv; if (!c) return;
   FX.r = Math.min(1.5, window.devicePixelRatio || 1); FX.w = window.innerWidth; FX.h = window.innerHeight;   /* soft dots do not need a full-resolution canvas: 1.5 is 44% fewer pixels to fill each frame than 2 */
   c.width = Math.round(FX.w * FX.r); c.height = Math.round(FX.h * FX.r);
-  var n = document.querySelector('nav.tabs'), nh = n ? n.offsetHeight : 64; FX.navY = FX.h - nh;
-  document.documentElement.style.setProperty('--navh', nh + 'px');
+  fxWhere();
   var bins = Math.ceil(FX.w / FX.bw) + 2, old = FX.pile; FX.pile = new Float32Array(bins);
   if (old) for (var i = 0; i < Math.min(bins, old.length); i++) FX.pile[i] = old[i];
   if (typeof scFit === 'function') scFit();
+}
+/* Where the top of the tab bar is. Measured again and again, never once: an iPhone can report no space for its home
+   bar when the app opens and add it a moment later with no resize, which left the snow settling in a line across
+   the middle of the tab bar (v31, Nate's phone). Also right if the snow canvas is ever shown at another size than
+   it is drawn at. */
+function fxWhere() {
+  var n = document.querySelector('nav.tabs'), c = FX.cv; if (!n || !c) return;
+  if (FX.w && (Math.abs(window.innerWidth - FX.w) > 1 || Math.abs(window.innerHeight - FX.h) > 1)) { fxSize(); return; }
+  var nr = n.getBoundingClientRect(), cr = c.getBoundingClientRect(), nh = Math.round(nr.height) || 64;
+  FX.navY = cr.height > 1 ? (nr.top - cr.top) * FX.h / cr.height : FX.h - nh;
+  if (FX.navh !== nh) { FX.navh = nh; document.documentElement.style.setProperty('--navh', nh + 'px'); }
 }
 function flake(fresh) {
   var z = Math.random(), big = z > 0.92;   /* z: 0 far away, 1 close */
@@ -2800,6 +2813,7 @@ function fxFrame(t) {
   FX.raf = 0;
   if (!FX.parts.length && FX.last && t - FX.last < 30) { FX.raf = requestAnimationFrame(fxFrame); return; }   /* snow alone: about 30 frames a second is plenty */
   var dt = FX.last ? Math.min(3, (t - FX.last) / 16.67) : 1; FX.last = t; FX.n++;
+  if (FX.n % 20 === 0) fxWhere();
   var gone = FX.on ? 1 : Math.max(0, 1 - (t - (FX.off || 0)) / 1400);   /* switched off: what is in the air fades away */
   if (!FX.on && gone <= 0 && FX.flakes.length) FX.flakes.length = 0;
   var x = FX.x, quiet = overlayUp(), bl = Date.now() < FX.bliz, i, f, p, busy = false;
