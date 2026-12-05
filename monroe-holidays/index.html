@@ -824,6 +824,25 @@ main .box h2,main .install h2{color:var(--deep)}
 main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var(--gilt);color:#33230A}
 .sched .ev .evw{display:block;font-size:13.5px;line-height:1.35;color:var(--sub);margin-top:3px}
 
+/* v31: fondue night (the button on its schedule row, and the sheet: `fdSheet` in fun.js) */
+.sched .ev .evb{margin-top:8px;min-height:44px;padding:8px 14px;font-size:14.5px;color:var(--deep)}
+.kz-tx .kz-more{margin-top:10px}
+.fdu-pot{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0}
+.fdu-pot h3{margin:0 0 8px;color:var(--deep)}
+.fdu-l{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0}
+.fdu-l li{background:var(--tint);border-radius:14px;padding:6px 12px;font-weight:700;font-size:15px;color:var(--ink)}
+.fdu-h{margin:20px 0 8px;color:var(--deep)}
+.fdu-sl{list-style:none;margin:0;padding:0;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fdu-sl li{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;border-top:1px solid var(--line);min-height:56px}
+.fdu-sl li:first-child{border-top:0}
+.fdu-st{flex:1;min-width:0}
+.fdu-st b{display:block;font-size:16.5px;overflow-wrap:anywhere}
+.fdu-st small{display:block;font-size:13.5px;color:var(--sub)}
+.fdu-x{flex:0 0 44px;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--sub)}
+.fdu-x .ic{width:18px;height:18px;stroke-width:2.4;vertical-align:middle}
+.fdu-q{font-weight:700;font-size:14.5px;margin:0 0 6px}
+#fd-pots{margin-bottom:14px}
+
 </style>
 </head>
 <body>
@@ -892,7 +911,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v30';
+var BUILD = 'mh-v31';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -905,10 +924,18 @@ var KIDS = { Charlie: 1, Vivi: 1 };
 /* The schedule. Dates are YYYY-MM-DD; leave t empty until the time is set (part is a rough time of day). */
 var EVENTS = [
   { id: 'dave', d: '2026-12-22', t: '5:00 PM', part: 'Evening', e: '🎁', title: 'Uncle Dave’s Christmas' },
+  { id: 'lights', d: '2026-12-22', t: '7:00 PM', part: 'Evening', e: '✨', title: 'Christmas lights tour', w: 'We leave Uncle Dave’s at 7:00 for a driving tour of the lights in Hughson and Ceres.' },
   { id: 'skate', d: '2026-12-24', t: '10:00 AM', part: 'Morning', e: '⛸️', title: 'Ice skating', w: 'Modesto On Ice. Be there by 9:45. Charlie, Courtenay and Vivi are skating so far; everyone else comes to watch.' },
-  { id: 'fondue', d: '2026-12-24', t: '2:30 PM', part: 'Afternoon', e: '🫕', title: 'Fondue dinner', w: 'Come at 2:30 for games and a puzzle. Fondue is at 4:00.' },
-  { id: 'lights', d: '2026-12-24', t: '6:00 PM', part: 'Evening', e: '✨', title: 'Christmas lights tour', w: 'We leave at 6:00 for a driving tour of the lights in Hughson and Ceres.' },
+  { id: 'fondue', d: '2026-12-24', t: '2:30 PM', part: 'Afternoon', e: '🫕', title: 'Fondue dinner', w: 'Come at 2:30 for games and a puzzle. Fondue is at 4:00.', more: ['fondue', 'What we’re dipping', 'What can I dip?'] },
   { id: 'gifts', d: '2026-12-25', t: '10:00 AM', part: 'Morning', e: '🎄', title: 'Presents', w: 'Christmas Day wraps up at 3:00 PM.' }
+];
+
+/* Fondue night (v31): the three pots and what goes in each, as Nate gave them on 12/5. The sheet is `fdSheet` in
+   fun.js. Ideas from the family are shared entries fd:<id> = {n: the idea, p: which pot, a: who}. */
+var FONDUE = [
+  { id: 'ch', e: '🧀', name: 'Cheese', f: 'the cheese', items: ['Pretzels', 'Bread', 'Broccoli', 'Cauliflower', 'Red potato wedges'] },
+  { id: 'bu', e: '🧈', name: 'Melted butter', f: 'the butter', items: ['Shrimp', 'King crab legs', 'Lobster bites', 'Bread'] },
+  { id: 'co', e: '🍫', name: 'Chocolate', f: 'the chocolate', items: ['Bananas', 'Strawberries', 'Angel food cake', 'Brownies', 'Cookies', 'Marshmallows', 'Salami'] }
 ];
 
 /* Forehead Frenzy and charades decks */
@@ -1242,7 +1269,7 @@ function renderSched() {
   $('sched').innerHTML = EVENTS.map(function (ev) {
     var dt = dateOf(ev.d), n = daysUntil(ev.d);
     return '<li class="' + (n < 0 ? 'past' : n === 0 ? 'today' : '') + '"><div class="dt"><b>' + dt.getDate() + '</b><small>' + (n === 0 ? 'Today' : WD[dt.getDay()]) + '</small></div><div class="ev"><b>' + esc(ev.title) + '</b><span>' +
-      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span>' + (ev.w ? '<span class="evw">' + esc(ev.w) + '</span>' : '') + '</div><div class="em">' + ev.e + '</div></li>';
+      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span>' + (ev.w ? '<span class="evw">' + esc(ev.w) + '</span>' : '') + (ev.more ? '<button class="btn evb" data-act="' + ev.more[0] + '">' + esc(ev.more[1]) + '</button>' : '') + '</div><div class="em">' + ev.e + '</div></li>';
   }).join('');
 }
 function renderInstall() {
@@ -1475,6 +1502,7 @@ function syncApply(remote) {
 function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
 function onShared() {
   if (bdOn()) bdRender();
+  if (typeof fdSug === 'function') fdSug();   /* only the list of ideas: the box someone may be typing in is left alone */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   var y = window.pageYOffset;
@@ -3318,7 +3346,7 @@ function kidHomeHtml() {
   var evs = EVENTS.filter(function (ev) { return daysUntil(ev.d) >= 0; });
   if (evs.length) h += '<h2>What’s coming</h2>' + evs.map(function (ev) {
     var t = (KID_EV[ev.id] || {})[k] || ev.title;
-    return '<div class="kz-ev' + (daysUntil(ev.d) === 0 ? ' kz-now' : '') + '"><div class="kz-em" aria-hidden="true">' + ev.e + '</div><div class="kz-tx"><b>' + esc(ev.title) + '</b><small>' + kzWhen(ev) + '</small><p>' + esc(t) + '</p></div>' + kzBtn('e-' + ev.id + '-' + k, t) + '</div>';
+    return '<div class="kz-ev' + (daysUntil(ev.d) === 0 ? ' kz-now' : '') + '"><div class="kz-em" aria-hidden="true">' + ev.e + '</div><div class="kz-tx"><b>' + esc(ev.title) + '</b><small>' + kzWhen(ev) + '</small><p>' + esc(t) + '</p>' + (ev.more ? '<button class="btn kz-more" data-act="' + ev.more[0] + '">' + esc(ev.more[2] || ev.more[1]) + '</button>' : '') + '</div>' + kzBtn('e-' + ev.id + '-' + k, t) + '</div>';
   }).join('');
   var ji = kzJoke(), j = KID_JOKES[ji];
   h += '<h2>Joke of the day</h2><div class="box kz-jk"><p class="kz-q">' + esc(j[0]) + '</p>' + (KZ.open ? '<p class="kz-a">' + esc(j[1]) + '</p>' : '') +
@@ -3429,6 +3457,57 @@ function funInit() {
 }
 
 /* ====================================================================
+   Fondue night (v31): what we're dipping, pot by pot (FONDUE in data.js), and the family's own ideas.
+   An idea is one shared entry, fd:<id> = {n, p, a}; whoever added it (or Nate or Courtenay) can take it off.
+   ==================================================================== */
+var FD = { pot: '' };
+function fdPot(id) { return FONDUE.filter(function (p) { return p.id === id; })[0] || null; }
+function fdNorm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+function fdIdeas() {
+  var a = [], k, v;
+  for (k in S.map) if (/^fd:[a-z0-9]{4,24}$/.test(k) && (v = S.map[k][0]) && typeof v === 'object' && typeof v.n === 'string' && v.n.trim() && fdPot(v.p)) a.push({ id: k.slice(3), n: v.n.trim().slice(0, 40), p: v.p, a: String(v.a || '').slice(0, 24), t: +v.c || S.map[k][1] });
+  a.sort(function (x, y) { return x.t - y.t; });
+  return a;
+}
+function fdSugHtml() {
+  if (!connected()) return '<p class="note">Connect this phone with the family code to see everyone’s ideas and add your own.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div>';
+  var a = fdIdeas(), mine = me(), boss = mine === 'Nate' || mine === 'Courtenay';
+  return a.length ? '<ul class="fdu-sl">' + a.map(function (x) {
+    return '<li><div class="fdu-st"><b>' + esc(x.n) + '</b><small>For ' + esc(fdPot(x.p).f) + (x.a ? ' · ' + esc(x.a) : '') + (waitingLong('fd:' + x.id) ? ' · Not shared yet' : '') + '</small></div>' +
+      (x.a === mine || boss ? '<button class="fdu-x" data-fddel="' + esc(x.id) + '" aria-label="Take ' + esc(x.n) + ' off the list">' + ico('x') + '</button>' : '') + '</li>';
+  }).join('') + '</ul>' : '<p class="note">No ideas yet. Yours can be the first.</p>';
+}
+function fdSug() { var c = $('fdu-sug'); if (!c) return; var h = fdSugHtml(); if (FD.h !== h || !c.firstChild) { FD.h = h; c.innerHTML = h; } }
+function fdPots() { return FONDUE.map(function (p) { return '<button class="chip' + (FD.pot === p.id ? ' on' : '') + '" data-fdpot="' + p.id + '" aria-pressed="' + (FD.pot === p.id) + '"><span aria-hidden="true">' + p.e + '</span> ' + esc(p.name) + '</button>'; }).join(''); }
+function fdSheet() {
+  FD.pot = '';
+  openSheet('<h2>Fondue night</h2><p class="note">Christmas Eve. Fondue is at 4:00, and here is what we’re dipping.</p>' +
+    FONDUE.map(function (p) { return '<div class="fdu-pot"><h3><span aria-hidden="true">' + p.e + '</span> ' + esc(p.name) + '</h3><ul class="fdu-l">' + p.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>'; }).join('') +
+    '<h3 class="fdu-h">Ideas from the family</h3><div id="fdu-sug"></div>' +
+    (connected() ? '<h3 class="fdu-h">Don’t see something you want to dip?</h3><label class="field"><span>Your idea</span><input id="fd-n" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Pineapple, steak bites, pickles…"></label>' +
+      '<p class="fdu-q" id="fd-q">Which pot is it for?</p><div class="chips" id="fd-pots" role="group" aria-labelledby="fd-q">' + fdPots() + '</div>' +
+      '<div class="btns"><button class="btn pri big" data-act="fdadd">Add my idea</button></div><p class="small">Shared with the family.</p>' : ''));
+  fdSug();
+}
+function fdAdd() {
+  var el = $('fd-n'); if (!el || !connected()) return;
+  var n = el.value.replace(/\s+/g, ' ').trim().slice(0, 40), p = fdPot(FD.pot);
+  if (!n) { toast('Type what you’d like to dip'); el.focus(); return; }
+  if (!p) { toast('Pick the pot it’s for: cheese, butter or chocolate'); return; }
+  var k = fdNorm(n);
+  if (p.items.some(function (i) { return fdNorm(i) === k; })) { toast('Good news: ' + n + ' is already on the menu'); return; }
+  if (fdIdeas().some(function (x) { return x.p === p.id && fdNorm(x.n) === k; })) { toast('Someone already suggested that'); return; }
+  put('fd:' + uid(), { n: n, p: p.id, a: me(), c: Date.now() }, true);
+  el.value = ''; FD.pot = ''; $('fd-pots').innerHTML = fdPots(); fdSug(); el.blur();
+  toast('Added to the ideas');
+}
+function fdDel(id) {
+  var k = 'fd:' + id, was = val(k); if (!was) return;
+  put(k, null, true); fdSug();
+  toastDo('Taken off', 'Undo', function () { put(k, was, true); fdSug(); });
+}
+
+/* ====================================================================
    Taps, startup and updates.
    ==================================================================== */
 document.addEventListener('click', function (e) {
@@ -3467,6 +3546,8 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-chdeck')) !== null) { CH.deck = v; CH.words = shuffle(DECKS.filter(function (d) { return d.id === v; })[0].w); CH.n = 0; chCard(); return; }
   if ((v = at('data-dcol')) !== null) { DW.color = v; drawTools(); return; }
   if ((v = at('data-dsize')) !== null) { DW.size = +v; drawTools(); return; }
+  if ((v = at('data-fdpot')) !== null) { FD.pot = FD.pot === v ? '' : v; $('fd-pots').innerHTML = fdPots(); return; }
+  if ((v = at('data-fddel')) !== null) { fdDel(v); return; }
   if ((v = at('data-act')) === null) {
     if (t === $('sheet')) closeSheet();
     return;
@@ -3480,6 +3561,8 @@ document.addEventListener('click', function (e) {
     case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
     case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
     case 'kzans': case 'kznext': kzAct(v); break;
+    case 'fondue': fdSheet(); break;
+    case 'fdadd': fdAdd(); break;
     case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text everywhere but inside the games' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
@@ -3553,6 +3636,8 @@ document.addEventListener('keydown', function (e) {
 
 /* a tap on the dimmed page behind a sheet closes it, unless the sheet is a form someone may be filling in */
 $('sheet').addEventListener('click', function (e) { if (e.target === this && !$('sheet-c').querySelector('input,textarea')) closeSheet(); });
+/* Enter in the fondue idea box */
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'fd-n') { e.preventDefault(); fdAdd(); } });
 /* Enter in the welcome's boxes */
 document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && (e.target.id === 'wel-code' || e.target.id === 'wel-other')) { e.preventDefault(); welAct(e.target.id === 'wel-code' ? 'welconnect' : 'welnext'); } });
 /* swipe between photos */

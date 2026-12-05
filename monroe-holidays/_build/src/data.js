@@ -1,7 +1,7 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v30';
+var BUILD = 'mh-v31';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -14,10 +14,18 @@ var KIDS = { Charlie: 1, Vivi: 1 };
 /* The schedule. Dates are YYYY-MM-DD; leave t empty until the time is set (part is a rough time of day). */
 var EVENTS = [
   { id: 'dave', d: '2026-12-22', t: '5:00 PM', part: 'Evening', e: '🎁', title: 'Uncle Dave’s Christmas' },
+  { id: 'lights', d: '2026-12-22', t: '7:00 PM', part: 'Evening', e: '✨', title: 'Christmas lights tour', w: 'We leave Uncle Dave’s at 7:00 for a driving tour of the lights in Hughson and Ceres.' },
   { id: 'skate', d: '2026-12-24', t: '10:00 AM', part: 'Morning', e: '⛸️', title: 'Ice skating', w: 'Modesto On Ice. Be there by 9:45. Charlie, Courtenay and Vivi are skating so far; everyone else comes to watch.' },
-  { id: 'fondue', d: '2026-12-24', t: '2:30 PM', part: 'Afternoon', e: '🫕', title: 'Fondue dinner', w: 'Come at 2:30 for games and a puzzle. Fondue is at 4:00.' },
-  { id: 'lights', d: '2026-12-24', t: '6:00 PM', part: 'Evening', e: '✨', title: 'Christmas lights tour', w: 'We leave at 6:00 for a driving tour of the lights in Hughson and Ceres.' },
+  { id: 'fondue', d: '2026-12-24', t: '2:30 PM', part: 'Afternoon', e: '🫕', title: 'Fondue dinner', w: 'Come at 2:30 for games and a puzzle. Fondue is at 4:00.', more: ['fondue', 'What we’re dipping', 'What can I dip?'] },
   { id: 'gifts', d: '2026-12-25', t: '10:00 AM', part: 'Morning', e: '🎄', title: 'Presents', w: 'Christmas Day wraps up at 3:00 PM.' }
+];
+
+/* Fondue night (v31): the three pots and what goes in each, as Nate gave them on 12/5. The sheet is `fdSheet` in
+   fun.js. Ideas from the family are shared entries fd:<id> = {n: the idea, p: which pot, a: who}. */
+var FONDUE = [
+  { id: 'ch', e: '🧀', name: 'Cheese', f: 'the cheese', items: ['Pretzels', 'Bread', 'Broccoli', 'Cauliflower', 'Red potato wedges'] },
+  { id: 'bu', e: '🧈', name: 'Melted butter', f: 'the butter', items: ['Shrimp', 'King crab legs', 'Lobster bites', 'Bread'] },
+  { id: 'co', e: '🍫', name: 'Chocolate', f: 'the chocolate', items: ['Bananas', 'Strawberries', 'Angel food cake', 'Brownies', 'Cookies', 'Marshmallows', 'Salami'] }
 ];
 
 /* Forehead Frenzy and charades decks */

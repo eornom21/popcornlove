@@ -37,6 +37,8 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-chdeck')) !== null) { CH.deck = v; CH.words = shuffle(DECKS.filter(function (d) { return d.id === v; })[0].w); CH.n = 0; chCard(); return; }
   if ((v = at('data-dcol')) !== null) { DW.color = v; drawTools(); return; }
   if ((v = at('data-dsize')) !== null) { DW.size = +v; drawTools(); return; }
+  if ((v = at('data-fdpot')) !== null) { FD.pot = FD.pot === v ? '' : v; $('fd-pots').innerHTML = fdPots(); return; }
+  if ((v = at('data-fddel')) !== null) { fdDel(v); return; }
   if ((v = at('data-act')) === null) {
     if (t === $('sheet')) closeSheet();
     return;
@@ -50,6 +52,8 @@ document.addEventListener('click', function (e) {
     case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
     case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
     case 'kzans': case 'kznext': kzAct(v); break;
+    case 'fondue': fdSheet(); break;
+    case 'fdadd': fdAdd(); break;
     case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text everywhere but inside the games' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
@@ -123,6 +127,8 @@ document.addEventListener('keydown', function (e) {
 
 /* a tap on the dimmed page behind a sheet closes it, unless the sheet is a form someone may be filling in */
 $('sheet').addEventListener('click', function (e) { if (e.target === this && !$('sheet-c').querySelector('input,textarea')) closeSheet(); });
+/* Enter in the fondue idea box */
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'fd-n') { e.preventDefault(); fdAdd(); } });
 /* Enter in the welcome's boxes */
 document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && (e.target.id === 'wel-code' || e.target.id === 'wel-other')) { e.preventDefault(); welAct(e.target.id === 'wel-code' ? 'welconnect' : 'welnext'); } });
 /* swipe between photos */

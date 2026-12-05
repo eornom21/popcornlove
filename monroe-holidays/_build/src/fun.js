@@ -692,7 +692,7 @@ function kidHomeHtml() {
   var evs = EVENTS.filter(function (ev) { return daysUntil(ev.d) >= 0; });
   if (evs.length) h += '<h2>What’s coming</h2>' + evs.map(function (ev) {
     var t = (KID_EV[ev.id] || {})[k] || ev.title;
-    return '<div class="kz-ev' + (daysUntil(ev.d) === 0 ? ' kz-now' : '') + '"><div class="kz-em" aria-hidden="true">' + ev.e + '</div><div class="kz-tx"><b>' + esc(ev.title) + '</b><small>' + kzWhen(ev) + '</small><p>' + esc(t) + '</p></div>' + kzBtn('e-' + ev.id + '-' + k, t) + '</div>';
+    return '<div class="kz-ev' + (daysUntil(ev.d) === 0 ? ' kz-now' : '') + '"><div class="kz-em" aria-hidden="true">' + ev.e + '</div><div class="kz-tx"><b>' + esc(ev.title) + '</b><small>' + kzWhen(ev) + '</small><p>' + esc(t) + '</p>' + (ev.more ? '<button class="btn kz-more" data-act="' + ev.more[0] + '">' + esc(ev.more[2] || ev.more[1]) + '</button>' : '') + '</div>' + kzBtn('e-' + ev.id + '-' + k, t) + '</div>';
   }).join('');
   var ji = kzJoke(), j = KID_JOKES[ji];
   h += '<h2>Joke of the day</h2><div class="box kz-jk"><p class="kz-q">' + esc(j[0]) + '</p>' + (KZ.open ? '<p class="kz-a">' + esc(j[1]) + '</p>' : '') +
@@ -800,4 +800,55 @@ function funInit() {
   if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }
   setTimeout(function () { if (PK.on) ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp', 'pk-elf.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
   setTimeout(sbCheck, 2500);
+}
+
+/* ====================================================================
+   Fondue night (v31): what we're dipping, pot by pot (FONDUE in data.js), and the family's own ideas.
+   An idea is one shared entry, fd:<id> = {n, p, a}; whoever added it (or Nate or Courtenay) can take it off.
+   ==================================================================== */
+var FD = { pot: '' };
+function fdPot(id) { return FONDUE.filter(function (p) { return p.id === id; })[0] || null; }
+function fdNorm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+function fdIdeas() {
+  var a = [], k, v;
+  for (k in S.map) if (/^fd:[a-z0-9]{4,24}$/.test(k) && (v = S.map[k][0]) && typeof v === 'object' && typeof v.n === 'string' && v.n.trim() && fdPot(v.p)) a.push({ id: k.slice(3), n: v.n.trim().slice(0, 40), p: v.p, a: String(v.a || '').slice(0, 24), t: +v.c || S.map[k][1] });
+  a.sort(function (x, y) { return x.t - y.t; });
+  return a;
+}
+function fdSugHtml() {
+  if (!connected()) return '<p class="note">Connect this phone with the family code to see everyone’s ideas and add your own.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div>';
+  var a = fdIdeas(), mine = me(), boss = mine === 'Nate' || mine === 'Courtenay';
+  return a.length ? '<ul class="fdu-sl">' + a.map(function (x) {
+    return '<li><div class="fdu-st"><b>' + esc(x.n) + '</b><small>For ' + esc(fdPot(x.p).f) + (x.a ? ' · ' + esc(x.a) : '') + (waitingLong('fd:' + x.id) ? ' · Not shared yet' : '') + '</small></div>' +
+      (x.a === mine || boss ? '<button class="fdu-x" data-fddel="' + esc(x.id) + '" aria-label="Take ' + esc(x.n) + ' off the list">' + ico('x') + '</button>' : '') + '</li>';
+  }).join('') + '</ul>' : '<p class="note">No ideas yet. Yours can be the first.</p>';
+}
+function fdSug() { var c = $('fdu-sug'); if (!c) return; var h = fdSugHtml(); if (FD.h !== h || !c.firstChild) { FD.h = h; c.innerHTML = h; } }
+function fdPots() { return FONDUE.map(function (p) { return '<button class="chip' + (FD.pot === p.id ? ' on' : '') + '" data-fdpot="' + p.id + '" aria-pressed="' + (FD.pot === p.id) + '"><span aria-hidden="true">' + p.e + '</span> ' + esc(p.name) + '</button>'; }).join(''); }
+function fdSheet() {
+  FD.pot = '';
+  openSheet('<h2>Fondue night</h2><p class="note">Christmas Eve. Fondue is at 4:00, and here is what we’re dipping.</p>' +
+    FONDUE.map(function (p) { return '<div class="fdu-pot"><h3><span aria-hidden="true">' + p.e + '</span> ' + esc(p.name) + '</h3><ul class="fdu-l">' + p.items.map(function (i) { return '<li>' + esc(i) + '</li>'; }).join('') + '</ul></div>'; }).join('') +
+    '<h3 class="fdu-h">Ideas from the family</h3><div id="fdu-sug"></div>' +
+    (connected() ? '<h3 class="fdu-h">Don’t see something you want to dip?</h3><label class="field"><span>Your idea</span><input id="fd-n" type="text" maxlength="40" autocomplete="off" enterkeyhint="done" placeholder="Pineapple, steak bites, pickles…"></label>' +
+      '<p class="fdu-q" id="fd-q">Which pot is it for?</p><div class="chips" id="fd-pots" role="group" aria-labelledby="fd-q">' + fdPots() + '</div>' +
+      '<div class="btns"><button class="btn pri big" data-act="fdadd">Add my idea</button></div><p class="small">Shared with the family.</p>' : ''));
+  fdSug();
+}
+function fdAdd() {
+  var el = $('fd-n'); if (!el || !connected()) return;
+  var n = el.value.replace(/\s+/g, ' ').trim().slice(0, 40), p = fdPot(FD.pot);
+  if (!n) { toast('Type what you’d like to dip'); el.focus(); return; }
+  if (!p) { toast('Pick the pot it’s for: cheese, butter or chocolate'); return; }
+  var k = fdNorm(n);
+  if (p.items.some(function (i) { return fdNorm(i) === k; })) { toast('Good news: ' + n + ' is already on the menu'); return; }
+  if (fdIdeas().some(function (x) { return x.p === p.id && fdNorm(x.n) === k; })) { toast('Someone already suggested that'); return; }
+  put('fd:' + uid(), { n: n, p: p.id, a: me(), c: Date.now() }, true);
+  el.value = ''; FD.pot = ''; $('fd-pots').innerHTML = fdPots(); fdSug(); el.blur();
+  toast('Added to the ideas');
+}
+function fdDel(id) {
+  var k = 'fd:' + id, was = val(k); if (!was) return;
+  put(k, null, true); fdSug();
+  toastDo('Taken off', 'Undo', function () { put(k, was, true); fdSug(); });
 }

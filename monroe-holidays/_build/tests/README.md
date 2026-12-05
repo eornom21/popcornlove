@@ -39,6 +39,7 @@ Run the build first (`python3 ../build.py`): the tests load `index.html`, not th
 | `t25` | The sharing rules of v21 against the real `worker.js`: claims, the owner's device, clocks, a refused save, Disconnect |
 | `t26` | Round 3 (v23): the slim header, Lists and its floating Add button, the Games shelves and scoreboard, drawn icons, focus and Escape, the tree without touch, large text. Prints `RESULT: ok` |
 | `t27` | The kids' Home (v27): who gets it, its words, and the read-aloud recordings (a file for every recorded line, words still matching, play and stop, the fallback to the phone's own voice). Prints `RESULT: ok` |
+| `t28` | Fondue night (v31): the button on the schedule row and the kids' card, the three pots, and ideas going from phone to phone through the real worker.js (add, a repeat, taking one off). Also where the lights tour sits. Prints `RESULT: ok` |
 | `rebuild_check.py` | That `build.py` output matches the committed `index.html` |
 | `design/` | The designer's measuring scripts: tap-target sizes (`audit_targets.py`), type sizes, corner radii and colours in use (`audit_css.py`), contrast (`contrast.py`), and screenshots of every screen at phone and iPad sizes (`cap_*.py`) |
 

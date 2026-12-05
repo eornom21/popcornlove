@@ -53,7 +53,7 @@ function renderSched() {
   $('sched').innerHTML = EVENTS.map(function (ev) {
     var dt = dateOf(ev.d), n = daysUntil(ev.d);
     return '<li class="' + (n < 0 ? 'past' : n === 0 ? 'today' : '') + '"><div class="dt"><b>' + dt.getDate() + '</b><small>' + (n === 0 ? 'Today' : WD[dt.getDay()]) + '</small></div><div class="ev"><b>' + esc(ev.title) + '</b><span>' +
-      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span>' + (ev.w ? '<span class="evw">' + esc(ev.w) + '</span>' : '') + '</div><div class="em">' + ev.e + '</div></li>';
+      (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span>' + (ev.w ? '<span class="evw">' + esc(ev.w) + '</span>' : '') + (ev.more ? '<button class="btn evb" data-act="' + ev.more[0] + '">' + esc(ev.more[1]) + '</button>' : '') + '</div><div class="em">' + ev.e + '</div></li>';
   }).join('');
 }
 function renderInstall() {
@@ -286,6 +286,7 @@ function syncApply(remote) {
 function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
 function onShared() {
   if (bdOn()) bdRender();
+  if (typeof fdSug === 'function') fdSug();   /* only the list of ideas: the box someone may be typing in is left alone */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   var y = window.pageYOffset;
