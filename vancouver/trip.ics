@@ -239,41 +239,54 @@ UID:van26-d1-1305@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T054500Z
 DTEND:20261205T071500Z
-SUMMARY:Nightcap 2: Courtenay & Amy - Lavantine
-DESCRIPTION:Rooftop lounge\, 14th floor\, 833 W Pender St. A short cab or a
-  14-minute walk. Nate has the kids.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Lavantine Restaurant & Skybar\, 833 W Pender St\, Vancouver\, BC
+SUMMARY:Nightcap 2: Courtenay & Amy
+DESCRIPTION:Somewhere of their own choosing; Nate will add the name. Nate h
+ as the kids.\n\nhttps://popcornlove.net/vancouver/
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-540@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T170000Z
-DTEND:20261205T183000Z
-SUMMARY:Breakfast: Café Medina
-DESCRIPTION:780 Richards St. Table for 5 at 9:00\, reserved under Nate\, so
-  no waiting in the weekend line. Famous for Belgian waffles.\n\nhttps://po
- pcornlove.net/vancouver/
-LOCATION:Café Medina\, 780 Richards St\, Vancouver\, BC V6B 3A4
+DTEND:20261205T180000Z
+SUMMARY:Breakfast on the go
+DESCRIPTION:Grab something near the loft on the way out: Purebread (opens 8
+ )\, Revolver (7:30) or Nesters Market.\n\nhttps://popcornlove.net/vancouve
+ r/
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d2-630@popcornlove.net
+UID:van26-d2-600@popcornlove.net
 DTSTAMP:20261128T000000Z
-DTSTART:20261205T183000Z
-DTEND:20261205T203000Z
+DTSTART:20261205T180000Z
+DTEND:20261205T200000Z
 SUMMARY:Granville Island Public Market
-DESCRIPTION:Aquabus from downtown (10–15 min).\n• Food stalls\, artisan
- s\, Kids Market.\n• The original Lee's Donuts stall is here.\n\nhttps://
- popcornlove.net/vancouver/
+DESCRIPTION:Graze here for a couple of hours: this is lunch too. Uber XL ab
+ out 15 minutes\, or the Aquabus from downtown (10–15 min).\n• Food sta
+ lls\, artisans\, Kids Market.\n• On the list: Nanaimo bars and candied s
+ almon.\n• The original Lee's Donuts stall is here.\n\nhttps://popcornlov
+ e.net/vancouver/
 LOCATION:Granville Island Public Market\, 1689 Johnston St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d2-750@popcornlove.net
+UID:van26-d2-720@popcornlove.net
 DTSTAMP:20261128T000000Z
-DTSTART:20261205T203000Z
-DTEND:20261205T223000Z
-SUMMARY:Lunch: Granville Island Public Market
-DESCRIPTION:Graze. On the list: Nanaimo bars and candied salmon.\n\nhttps:/
- /popcornlove.net/vancouver/
+DTSTART:20261205T200000Z
+DTEND:20261205T210000Z
+SUMMARY:Playground: Charleson Park
+DESCRIPTION:A 12-minute walk east along the seawall from the market. Wooden
+  pirate ship\, a big slide\, swings\, sandbox and downtown views. Just a b
+ it of play.\n• Only a portable toilet: use the market's washrooms before
+  you go.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Charleson Park playground\, 900 School Green\, Vancouver\, BC
+END:VEVENT
+BEGIN:VEVENT
+UID:van26-d2-780@popcornlove.net
+DTSTAMP:20261128T000000Z
+DTSTART:20261205T210000Z
+DTEND:20261205T224500Z
+SUMMARY:Back to the loft to regroup
+DESCRIPTION:Uber XL from the park\, about 15 minutes. Rest until about 2:45
+ .\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-885@popcornlove.net
