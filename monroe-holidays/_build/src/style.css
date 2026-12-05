@@ -304,3 +304,5 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .rkb{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15px}
 .rkb:disabled{opacity:.3}
 .g8{background:linear-gradient(135deg,#1B2A4A,#34508c)}
+.verbox{text-align:center;margin-top:26px}
+.verbox .small{margin-top:6px}

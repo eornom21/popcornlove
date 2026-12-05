@@ -32,6 +32,7 @@ document.addEventListener('click', function (e) {
   }
   switch (v) {
     case 'family': famSheet(); break;
+    case 'update': checkUpdate(true); break;
     case 'connect': famConnect(); break;
     case 'disconnect': famDisconnect(); break;
     case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t reach it'); }); break;
@@ -96,13 +97,16 @@ if (connected()) { syncNow(); albRefresh(); }
 /* updates: open copies check for a newer build and reload when nothing is in progress */
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }); }
 var lastCheck = 0;
-function checkUpdate() {
-  if (Date.now() - lastCheck < 30000 || GAME || sheetOpen() || ALB.q.length || typing()) return;
+function checkUpdate(manual) {
+  if (!manual && (Date.now() - lastCheck < 30000 || GAME || sheetOpen() || ALB.q.length || typing())) return;
   lastCheck = Date.now();
+  if (manual) toast('Checking…');
   fetch('index.html?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var m = /var BUILD = '(mh-v\d+)'/.exec(t);
-    if (m && m[1] !== BUILD && !GAME && !sheetOpen()) location.reload();
-  })['catch'](function () {});
+    if (m && m[1] !== BUILD && (manual || (!GAME && !sheetOpen()))) { if (manual) toast('Updating…'); location.reload(); return; }
+    if (manual) toast(m ? 'You have the newest version' : 'Couldn’t check. Try again with a signal');
+  })['catch'](function () { if (manual) toast('Couldn’t check. Try again with a signal'); });
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
-setInterval(checkUpdate, 5 * 60000);
+setInterval(function () { checkUpdate(); }, 5 * 60000);
+$('verline').textContent = 'Version ' + BUILD.replace('mh-v', '');

@@ -324,6 +324,8 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .rkb{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15px}
 .rkb:disabled{opacity:.3}
 .g8{background:linear-gradient(135deg,#1B2A4A,#34508c)}
+.verbox{text-align:center;margin-top:26px}
+.verbox .small{margin-top:6px}
 
 </style>
 </head>
@@ -349,6 +351,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 
     <div id="homelive"></div>
     <div id="homefam"></div>
+    <div class="verbox"><button class="btn" data-act="update">Check for the latest version</button><p class="small" id="verline"></p></div>
   </section>
 
   <section class="pane" id="p-lists"><div id="lists"></div></section>
@@ -378,7 +381,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v12';
+var BUILD = 'mh-v13';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -1642,6 +1645,7 @@ document.addEventListener('click', function (e) {
   }
   switch (v) {
     case 'family': famSheet(); break;
+    case 'update': checkUpdate(true); break;
     case 'connect': famConnect(); break;
     case 'disconnect': famDisconnect(); break;
     case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t reach it'); }); break;
@@ -1706,16 +1710,19 @@ if (connected()) { syncNow(); albRefresh(); }
 /* updates: open copies check for a newer build and reload when nothing is in progress */
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }); }
 var lastCheck = 0;
-function checkUpdate() {
-  if (Date.now() - lastCheck < 30000 || GAME || sheetOpen() || ALB.q.length || typing()) return;
+function checkUpdate(manual) {
+  if (!manual && (Date.now() - lastCheck < 30000 || GAME || sheetOpen() || ALB.q.length || typing())) return;
   lastCheck = Date.now();
+  if (manual) toast('Checking…');
   fetch('index.html?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var m = /var BUILD = '(mh-v\d+)'/.exec(t);
-    if (m && m[1] !== BUILD && !GAME && !sheetOpen()) location.reload();
-  })['catch'](function () {});
+    if (m && m[1] !== BUILD && (manual || (!GAME && !sheetOpen()))) { if (manual) toast('Updating…'); location.reload(); return; }
+    if (manual) toast(m ? 'You have the newest version' : 'Couldn’t check. Try again with a signal');
+  })['catch'](function () { if (manual) toast('Couldn’t check. Try again with a signal'); });
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
-setInterval(checkUpdate, 5 * 60000);
+setInterval(function () { checkUpdate(); }, 5 * 60000);
+$('verline').textContent = 'Version ' + BUILD.replace('mh-v', '');
 
 </script>
 </body>
