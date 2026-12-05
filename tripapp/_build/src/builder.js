@@ -251,6 +251,8 @@ function buildTrip(a) {
   if (travel === 'fly') book.push('Flights and seats', 'A ride from the airport');
   if (travel === 'ship') book.push('Boarding papers', 'Shore trips');
   mustNames.forEach(function (m) { book.push(m); }); eats.forEach(function (r) { book.push('A table at ' + r); });
+  /* jobs: a group list a trip leader hands out, one line to a person. It shows on that person's own list, and the leaders see it checked off */
+  lists.push({ id: 'jobs', t: 'Who’s doing what', art: 'jobs', note: 'A trip leader can give each one to somebody', items: kind === 'house' ? ['Bring the big cooler', 'Bring chairs for outside', 'Bring games and a deck of cards', 'Bring the speaker', 'Take the trash out on the last morning'] : ['Keep everyone’s tickets and confirmations', 'Bring a power strip for the chargers', 'Pack snacks for the travel day', 'Carry the first-aid kit'] });
   lists.push({ id: 'book', t: 'Book ahead', art: 'tickets', note: leadsL.length > 1 ? 'The trip leaders’ list' : lead.n + '’s list', items: book.slice(0, 24) });
   lists.push(kind === 'house' ? { id: 'leave', t: 'Before we leave', art: 'home', items: ['Strip the beds', 'Run the dishwasher', 'Empty the fridge', 'Trash out', 'Check every drawer and under every bed', 'Lock the doors and windows'] }
     : { id: 'leave', t: 'Before we check out', art: 'home', items: ['Check the drawers and the closet', 'Check the shower', 'Check under the beds', 'Chargers out of the walls', 'Room keys back'] });

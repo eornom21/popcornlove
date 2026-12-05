@@ -47,7 +47,7 @@ function boot() {
 }
 function welcome(err) {          /* a phone with no code yet: the trip's name and painting, and a place to type the code */
   fetch(API + '/public').then(function (r) { return r.json(); }).then(function (p) {
-    if (p && p.name) { T = { name: p.name, short: p.short, theme: p.theme || {}, dates: ['2000-01-01', '2000-01-01'], people: [], days: [] }; applyTheme(); $('top').hidden = false; $('ttt').textContent = p.name; }
+    if (p && p.name) { T = { name: p.name, short: p.short, theme: p.theme || {}, dates: ['2000-01-01', '2000-01-01'], people: [], days: [] }; applyTheme(); $('top').hidden = false; $('ttt').textContent = p.name; renderWho(); }
     bootMsg(err === 'code' ? 'That link’s code didn’t match. Type the code from your trip leader.' : 'This trip is private. Open the link your trip leader texted you, or type your code.', '<br><button class="btn pri" data-act="family">Enter my code</button>');
     $('boot').style.top = $('top').hidden ? '0' : $('top').offsetHeight + 'px';
   })['catch'](function () { bootMsg('Couldn’t reach this trip. Check the signal and try again.'); });
@@ -87,7 +87,7 @@ function swTick() {
 function swWarm() {
   var c = navigator.serviceWorker && navigator.serviceWorker.controller, mark = BUILD + '|' + (T && T.theme ? T.theme.key : '');
   if (!c || !T || !navigator.onLine || get('warm', '') === mark) return;
-  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1, radio: 1 };
+  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1, radio: 1, jobs: 1 };
   function add(p) { try { u[new URL(A(p), location.href).href] = 1; } catch (e) {} }
   (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
   ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);

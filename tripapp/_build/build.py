@@ -21,7 +21,7 @@ import json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 SRC = os.path.join(HERE, 'src')
-APP_JS = ['themes.js', 'core.js', 'sync.js', 'album.js', 'today.js', 'plan.js', 'eat.js', 'fun.js', 'music.js', 'info.js', 'main.js']
+APP_JS = ['themes.js', 'core.js', 'sync.js', 'album.js', 'today.js', 'plan.js', 'eat.js', 'fun.js', 'music.js', 'lists.js', 'info.js', 'live.js', 'main.js']
 BRAND = 'Your Trip App'        # the working name, in one place. Not yet cleared as a trademark: see claude/tripapp.md in the project.
 CHECK = '--check' in sys.argv
 changed = []
@@ -111,6 +111,46 @@ def esc(s):
 
 
 # ---- sample trips
+def li_key(x):
+    """The key a list line's checkmark is kept under: the same sum as liKey() in src/lists.js."""
+    h, b = 2166136261, x.encode('utf-16-le')
+    for i in range(0, len(b), 2):
+        h = ((h ^ (b[i] | (b[i + 1] << 8))) * 16777619) & 0xffffffff
+    d, out = '0123456789abcdefghijklmnopqrstuvwxyz', ''
+    while h:
+        out = d[h % 36] + out
+        h //= 36
+    return 'i' + ('000000' + out)[-7:]
+
+
+def demo_keys(f, trip, names):
+    """A sample's pretend entries name list lines by their place ("ck:pack:3:Jo", "li:jobs#0"); the app keeps them by the
+    line's own key, so they are turned into that here and the sample file stays readable."""
+    lists = {L['id']: L for L in trip.get('lists', [])}
+    out = []
+    for e in trip.get('demo', []):
+        k = e[0]
+        m = re.match(r'^ck:([^:]+):(\d+)(:.+)?$', k)
+        if m and m.group(1) in lists:
+            items = lists[m.group(1)]['items']
+            if int(m.group(2)) >= len(items):
+                sys.exit('%s: %s points past the end of its list' % (f, k))
+            e = ['ck:%s:%s%s' % (m.group(1), li_key(items[int(m.group(2))]), m.group(3) or '')] + e[1:]
+        m = re.match(r'^li:([^:#]+)#(\d+)$', k)
+        if m:
+            L = lists.get(m.group(1))
+            if not L or int(m.group(2)) >= len(L['items']):
+                sys.exit('%s: %s is not a line of a list' % (f, k))
+            x = L['items'][int(m.group(2))]
+            e = ['li:' + li_key(x), dict(e[1], l=L['id'], x=x)] + e[2:]
+        if e[0].startswith('li:'):
+            v = e[1]
+            if v.get('l') not in lists or any(v.get(w) and v[w] not in names for w in ('b', 'to')):
+                sys.exit('%s: %s names a list or a person the trip does not have' % (f, k))
+        out.append(e)
+    trip['demo'] = out
+
+
 samples = []
 trips_dir = os.path.join(HERE, 'trips')
 for f in sorted(os.listdir(trips_dir)):
@@ -124,6 +164,7 @@ for f in sorted(os.listdir(trips_dir)):
     if len(trip.get('bingo', [])) not in (0,) and len(trip['bingo']) < 24:
         sys.exit('%s: bingo needs at least 24 squares (or none)' % f)
     names = [p['n'] for p in trip['people']]
+    demo_keys(f, trip, names)
     for d in trip['days']:
         for x in d.get('items', []):
             for who in list((x.get('for') or {}).keys()) + list(x.get('who') or []):

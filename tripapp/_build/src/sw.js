@@ -5,7 +5,7 @@
    3. Pictures and fonts are fetched fresh from the host, never from the browser's own short-lived copy.
    The page and the trip file come from the host when it answers within 3.5 seconds, else from the saved copy.
    4. Once it is in charge, the page sends "warm" with the pictures and fonts this trip uses, so the whole app opens with no signal. */
-var VERSION = 'ta-v2';
+var VERSION = 'ta-v3';
 function whole(res, loose) {
   return res.arrayBuffer().then(function (buf) {
     var want = +res.headers.get('Content-Length');
@@ -38,6 +38,23 @@ self.addEventListener('message', function (e) {
     }, Promise.resolve());
   }));
   if (t === 'tidy') e.waitUntil(caches.keys().then(function (keys) { return Promise.all(keys.filter(function (k) { return k.indexOf('ta-v') === 0 && k !== VERSION; }).map(function (k) { return caches.delete(k); })); }));
+});
+/* An alert. The nudge itself is empty: this asks the trip what the update says, showing only the push address the
+   browser gave this phone, and always shows something (a phone must, or it stops delivering). */
+self.addEventListener('push', function (e) {
+  e.waitUntil(self.registration.pushManager.getSubscription().then(function (sub) {
+    if (!sub) return null;
+    return fetch('./push/latest', { method: 'POST', body: JSON.stringify({ endpoint: sub.endpoint }) }).then(function (r) { return r.ok ? r.json() : null; });
+  })['catch'](function () { return null; }).then(function (j) {
+    return self.registration.showNotification(j && j.name ? j.name : 'Your trip', { body: j && j.x ? (j.b ? j.b + ': ' : '') + j.x : 'There is an update from your trip leader.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'ta-update', renotify: true });
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) if (list[i].url.indexOf(self.registration.scope) === 0 && 'focus' in list[i]) return list[i].focus();
+    return self.clients.openWindow(self.registration.scope);
+  }));
 });
 self.addEventListener('fetch', function (e) {
   var req = e.request; if (req.method !== 'GET') return;

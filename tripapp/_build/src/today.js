@@ -57,12 +57,13 @@ function renderToday() {
   if (ph === 'before') { var n = sleeps(); h += '<div class="num' + (n > 99 ? ' n3' : '') + '">' + n + '</div><div><b>' + (n === 1 ? 'sleep' : 'sleeps') + ' until ' + esc(T.short || T.name) + '</b><span class="small">' + esc(greet()) + '. ' + (isHome() ? 'They leave ' : 'You leave ') + esc(dayLabel(T.dates[0], 1)) + '.</span></div>'; }
   else if (ph === 'during') { var dd = itemsOn(today()); h += '<div class="num">' + dayNo() + '</div><div><b>Day ' + dayNo() + ' of ' + tripDays().length + (dd && dd.t ? ' · ' + esc(dd.t) : '') + '</b><span class="small">' + esc(greet()) + '. ' + esc(dayLabel(today(), 1)) + '.</span></div>'; }
   else h += '<div class="num">♡</div><div><b>That was ' + esc(T.short || T.name) + '</b><span class="small">Home again. See how it went.</span><div class="btns"><button class="btn gold" data-act="goto" data-tab="fun" data-fold="wrapped">Trip Wrapped</button></div></div>';
-  h += '</div></div>';
+  h += '</div></div>' + leadStartHtml();
   /* the leader's latest word */
   if (nw || isLead()) {
     h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From ' + (nw.b && person(nw.b) ? esc(shown(nw.b)) : 'your trip leader') + ' · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
       (isLead() ? '<div class="btns"><button class="btn" data-act="postnews">' + ico('pencil') + 'Post an update</button></div>' : '') + '</div>';
   }
+  h += doneCardHtml() + pushCardHtml();
   /* now and next */
   if (ph === 'during') {
     nn = nowNext();
@@ -74,7 +75,7 @@ function renderToday() {
   }
   /* just for you */
   if (w && mineT.length && ph === 'during') h += '<div class="card tint"><h3 style="font-size:22px">Just for ' + esc(shown(w)) + '</h3>' + mineT.map(function (o) { return '<p style="margin:8px 0 0"><b>' + esc(o.at ? o.at + ' · ' : '') + esc(o.tt) + '</b><br>' + esc(o.t) + '</p>'; }).join('') + '</div>';
-  if (w && ph === 'before' && !isHome()) { var pk = myPack(); if (pk) h += '<div class="card tint"><h3 style="font-size:22px">' + esc(shown(w)) + '’s packing</h3><div class="prog"><i style="width:' + Math.round(100 * pk.done / pk.all) + '%"></i></div><div class="small">' + pk.done + ' of ' + pk.all + ' packed</div><div class="btns"><button class="btn" data-act="goto" data-tab="info" data-fold="l-' + esc(pk.id) + '">Open my list</button></div></div>'; }
+  h += myListHtml();            /* what was given to me, what I am cooking, and (before the trip) my packing */
   /* the big buttons */
   var hp = homePlace(), tl = [];
   if (isHome()) tl = [['goto', 'photos', 'The album', 'See their photos', 'fun', 'album'], ['chat', 'postcard', 'Family chat', 'Say hello from home'], ['goto', 'camera', 'Photo hunt', 'Send them a dare', 'fun', 'hunt'], ['tab', 'cal', 'The plan', 'What they’re up to', 'plan']];
@@ -85,7 +86,7 @@ function renderToday() {
     if (t[0] === 'home') return '<a class="tile" href="' + esc(dirTo(hp)) + '" target="_blank" rel="noopener">' + inner + '</a>';
     return '<button class="tile" data-act="' + (t[0] === 'tab' ? 'tab' : t[0]) + '"' + (t[4] ? ' data-tab="' + t[4] + '"' : '') + (t[5] ? ' data-fold="' + t[5] + '"' : '') + '>' + inner + '</button>';
   }).join('') + '</div>';
-  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p><p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p><div class="btns"><a class="btn dark" href="../../start/#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>';
+  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p>' + (SVC || get('live', null) ? '' : '<p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p>') + '<div class="btns"><a class="btn dark" href="../../start/#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>' + liveCardHtml();
   /* where is everybody */
   h += '<h2 class="sec"><img src="' + tile('map') + '" alt="">Where is everybody?</h2>' + whereHtml();
   /* weather */
@@ -94,11 +95,10 @@ function renderToday() {
   draw('p-today', h);
   wxLoad();
 }
-function myPack() { var L = (T.lists || []).filter(function (l) { return l.per; })[0]; if (!L) return null; var done = 0; L.items.forEach(function (x, i) { if (val('ck:' + L.id + ':' + i + ':' + me())) done++; }); return { id: L.id, done: done, all: L.items.length || 1 }; }
 function installHtml() {
   if (standalone() || get('instx', 0) || SAMPLE) return '';
   return '<div class="card install"><b>Add this to your phone like an app</b><ol>' +
-    (isIOS() ? '<li>Open this page in <b>Safari</b> (a texted link opens there).</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Find the new <b>' + esc(T.short || 'trip') + '</b> app on your phone and open it.</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
+    (isIOS() ? '<li>Open this page in <b>Safari</b> (a texted link opens there).</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Find the new <b>' + esc(T.short || 'trip') + '</b> app on your phone and open it.' + (LIVE && connected() && S.cfg.code ? ' It asks for your code once: <b style="white-space:nowrap;letter-spacing:.04em">' + esc(S.cfg.code.slice(0, 4) + '-' + S.cfg.code.slice(4)) + '</b>' : '') + '</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
     '</ol><div class="btns"><button class="btn" data-act="instx">Got it</button></div></div>';
 }
 /* A first draft can be texted: the link carries the answers (not the built trip), and the other phone builds the same draft. */

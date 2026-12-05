@@ -105,6 +105,7 @@
   "lists": [
     { "id": "pack", "t": "Packing list", "art": "pack", "per": true, "items": ["Swimsuits (two, so one is always dry)", "Beach towel", "Sunscreen", "Hat and sunglasses", "Flip-flops", "Closed-toe shoes (lighthouse, hang gliding)", "White shirt for the family photo", "Light jacket for windy nights", "Flashlight for the ghost crab hunt", "A book", "Phone charger", "Refillable water bottle"] },
     { "id": "groc", "t": "First grocery run", "art": "picnic", "items": ["Coffee and filters", "Milk, eggs, butter", "Sandwich things for a week of lunches", "Burgers and buns for Sunday", "Taco fixings for Monday", "Fruit and snacks for the beach", "Lemonade and seltzer", "S’mores supplies", "Paper towels and trash bags", "Ice. Then more ice."] },
+    { "id": "jobs", "t": "Who’s doing what", "art": "jobs", "note": "Jo and Meg hand these out", "items": ["Bring the big cooler", "Charcoal and a lighter", "Beach chairs, as many as fit", "The speaker and the long cord", "Cards and the thousand-piece puzzle", "Take the trash out on the last morning"] },
     { "id": "book", "t": "Book ahead", "art": "tickets", "note": "Jo’s list", "items": ["Linen and towel package", "Beach umbrella and cart rental", "Hang gliding lesson for Max and Nora", "Aquarium tickets for Wednesday", "Thursday dinner table for eleven", "Tuesday dinner, after the vote"] },
     { "id": "leave", "t": "Before we leave", "art": "home", "items": ["Strip the beds, linens in the bags", "Dishwasher running", "Fridge emptied", "Trash and recycling to the curb", "Grill cleaned", "Beach gear rinsed and returned", "Check every drawer and under every bed", "Windows and doors locked"] }
   ],
@@ -146,6 +147,13 @@
   "demo": [
     ["n:welcome", { "x": "Family photo is Friday at 7:15 PM on the dune. White shirts, bare feet.", "b": "Jo" }, 300],
     ["st:Pop", { "x": "On the pier, watching the fishing" }, 26],
+    ["li:jobs#0", { "b": "Jo", "to": "Dan" }, 2000],
+    ["ck:jobs:0", 1, 95],
+    ["li:jobs#1", { "b": "Meg", "to": "Rob" }, 1900],
+    ["li:jobs#3", { "b": "Jo", "to": "Kim" }, 1800],
+    ["ck:jobs:3", 1, 40],
+    ["li:packrod00001", { "l": "pack", "x": "Your fishing rod and the tackle box", "b": "Jo", "to": "Pop" }, 600],
+    ["li:grocline0001", { "l": "groc", "x": "Birthday candles for Nora", "b": "Kim" }, 500],
     ["st:Meg", { "x": "On the beach" }, 9],
     ["st:Max", { "x": "Gone for food" }, 41],
     ["st:Jo", { "x": "At the house" }, 15],

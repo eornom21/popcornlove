@@ -63,8 +63,8 @@ with App() as a:
     p.fill('#mu-x', 'three little birds, bob marley'); p.press('#mu-x', 'Enter'); p.wait_for_timeout(200); c.ok(p.evaluate('songs().length') == 7, 'the same song is not added twice')
     href = p.get_attribute('#mu-list .mu-row >> nth=0 >> a.mu-t', 'href'); c.ok(href == 'https://open.spotify.com/search/Three%20Little%20Birds%2C%20Bob%20Marley' and 'Tap a song to hear it on Spotify' in txt(p, '#mu-list'), 'a tap on a song opens a search in the app the leaders picked (%s)' % href)
     c.ok(p.query_selector('#mu-list .mu-row >> nth=0 >> [data-act="mudel"]') is not None and p.query_selector('#mu-list .mu-row:has-text("Baby Shark") [data-act="mudel"]') is None, 'he can take back his own song, not someone else’s')
-    tab(p, 'info'); fold(p, 'l-pack'); p.click('.ck button >> nth=0'); p.wait_for_timeout(200)
-    c.ok(p.evaluate('val("ck:pack:0:Pop")') == 1 and '1 of 12 done' in txt(p, '#p-info'), 'his own packing list checks off')
+    tab(p, 'info'); fold(p, 'l-pack'); p.click('#fb-l-pack .ck button >> nth=0'); p.wait_for_timeout(200)
+    c.ok(p.evaluate('listDone(listOf("pack"), "Pop").done') == 1 and '1 of 13 done' in txt(p, '#p-info') and p.query_selector('#fb-l-pack .ck button.on') is not None, 'his own packing list checks off (the twelve everyone packs, and one a leader gave him)')
     fold(p, 'house'); c.ok('4471' in txt(p, '#p-info') and 'Change' not in txt(p, '#fb-house'), 'someone on the trip sees the door code but cannot change it')
     tab(p, 'today'); p.click('[data-act="spot"][data-x="Napping"]'); p.wait_for_timeout(200); c.ok('Napping · just now' in txt(p, '#p-today'), 'tapping where you are shows for the group')
     # a peeker leans in; a tap catches it
@@ -107,7 +107,7 @@ with App(storage=st('Jo')) as a:
     c.ok(ics.count('BEGIN:VEVENT') == n_timed and 'VALARM' not in ics and 'DTSTART:20270612T143000' in ics, 'the calendar file has every timed stop and no alerts (%d)' % n_timed)
     tab(p, 'info'); fold(p, 'house'); p.click('[data-act="homeedit"]'); p.fill('#hx-door', '9090'); p.click('[data-act="homesave"]'); p.wait_for_timeout(250)
     c.ok('9090' in txt(p, '#fb-house'), 'the leader can change the private details')
-    fold(p, 'l-pack'); c.ok('Everyone:' in txt(p, '#fb-l-pack') and 'Pop 0/12' in txt(p, '#fb-l-pack'), 'the leader sees how far along everyone’s packing is')
+    fold(p, 'l-pack'); c.ok('Everyone:' in txt(p, '#fb-l-pack') and 'Pop 0/13' in txt(p, '#fb-l-pack') and 'Meg 0/12' in txt(p, '#fb-l-pack'), 'the leader sees how far along everyone’s packing is')
     # the album: a photo goes in, opens, and comes out again
     buf = io.BytesIO(); Image.new('RGB', (2400, 1600), (40, 120, 200)).save(buf, 'JPEG'); tab(p, 'fun'); fold(p, 'album')
     p.set_input_files('#pickphoto', {'name': 'beach.jpg', 'mimeType': 'image/jpeg', 'buffer': buf.getvalue()}); p.wait_for_selector('.al-grid img[src^="blob:"]', timeout=8000)
@@ -144,7 +144,7 @@ with App(storage=st(None)) as a:
 with App() as a:
     p = a.open('/tripapp/t/calloway/'); p.wait_for_selector('.sheet.on', timeout=4000); p.click('[data-act="iam"][data-who="Meg"]'); p.wait_for_timeout(250)
     p.click('[data-act="jump"][data-d=""]'); p.wait_for_timeout(250)
-    t = txt(p, '#p-today'); c.ok('sleeps until Beach Week' in t and 'Meg’s packing' in t, 'before the trip: the count of sleeps and her packing')
+    t = txt(p, '#p-today'); c.ok('sleeps until Beach Week' in t and 'Meg’s list' in t and '0 of 12 packed' in t and 'Open my packing list' in t, 'before the trip: the count of sleeps and her packing')
     p.click('[data-act="jump"][data-d="2027-06-21"]'); p.wait_for_timeout(250); c.ok('That was Beach Week' in txt(p, '#p-today'), 'after the trip: a look back')
     p.click('[data-act="goto"][data-fold="wrapped"]'); p.wait_for_timeout(400); c.ok('Top hunter' in txt(p, '#p-fun'), 'Trip Wrapped names the top hunter')
     tab(p, 'info'); fold(p, 'set'); p.click('[data-act="resetdemo"]'); p.click('[data-act="resetdemo"]'); p.wait_for_selector('.sheet.on', timeout=6000)

@@ -30,22 +30,11 @@ ACT.homeedit = function () {
 };
 ACT.homesave = function () { var g = function (i) { return ($(i).value || '').trim(); }; put('x:home', { a: g('hx-a'), door: g('hx-door'), wifi: g('hx-wifi'), note: g('hx-note') }, true); closeSheet(); toast('Saved for people on the trip'); };
 
-function listHtml(L) {
-  if (!connected()) return lockCard(L.t);
-  var w = me(), per = !!L.per, done = 0, h = '<div class="card">', items = L.items || [];
-  if (isHome() && per) return '<div class="card"><p class="small" style="margin:0">A list for each traveller. You’re following from home, so nothing to pack.</p></div>';
-  var body = items.map(function (t, i) { var k = 'ck:' + L.id + ':' + i + (per ? ':' + w : ''), on = !!val(k); if (on) done++; return '<li><button class="' + (on ? 'on' : '') + '" data-act="ck" data-k="' + esc(k) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><i class="bx">' + ico('check') + '</i><span>' + esc(t) + '</span></button></li>'; }).join('');
-  h += (per ? '<div class="small">' + esc(shown(w)) + '’s own list</div>' : '') + '<div class="prog"><i style="width:' + (items.length ? Math.round(100 * done / items.length) : 0) + '%"></i></div><div class="small">' + done + ' of ' + items.length + ' done' + (L.note ? ' · ' + esc(L.note) : '') + '</div><ul class="ck">' + body + '</ul>';
-  if (per && isLead()) { h += '<p class="small" style="margin:10px 0 0"><b>Everyone:</b> ' + travelers().map(function (p) { var n = 0; items.forEach(function (t, i) { if (val('ck:' + L.id + ':' + i + ':' + p.n)) n++; }); return esc(p.as || p.n) + ' ' + n + '/' + items.length; }).join(' · ') + '</p>'; }
-  return h + '</div>';
-}
-ACT.ck = function (el) { var k = el.getAttribute('data-k'); put(k, val(k) ? 0 : 1); };
-
 function peopleHtml() {
   var h = '<div class="card">', grp = [['lead', leads().length > 1 ? 'Trip leaders' : 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']];
   grp.forEach(function (g) { var L = T.people.filter(function (p) { return (p.r || 'crew') === g[0]; }); if (L.length) h += '<p style="margin:0 0 8px"><span class="small">' + g[1] + '</span><br><b>' + L.map(function (p) { return esc(p.as || p.n); }).join(', ') + '</b></p>'; });
-  if (LIVE && isLead()) h += '<div class="btns"><button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button></div>';
-  else if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
+  if (isLead()) h += '<div class="btns">' + (LIVE ? '<button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button>' : '') + '<button class="btn" data-act="ppl">' + ico('people') + 'Add or change people</button></div>';
+  if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
   return h + '</div>';
 }
 ACT.codes = function () {
@@ -55,7 +44,7 @@ ACT.codes = function () {
     if (s !== 200 || !j || !j.people) { b.innerHTML = '<p class="note">Couldn’t load them. Check the signal.</p>'; return; }
     var base = location.origin + location.pathname.replace(/index\.html$/, '');
     b.innerHTML = j.people.map(function (p) {
-      var link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link;
+      var link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link + ' (if it asks, your code is ' + p.code + ')';
       return '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc(p.n.slice(0, 1)) + '</div><div style="flex:1"><b>' + esc(shown(p.n)) + '</b><span>' + esc(ROLE_LINE[p.r] || 'On the trip') + ' · ' + esc(p.code) + '</span></div><a class="btn sm" href="' + esc(smsHref(msg)) + '">Text it</a><button class="btn line" data-act="copy" data-x="' + esc(link) + '" aria-label="Copy the link">' + ico('share') + '</button></div>';
     }).join('');
   });
@@ -67,7 +56,7 @@ var DESK = { log: [], busy: false, draft: null };
 function deskDraw() {
   var b = $('desk-b'); if (!b) return;
   b.innerHTML = DESK.log.map(function (m) { return '<div class="ch-m' + (m.me ? ' me' : '') + '">' + esc(m.x) + '</div>'; }).join('') + (DESK.busy ? '<div class="ch-m">Working on it…</div>' : '') +
-    (DESK.draft ? (DESK.draft.changes && DESK.draft.changes.length ? '<div class="ch-m" style="max-width:100%;background:#fff7e0"><b style="color:#4a3b12">What would change</b><ul style="margin:4px 0 0;padding-left:18px">' + DESK.draft.changes.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '');
+    (DESK.draft ? (DESK.draft.changes && DESK.draft.changes.length ? '<div class="ch-m" style="max-width:100%;background:#fff7e0"><b style="color:#4a3b12">What would change</b><ul style="margin:4px 0 0;padding-left:18px">' + DESK.draft.changes.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '') + deskFinishHtml();
   b.scrollTop = b.scrollHeight;
 }
 ACT.desk = function () {
@@ -80,21 +69,22 @@ ACT.desk = function () {
     DESK.log.push({ me: 1, x: v }); DESK.draft = null;
     if (!LIVE) { DESK.log.push({ x: 'The trip desk needs a live trip. Nothing was changed.' }); deskDraw(); return; }
     DESK.busy = true; deskDraw();
-    post('desk', { code: S.cfg.code, ask: v, rev: T.rev || 0 }, function (s, j) {
-      DESK.busy = false;
-      if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '', changes: j.changes || [] }; }
-      else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only a trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
-      deskDraw();
-    });
+    post('desk', { code: S.cfg.code, ask: v, rev: T.rev || 0 }, deskAnswer, 'up');      /* a long answer can take a minute: this waits two */
   });
 };
+function deskAnswer(s, j) {
+  DESK.busy = false;
+  if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '', changes: j.changes || [] }; }
+  else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only a trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
+  deskDraw();
+}
 ACT.deskapply = function () { if (!DESK.draft) return; var d = DESK.draft; DESK.draft = null; T = d.trip; ensureIds(); saveTrip(d.note, function (ok) { DESK.log.push({ x: ok ? 'Done. Everyone’s app has the new plan.' : 'It didn’t save. If someone else just changed the plan, ask me again.' }); deskDraw(); render(); }); };   /* the draft keeps the plan number it was made from, so a plan that moved on since is caught by the service */
 ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothing changed.' }); deskDraw(); };
 
 function settingsHtml() {
   var mp = mapPref(), pk = get('pkon', 1);
   return '<div class="card"><div class="field" style="margin-top:0"><span>Open directions in</span><div class="chips wrapc"><button class="chip' + (mp === 'apple' ? ' on' : '') + '" data-act="setmap" data-v="apple">Apple Maps</button><button class="chip' + (mp === 'google' ? ' on' : '') + '" data-act="setmap" data-v="google">Google Maps</button></div></div>' +
-    '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
+    pushSetHtml() + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
     (!LIVE ? '<div class="btns"><button class="btn line" data-act="resetdemo">' + ico('refresh') + 'Start this ' + (SAMPLE ? 'sample' : 'preview') + ' fresh</button></div>' : '<div class="btns"><button class="btn line" data-act="update">' + ico('refresh') + 'Check for the latest version</button></div>') +
     '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + '</p></div>';
 }
@@ -114,7 +104,8 @@ function renderInfo() {
     (s.links || []).forEach(function (l, j) { var u = safeUrl(l[1]); if (u) b += (j ? '' : '<div class="btns">') + '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; }); if ((s.links || []).length) b += '</div>';
     h += fold('i-' + (s.id || i), s.t, s.art || '', b + '</div>', '');
   });
-  (T.lists || []).forEach(function (L) { var n = 0; if (connected()) (L.items || []).forEach(function (t, i) { if (val('ck:' + L.id + ':' + i + (L.per ? ':' + me() : ''))) n++; }); h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), connected() ? n + '/' + (L.items || []).length : ''); });
+  (T.lists || []).forEach(function (L) { var d = connected() && !(isHome() && L.per) ? listDone(L, me()) : null; h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), d ? d.done + '/' + d.all : ''); });
+  h += listsFootHtml();
   h += fold('people', 'Who’s coming', 'medal', peopleHtml(), travelers().length + ' going' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' at home' : ''));
   if (isLead()) h += '<button class="tile" data-act="desk" style="width:100%;margin-top:10px"><img src="' + tile('compass') + '" alt=""><span>Trip desk<small>Change the plan in plain words. Only you see this</small></span></button>';
   h += fold('set', 'Settings', '', settingsHtml(), '');

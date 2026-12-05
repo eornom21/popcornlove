@@ -34,7 +34,8 @@ function put(k, v, quick) {
   S.map[k] = [v, S.ls, old ? old[2] || 0 : 0];
   if (!S.local) { S.pend[k] = { v: v, at: t, nw: old ? 0 : 1 }; set('pend', S.pend); }
   set('sync', S.map);
-  if (S.local) { onShared(); return; }
+  onShared();                       /* what this phone changes shows on this phone at once */
+  if (S.local) return;
   if (quick) syncNow(); else syncSoon();
 }
 function syncSoon() { if (S.local || !connected()) return; S.dirty = true; clearTimeout(syncSoon.t); syncSoon.t = setTimeout(function () { syncNow(); }, 900); }
@@ -62,7 +63,7 @@ function syncNow(cb) {
 }
 function larger(a, b) { return typeof a === 'number' && typeof b === 'number' ? Math.max(a, b) : b == null ? a : b; }
 function syncApply(j, sent) {
-  var now = Date.now(), res = j.res || {}, ents = j.ents || {}, k, e, l, p, r, ch = false, alb = false, f;
+  var now = Date.now(), res = j.res || {}, ents = j.ents || {}, k, e, l, p, r, ch = false, alb = false, f, arrived = [];
   for (k in res) {
     r = res[k]; p = S.pend[k];
     if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
@@ -78,9 +79,10 @@ function syncApply(j, sent) {
     l = S.map[k]; p = S.pend[k];
     if (p && !p.ok) { S.map[k] = [l ? l[0] : p.v, l ? l[1] : now, e[2] || 0]; p.nw = 0; continue; }
     if (l && growOnly(k) && larger(l[0], e[0]) !== e[0]) { S.pend[k] = { v: l[0], at: now, nw: 0 }; S.dirty = true; continue; }
-    if (!l || canon(l[0]) !== canon(e[0])) { ch = true; if (k.slice(0, 3) === 'al:') alb = true; if (k.slice(0, 2) === 'n:' && l === undefined && !j.full) NEWS.fresh = k; }
+    if (!l || canon(l[0]) !== canon(e[0])) { ch = true; if (k.slice(0, 3) === 'al:') alb = true; if (k.slice(0, 2) === 'n:' && l === undefined && !j.full) NEWS.fresh = k; if (!j.full && (k.slice(0, 3) === 'li:' || k.slice(0, 3) === 'ck:')) arrived.push(k); }
     S.map[k] = [e[0], e[1], e[2] || 0];
   }
+  if (arrived.length) NEWS.note = liNotice(arrived) || NEWS.note;       /* something was given to me, or something I gave out was checked off */
   for (k in S.pend) if (S.pend[k].ok && now - S.pend[k].ok > 90000) delete S.pend[k];
   if (j.a) { S.since = j.a; set('since', S.since); }
   var n = 0, sum = 0;
@@ -90,13 +92,15 @@ function syncApply(j, sent) {
   if (alb) albRefresh();
   if (ch) onShared();
 }
-var NEWS = { fresh: '' };
+var NEWS = { fresh: '', note: '' };
 function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
 var SHEETS = {};                                /* sheets that show shared things say how to redraw themselves */
 function onShared() {
-  if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
+  if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; NEWS.note = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
+  else if (NEWS.note) { toast(String(NEWS.note).slice(0, 110)); NEWS.note = ''; }
   if (SHEET === 'chat') { chatDraw(); }           /* the chat keeps what is being typed: only its list is redrawn */
   if (TAB === 'fun') muDraw();                    /* the same for the playlist's song box */
+  if (TAB === 'info') liDraw();                   /* and for a list's "add" box */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   var y = window.pageYOffset;
@@ -180,6 +184,7 @@ ACT.join = function () {
 ACT.syncnow = function () { syncNow(function () { var s = $('fam-st'); if (s) s.textContent = famStatus(); }); };
 ACT.leave = function (el) {
   if (!el._arm) { el._arm = 1; el.textContent = 'Tap again to leave'; setTimeout(function () { el._arm = 0; el.textContent = 'Leave on this phone'; }, 4000); return; }
-  leaveTrip(); closeSheet(); location.reload();
+  var gone = false; function go() { if (gone) return; gone = true; leaveTrip(); closeSheet(); location.reload(); }
+  pushStop(go); setTimeout(go, 2500);            /* this phone stops getting alerts first; a slow signal does not hold the leaving up */
 };
 ACT.sheetclose = function () { closeSheet(); };

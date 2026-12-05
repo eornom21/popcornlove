@@ -42,7 +42,7 @@ h2,h3{font-family:Kaushan,cursive;font-weight:400;color:var(--deep);margin:0}
 [hidden]{display:none!important}
 
 /* ---------- opening ---------- */
-.boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--page);z-index:200;color:var(--onp2);text-align:center;padding:24px}
+.boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--page);z-index:90;color:var(--onp2);text-align:center;padding:24px}
 .boot img{width:120px;height:120px;object-fit:contain;animation:bob 1.6s ease-in-out infinite}
 .boot p{margin:0;font-size:17px;max-width:300px}
 .boot .btn{margin-top:10px}
@@ -85,7 +85,7 @@ h2,h3{font-family:Kaushan,cursive;font-weight:400;color:var(--deep);margin:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:var(--shadow)}
 .card.navy{background:var(--deep);color:#fff;border-color:rgba(255,255,255,.15)}
 .card.navy h2,.card.navy h3{color:#fff}.card.navy .small{color:rgba(255,255,255,.78)}
-.card.tint{background:var(--tint)}
+.card.tint{background:var(--tint)}.card.tint .btn:not(.pri):not(.dark):not(.gold):not(.line){background:var(--card)}
 .sec{display:flex;align-items:center;gap:8px;font:400 23px/1.2 Kaushan,cursive;color:var(--onp);margin:20px 2px 8px}
 .sec small{font:600 12.5px Figtree,sans-serif;color:var(--onp2);margin-left:auto}
 .sec img{width:30px;height:30px;object-fit:contain}
@@ -190,6 +190,18 @@ button.sec small{color:var(--sub);margin-left:0;white-space:nowrap}
 .ck .on .bx{background:var(--ok);border-color:var(--ok)}
 .ck .on span{color:var(--sub);text-decoration:line-through}
 .ck .bx .ic{width:18px;height:18px;stroke-width:2.6;opacity:0}.ck .on .bx .ic{opacity:1}
+.ck li{display:flex;align-items:center;gap:2px}
+.ck button,.ck .li-ro{flex:1;min-width:0;text-align:left}
+.ck .li-ro{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 2px;font-size:15.5px;line-height:1.3}
+.ck button.mu-x{flex:none;width:44px;min-height:44px;padding:0;gap:0;justify-content:center}
+.ck span small{display:inline-block;width:100%;font-size:12.5px;color:var(--sub);text-decoration:none}
+.li-tag{flex:none;font-style:normal;font-size:11.5px;font-weight:800;letter-spacing:.03em;text-transform:uppercase;background:var(--gold);color:#3a2c00;border-radius:10px;padding:2px 8px}
+.li-sec{margin:14px 0 2px;font-size:12.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--sub)}
+.li-add{margin:12px 0 2px}
+.li-for{display:flex;align-items:center;gap:10px;margin:8px 0 0;font-size:14px;font-weight:700}
+.li-for select{flex:1;min-width:0;min-height:44px;font:inherit;font-size:15px;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--deep)}
+.li-cook{display:flex;gap:10px;margin:10px 0 0;align-items:flex-start}
+.li-d{display:block;margin-top:4px;font-size:14.5px}.li-d small{color:var(--sub)}
 .prog{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 2px}
 .prog i{display:block;height:100%;background:var(--ok);border-radius:6px}
 .rows{width:100%;border-collapse:collapse}
@@ -239,6 +251,9 @@ button.sec small{color:var(--sub);margin-left:0;white-space:nowrap}
 
 /* ---------- the trip playlist ---------- */
 .mu-add{margin:12px 0 2px}
+.pp-n{flex:1;min-width:0}.pp-n b{display:block;overflow-wrap:anywhere}.pp-n span{font-size:12.5px;color:var(--sub)}
+.pp-sel{flex:none;max-width:58%;min-height:44px;font:inherit;font-size:15px;font-weight:700;padding:8px 10px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--deep)}
+.pp-gap{flex:none;width:44px}
 .mu-hint{margin:10px 0 0}
 .mu-row{padding:4px 0;border-top:1px solid var(--line)}
 #mu-list .mu-row:first-of-type{border-top:0}
@@ -408,7 +423,7 @@ var THEMES = {
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v2';
+var BUILD = 'ta-v3';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
@@ -601,7 +616,8 @@ function put(k, v, quick) {
   S.map[k] = [v, S.ls, old ? old[2] || 0 : 0];
   if (!S.local) { S.pend[k] = { v: v, at: t, nw: old ? 0 : 1 }; set('pend', S.pend); }
   set('sync', S.map);
-  if (S.local) { onShared(); return; }
+  onShared();                       /* what this phone changes shows on this phone at once */
+  if (S.local) return;
   if (quick) syncNow(); else syncSoon();
 }
 function syncSoon() { if (S.local || !connected()) return; S.dirty = true; clearTimeout(syncSoon.t); syncSoon.t = setTimeout(function () { syncNow(); }, 900); }
@@ -629,7 +645,7 @@ function syncNow(cb) {
 }
 function larger(a, b) { return typeof a === 'number' && typeof b === 'number' ? Math.max(a, b) : b == null ? a : b; }
 function syncApply(j, sent) {
-  var now = Date.now(), res = j.res || {}, ents = j.ents || {}, k, e, l, p, r, ch = false, alb = false, f;
+  var now = Date.now(), res = j.res || {}, ents = j.ents || {}, k, e, l, p, r, ch = false, alb = false, f, arrived = [];
   for (k in res) {
     r = res[k]; p = S.pend[k];
     if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
@@ -645,9 +661,10 @@ function syncApply(j, sent) {
     l = S.map[k]; p = S.pend[k];
     if (p && !p.ok) { S.map[k] = [l ? l[0] : p.v, l ? l[1] : now, e[2] || 0]; p.nw = 0; continue; }
     if (l && growOnly(k) && larger(l[0], e[0]) !== e[0]) { S.pend[k] = { v: l[0], at: now, nw: 0 }; S.dirty = true; continue; }
-    if (!l || canon(l[0]) !== canon(e[0])) { ch = true; if (k.slice(0, 3) === 'al:') alb = true; if (k.slice(0, 2) === 'n:' && l === undefined && !j.full) NEWS.fresh = k; }
+    if (!l || canon(l[0]) !== canon(e[0])) { ch = true; if (k.slice(0, 3) === 'al:') alb = true; if (k.slice(0, 2) === 'n:' && l === undefined && !j.full) NEWS.fresh = k; if (!j.full && (k.slice(0, 3) === 'li:' || k.slice(0, 3) === 'ck:')) arrived.push(k); }
     S.map[k] = [e[0], e[1], e[2] || 0];
   }
+  if (arrived.length) NEWS.note = liNotice(arrived) || NEWS.note;       /* something was given to me, or something I gave out was checked off */
   for (k in S.pend) if (S.pend[k].ok && now - S.pend[k].ok > 90000) delete S.pend[k];
   if (j.a) { S.since = j.a; set('since', S.since); }
   var n = 0, sum = 0;
@@ -657,13 +674,15 @@ function syncApply(j, sent) {
   if (alb) albRefresh();
   if (ch) onShared();
 }
-var NEWS = { fresh: '' };
+var NEWS = { fresh: '', note: '' };
 function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
 var SHEETS = {};                                /* sheets that show shared things say how to redraw themselves */
 function onShared() {
-  if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
+  if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; NEWS.note = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
+  else if (NEWS.note) { toast(String(NEWS.note).slice(0, 110)); NEWS.note = ''; }
   if (SHEET === 'chat') { chatDraw(); }           /* the chat keeps what is being typed: only its list is redrawn */
   if (TAB === 'fun') muDraw();                    /* the same for the playlist's song box */
+  if (TAB === 'info') liDraw();                   /* and for a list's "add" box */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   var y = window.pageYOffset;
@@ -747,7 +766,8 @@ ACT.join = function () {
 ACT.syncnow = function () { syncNow(function () { var s = $('fam-st'); if (s) s.textContent = famStatus(); }); };
 ACT.leave = function (el) {
   if (!el._arm) { el._arm = 1; el.textContent = 'Tap again to leave'; setTimeout(function () { el._arm = 0; el.textContent = 'Leave on this phone'; }, 4000); return; }
-  leaveTrip(); closeSheet(); location.reload();
+  var gone = false; function go() { if (gone) return; gone = true; leaveTrip(); closeSheet(); location.reload(); }
+  pushStop(go); setTimeout(go, 2500);            /* this phone stops getting alerts first; a slow signal does not hold the leaving up */
 };
 ACT.sheetclose = function () { closeSheet(); };
 
@@ -949,12 +969,13 @@ function renderToday() {
   if (ph === 'before') { var n = sleeps(); h += '<div class="num' + (n > 99 ? ' n3' : '') + '">' + n + '</div><div><b>' + (n === 1 ? 'sleep' : 'sleeps') + ' until ' + esc(T.short || T.name) + '</b><span class="small">' + esc(greet()) + '. ' + (isHome() ? 'They leave ' : 'You leave ') + esc(dayLabel(T.dates[0], 1)) + '.</span></div>'; }
   else if (ph === 'during') { var dd = itemsOn(today()); h += '<div class="num">' + dayNo() + '</div><div><b>Day ' + dayNo() + ' of ' + tripDays().length + (dd && dd.t ? ' · ' + esc(dd.t) : '') + '</b><span class="small">' + esc(greet()) + '. ' + esc(dayLabel(today(), 1)) + '.</span></div>'; }
   else h += '<div class="num">♡</div><div><b>That was ' + esc(T.short || T.name) + '</b><span class="small">Home again. See how it went.</span><div class="btns"><button class="btn gold" data-act="goto" data-tab="fun" data-fold="wrapped">Trip Wrapped</button></div></div>';
-  h += '</div></div>';
+  h += '</div></div>' + leadStartHtml();
   /* the leader's latest word */
   if (nw || isLead()) {
     h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From ' + (nw.b && person(nw.b) ? esc(shown(nw.b)) : 'your trip leader') + ' · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
       (isLead() ? '<div class="btns"><button class="btn" data-act="postnews">' + ico('pencil') + 'Post an update</button></div>' : '') + '</div>';
   }
+  h += doneCardHtml() + pushCardHtml();
   /* now and next */
   if (ph === 'during') {
     nn = nowNext();
@@ -966,7 +987,7 @@ function renderToday() {
   }
   /* just for you */
   if (w && mineT.length && ph === 'during') h += '<div class="card tint"><h3 style="font-size:22px">Just for ' + esc(shown(w)) + '</h3>' + mineT.map(function (o) { return '<p style="margin:8px 0 0"><b>' + esc(o.at ? o.at + ' · ' : '') + esc(o.tt) + '</b><br>' + esc(o.t) + '</p>'; }).join('') + '</div>';
-  if (w && ph === 'before' && !isHome()) { var pk = myPack(); if (pk) h += '<div class="card tint"><h3 style="font-size:22px">' + esc(shown(w)) + '’s packing</h3><div class="prog"><i style="width:' + Math.round(100 * pk.done / pk.all) + '%"></i></div><div class="small">' + pk.done + ' of ' + pk.all + ' packed</div><div class="btns"><button class="btn" data-act="goto" data-tab="info" data-fold="l-' + esc(pk.id) + '">Open my list</button></div></div>'; }
+  h += myListHtml();            /* what was given to me, what I am cooking, and (before the trip) my packing */
   /* the big buttons */
   var hp = homePlace(), tl = [];
   if (isHome()) tl = [['goto', 'photos', 'The album', 'See their photos', 'fun', 'album'], ['chat', 'postcard', 'Family chat', 'Say hello from home'], ['goto', 'camera', 'Photo hunt', 'Send them a dare', 'fun', 'hunt'], ['tab', 'cal', 'The plan', 'What they’re up to', 'plan']];
@@ -977,7 +998,7 @@ function renderToday() {
     if (t[0] === 'home') return '<a class="tile" href="' + esc(dirTo(hp)) + '" target="_blank" rel="noopener">' + inner + '</a>';
     return '<button class="tile" data-act="' + (t[0] === 'tab' ? 'tab' : t[0]) + '"' + (t[4] ? ' data-tab="' + t[4] + '"' : '') + (t[5] ? ' data-fold="' + t[5] + '"' : '') + '>' + inner + '</button>';
   }).join('') + '</div>';
-  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p><p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p><div class="btns"><a class="btn dark" href="../../start/#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>';
+  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p>' + (SVC || get('live', null) ? '' : '<p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p>') + '<div class="btns"><a class="btn dark" href="../../start/#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>' + liveCardHtml();
   /* where is everybody */
   h += '<h2 class="sec"><img src="' + tile('map') + '" alt="">Where is everybody?</h2>' + whereHtml();
   /* weather */
@@ -986,11 +1007,10 @@ function renderToday() {
   draw('p-today', h);
   wxLoad();
 }
-function myPack() { var L = (T.lists || []).filter(function (l) { return l.per; })[0]; if (!L) return null; var done = 0; L.items.forEach(function (x, i) { if (val('ck:' + L.id + ':' + i + ':' + me())) done++; }); return { id: L.id, done: done, all: L.items.length || 1 }; }
 function installHtml() {
   if (standalone() || get('instx', 0) || SAMPLE) return '';
   return '<div class="card install"><b>Add this to your phone like an app</b><ol>' +
-    (isIOS() ? '<li>Open this page in <b>Safari</b> (a texted link opens there).</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Find the new <b>' + esc(T.short || 'trip') + '</b> app on your phone and open it.</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
+    (isIOS() ? '<li>Open this page in <b>Safari</b> (a texted link opens there).</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Find the new <b>' + esc(T.short || 'trip') + '</b> app on your phone and open it.' + (LIVE && connected() && S.cfg.code ? ' It asks for your code once: <b style="white-space:nowrap;letter-spacing:.04em">' + esc(S.cfg.code.slice(0, 4) + '-' + S.cfg.code.slice(4)) + '</b>' : '') + '</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
     '</ol><div class="btns"><button class="btn" data-act="instx">Got it</button></div></div>';
 }
 /* A first draft can be texted: the link carries the answers (not the built trip), and the other phone builds the same draft. */
@@ -1184,8 +1204,8 @@ function optHtml(slot, o, i, by, lead) {
 function slotHtml(s) {
   var h = '<div class="card et-slot"><div class="et-meal"><b>' + esc(s.meal || 'Meal') + '</b><span>' + esc(s.at || '') + '</span></div>';
   if (s['in']) {
-    h += '<div class="et-crew"><img src="' + tile('picnic') + '" alt="" width="40" height="40"><div><b>' + esc(s.what || 'At the house') + '</b>' + (s.crew && s.crew.length ? '<div class="small">Cooking: ' + s.crew.map(shown).map(esc).join(' and ') + '</div>' : '') + (s.note ? '<div class="small">' + esc(s.note) + '</div>' : '') + '</div></div>';
-    return h + '</div>';
+    h += '<div class="et-crew"><img src="' + tile('picnic') + '" alt="" width="40" height="40"><div><b>' + esc(s.what || 'At the house') + '</b>' + (s.crew && s.crew.length ? '<div class="small">Cooking: ' + s.crew.map(shown).map(esc).join(' and ') + '</div>' : isLead() ? '<div class="small">Nobody is down to cook yet.</div>' : '') + (s.note ? '<div class="small">' + esc(s.note) + '</div>' : '') + '</div></div>';
+    return h + etLeadBtn(s) + '</div>';
   }
   var by = votes(s), opts = s.opts || [], n = Math.max(1, s.n || 1), top = 0, i;
   for (i in by) if (by[i].length > (by[top] || []).length) top = +i;           /* the group's favourite shows first */
@@ -1197,11 +1217,13 @@ function slotHtml(s) {
     h += '<div class="btns"><button class="btn line" data-act="etalt" data-s="' + esc(s.id) + '">' + (ET.alt[s.id] ? 'Hide alternatives' : 'View alternatives (' + (opts.length - n) + ')') + '</button></div>';
   }
   if (s.note) h += '<p class="small" style="margin:8px 0 0">' + esc(s.note) + '</p>';
-  return h + '</div>';
+  return h + etLeadBtn(s) + '</div>';
 }
+function etLeadBtn(s) { return isLead() ? '<div class="btns"><button class="btn dark" data-act="etedit" data-s="' + esc(s.id) + '">' + ico('pencil') + 'Change</button></div>' : ''; }
 function renderEat() {
   var slots = T.eat || [], td = today(), h = '', days = {}, order = [];
-  if (!slots.length) { draw('p-eat', '<div class="card empty"><img src="' + tile('picnic') + '" alt=""><p><b>No meals planned yet</b><br>Your trip leader can add places to eat.</p></div>'); return; }
+  var add = isLead() ? '<div class="btns" style="margin:4px 0 12px"><button class="btn" data-act="etadd">' + ico('plus') + 'Add a meal</button></div>' : '';
+  if (!slots.length) { draw('p-eat', '<div class="card empty"><img src="' + tile('picnic') + '" alt=""><p><b>No meals planned yet</b><br>' + (isLead() ? 'Add the first one: a night in with cooks, or places to vote on.' : esc(aLeader(1)) + ' can add meals and places to eat.') + '</p></div>' + add); return; }
   slots.forEach(function (s) { var d = s.d || ''; if (!days[d]) { days[d] = []; order.push(d); } days[d].push(s); });
   order.sort();
   var first = order.indexOf(td) >= 0 ? td : order.filter(function (d) { return d >= td; })[0] || order[0];
@@ -1210,7 +1232,7 @@ function renderEat() {
     var open = d in ET.open ? ET.open[d] : d === first, body = days[d].map(slotHtml).join('');
     h += '<button class="sec" data-act="etday" data-d="' + esc(d) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span>' + (d ? esc(dayLabel(d, 1)) : 'Any day') + '</span><small>' + days[d].length + (days[d].length === 1 ? ' meal' : ' meals') + (d === td ? ' · today' : '') + '</small>' + ico('chev', 'chev') + '</button><div class="secb' + (open ? '' : ' folded') + '">' + body + '</div>';
   });
-  draw('p-eat', h);
+  draw('p-eat', h + add);
 }
 ACT.etday = function (el) { var d = el.getAttribute('data-d'); ET.open[d] = el.getAttribute('aria-expanded') !== 'true'; render(); };
 ACT.etalt = function (el) { var s = el.getAttribute('data-s'); ET.alt[s] = !ET.alt[s]; render(); };
@@ -1219,6 +1241,64 @@ ACT.etpick = function (el) {
   if (isHome()) { toast('Following from home: you can cheer in the chat'); return; }
   var k = 'ep:' + el.getAttribute('data-s') + ':' + me(), i = +el.getAttribute('data-i');
   put(k, val(k) === i ? -1 : i);
+};
+
+/* ---------- a trip leader plans the meals by hand: a night in (what, and who cooks) or places to vote on ---------- */
+function etSlot(id) { var a = T.eat || [], i; for (i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
+function etSheet(id) {
+  var s = id ? etSlot(id) : null, x = s || { d: (T.eat || []).length ? '' : T.dates[0], meal: 'Dinner', at: '6:30 PM', 'in': T.kind === 'house' }, td = today();
+  var d0 = x.d || (td >= T.dates[0] && td <= T.dates[1] ? td : T.dates[0]), isIn = !!x['in'], crew = x.crew || [];
+  openSheet('<h2>' + (s ? 'Change this meal' : 'Add a meal') + '</h2>' +
+    '<label class="field"><span>Day</span><select id="et-d">' + tripDays().map(function (d) { return '<option value="' + d + '"' + (d === d0 ? ' selected' : '') + '>' + esc(dayLabel(d, 1)) + '</option>'; }).join('') + '</select></label>' +
+    '<div style="display:flex;gap:10px"><label class="field" style="flex:1.4"><span>Meal</span><input id="et-meal" type="text" maxlength="30" value="' + esc(x.meal || '') + '" placeholder="Dinner"></label><label class="field" style="flex:1"><span>Time</span><input id="et-at" type="text" maxlength="20" value="' + esc(x.at || '') + '" placeholder="6:30 PM"></label></div>' +
+    '<div class="field"><span>Where</span><div class="chips wrapc" id="et-kind"><button type="button" class="chip' + (isIn ? ' on' : '') + '" data-act="etkind" data-v="in" aria-pressed="' + isIn + '">At the house</button><button type="button" class="chip' + (!isIn ? ' on' : '') + '" data-act="etkind" data-v="out" aria-pressed="' + !isIn + '">Out</button></div></div>' +
+    '<div id="et-in"' + (isIn ? '' : ' hidden') + '><label class="field"><span>What’s cooking</span><input id="et-what" type="text" maxlength="80" value="' + esc(x.what || '') + '" placeholder="Taco night"></label>' +
+    '<div class="field"><span>Who’s cooking <span class="small">(it goes on their own list)</span></span><div class="chips wrapc" id="et-crew">' + travelers().filter(function (p) { return p.r !== 'kid' || p.lvl === 'big'; }).map(function (p) { var on = crew.indexOf(p.n) >= 0; return '<button type="button" class="chip' + (on ? ' on' : '') + '" data-act="etcook" data-who="' + esc(p.n) + '" aria-pressed="' + on + '">' + esc(p.as || p.n) + '</button>'; }).join('') + '</div></div></div>' +
+    '<div id="et-out"' + (isIn ? ' hidden' : '') + '><label class="field"><span>Places to choose from <span class="small">(one on each line)</span></span><textarea id="et-opts" maxlength="600" placeholder="The Dockside Grill, Tahoe City">' + esc((x.opts || []).map(function (o) { return o.n + (o.area ? ', ' + o.area : ''); }).join('\n')) + '</textarea></label><p class="small">Everyone hearts the one they want.</p></div>' +
+    '<label class="field"><span>Note <span class="small">(optional)</span></span><input id="et-note" type="text" maxlength="240" value="' + esc(x.note || '') + '" placeholder="Bring a sweater, we eat on the deck"></label>' +
+    '<label class="field" style="display:flex;gap:10px;align-items:center"><input id="et-tell" type="checkbox" checked style="width:24px;height:24px"><span style="margin:0">Tell everyone it changed</span></label>' +
+    '<div class="btns"><button class="btn pri big" style="flex:1" data-act="etsave" data-s="' + esc(id || '') + '">Save</button>' + (s ? '<button class="btn line big" data-act="etdel" data-s="' + esc(id) + '">' + ico('trash') + '<span>Remove</span></button>' : '') + '</div>', true);
+  SHEET = 'meal';
+}
+ACT.etedit = function (el) { if (isLead()) etSheet(el.getAttribute('data-s')); };
+ACT.etadd = function () { if (isLead()) etSheet(''); };
+ACT.etkind = function (el) {
+  var isIn = el.getAttribute('data-v') === 'in';
+  Array.prototype.forEach.call(document.querySelectorAll('#et-kind .chip'), function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+  $('et-in').hidden = !isIn; $('et-out').hidden = isIn;
+};
+ACT.etcook = function (el) { var on = !el.classList.contains('on'); el.classList.toggle('on', on); el.setAttribute('aria-pressed', on ? 'true' : 'false'); };
+ACT.etsave = function (el) {
+  var id = el.getAttribute('data-s'), s = id ? etSlot(id) : null, g = function (i) { return ($(i).value || '').replace(/\s+/g, ' ').trim(); };
+  var d = $('et-d').value, meal = g('et-meal') || 'Dinner', at = g('et-at'), isIn = !$('et-in').hidden, note = g('et-note'), tell = $('et-tell').checked, say;
+  var o = s || { id: 'e' + uid().slice(-7) };
+  if (isIn) {
+    var crew = Array.prototype.map.call(document.querySelectorAll('#et-crew .chip.on'), function (b) { return b.getAttribute('data-who'); }), what = g('et-what') || 'At the house';
+    o['in'] = true; o.what = what; if (crew.length) o.crew = crew; else delete o.crew; delete o.opts; delete o.n;
+    say = dayLabel(d) + ' ' + meal.toLowerCase() + ': ' + what + (crew.length ? '. ' + crew.map(shown).join(' and ') + (crew.length === 1 ? ' is' : ' are') + ' cooking.' : '.');
+  } else {
+    var old = o.opts || [], names = ($('et-opts').value || '').split('\n').map(function (l) { return l.replace(/\s+/g, ' ').trim(); }).filter(Boolean).slice(0, 6);
+    if (!names.length) { toast('Add at least one place'); return; }
+    var opts = names.map(function (l) {
+      var hit = old.filter(function (q) { return (q.n + (q.area ? ', ' + q.area : '')).toLowerCase() === l.toLowerCase() || q.n.toLowerCase() === l.toLowerCase(); })[0]; if (hit) return hit;
+      var c = l.indexOf(','), q = { n: (c > 0 ? l.slice(0, c) : l).trim().slice(0, 80) }; if (c > 0 && l.slice(c + 1).trim()) q.area = l.slice(c + 1).trim().slice(0, 50); return q;
+    });
+    /* hearts are kept by a place's position: when the choices change, the meal gets a fresh id and the group votes again */
+    if (s && (opts.length !== old.length || opts.some(function (q, i) { return q !== old[i]; }))) o.id = 'e' + uid().slice(-7);
+    delete o['in']; delete o.what; delete o.crew; o.opts = opts; o.n = Math.min(o.n || 1, opts.length);
+    say = dayLabel(d) + ' ' + meal.toLowerCase() + (opts.length > 1 ? ': heart the place you want. ' + opts.map(function (q) { return q.n; }).join(', ') + '.' : ' is at ' + opts[0].n + '.');
+  }
+  o.d = d; o.meal = meal; o.at = at; if (note) o.note = note; else delete o.note;
+  if (!s) (T.eat || (T.eat = [])).push(o);
+  T.eat.sort(function (a, b) { var x = mins(a.at), y = mins(b.at); return a.d < b.d ? -1 : a.d > b.d ? 1 : (x < 0 ? 9999 : x) - (y < 0 ? 9999 : y); });
+  ET.open[d] = true; closeSheet();
+  saveTrip(tell ? say : '', function (ok) { if (ok) toast(tell ? 'Saved. Everyone has been told' : 'Saved'); render(); });
+};
+ACT.etdel = function (el) {
+  var id = el.getAttribute('data-s'), s = etSlot(id); if (!s) return;
+  if (!el._arm) { el._arm = 1; el.lastChild.textContent = 'Tap again'; setTimeout(function () { el._arm = 0; if (el.lastChild) el.lastChild.textContent = 'Remove'; }, 4000); return; }
+  T.eat = T.eat.filter(function (x) { return x.id !== id; }); closeSheet();
+  saveTrip((s.d ? dayLabel(s.d) + ' ' : '') + (s.meal || 'meal').toLowerCase() + ' is off the plan.', function () { toast('Removed'); render(); });
 };
 
 /* ====================================================================
@@ -1496,6 +1576,203 @@ ACT.musicsave = function () {
 };
 
 /* ====================================================================
+   Lists and jobs. A trip has lists: one for each person (packing) or one
+   for the whole group (groceries, jobs, what to book). A list starts with
+   the lines the trip was built with. Anyone on the trip can add to a group
+   list or to their own packing list, and a trip leader can give any line
+   to one person. What is given to you shows on your own list at the top
+   of Today, to check off; the trip leaders are told when it is done.
+
+     starter lines   in the trip file (T.lists[].items); a checkmark is kept under a key made from the line's words,
+                     so taking a line out never moves anyone's checkmarks
+     added lines     shared entries   li:<id> = {l: list id, x: the words, b: who added it, to: who it is for (left out when nobody)}
+     a starter line given to someone   the same kind of entry, under the starter line's own key (li:<line key>): it says who the line is for
+     checkmarks      ck:<list>:<line key>[:<who>]     (":<who>" on a list each person has their own copy of)
+   ==================================================================== */
+var LS = { edit: '', fresh: {}, to: {} };
+function liKey(x) { var s = String(x), h = 2166136261, i; for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return 'i' + ('000000' + (h >>> 0).toString(36)).slice(-7); }   /* always 8 letters and digits; build.py makes the same key for a sample's pretend entries */
+function listOf(id) { var L = T.lists || [], i; for (i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
+function liAdded(lid) {
+  var a = []; each('li:', function (k, v, t) { if (v && v.l === lid && v.x) a.push({ k: k.slice(3), x: String(v.x), by: v.b || '', to: v.to || '', t: t, li: 1 }); });
+  a.sort(function (p, q) { return p.t - q.t || (p.k < q.k ? -1 : 1); }); return a;
+}
+function liCount() { var n = 0; each('li:', function () { n++; }); return n; }
+/* What one person sees on a list: the starter lines, then what was added (on a list each person has, only what is for everyone or for them). */
+function listItems(L, who) {
+  var by = {}, added = liAdded(L.id), a;
+  added.forEach(function (it) { by[it.k] = it; });
+  a = (L.items || []).map(function (x) { var k = liKey(x), s = by[k]; if (s) s.used = 1; return { k: k, x: x, to: s && !L.per ? s.to : '', by: s && !L.per ? s.by : '' }; });
+  added.forEach(function (it) { if (!it.used && (!L.per || !it.to || it.to === who)) a.push(it); });
+  return a;
+}
+function ckKey(L, it, who) { return 'ck:' + L.id + ':' + it.k + (L.per ? ':' + (it.to || who) : ''); }
+function listDone(L, who) { var a = listItems(L, who), n = 0; a.forEach(function (it) { if (val(ckKey(L, it, who))) n++; }); return { done: n, all: a.length }; }
+/* Everything someone else gave this person, on any list. */
+function myJobs(who) {
+  var a = [];
+  (T.lists || []).forEach(function (L) { liAdded(L.id).forEach(function (it) { if (it.to === who && it.by !== who) { var k = ckKey(L, it, who); a.push({ L: L, it: it, k: k, done: !!val(k) }); } }); });
+  return a;
+}
+function myCooking(who) { var a = [], td = today(); (T.eat || []).forEach(function (s) { if (s['in'] && s.crew && s.crew.indexOf(who) >= 0 && (!s.d || s.d >= td)) a.push(s); }); return a; }
+function myPack() { var L = (T.lists || []).filter(function (l) { return l.per; })[0]; if (!L) return null; var p = listDone(L, me()); return { id: L.id, t: L.t, done: p.done, all: p.all || 1 }; }
+
+/* ---------- one line ---------- */
+function liRow(L, it, who, o) {
+  var k = ckKey(L, it, who), on = !!val(k);
+  var inner = '<i class="bx">' + ico('check') + '</i><span>' + esc(it.x) + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span>' + (o.fresh ? '<em class="li-tag">New</em>' : '');
+  return '<li>' + (o.ro ? '<div class="li-ro' + (on ? ' on' : '') + '">' + inner + '</div>' : '<button class="' + (on ? 'on' : '') + '" data-act="ck" data-k="' + esc(k) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + inner + '</button>') + (o.tail || '') + '</li>';
+}
+function liBin(act, it, extra) { return '<button class="mu-x" data-act="' + act + '" data-k="' + esc(it.k) + '"' + (extra || '') + ' aria-label="Remove ' + esc(it.x) + '">' + ico('trash') + '</button>'; }
+
+/* ---------- a list, as its section on Info ---------- */
+function listBodyHtml(L) {
+  var w = me(), per = !!L.per, lead = isLead(), edit = lead && LS.edit === L.id, items = listItems(L, w), pr = listDone(L, w), h = '';
+  h += (per ? '<div class="small">' + esc(shown(w)) + '’s own list</div>' : '') + '<div class="prog"><i style="width:' + (pr.all ? Math.round(100 * pr.done / pr.all) : 0) + '%"></i></div><div class="small">' + pr.done + ' of ' + pr.all + ' done' + (L.note ? ' · ' + esc(L.note) : '') + '</div>';
+  if (!items.length) h += '<p class="small" style="margin:10px 0 0">Nothing on this list yet.' + (isHome() ? '' : ' Add the first thing below.') + '</p>';
+  h += '<ul class="ck">' + items.map(function (it) {
+    var sub = '', tail = '';
+    if (per) sub = !it.li ? '' : it.to && it.by && it.by !== w ? 'From ' + esc(shown(it.by)) : it.by && it.by !== w ? 'Added by ' + esc(shown(it.by)) : '';
+    else sub = it.to ? (it.to === w ? 'Yours' + (it.by && it.by !== w ? ', from ' + esc(shown(it.by)) : '') : esc(shown(it.to)) + ' is on it') : it.li && it.by && it.by !== w ? 'Added by ' + esc(shown(it.by)) : '';
+    if (lead && !per) tail += '<button class="mu-x" data-act="liwho" data-l="' + esc(L.id) + '" data-k="' + esc(it.k) + '" aria-label="Give ' + esc(it.x) + ' to someone">' + ico('people') + '</button>';
+    if (it.li) { if (it.by === w || lead) tail += liBin('lidel', it); }
+    else if (edit) tail += liBin('lsdrop', it, ' data-l="' + esc(L.id) + '"');
+    return liRow(L, it, w, { sub: sub, tail: tail, ro: isHome() });
+  }).join('') + '</ul>';
+  if (per && lead) {
+    var others = liAdded(L.id).filter(function (it) { return it.to && it.to !== w; });
+    if (others.length) h += '<div class="li-sec">Given to one person</div><ul class="ck">' + others.map(function (it) { return liRow(L, it, it.to, { sub: 'For ' + esc(shown(it.to)), ro: true, tail: liBin('lidel', it) }); }).join('') + '</ul>';
+    h += '<p class="small" style="margin:10px 0 0"><b>Everyone:</b> ' + travelers().map(function (p) { var d = listDone(L, p.n); return esc(p.as || p.n) + ' ' + d.done + '/' + d.all; }).join(' · ') + '</p>';
+  }
+  return h;
+}
+function listHtml(L) {
+  if (!connected()) return lockCard(L.t);
+  var w = me(), per = !!L.per, lead = isLead(), edit = lead && LS.edit === L.id;
+  if (isHome() && per) return '<div class="card"><p class="small" style="margin:0">A list for each traveller. You’re following from home, so nothing to pack.</p></div>';
+  var h = '<div class="card"><div id="li-b-' + esc(L.id) + '">' + listBodyHtml(L) + '</div>';
+  if (!isHome()) {
+    h += '<form class="ch-in li-add" data-l="' + esc(L.id) + '"><input class="li-x" type="text" maxlength="120" placeholder="' + (per ? (lead ? 'Something to pack' : 'Add to my list') : 'Add to this list') + '" autocomplete="off" enterkeyhint="done" aria-label="Add to ' + esc(L.t) + '"><button type="submit" aria-label="Add it">' + ico('plus') + '</button></form>';
+    if (lead) {
+      var cur = LS.to[L.id] || '';
+      h += '<label class="li-for"><span>Who is it for?</span><select class="li-to" data-l="' + esc(L.id) + '"><option value="">' + (per ? 'Everyone' : 'Anyone') + '</option>' + travelers().map(function (p) { return '<option value="' + esc(p.n) + '"' + (cur === p.n ? ' selected' : '') + '>' + (p.n === w ? 'Just me' : esc(p.as || p.n)) + '</option>'; }).join('') + '</select></label>';
+      h += '<div class="btns"><button class="btn line" data-act="lsedit" data-l="' + esc(L.id) + '">' + (edit ? 'Done' : ico('pencil') + 'Change this list') + '</button>' + (edit ? '<button class="btn line" data-act="lsdel" data-l="' + esc(L.id) + '">' + ico('trash') + '<span>Remove the whole list</span></button>' : '') + '</div>';
+    }
+  }
+  return h + '</div>';
+}
+function liDraw(id) {            /* redraw only a list's lines, so what is being typed in its box stays put */
+  var ids = id ? [id] : (T.lists || []).map(function (L) { return L.id; });
+  ids.forEach(function (i) { var el = $('li-b-' + i), L = listOf(i); if (el && L && connected()) draw(el, listBodyHtml(L)); });
+}
+function listsFootHtml() { return isLead() ? '<div class="btns" style="margin:0 0 12px"><button class="btn" data-act="lsadd">' + ico('plus') + 'Add a list</button></div>' : ''; }
+
+ACT.ck = function (el) { var k = el.getAttribute('data-k'); if (!connected()) { ACT.family(); return; } put(k, val(k) ? 0 : 1); if (TAB === 'info') liDraw(); };
+document.addEventListener('submit', function (e) { var f = e.target; if (f && f.classList && f.classList.contains('li-add')) { e.preventDefault(); safely(function () { liAdd(f); }); } });
+document.addEventListener('change', function (e) { var s = e.target; if (s && s.classList && s.classList.contains('li-to')) LS.to[s.getAttribute('data-l')] = s.value; });
+function liAdd(f) {
+  if (!connected()) { ACT.family(); return; }
+  var L = listOf(f.getAttribute('data-l')), i = f.querySelector('.li-x'), v = (i.value || '').replace(/\s+/g, ' ').trim().slice(0, 120), w = me();
+  if (!L || !v || isHome()) return;
+  var to = isLead() ? (LS.to[L.id] || '') : (L.per ? w : ''), o = { l: L.id, x: v, b: w };
+  if (listItems(L, to || w).some(function (it) { return it.x.toLowerCase() === v.toLowerCase() && (!it.li || (it.to || '') === to); })) { toast('That is already on the list'); i.value = ''; return; }
+  if (liCount() >= 600) { toast('The lists are full'); return; }
+  if (to) o.to = to;
+  i.value = ''; put('li:' + uid(), o, true); liDraw(L.id);
+  toast(to && to !== w ? 'Given to ' + shown(to) + '. It is on their list' : 'Added');
+}
+ACT.lidel = function (el) {
+  var k = 'li:' + el.getAttribute('data-k'), v = val(k); if (!v) return;
+  put(k, null, true); if (TAB === 'info') liDraw(); else render();
+  toastDo('Removed “' + String(v.x).slice(0, 40) + '”', 'Undo', function () { put(k, v, true); if (TAB === 'info') liDraw(); else render(); });
+};
+function liFind(lid, k) { var L = listOf(lid), a = L ? listItems(L, me()) : [], i; for (i = 0; i < a.length; i++) if (a[i].k === k) return a[i]; return null; }
+ACT.liwho = function (el) {       /* a trip leader gives a line on a group list to one person, or takes it back */
+  var lid = el.getAttribute('data-l'), k = el.getAttribute('data-k'), it = liFind(lid, k); if (!it || !isLead()) return;
+  var at = ' data-act="liwhoset" data-l="' + esc(lid) + '" data-k="' + esc(k) + '"';
+  openSheet('<h2>Who is on it?</h2><p>' + esc(it.x) + '</p><div class="chips wrapc"><button class="chip' + (!it.to ? ' on' : '') + '"' + at + ' data-to="">Anyone</button>' +
+    travelers().map(function (p) { return '<button class="chip' + (it.to === p.n ? ' on' : '') + '"' + at + ' data-to="' + esc(p.n) + '">' + esc(p.as || p.n) + '</button>'; }).join('') + '</div><p class="small" style="margin-top:12px">It shows on their own list on Today, and they are told.</p>');
+};
+ACT.liwhoset = function (el) {
+  var lid = el.getAttribute('data-l'), k = el.getAttribute('data-k'), it = liFind(lid, k), to = el.getAttribute('data-to'); if (!it || !isLead()) return;
+  var o = { l: lid, x: it.x, b: it.li ? it.by || me() : me() }; if (to) o.to = to;
+  put('li:' + k, !to && !it.li ? null : o, true);          /* a starter line that is nobody's again needs no entry of its own */
+  closeSheet(); liDraw(); toast(to ? (to === me() ? 'It is yours' : 'Given to ' + shown(to) + '. It is on their list') : 'Anyone can take it');
+};
+ACT.lsedit = function (el) { var id = el.getAttribute('data-l'); LS.edit = LS.edit === id ? '' : id; render(); };
+ACT.lsdrop = function (el) {      /* a starter line comes off the list (trip leaders); the plan is saved */
+  var L = listOf(el.getAttribute('data-l')), k = el.getAttribute('data-k'); if (!L || !isLead()) return;
+  var was = L.items.slice(), gone = was.filter(function (x) { return liKey(x) === k; })[0]; if (gone === undefined) return;
+  L.items = was.filter(function (x) { return liKey(x) !== k; });
+  if (val('li:' + k)) put('li:' + k, null);                 /* and it is nobody's job any more */
+  saveTrip('', function (ok) { render(); if (ok) toastDo('Removed “' + String(gone).slice(0, 40) + '”', 'Undo', function () { var M = listOf(L.id); if (M) { M.items = was; saveTrip('', function () { render(); }); } }); });
+};
+ACT.lsdel = function (el) {
+  var id = el.getAttribute('data-l'), L = listOf(id); if (!L || !isLead()) return;
+  if (!el._arm) { el._arm = 1; el.lastChild.textContent = 'Tap again to remove it'; setTimeout(function () { el._arm = 0; if (el.lastChild) el.lastChild.textContent = 'Remove the whole list'; }, 4000); return; }
+  T.lists = T.lists.filter(function (x) { return x.id !== id; }); LS.edit = '';
+  liAdded(id).forEach(function (it) { put('li:' + it.k, null); });          /* its added lines go with it */
+  saveTrip('', function (ok) { render(); if (ok) toast('“' + L.t + '” is gone'); });
+};
+ACT.lsadd = function () {
+  openSheet('<h2>Add a list</h2><label class="field"><span>What is it called?</span><input id="ls-t" type="text" maxlength="40" placeholder="Beach bag"></label>' +
+    '<div class="field"><span>Who checks it off?</span><div class="chips wrapc" id="ls-kind"><button type="button" class="chip on" data-act="lskind" data-v="" aria-pressed="true">One list for the group</button><button type="button" class="chip" data-act="lskind" data-v="per" aria-pressed="false">A copy for each person</button></div></div>' +
+    '<p class="small">A group list is for things like groceries and jobs. A copy for each person is for things everyone packs.</p><div class="btns"><button class="btn pri wide big" data-act="lssave">Add it</button></div>', true);
+};
+ACT.lskind = function (el) { Array.prototype.forEach.call(document.querySelectorAll('#ls-kind .chip'), function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); };
+ACT.lssave = function () {
+  var t = ($('ls-t').value || '').replace(/\s+/g, ' ').trim().slice(0, 40), on = document.querySelector('#ls-kind .chip.on'), per = !!(on && on.getAttribute('data-v'));
+  if (!t) { toast('Give the list a name'); return; }
+  if ((T.lists || []).length >= 12) { toast('Twelve lists is the most a trip can hold'); return; }
+  var id = 'l' + uid().slice(-7), L = { id: id, t: t, art: per ? 'pack' : 'jobs', items: [] }; if (per) L.per = true;
+  (T.lists || (T.lists = [])).push(L); closeSheet();
+  saveTrip('', function (ok) { if (ok) { FOLD = {}; FOLD['l-' + id] = 1; toast('Added. Put the first thing on it'); } render(); });
+};
+
+/* ---------- Today: my own list, and (for trip leaders) what has been checked off ---------- */
+function myListHtml() {
+  var w = me(); if (!w || !connected() || isHome()) return '';
+  var jobs = myJobs(w), open = jobs.filter(function (j) { return !j.done; }), cook = myCooking(w), pk = phase() === 'before' ? myPack() : null;
+  if (!open.length && !cook.length && !pk) return '';
+  var seen = get('seen', {}), ch = false, h = '<div class="card tint" id="li-mine"><h3 style="font-size:22px">' + esc(shown(w)) + '’s list</h3>';
+  if (open.length) {
+    h += '<ul class="ck">' + open.map(function (j) {
+      var sk = w + '|' + j.it.k; if (!seen[sk]) { seen[sk] = 1; ch = true; LS.fresh[sk] = 1; }       /* "New" shows until the app is next opened */
+      return liRow(j.L, j.it, w, { sub: (j.it.by ? 'From ' + esc(shown(j.it.by)) + ' · ' : '') + esc(j.L.t), fresh: !!LS.fresh[sk] });
+    }).join('') + '</ul>';
+    if (ch) set('seen', seen);
+  }
+  cook.forEach(function (s) {
+    var with_ = s.crew.filter(function (n) { return n !== w; }).map(shown);
+    h += '<p class="li-cook"><span aria-hidden="true">🍳</span><span>You’re cooking <b>' + (s.d ? esc(dayLabel(s.d)) + ' ' : '') + esc((s.meal || 'dinner').toLowerCase()) + '</b>' + (s.what ? ': ' + esc(s.what) : '') + (with_.length ? ', with ' + esc(with_.join(' and ')) : '') + '</span></p>';
+  });
+  if (jobs.length > open.length) h += '<p class="small" style="margin:8px 0 0">' + (jobs.length - open.length) + ' done. Nice.</p>';
+  if (pk) h += '<div class="prog"><i style="width:' + Math.round(100 * pk.done / pk.all) + '%"></i></div><div class="small">' + pk.done + ' of ' + pk.all + ' packed</div>';
+  return h + '<div class="btns"><button class="btn" data-act="goto" data-tab="info" data-fold="l-' + esc(pk ? pk.id : (open[0] ? open[0].L.id : (myPack() || {}).id || '')) + '">' + (pk ? 'Open my packing list' : 'Open the lists') + '</button></div></div>';
+}
+/* Things given to someone that they have checked off, and that this leader has not yet said "Got it" to. */
+function doneLately() {
+  var a = [], ack = get('ack', {}), w = me();
+  (T.lists || []).forEach(function (L) { liAdded(L.id).forEach(function (it) { if (!it.to || it.to === w) return; var k = ckKey(L, it, it.to); if (val(k) && ack[w + '|' + k] !== when(k)) a.push({ it: it, k: k, t: when(k) }); }); });
+  a.sort(function (p, q) { return q.t - p.t; }); return a;
+}
+function doneCardHtml() {
+  if (!isLead() || !connected()) return '';
+  var a = doneLately(); if (!a.length) return '';
+  return '<div class="card" id="li-done"><div class="news">' + ico('check') + '<div style="flex:1"><b>Checked off</b>' + a.slice(0, 6).map(function (d) { return '<span class="li-d">' + esc(shown(d.it.to)) + ': ' + esc(d.it.x) + ' <small>· ' + ago(d.t) + '</small></span>'; }).join('') + (a.length > 6 ? '<span class="small">and ' + (a.length - 6) + ' more</span>' : '') + '</div></div><div class="btns"><button class="btn" data-act="liack">Got it</button></div></div>';
+}
+ACT.liack = function () { var ack = get('ack', {}), w = me(); doneLately().forEach(function (d) { ack[w + '|' + d.k] = d.t; }); set('ack', ack); render(); };
+/* Something just arrived from another phone: say so, once. (sync.js calls this with the entries that changed.) */
+function liNotice(keys) {
+  var w = me(), msg = '';
+  keys.forEach(function (k) {
+    var v = val(k), p, it;
+    if (k.slice(0, 3) === 'li:' && v && v.to === w && v.b && v.b !== w) msg = 'New for you from ' + shown(v.b) + ': ' + v.x;
+    else if (k.slice(0, 3) === 'ck:' && v === 1 && isLead()) { p = k.split(':'); it = val('li:' + p[2]); if (it && it.to && it.to !== w && !msg) msg = shown(it.to) + ' checked off: ' + it.x; }
+  });
+  return msg;
+}
+
+/* ====================================================================
    Info: home base (the address, door code and wifi stay behind the
    codes), the leader's sections, the lists, who is on the trip and
    their codes, the trip desk, settings.
@@ -1527,22 +1804,11 @@ ACT.homeedit = function () {
 };
 ACT.homesave = function () { var g = function (i) { return ($(i).value || '').trim(); }; put('x:home', { a: g('hx-a'), door: g('hx-door'), wifi: g('hx-wifi'), note: g('hx-note') }, true); closeSheet(); toast('Saved for people on the trip'); };
 
-function listHtml(L) {
-  if (!connected()) return lockCard(L.t);
-  var w = me(), per = !!L.per, done = 0, h = '<div class="card">', items = L.items || [];
-  if (isHome() && per) return '<div class="card"><p class="small" style="margin:0">A list for each traveller. You’re following from home, so nothing to pack.</p></div>';
-  var body = items.map(function (t, i) { var k = 'ck:' + L.id + ':' + i + (per ? ':' + w : ''), on = !!val(k); if (on) done++; return '<li><button class="' + (on ? 'on' : '') + '" data-act="ck" data-k="' + esc(k) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><i class="bx">' + ico('check') + '</i><span>' + esc(t) + '</span></button></li>'; }).join('');
-  h += (per ? '<div class="small">' + esc(shown(w)) + '’s own list</div>' : '') + '<div class="prog"><i style="width:' + (items.length ? Math.round(100 * done / items.length) : 0) + '%"></i></div><div class="small">' + done + ' of ' + items.length + ' done' + (L.note ? ' · ' + esc(L.note) : '') + '</div><ul class="ck">' + body + '</ul>';
-  if (per && isLead()) { h += '<p class="small" style="margin:10px 0 0"><b>Everyone:</b> ' + travelers().map(function (p) { var n = 0; items.forEach(function (t, i) { if (val('ck:' + L.id + ':' + i + ':' + p.n)) n++; }); return esc(p.as || p.n) + ' ' + n + '/' + items.length; }).join(' · ') + '</p>'; }
-  return h + '</div>';
-}
-ACT.ck = function (el) { var k = el.getAttribute('data-k'); put(k, val(k) ? 0 : 1); };
-
 function peopleHtml() {
   var h = '<div class="card">', grp = [['lead', leads().length > 1 ? 'Trip leaders' : 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']];
   grp.forEach(function (g) { var L = T.people.filter(function (p) { return (p.r || 'crew') === g[0]; }); if (L.length) h += '<p style="margin:0 0 8px"><span class="small">' + g[1] + '</span><br><b>' + L.map(function (p) { return esc(p.as || p.n); }).join(', ') + '</b></p>'; });
-  if (LIVE && isLead()) h += '<div class="btns"><button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button></div>';
-  else if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
+  if (isLead()) h += '<div class="btns">' + (LIVE ? '<button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button>' : '') + '<button class="btn" data-act="ppl">' + ico('people') + 'Add or change people</button></div>';
+  if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
   return h + '</div>';
 }
 ACT.codes = function () {
@@ -1552,7 +1818,7 @@ ACT.codes = function () {
     if (s !== 200 || !j || !j.people) { b.innerHTML = '<p class="note">Couldn’t load them. Check the signal.</p>'; return; }
     var base = location.origin + location.pathname.replace(/index\.html$/, '');
     b.innerHTML = j.people.map(function (p) {
-      var link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link;
+      var link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link + ' (if it asks, your code is ' + p.code + ')';
       return '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc(p.n.slice(0, 1)) + '</div><div style="flex:1"><b>' + esc(shown(p.n)) + '</b><span>' + esc(ROLE_LINE[p.r] || 'On the trip') + ' · ' + esc(p.code) + '</span></div><a class="btn sm" href="' + esc(smsHref(msg)) + '">Text it</a><button class="btn line" data-act="copy" data-x="' + esc(link) + '" aria-label="Copy the link">' + ico('share') + '</button></div>';
     }).join('');
   });
@@ -1564,7 +1830,7 @@ var DESK = { log: [], busy: false, draft: null };
 function deskDraw() {
   var b = $('desk-b'); if (!b) return;
   b.innerHTML = DESK.log.map(function (m) { return '<div class="ch-m' + (m.me ? ' me' : '') + '">' + esc(m.x) + '</div>'; }).join('') + (DESK.busy ? '<div class="ch-m">Working on it…</div>' : '') +
-    (DESK.draft ? (DESK.draft.changes && DESK.draft.changes.length ? '<div class="ch-m" style="max-width:100%;background:#fff7e0"><b style="color:#4a3b12">What would change</b><ul style="margin:4px 0 0;padding-left:18px">' + DESK.draft.changes.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '');
+    (DESK.draft ? (DESK.draft.changes && DESK.draft.changes.length ? '<div class="ch-m" style="max-width:100%;background:#fff7e0"><b style="color:#4a3b12">What would change</b><ul style="margin:4px 0 0;padding-left:18px">' + DESK.draft.changes.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '') + deskFinishHtml();
   b.scrollTop = b.scrollHeight;
 }
 ACT.desk = function () {
@@ -1577,21 +1843,22 @@ ACT.desk = function () {
     DESK.log.push({ me: 1, x: v }); DESK.draft = null;
     if (!LIVE) { DESK.log.push({ x: 'The trip desk needs a live trip. Nothing was changed.' }); deskDraw(); return; }
     DESK.busy = true; deskDraw();
-    post('desk', { code: S.cfg.code, ask: v, rev: T.rev || 0 }, function (s, j) {
-      DESK.busy = false;
-      if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '', changes: j.changes || [] }; }
-      else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only a trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
-      deskDraw();
-    });
+    post('desk', { code: S.cfg.code, ask: v, rev: T.rev || 0 }, deskAnswer, 'up');      /* a long answer can take a minute: this waits two */
   });
 };
+function deskAnswer(s, j) {
+  DESK.busy = false;
+  if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '', changes: j.changes || [] }; }
+  else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only a trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
+  deskDraw();
+}
 ACT.deskapply = function () { if (!DESK.draft) return; var d = DESK.draft; DESK.draft = null; T = d.trip; ensureIds(); saveTrip(d.note, function (ok) { DESK.log.push({ x: ok ? 'Done. Everyone’s app has the new plan.' : 'It didn’t save. If someone else just changed the plan, ask me again.' }); deskDraw(); render(); }); };   /* the draft keeps the plan number it was made from, so a plan that moved on since is caught by the service */
 ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothing changed.' }); deskDraw(); };
 
 function settingsHtml() {
   var mp = mapPref(), pk = get('pkon', 1);
   return '<div class="card"><div class="field" style="margin-top:0"><span>Open directions in</span><div class="chips wrapc"><button class="chip' + (mp === 'apple' ? ' on' : '') + '" data-act="setmap" data-v="apple">Apple Maps</button><button class="chip' + (mp === 'google' ? ' on' : '') + '" data-act="setmap" data-v="google">Google Maps</button></div></div>' +
-    '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
+    pushSetHtml() + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
     (!LIVE ? '<div class="btns"><button class="btn line" data-act="resetdemo">' + ico('refresh') + 'Start this ' + (SAMPLE ? 'sample' : 'preview') + ' fresh</button></div>' : '<div class="btns"><button class="btn line" data-act="update">' + ico('refresh') + 'Check for the latest version</button></div>') +
     '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + '</p></div>';
 }
@@ -1611,13 +1878,178 @@ function renderInfo() {
     (s.links || []).forEach(function (l, j) { var u = safeUrl(l[1]); if (u) b += (j ? '' : '<div class="btns">') + '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; }); if ((s.links || []).length) b += '</div>';
     h += fold('i-' + (s.id || i), s.t, s.art || '', b + '</div>', '');
   });
-  (T.lists || []).forEach(function (L) { var n = 0; if (connected()) (L.items || []).forEach(function (t, i) { if (val('ck:' + L.id + ':' + i + (L.per ? ':' + me() : ''))) n++; }); h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), connected() ? n + '/' + (L.items || []).length : ''); });
+  (T.lists || []).forEach(function (L) { var d = connected() && !(isHome() && L.per) ? listDone(L, me()) : null; h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), d ? d.done + '/' + d.all : ''); });
+  h += listsFootHtml();
   h += fold('people', 'Who’s coming', 'medal', peopleHtml(), travelers().length + ' going' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' at home' : ''));
   if (isLead()) h += '<button class="tile" data-act="desk" style="width:100%;margin-top:10px"><img src="' + tile('compass') + '" alt=""><span>Trip desk<small>Change the plan in plain words. Only you see this</small></span></button>';
   h += fold('set', 'Settings', '', settingsHtml(), '');
   h += '<div class="ad" style="justify-content:center;text-align:center;flex-direction:column;gap:2px"><span>' + (T.madeWith ? 'Made with ' + esc(T.madeWith) : 'Made with a trip app') + '</span>' + (SAMPLE || PREVIEW ? '<a href="../../" style="font-weight:800">Make one for your trip</a>' : '') + '</div>';
   draw('p-info', h);
 }
+
+/* ====================================================================
+   Going live. A first draft lives on one phone; a live trip has its own
+   private address on the service (worker.js), a code for each person,
+   and the shared album, chat and updates.
+     * a draft opened on the service (BOOT.svc) offers "Make it live"
+     * a live trip's leader is walked to "text everyone their link"
+     * alerts: a phone that turns them on is nudged when a trip leader
+       posts an update (the words are fetched by the phone, not sent
+       through the push services)
+   On the publishing site alone (no service) none of this shows.
+   ==================================================================== */
+var SVC = PREVIEW && !!BOOT.svc;
+
+/* ---------- a draft becomes a live trip ---------- */
+function liveCardHtml() {
+  var lv = get('live', null);
+  if (lv && lv.url && lv.code) return '<div class="card navy"><h3 style="font-size:22px">Your trip is live</h3><p style="margin:6px 0 0">It has its own private address now. Open it, then text everyone their own link.</p><div class="btns"><a class="btn gold big" href="' + esc(lv.url + '#' + lv.code) + '">Open my live trip</a></div><p class="small" style="margin:10px 0 0">This draft stays on this phone. Changes you make from now on belong in the live trip.</p></div>';
+  if (!SVC) return '';
+  return '<div class="card navy"><h3 style="font-size:22px">Ready? Make it live</h3><p style="margin:6px 0 0">Your trip gets its own private address, a code for each person and for family at home, and the shared album, chat and updates.</p><div class="btns"><button class="btn gold big" data-act="golive">Make it live</button></div></div>';
+}
+ACT.golive = function () {
+  openSheet('<h2>Make it live</h2><p>Everyone on your trip gets a link of their own. You can keep changing the plan afterwards.</p>' +
+    '<label class="field"><span>Early access key</span><input id="lv-key" type="text" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>' +
+    '<p class="small">Live trips are in early access. Your key came with your invitation.</p><p class="small" id="lv-err" role="alert" style="color:#b3261e;font-weight:700;min-height:18px"></p>' +
+    '<div class="btns"><button class="btn pri wide big" data-act="golivego" id="lv-go">Make it live</button></div>', true);
+  SHEET = 'golive';
+};
+ACT.golivego = function () {
+  var key = ($('lv-key').value || '').trim(), er = $('lv-err'), go = $('lv-go');
+  if (!key) { er.textContent = 'Type your early access key.'; return; }
+  if (go.disabled) return;
+  var trip = JSON.parse(JSON.stringify(T)); delete trip.demo;          /* the pretend entries of a draft are not part of a real trip */
+  go.disabled = true; er.textContent = ''; go.textContent = 'Making your trip…';
+  post('api/trips', { key: key, trip: trip }, function (s, j) {
+    go.disabled = false; go.textContent = 'Make it live';
+    if (s === 200 && j && j.url && j.code) {
+      set('live', { id: j.id, url: j.url, code: j.code, at: Date.now() });
+      openSheet('<h2>Your trip is live</h2><p><b>' + esc(T.name) + '</b> has its own private address, and ' + (j.people > 1 ? 'all ' + j.people + ' people have a code.' : 'you have a code.') + '</p>' +
+        '<p>Next: open it, then go to <b>Info</b>, <b>Who’s coming</b> and text everyone their own link.</p><div class="btns"><a class="btn pri wide big" href="' + esc(j.url + '#' + j.code) + '">Open my live trip</a></div>');
+      render(); return;
+    }
+    er.textContent = s === 403 ? 'That key didn’t match. Check your invitation.' : s === 503 ? 'Live trips aren’t open yet.' : s === 429 ? 'A lot of trips were made today. Try again tomorrow.' : s === 400 || s === 413 ? 'This draft couldn’t be made live as it is. Change your answers and build it again.' : 'Couldn’t reach the service. Check the signal and try again.';
+  });
+};
+
+/* ---------- a live trip's leader: the first thing to do is send everyone their link ---------- */
+function leadStartHtml() {
+  if (!LIVE || !isLead() || get('sent', 0)) return '';
+  var n = T.people.length - 1;
+  if (n < 1) return '';
+  return '<div class="card tint"><h3 style="font-size:22px">Send everyone their link</h3><p style="margin:6px 0 0">' + (n === 1 ? 'The other person on this trip has' : 'The other ' + n + ' people on this trip each have') + ' a link of their own. Text it to them and their phone opens their own version.</p>' +
+    '<div class="btns"><button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button><button class="btn line" data-act="sentx">Done</button></div></div>';
+}
+ACT.sentx = function () { set('sent', 1); render(); };
+
+/* ---------- alerts ---------- */
+function pushCan() { return LIVE && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function pushOn() { return !!get('push', 0) && pushCan() && Notification.permission === 'granted'; }
+function pushCardHtml() {            /* on Today, once: most people never open Settings */
+  if (!LIVE || !connected() || isLead() && T.people.length < 2 || get('pushx', 0) || pushOn() || !pushCan() || Notification.permission === 'denied') return '';
+  return '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1"><b>Get alerts on this phone</b><span class="small">' + (isLead() ? 'When someone checks off a job you gave them, or another trip leader posts an update.' : 'When ' + esc(aLeader()) + ' posts an update or gives you something to do.') + '</span></div></div><div class="btns"><button class="btn dark" data-act="pushon">Turn on alerts</button><button class="btn line" data-act="pushx">Not now</button></div></div>';
+}
+function pushSetHtml() {             /* in Settings, always */
+  if (!LIVE) return '';
+  var h = '<div class="field"><span>Alerts on this phone <span class="small">(updates, and jobs given or checked off)</span></span>';
+  if (!pushCan()) return h + '<p class="small" style="margin:4px 0 0">' + (isIOS() && !standalone() ? 'On an iPhone, alerts work once this app is on your Home Screen and opened from there.' : 'This browser can’t show alerts.') + '</p></div>';
+  if (Notification.permission === 'denied') return h + '<p class="small" style="margin:4px 0 0">Alerts are switched off for this app in your phone’s settings.</p></div>';
+  return h + '<div class="chips wrapc"><button class="chip' + (pushOn() ? ' on' : '') + '" data-act="pushon" aria-pressed="' + pushOn() + '">On</button><button class="chip' + (!pushOn() ? ' on' : '') + '" data-act="pushoff" aria-pressed="' + !pushOn() + '">Off</button></div></div>';
+}
+function b64bytes(s) { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), a = new Uint8Array(b.length), i; for (i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+ACT.pushon = function () {
+  if (!pushCan()) { toast(isIOS() && !standalone() ? 'Add this app to your Home Screen first, then turn alerts on from there' : 'This browser can’t show alerts'); return; }
+  if (pushOn()) return;
+  var asked = false;
+  function answered(p) {
+    if (asked) return; asked = true;
+    if (p !== 'granted') { toast('Alerts are off for this app in your phone’s settings'); render(); return; }
+    post('push/key', { code: S.cfg.code }, function (s, j) {
+      if (s !== 200 || !j || !j.key) { toast('Couldn’t turn alerts on. Try again with a signal'); return; }
+      navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64bytes(j.key) }); }).then(function (sub) {
+        post('push/sub', { code: S.cfg.code, dev: devId(), endpoint: sub.endpoint }, function (s2) { if (s2 === 200) { set('push', 1); toast('Alerts are on'); } else toast('Couldn’t turn alerts on. Try again with a signal'); render(); });
+      })['catch'](function () { toast('This phone wouldn’t turn alerts on'); render(); });
+    });
+  }
+  try { var r = Notification.requestPermission(answered); if (r && r.then) r.then(answered, function () { answered('denied'); }); } catch (e) { answered('denied'); }
+};
+function pushStop(done) {            /* this phone stops getting alerts: here, and on the service */
+  var had = !!get('push', 0), code = S.cfg && S.cfg.code; del('push');
+  try { if ('serviceWorker' in navigator && 'PushManager' in window) navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (sub) { if (sub) sub.unsubscribe(); })['catch'](function () {}); } catch (e) {}
+  if (had && code) post('push/off', { code: code, dev: devId() }, function () { if (done) done(); }); else if (done) done();
+}
+ACT.pushoff = function () { if (!get('push', 0)) return; pushStop(); toast('Alerts are off'); render(); };
+ACT.pushx = function () { set('pushx', 1); render(); };
+
+/* ---------- the trip desk can finish a first draft: real places for every "idea" ---------- */
+function ideasLeft() { var n = 0; (T.days || []).forEach(function (d) { (d.items || []).forEach(function (x) { if (x.idea) n++; }); }); return n; }
+function deskFinishHtml() { var n = ideasLeft(); return LIVE && n && !DESK.busy && !DESK.draft ? '<div class="btns"><button class="btn" data-act="deskplan">' + ico('spark') + 'Pick real places for my ' + n + (n === 1 ? ' idea' : ' ideas') + '</button></div>' : ''; }
+ACT.deskplan = function () {
+  if (DESK.busy || !LIVE) return;
+  DESK.log.push({ me: 1, x: 'Pick real places for the ideas in my plan.' }); DESK.draft = null; DESK.busy = true; deskDraw();
+  post('desk', { code: S.cfg.code, plan: true, rev: T.rev || 0 }, deskAnswer, 'up');
+};
+
+/* ---------- who is on the trip can change: someone joins late, someone drops out, a helper becomes a trip leader ---------- */
+var PPL = null;
+var PPL_ROLES = [['lead', 'Trip leader'], ['crew', 'On the trip'], ['big', 'Big kid'], ['early', 'Little kid'], ['home', 'Following from home']];
+function pplRole(p) { return p.r === 'kid' ? (p.lvl === 'big' ? 'big' : 'early') : p.r || 'crew'; }
+function pplName(s) { return String(s || '').replace(/[<>:"'`\\\/{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); }
+function pplDraw() {
+  var b = $('ppl-b'); if (!b) return;
+  b.innerHTML = PPL.map(function (p, i) {
+    var nm = esc(p.as || p.n);
+    return '<div class="stat pp-row"><div class="pp-n"><b>' + nm + '</b>' + (p.n === me() ? '<span>That’s you</span>' : '') + '</div>' +
+      '<select class="pp-sel" data-i="' + i + '" aria-label="What ' + nm + ' is on this trip">' + PPL_ROLES.map(function (r) { return '<option value="' + r[0] + '"' + (pplRole(p) === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select>' +
+      (p.n === me() ? '<span class="pp-gap"></span>' : '<button class="mu-x" data-act="ppldel" data-i="' + i + '" aria-label="Take ' + nm + ' off the trip">' + ico('trash') + '</button>') + '</div>';
+  }).join('');
+}
+ACT.ppl = function () {
+  PPL = JSON.parse(JSON.stringify(T.people));
+  openSheet('<h2>Who’s on the trip</h2><p class="small">' + (LIVE ? 'Someone new gets a code of their own. Someone taken off loses theirs.' : 'Add someone, take someone off, or change what they are.') + '</p><div id="ppl-b"></div>' +
+    '<form class="ch-in" id="ppl-f" style="margin-top:14px"><input id="ppl-n" type="text" maxlength="24" placeholder="Add a first name" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="A first name to add"><button type="submit" aria-label="Add this person">' + ico('plus') + '</button></form>' +
+    '<p class="small" id="ppl-err" role="alert" style="color:#b3261e;font-weight:700;min-height:18px"></p><div class="btns"><button class="btn pri wide big" data-act="pplsave">Save</button></div>', true);
+  SHEET = 'ppl'; pplDraw();
+};
+document.addEventListener('change', function (e) {
+  var s = e.target; if (!s || !s.classList || !s.classList.contains('pp-sel') || !PPL) return;
+  var p = PPL[+s.getAttribute('data-i')], v = s.value; if (!p) return;
+  if (v === 'big' || v === 'early') { p.r = 'kid'; p.lvl = v; } else { p.r = v; delete p.lvl; }
+  $('ppl-err').textContent = '';
+});
+document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'ppl-f') { e.preventDefault(); safely(ACT.ppladd); } });
+ACT.ppladd = function () {
+  var i = $('ppl-n'), n = pplName(i.value), er = $('ppl-err'); if (!n) return;
+  if (PPL.some(function (p) { return p.n.toLowerCase() === n.toLowerCase(); })) { er.textContent = n + ' is already on the list.'; return; }
+  if (PPL.length >= 40) { er.textContent = 'Forty people is the most a trip can hold.'; return; }
+  PPL.push({ n: n, r: 'crew' }); i.value = ''; er.textContent = ''; pplDraw();
+};
+ACT.ppldel = function (el) { PPL.splice(+el.getAttribute('data-i'), 1); pplDraw(); };
+ACT.pplsave = function () {
+  var er = $('ppl-err'), pend = pplName(($('ppl-n') || {}).value);
+  if (pend) { ACT.ppladd(); if (er.textContent) return; }            /* a name typed and not yet added is added, not lost */
+  var was = T.people.map(function (p) { return p.n; }), now = PPL.map(function (p) { return p.n; });
+  if (!PPL.some(function (p) { return p.r === 'lead'; })) { er.textContent = 'A trip needs at least one trip leader.'; return; }
+  var mine = PPL.filter(function (p) { return p.n === me(); })[0];
+  if (LIVE && (!mine || mine.r !== 'lead')) { er.textContent = 'You can’t take your own trip leader role away. Another trip leader can.'; return; }
+  var added = now.filter(function (n) { return was.indexOf(n) < 0; }), gone = {}, home = {};
+  was.forEach(function (n) { if (now.indexOf(n) < 0) gone[n] = 1; }); PPL.forEach(function (p) { if (p.r === 'home') home[p.n] = 1; });
+  T.people = PPL; PPL = null;
+  /* someone taken off comes off every "who is going", every "just for" line and every cooking crew; so does someone now following from home */
+  (T.days || []).forEach(function (d) { (d.items || []).forEach(function (x) {
+    if (x.who) { x.who = x.who.filter(function (n) { return !gone[n] && !home[n]; }); if (!x.who.length) delete x.who; }
+    if (x['for']) Object.keys(x['for']).forEach(function (n) { if (gone[n]) delete x['for'][n]; });
+  }); });
+  (T.eat || []).forEach(function (s) { if (s.crew) { s.crew = s.crew.filter(function (n) { return !gone[n] && !home[n]; }); if (!s.crew.length) delete s.crew; } });
+  if (!LIVE && !person(me())) { var L = leads()[0]; S.cfg = { who: L ? L.n : T.people[0].n }; set('cfg', S.cfg); }
+  closeSheet();
+  saveTrip('', function (ok) {
+    render(); renderWho();
+    if (!ok) return;
+    if (LIVE && added.length) { toast('Saved. ' + added.join(' and ') + (added.length === 1 ? ' has a code now' : ' have codes now')); ACT.codes(); }
+    else toast('Saved');
+  });
+};
 
 /* ====================================================================
    Start-up, taps, pictures that fail, and the offline copy.
@@ -1668,7 +2100,7 @@ function boot() {
 }
 function welcome(err) {          /* a phone with no code yet: the trip's name and painting, and a place to type the code */
   fetch(API + '/public').then(function (r) { return r.json(); }).then(function (p) {
-    if (p && p.name) { T = { name: p.name, short: p.short, theme: p.theme || {}, dates: ['2000-01-01', '2000-01-01'], people: [], days: [] }; applyTheme(); $('top').hidden = false; $('ttt').textContent = p.name; }
+    if (p && p.name) { T = { name: p.name, short: p.short, theme: p.theme || {}, dates: ['2000-01-01', '2000-01-01'], people: [], days: [] }; applyTheme(); $('top').hidden = false; $('ttt').textContent = p.name; renderWho(); }
     bootMsg(err === 'code' ? 'That link’s code didn’t match. Type the code from your trip leader.' : 'This trip is private. Open the link your trip leader texted you, or type your code.', '<br><button class="btn pri" data-act="family">Enter my code</button>');
     $('boot').style.top = $('top').hidden ? '0' : $('top').offsetHeight + 'px';
   })['catch'](function () { bootMsg('Couldn’t reach this trip. Check the signal and try again.'); });
@@ -1708,7 +2140,7 @@ function swTick() {
 function swWarm() {
   var c = navigator.serviceWorker && navigator.serviceWorker.controller, mark = BUILD + '|' + (T && T.theme ? T.theme.key : '');
   if (!c || !T || !navigator.onLine || get('warm', '') === mark) return;
-  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1, radio: 1 };
+  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1, radio: 1, jobs: 1 };
   function add(p) { try { u[new URL(A(p), location.href).href] = 1; } catch (e) {} }
   (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
   ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);
