@@ -299,7 +299,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .dkroom{position:absolute;overflow:hidden;touch-action:none}
 .dkbg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
 .dklive{position:absolute;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%)}
-@media (prefers-reduced-motion:reduce){.dklive{display:none}}
+/* the fire burns even with Reduce Motion on (12/5, Nate's iPhone: the fireplace sat still): it stays in its firebox and moves nothing across the screen */
 .dkdim{position:absolute;inset:0;background:rgba(10,6,20,0);pointer-events:none;transition:background .4s}
 .dkroom.cozy .dkdim{background:rgba(14,8,24,.38)}
 .dki{position:absolute;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}

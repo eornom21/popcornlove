@@ -319,7 +319,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .dkroom{position:absolute;overflow:hidden;touch-action:none}
 .dkbg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
 .dklive{position:absolute;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%)}
-@media (prefers-reduced-motion:reduce){.dklive{display:none}}
+/* the fire burns even with Reduce Motion on (12/5, Nate's iPhone: the fireplace sat still): it stays in its firebox and moves nothing across the screen */
 .dkdim{position:absolute;inset:0;background:rgba(10,6,20,0);pointer-events:none;transition:background .4s}
 .dkroom.cozy .dkdim{background:rgba(14,8,24,.38)}
 .dki{position:absolute;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
@@ -805,7 +805,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v23';
+var BUILD = 'mh-v24';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -2286,7 +2286,7 @@ function dkLayout() {
   rm.className = 'dkroom' + (DK.cozy ? ' cozy' : '');
   /* the burning fire: a looping picture cut from the same video the wall picture is a frame of, laid over the firebox */
   var lv = dkWall().live, le = $('dklive');
-  if (le && lv) { if (le.getAttribute('src') !== lv[0]) le.src = lv[0]; le.style.left = lv[1] * 100 + '%'; le.style.top = lv[2] * 100 + '%'; le.style.width = lv[3] * 100 + '%'; le.style.height = lv[4] * 100 + '%'; }
+  if (le && lv) { if (!le.dkw) { le.dkw = 1; le.addEventListener('load', function () { DK.fire = 'ok ' + le.naturalWidth + 'x' + le.naturalHeight; }); le.addEventListener('error', function () { DK.fire = 'failed'; }); } if (le.getAttribute('src') !== lv[0]) { DK.fire = 'loading'; le.src = lv[0]; } le.style.left = lv[1] * 100 + '%'; le.style.top = lv[2] * 100 + '%'; le.style.width = lv[3] * 100 + '%'; le.style.height = lv[4] * 100 + '%'; }
   var f = dkWall().fire, fe = $('dkfire'); if (f && fe) { fe.style.left = (f[0] - f[2]) * 100 + '%'; fe.style.top = (f[1] - f[3]) * 100 + '%'; fe.style.width = f[2] * 200 + '%'; fe.style.height = f[3] * 200 + '%'; }
   dkRender();
 }
@@ -3418,7 +3418,7 @@ function diagNow(cb) {
     var ua = navigator.userAgent || '', os = (/(iPhone|iPad|CPU) OS (\d+[_\d]*)/.exec(ua) || /Android (\d+[.\d]*)/.exec(ua) || /Mac OS X (\d+[_\d]*)/.exec(ua) || [])[0] || '';
     cb({ b: BUILD, sw: v, sa: standalone() ? 1 : 0, os: os.replace(/_/g, '.'), w: window.innerWidth + 'x' + window.innerHeight,
       pic: { ok: PICS.ok, again: PICS.again, bad: Object.keys(PICS.bad).slice(0, 12) }, cot: COT, pk: { on: PK.on ? 1 : 0, n: PK.st.n, miss: PK.miss || 0 },
-      sync: { v: S.v1 ? 1 : 2, err: S.err, wait: waitingCount(), n: Object.keys(S.map).length }, con: connected() ? 1 : 0, err: ERRS.last, errs: ERRS.n, up: Math.round((Date.now() - T0) / 1000) });
+      sync: { v: S.v1 ? 1 : 2, err: S.err, wait: waitingCount(), n: Object.keys(S.map).length }, con: connected() ? 1 : 0, rm: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, dk: DK.fire || '', err: ERRS.last, errs: ERRS.n, up: Math.round((Date.now() - T0) / 1000) });
   });
 }
 function diagSend(force) {

@@ -239,7 +239,7 @@ function diagNow(cb) {
     var ua = navigator.userAgent || '', os = (/(iPhone|iPad|CPU) OS (\d+[_\d]*)/.exec(ua) || /Android (\d+[.\d]*)/.exec(ua) || /Mac OS X (\d+[_\d]*)/.exec(ua) || [])[0] || '';
     cb({ b: BUILD, sw: v, sa: standalone() ? 1 : 0, os: os.replace(/_/g, '.'), w: window.innerWidth + 'x' + window.innerHeight,
       pic: { ok: PICS.ok, again: PICS.again, bad: Object.keys(PICS.bad).slice(0, 12) }, cot: COT, pk: { on: PK.on ? 1 : 0, n: PK.st.n, miss: PK.miss || 0 },
-      sync: { v: S.v1 ? 1 : 2, err: S.err, wait: waitingCount(), n: Object.keys(S.map).length }, con: connected() ? 1 : 0, err: ERRS.last, errs: ERRS.n, up: Math.round((Date.now() - T0) / 1000) });
+      sync: { v: S.v1 ? 1 : 2, err: S.err, wait: waitingCount(), n: Object.keys(S.map).length }, con: connected() ? 1 : 0, rm: window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, dk: DK.fire || '', err: ERRS.last, errs: ERRS.n, up: Math.round((Date.now() - T0) / 1000) });
   });
 }
 function diagSend(force) {

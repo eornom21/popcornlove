@@ -51,7 +51,7 @@ function dkLayout() {
   rm.className = 'dkroom' + (DK.cozy ? ' cozy' : '');
   /* the burning fire: a looping picture cut from the same video the wall picture is a frame of, laid over the firebox */
   var lv = dkWall().live, le = $('dklive');
-  if (le && lv) { if (le.getAttribute('src') !== lv[0]) le.src = lv[0]; le.style.left = lv[1] * 100 + '%'; le.style.top = lv[2] * 100 + '%'; le.style.width = lv[3] * 100 + '%'; le.style.height = lv[4] * 100 + '%'; }
+  if (le && lv) { if (!le.dkw) { le.dkw = 1; le.addEventListener('load', function () { DK.fire = 'ok ' + le.naturalWidth + 'x' + le.naturalHeight; }); le.addEventListener('error', function () { DK.fire = 'failed'; }); } if (le.getAttribute('src') !== lv[0]) { DK.fire = 'loading'; le.src = lv[0]; } le.style.left = lv[1] * 100 + '%'; le.style.top = lv[2] * 100 + '%'; le.style.width = lv[3] * 100 + '%'; le.style.height = lv[4] * 100 + '%'; }
   var f = dkWall().fire, fe = $('dkfire'); if (f && fe) { fe.style.left = (f[0] - f[2]) * 100 + '%'; fe.style.top = (f[1] - f[3]) * 100 + '%'; fe.style.width = f[2] * 200 + '%'; fe.style.height = f[3] * 200 + '%'; }
   dkRender();
 }
