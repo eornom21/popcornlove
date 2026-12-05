@@ -1,0 +1,41 @@
+# Tests for the Monroe Holidays app
+
+These came out of the two reviews of Dec 4–5, 2026 (a code reviewer and a designer). They were written to find
+problems, so several of them still report open ones: read what a test prints, not only whether it exited cleanly.
+The open findings and the plan for them are in the Home & Family project doc
+`claude/holiday-app-review-and-fix-plan.md`.
+
+Nothing here is published (the folder starts with `_`) and nothing here holds the family code: the tests use a
+made-up code and a stand-in for the family store.
+
+## Running them
+
+Needs python3 with Playwright (chromium installed) and node.
+
+    ./run_all.sh            # everything, against this copy of the app; about 25 minutes
+    python3 t22_three_idle_devices.py     # one test
+
+Scratch files, screenshots and results go under `$MH_OUT` (default `/tmp/mh-tests`), never into the repo.
+`MH_ROOT=/path/to/another/monroe-holidays` tests a different copy (for example a checkout of an older commit).
+
+Run the build first (`python3 ../build.py`): the tests load `index.html`, not the files in `src/`.
+
+## What is what
+
+| Files | What they check |
+|---|---|
+| `harness.py` | Serves the app locally, stands in for the family store, sets up a pretend phone |
+| `worker_server.mjs`, `t12_worker_probes.mjs`, `t19_kv_rate.py` | Run the real `worker.js` under node with a store that counts saves and enforces one save a second |
+| `t01`, `t01b` | Text and links from the shared copy that could run as script |
+| `t02`, `t18` | Phones whose clocks are fast or slow |
+| `t03` | Two people claiming the same present |
+| `t04`, `t04c`, `t20`, `t21`, `t21b`, `t22` | Snowball counts across several devices. **`t21`, `t21b` and `t22` must show no saves once the devices have settled** (the v19 fix) |
+| `t05`, `t06` | How many saves a day the app makes, and how the shared copy grows by Christmas |
+| `t07`, `t13`, `t13b` | The offline copy, updates, and a host that is behind |
+| `t08`, `t14`, `t16` | Speed, memory, drawing cost |
+| `t09a`–`t09d`, `t15` | Snow button, cottage hot spots, splat, photos, lists, scanner |
+| `t10`, `t11`, `t17` | Screen readers, keyboard, reduced motion, axe-core rules |
+| `rebuild_check.py` | That `build.py` output matches the committed `index.html` |
+| `design/` | The designer's measuring scripts: tap-target sizes (`audit_targets.py`), type sizes, corner radii and colours in use (`audit_css.py`), contrast (`contrast.py`), and screenshots of every screen at phone and iPad sizes (`cap_*.py`) |
+
+`../test_worker.mjs` (one folder up) is the Worker's own test and must pass before any Worker deploy.

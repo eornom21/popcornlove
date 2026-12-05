@@ -113,10 +113,16 @@ function syncNow(cb) {
 }
 function after(t) { S.ls = Math.max(Date.now(), S.ls + 1, t + 1); return S.ls; }   /* a time stamp later than this phone's last one and than t */
 function growOnly(k) { return k.slice(0, 3) === 'sb:' || k.slice(0, 4) === 'sbs:' || k.slice(0, 5) === 's:pk:'; }
+function canon(v) {   /* the same counts always read the same, whatever order their names were stored in */
+  if (!v || typeof v !== 'object') return JSON.stringify(v);
+  var ks = Object.keys(v).sort(), o = {}, i; for (i = 0; i < ks.length; i++) o[ks[i]] = v[ks[i]];
+  return JSON.stringify(o);
+}
 function larger(a, b) {
   if (!a || typeof a !== 'object') return b; if (!b || typeof b !== 'object') return a;
-  var o = {}, k; for (k in a) o[k] = a[k];
-  for (k in b) if (!(k in o) || (typeof b[k] === 'number' && typeof o[k] === 'number' && b[k] > o[k])) o[k] = b[k];
+  var m = {}, k, o = {}, ks, i; for (k in a) m[k] = a[k];
+  for (k in b) if (!(k in m) || (typeof b[k] === 'number' && typeof m[k] === 'number' && b[k] > m[k])) m[k] = b[k];
+  ks = Object.keys(m).sort(); for (i = 0; i < ks.length; i++) o[ks[i]] = m[ks[i]];
   return o;
 }
 function syncApply(remote) {
@@ -125,7 +131,7 @@ function syncApply(remote) {
     r = remote[k]; l = S.map[k];
     if (!r || r.length !== 2) continue;
     if (l && growOnly(k)) {
-      var mg = larger(l[0], r[0]), js = JSON.stringify(mg), sameL = js === JSON.stringify(l[0]), sameR = js === JSON.stringify(r[0]);
+      var mg = larger(l[0], r[0]), js = canon(mg), sameL = js === canon(l[0]), sameR = js === canon(r[0]);
       if (sameL && sameR) { if (r[1] > l[1]) S.map[k] = r; continue; }
       if (sameR) {                                 /* the family's copy has the larger count: take it, and send it again if ours was stamped later */
         ch = true;

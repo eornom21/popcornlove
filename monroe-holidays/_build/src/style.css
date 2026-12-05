@@ -404,8 +404,8 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .sbb li span{flex:1}
 .sbb li b{flex:0 0 64px;text-align:right}
 .sbb li.hd b{font-size:12.5px;color:var(--sub);font-weight:700}
-.splat{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(200,222,245,0);transition:background .3s;overflow:hidden}
-.splat.hit{background:rgba(190,214,240,.42)}
+.splat{position:fixed;inset:0;z-index:95;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(200,222,245,0);transition:background .3s;overflow:hidden}
+.splat.hit{background:rgba(190,214,240,.42);pointer-events:auto}
 .splat .sbin{position:absolute;left:50%;top:44%;width:38vmin;height:38vmin;margin:-19vmin 0 0 -19vmin;transform:scale(.04);opacity:0}
 .splat.go .sbin{animation:sbin .43s cubic-bezier(.5,0,.9,.5) forwards}
 @keyframes sbin{0%{transform:scale(.04) rotate(0);opacity:1}100%{transform:scale(2.3) rotate(140deg);opacity:1}}

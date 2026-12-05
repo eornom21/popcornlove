@@ -7,7 +7,7 @@
 var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+function buzz(p) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }   /* a phone nobody has touched yet cannot buzz, and asking only fills the log */
 function isOn(id) { var e = $(id); return !!e && /(^| )on( |$)/.test(e.className); }
 function overlayUp() { return !!GAME || sheetOpen() || isOn('deck') || isOn('draw') || isOn('fh') || isOn('viewer') || !!$('splat'); }
 /* a shared entry that is play, not lists: it waits for the next regular sync instead of asking for one now */
@@ -588,6 +588,7 @@ function nnIdle() {
 }
 function nnDown(e) {
   if (NN.st !== 'idle' || GAME !== 'nn') return;
+  NN.pid = e ? e.pointerId : null;
   if (e) { e.preventDefault(); try { $('nnpad').setPointerCapture(e.pointerId); } catch (x) {} }
   NN.st = 'scan'; NN.t0 = performance.now(); NN.tick = 0; $('nn').className = 'nn scan'; humStart(); nnSay('Scanning. Keep holding…');
   cancelAnimationFrame(NN.raf); NN.raf = requestAnimationFrame(nnStep);
@@ -682,7 +683,7 @@ function funInit() {
   setInterval(funTick, 1500);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (FX.on) fxKick(); funHome(); setTimeout(sbCheck, 1200); } });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#ftroom') && !e.target.closest('.mini')) trTap(e); });
-  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (NN.st === 'scan') nnUp(); }); });
+  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function (ev) { if (NN.st === 'scan' && NN.pid != null && ev.pointerId === NN.pid) nnUp(); }); });
   /* hold the snowflake for a blizzard (the same as a shake) */
   var sb = $('snowb'), ht = 0;
   if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }

@@ -1,0 +1,30 @@
+import asyncio, json, sys
+import os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from harness import run, filled_state, album_items, VPS
+VPS['crop'] = dict(w=390, h=844, dsf=3, mobile=True, ua=VPS['iphone']['ua'])
+async def rect(s, sel):
+    return await s.ev("(()=>{const r=document.querySelector('%s').getBoundingClientRect();return {x:Math.max(0,r.left-6),y:Math.max(0,r.top-6),width:Math.min(innerWidth,r.width+12),height:r.height+12}})()" % sel)
+async def go(s):
+    p = s.page
+    await s.seed(connected=True, state=filled_state(), album=album_items(11))
+    await s.shot('C01-tabbar', clip=await rect(s, 'nav.tabs'))
+    await s.shot('C02-header', clip=await rect(s, '#top'))
+    await s.shot('C03-schedule', clip=await rect(s, '#sched'))
+    await s.ev("showTab('santa')"); await s.wait(500); await s.ev("window.scrollTo(0, 380)"); await s.wait(300)
+    await s.shot('C04-santa-map-before', clip=await rect(s, '.map'))
+    await s.ev("window.__fakeNow = Date.UTC(2026,11,25,1,30); renderSanta.key=''; renderSanta()"); await s.wait(300)
+    await s.shot('C05-santa-map-flying', clip=await rect(s, '.map'))
+    print('santa marker box (pt):', await s.ev("(()=>{const r=document.querySelector('.map text').getBoundingClientRect();const m=document.querySelector('.map').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),'top rel. to map:',Math.round(r.top-m.top)]})()"))
+    await s.ev("delete window.__fakeNow; renderSanta.key=''; renderSanta()"); await s.wait(300)
+    print('santa marker before takeoff:', await s.ev("(()=>{const r=document.querySelector('.map text').getBoundingClientRect();const m=document.querySelector('.map').getBoundingClientRect();return [Math.round(r.width),Math.round(r.height),'top rel. to map:',Math.round(r.top-m.top)]})()"))
+    await s.ev("showTab('games')"); await s.wait(400); await s.ev("window.scrollTo(0, 270)"); await s.wait(300)
+    await s.shot('C06-games-grid', clip={'x': 0, 'y': 0, 'width': 390, 'height': 777})
+    await s.ev("window.scrollTo(0, 1010)"); await s.wait(300)
+    await s.shot('C07-games-grid2', clip={'x': 0, 'y': 0, 'width': 390, 'height': 777})
+    await s.ev("showTab('lists')"); await s.wait(300); await p.click('[data-lv=\"Courtenay\"]'); await s.wait(300); await s.ev("window.scrollTo(0, 560)"); await s.wait(300)
+    await s.shot('C08-item-cards', clip={'x': 0, 'y': 0, 'width': 390, 'height': 560})
+    await s.ev("showTab('home')"); await s.wait(300)
+    await s.ev("snowToggle()"); await s.wait(6000); await s.ev("window.scrollTo(0, 430)"); await s.wait(600)
+    await s.shot('C09-snow-on-cards', clip={'x': 0, 'y': 0, 'width': 390, 'height': 500})
+    await s.ev("snowToggle()")
+asyncio.run(run(go, vps=['crop']))

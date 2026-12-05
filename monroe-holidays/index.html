@@ -424,8 +424,8 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .sbb li span{flex:1}
 .sbb li b{flex:0 0 64px;text-align:right}
 .sbb li.hd b{font-size:12.5px;color:var(--sub);font-weight:700}
-.splat{position:fixed;inset:0;z-index:95;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(200,222,245,0);transition:background .3s;overflow:hidden}
-.splat.hit{background:rgba(190,214,240,.42)}
+.splat{position:fixed;inset:0;z-index:95;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(200,222,245,0);transition:background .3s;overflow:hidden}
+.splat.hit{background:rgba(190,214,240,.42);pointer-events:auto}
 .splat .sbin{position:absolute;left:50%;top:44%;width:38vmin;height:38vmin;margin:-19vmin 0 0 -19vmin;transform:scale(.04);opacity:0}
 .splat.go .sbin{animation:sbin .43s cubic-bezier(.5,0,.9,.5) forwards}
 @keyframes sbin{0%{transform:scale(.04) rotate(0);opacity:1}100%{transform:scale(2.3) rotate(140deg);opacity:1}}
@@ -613,7 +613,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v18';
+var BUILD = 'mh-v19';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -977,10 +977,16 @@ function syncNow(cb) {
 }
 function after(t) { S.ls = Math.max(Date.now(), S.ls + 1, t + 1); return S.ls; }   /* a time stamp later than this phone's last one and than t */
 function growOnly(k) { return k.slice(0, 3) === 'sb:' || k.slice(0, 4) === 'sbs:' || k.slice(0, 5) === 's:pk:'; }
+function canon(v) {   /* the same counts always read the same, whatever order their names were stored in */
+  if (!v || typeof v !== 'object') return JSON.stringify(v);
+  var ks = Object.keys(v).sort(), o = {}, i; for (i = 0; i < ks.length; i++) o[ks[i]] = v[ks[i]];
+  return JSON.stringify(o);
+}
 function larger(a, b) {
   if (!a || typeof a !== 'object') return b; if (!b || typeof b !== 'object') return a;
-  var o = {}, k; for (k in a) o[k] = a[k];
-  for (k in b) if (!(k in o) || (typeof b[k] === 'number' && typeof o[k] === 'number' && b[k] > o[k])) o[k] = b[k];
+  var m = {}, k, o = {}, ks, i; for (k in a) m[k] = a[k];
+  for (k in b) if (!(k in m) || (typeof b[k] === 'number' && typeof m[k] === 'number' && b[k] > m[k])) m[k] = b[k];
+  ks = Object.keys(m).sort(); for (i = 0; i < ks.length; i++) o[ks[i]] = m[ks[i]];
   return o;
 }
 function syncApply(remote) {
@@ -989,7 +995,7 @@ function syncApply(remote) {
     r = remote[k]; l = S.map[k];
     if (!r || r.length !== 2) continue;
     if (l && growOnly(k)) {
-      var mg = larger(l[0], r[0]), js = JSON.stringify(mg), sameL = js === JSON.stringify(l[0]), sameR = js === JSON.stringify(r[0]);
+      var mg = larger(l[0], r[0]), js = canon(mg), sameL = js === canon(l[0]), sameR = js === canon(r[0]);
       if (sameL && sameR) { if (r[1] > l[1]) S.map[k] = r; continue; }
       if (sameR) {                                 /* the family's copy has the larger count: take it, and send it again if ours was stamped later */
         ch = true;
@@ -1985,7 +1991,7 @@ setInterval(function () { if (TAB === 'santa' && !document.hidden) renderSanta()
 var RM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function rnd(a, b) { return a + Math.random() * (b - a); }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
-function buzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
+function buzz(p) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }   /* a phone nobody has touched yet cannot buzz, and asking only fills the log */
 function isOn(id) { var e = $(id); return !!e && /(^| )on( |$)/.test(e.className); }
 function overlayUp() { return !!GAME || sheetOpen() || isOn('deck') || isOn('draw') || isOn('fh') || isOn('viewer') || !!$('splat'); }
 /* a shared entry that is play, not lists: it waits for the next regular sync instead of asking for one now */
@@ -2566,6 +2572,7 @@ function nnIdle() {
 }
 function nnDown(e) {
   if (NN.st !== 'idle' || GAME !== 'nn') return;
+  NN.pid = e ? e.pointerId : null;
   if (e) { e.preventDefault(); try { $('nnpad').setPointerCapture(e.pointerId); } catch (x) {} }
   NN.st = 'scan'; NN.t0 = performance.now(); NN.tick = 0; $('nn').className = 'nn scan'; humStart(); nnSay('Scanning. Keep holding…');
   cancelAnimationFrame(NN.raf); NN.raf = requestAnimationFrame(nnStep);
@@ -2660,7 +2667,7 @@ function funInit() {
   setInterval(funTick, 1500);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (FX.on) fxKick(); funHome(); setTimeout(sbCheck, 1200); } });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#ftroom') && !e.target.closest('.mini')) trTap(e); });
-  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (NN.st === 'scan') nnUp(); }); });
+  ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function (ev) { if (NN.st === 'scan' && NN.pid != null && ev.pointerId === NN.pid) nnUp(); }); });
   /* hold the snowflake for a blizzard (the same as a shake) */
   var sb = $('snowb'), ht = 0;
   if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }
