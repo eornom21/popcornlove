@@ -271,12 +271,13 @@ UID:van26-d2-720@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T200000Z
 DTEND:20261205T210000Z
-SUMMARY:Playground: Creekside Park
-DESCRIPTION:Uber XL from the market\, about 12 minutes. A slide two or thre
- e storeys tall\, a zipline and a tot area\, on False Creek by Science Worl
- d. Just a bit of play.\n• Use the market's washrooms before you leave.\n
- \nhttps://popcornlove.net/vancouver/
-LOCATION:Creekside Park playground\, 1455 Quebec St\, Vancouver\, BC
+SUMMARY:Playground: Rainbow Park
+DESCRIPTION:Uber XL from the market over the Granville Bridge\, about 10 mi
+ nutes. A ground trampoline\, a big swirly slide and a net bridge\, downtow
+ n at Richards and Smithe. Just a bit of play.\n• Portable washrooms only
+ : use the market's before you leave.\n• The roller slide may be closed f
+ or repairs.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Rainbow Park playground\, 860 Richards St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-780@popcornlove.net
@@ -284,7 +285,7 @@ DTSTAMP:20261128T000000Z
 DTSTART:20261205T210000Z
 DTEND:20261205T224500Z
 SUMMARY:Back to the loft to regroup
-DESCRIPTION:A 15 to 20 minute walk from the park\, or a 5-minute Uber. Rest
+DESCRIPTION:A 12 to 15 minute walk from the park\, or a 5-minute Uber. Rest
   until about 2:45.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
 END:VEVENT
