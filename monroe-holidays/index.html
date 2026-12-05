@@ -309,6 +309,22 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .dkturn{display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 12px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
 @media (orientation:portrait) and (max-width:700px){.dkturn{display:block}}
 
+/* ---------- lists: store filter and sort; Family Favorites ---------- */
+.chip.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.lsort{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin:12px 0 2px;color:var(--sub)}
+.lsort select{min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 10px;font:inherit;color:var(--ink);max-width:100%}
+.item .meta b{color:var(--ink);font-weight:800}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.rk{list-style:none;margin:10px 0 0;padding:0}
+.rk li{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0}
+.rk li b{flex:0 0 30px;font:400 22px/1 var(--disp);color:var(--berry);text-align:center}
+.rk li span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.rk li small{display:block;font-weight:500;font-size:13px;color:var(--sub)}
+.rk li i{font-style:normal;font-weight:800;color:var(--spruce);white-space:nowrap}
+.rkb{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15px}
+.rkb:disabled{opacity:.3}
+.g8{background:linear-gradient(135deg,#1B2A4A,#34508c)}
+
 </style>
 </head>
 <body>
@@ -362,7 +378,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v11';
+var BUILD = 'mh-v12';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -501,6 +517,10 @@ var SANTA_STOPS = [
   ['Honolulu', -157.9, 21.3, -10], ['American Samoa', -170.7, -14.3, -11]
 ];
 
+/* Family Favorites (Games): the starting lists people rank from. They can add their own. */
+var RANK_MOVIES = ["Elf", "Home Alone", "National Lampoon's Christmas Vacation", "A Christmas Story", "It's a Wonderful Life", "How the Grinch Stole Christmas (cartoon)", "How the Grinch Stole Christmas (Jim Carrey)", "The Polar Express", "Rudolph the Red-Nosed Reindeer", "A Charlie Brown Christmas", "Frosty the Snowman", "Miracle on 34th Street", "White Christmas", "The Santa Clause", "The Muppet Christmas Carol", "Home Alone 2", "Die Hard", "Love Actually", "The Holiday", "Klaus", "Arthur Christmas", "The Nightmare Before Christmas", "Jingle All the Way", "Scrooged", "The Christmas Chronicles", "Noelle", "Fred Claus", "Four Christmases"];
+var RANK_SONGS = ["White Christmas", "The Christmas Song", "All I Want for Christmas Is You", "Last Christmas", "Rockin' Around the Christmas Tree", "Jingle Bell Rock", "It's the Most Wonderful Time of the Year", "It's Beginning to Look a Lot Like Christmas", "Let It Snow", "Winter Wonderland", "Sleigh Ride", "Jingle Bells", "Rudolph the Red-Nosed Reindeer", "Frosty the Snowman", "Feliz Navidad", "O Holy Night", "Silent Night", "Carol of the Bells", "Mary, Did You Know?", "Have Yourself a Merry Little Christmas", "I'll Be Home for Christmas", "Blue Christmas", "Santa Baby", "Holly Jolly Christmas", "Santa Claus Is Comin' to Town", "Christmas (Baby Please Come Home)", "Baby, It's Cold Outside", "You're a Mean One, Mr. Grinch", "Linus and Lucy", "Christmas Tree Farm", "Underneath the Tree", "Mele Kalikimaka", "Little Saint Nick", "Run Rudolph Run", "Do You Hear What I Hear?", "Joy to the World"];
+
 /* ====================================================================
    Basics: storage, small helpers, tabs, the header and Home.
    ==================================================================== */
@@ -634,6 +654,7 @@ function onShared() {
   var y = window.pageYOffset;
   if (TAB === 'lists' && !sheetOpen()) renderLists();
   if (TAB === 'games') renderGames();
+  if (GAME === 'rank') rkRender();
   renderHomeLive();
   window.scrollTo(0, y);
 }
@@ -696,7 +717,7 @@ function lockCard(what) {
 var LV = get('lv', '');
 function listItems(owner) {
   var a = [], k, v;
-  for (k in S.map) if (k.slice(0, 2) === 'w:' && (v = S.map[k][0]) && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: v.o, n: v.n, u: v.u, i: v.i, x: v.x, a: v.a, t: S.map[k][1] });
+  for (k in S.map) if (k.slice(0, 2) === 'w:' && (v = S.map[k][0]) && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: v.o, n: v.n, u: v.u, i: v.i, x: v.x, a: v.a, p: +v.p || 0, t: S.map[k][1] });
   a.sort(function (p, q) { return p.t - q.t; });
   return a;
 }
@@ -711,6 +732,31 @@ function cleanLink(u) {
   return u.slice(0, 600);
 }
 function storeEmoji(u) { var h = host(u); return /amazon/.test(h) ? '📦' : /walmart/.test(h) ? '🛒' : /homedepot|lowes/.test(h) ? '🔨' : /target/.test(h) ? '🎯' : '🎁'; }
+/* where a thing is ordered from, by its link; the ballpark price; and the sort and store filter above a list */
+var STORES = [[/amazon\.|(^|\.)a\.co$|amzn\./, 'Amazon'], [/walmart\./, 'Walmart'], [/target\./, 'Target'], [/homedepot\./, 'Home Depot'], [/lowes\./, 'Lowe’s'], [/etsy\./, 'Etsy'], [/bestbuy\./, 'Best Buy'], [/costco\./, 'Costco'], [/(^|\.)rei\.com$/, 'REI'], [/nike\./, 'Nike'], [/(^|\.)apple\.com$/, 'Apple'], [/kohls\./, 'Kohl’s'], [/dickssportinggoods\./, 'Dick’s'], [/ebay\./, 'eBay'], [/lego\./, 'LEGO']];
+function storeName(u) {
+  var h = host(u); if (!h) return 'No link';
+  for (var i = 0; i < STORES.length; i++) if (STORES[i][0].test(h)) return STORES[i][1];
+  var parts = h.split('.'), n = parts.length > 1 ? parts[parts.length - 2] : parts[0];
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+function usd(p) { return '$' + (p >= 100 || p % 1 === 0 ? Math.round(p) : p.toFixed(2)); }
+var LF = 'all', LS = get('ls', 'added');
+function listView(items) {
+  var a = items.filter(function (x) { return LF === 'all' || storeName(x.u) === LF; });
+  if (!a.length) a = items.slice();
+  if (LS === 'lo' || LS === 'hi') a.sort(function (p, q) { if (!p.p !== !q.p) return p.p ? -1 : 1; return (LS === 'lo' ? p.p - q.p : q.p - p.p) || p.t - q.t; });
+  else if (LS === 'store') a.sort(function (p, q) { var s = storeName(p.u), r = storeName(q.u); if ((s === 'No link') !== (r === 'No link')) return s === 'No link' ? 1 : -1; return s < r ? -1 : s > r ? 1 : p.t - q.t; });
+  return a;
+}
+function listTools(items) {
+  if (items.length < 2) return '';
+  var n = {}, names = []; items.forEach(function (x) { var s = storeName(x.u); if (!n[s]) names.push(s); n[s] = (n[s] || 0) + 1; });
+  var cur = n[LF] ? LF : 'all', h = '';
+  if (names.length > 1) h += '<div class="scroller" style="margin-top:12px"><button class="chip sm' + (cur === 'all' ? ' on' : '') + '" data-lf="all">All stores</button>' + names.sort(function (a, b) { return (a === 'No link') - (b === 'No link') || (a < b ? -1 : 1); }).map(function (s) { return '<button class="chip sm' + (cur === s ? ' on' : '') + '" data-lf="' + esc(s) + '">' + esc(s) + '<small>' + n[s] + '</small></button>'; }).join('') + '</div>';
+  h += '<label class="lsort">Sort by <select id="lsort">' + [['added', 'When it was added'], ['lo', 'Price, low to high'], ['hi', 'Price, high to low'], ['store', 'Store']].map(function (o) { return '<option value="' + o[0] + '"' + (LS === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+  return h;
+}
 function renderLists() {
   var c = $('lists');
   if (!connected()) { c.innerHTML = '<h2>Christmas lists</h2>' + lockCard('Everyone’s Christmas lists'); return; }
@@ -728,7 +774,8 @@ function renderLists() {
     h += own ? '<span class="scope">👪 Shared with the family</span><p class="note">Paste links from Amazon, Walmart, Home Depot or anywhere. You won’t see who’s getting what from your list.</p>'
       : '<span class="scope">👪 Shared with the family</span><p class="note">Tap “I’m getting this” so nobody doubles up. ' + esc(LV) + ' won’t see it.</p>';
     h += '<div class="btns"><button class="btn pri big" data-act="additem">＋ Add to ' + esc(own ? 'my list' : LV + '’s list') + '</button></div>';
-    h += items.length ? '<ul class="items">' + items.map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
+    h += listTools(items);
+    h += items.length ? '<ul class="items">' + listView(items).map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
       : '<div class="box center"><p class="note">' + (own ? 'Nothing here yet. Add the first thing you’d love.' : esc(LV) + ' hasn’t added anything yet.') + '</p></div>';
   }
   c.innerHTML = h;
@@ -737,7 +784,7 @@ function itemHtml(x, own) {
   var cl = own ? null : claim(x.id), mineClaim = cl && cl.b === me(), canEdit = own || x.a === me();
   var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + storeEmoji(x.u) + '\'">' : storeEmoji(x.u);
   var h = '<li class="item' + (cl && !mineClaim ? ' got' : '') + '"><div class="pic">' + pic + '</div><div class="tx"><div class="nm">' + esc(x.n || 'Something from ' + (host(x.u) || 'a store')) + '</div>' +
-    '<div class="meta">' + esc(host(x.u) || 'No link') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
+    '<div class="meta">' + esc(storeName(x.u)) + (x.p ? ' · <b>about ' + usd(x.p) + '</b>' : '') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
   if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
   h += '<div class="acts">' + (x.u ? '<a class="btn" href="' + esc(x.u) + '" target="_blank" rel="noopener">Open</a>' : '');
   if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + x.id + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + x.id + '">I’m getting this</button>';
@@ -748,19 +795,22 @@ function renderShop() {
   var mine = me(), got = listItems().filter(function (x) { var c = x.o !== mine && claim(x.id); return c && c.b === mine; });
   if (!got.length) return '<div class="box center"><p class="note">Nothing yet. On someone’s list, tap “I’m getting this.”</p></div>';
   var by = {}; got.forEach(function (x) { (by[x.o] = by[x.o] || []).push(x); });
-  return '<span class="scope me">🔒 Just for you</span>' + Object.keys(by).map(function (p) {
-    return '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + by[p].map(function (x) { return itemHtml(x, false); }).join('') + '</ul>';
+  var total = 0; got.forEach(function (x) { total += x.p || 0; });
+  return '<span class="scope me">🔒 Just for you</span>' + (total ? '<p class="note">About ' + usd(total) + ' so far, counting the things with a price.</p>' : '') + listTools(got) + Object.keys(by).map(function (p) {
+    var a = listView(by[p]).filter(function (x) { return LF === 'all' || !got.some(function (y) { return storeName(y.u) === LF; }) || storeName(x.u) === LF; });
+    return a.length ? '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + a.map(function (x) { return itemHtml(x, false); }).join('') + '</ul>' : '';
   }).join('');
 }
 var peekSeq = 0, peekRes = null;
 function itemSheet(id) {
   var x = id ? listItems().filter(function (y) { return y.id === id; })[0] : null, owner = x ? x.o : LV;
   if (id && !x) return;
-  peekRes = x ? { t: x.n, i: x.i } : null;
+  peekRes = x ? { t: x.n, i: x.i, p: x.p } : null;
   openSheet('<h2>' + (x ? 'Edit' : 'Add to ' + esc(owner === me() ? 'my list' : owner + '’s list')) + '</h2>' +
     '<label class="field"><span>Link</span><input id="it-u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste a link from the store" value="' + esc(x ? x.u : '') + '"></label>' +
     '<div class="peek" id="it-peek">' + (x && x.i ? '<img src="' + esc(x.i) + '" alt="">' : '') + '</div>' +
     '<label class="field"><span>What is it?</span><input id="it-n" type="text" maxlength="140" placeholder="Fills in from the link when it can" value="' + esc(x ? x.n : '') + '"></label>' +
+    '<label class="field"><span>About how much? <span class="small">(fills in from the link when the store shows it)</span></span><input id="it-p" type="text" inputmode="decimal" maxlength="9" placeholder="25" value="' + (x && x.p ? x.p : '') + '"></label>' +
     '<label class="field"><span>Note <span class="small">(size, color, “any brand is fine”)</span></span><input id="it-x" type="text" maxlength="160" value="' + esc(x ? x.x || '' : '') + '"></label>' +
     '<p class="small">Shared with the family.</p>' +
     '<div class="btns"><button class="btn pri big" data-saveitem="' + (x ? x.id : '') + '" data-owner="' + esc(owner) + '">' + (x ? 'Save' : 'Add it') + '</button>' + (x ? '<button class="btn" data-delitem="' + x.id + '">Remove</button>' : '') + '<button class="btn" data-act="sheetclose">Cancel</button></div>');
@@ -775,15 +825,17 @@ function itemPeek() {
     peekRes = j;
     if (j.u && /amazon\./.test(j.u) && !/amazon\./.test(u)) { var cu = cleanLink(j.u); if (/\/dp\//.test(cu)) $('it-u').value = cu; }
     var n = $('it-n'); if (j.t && n && !n.value) n.value = j.t;
+    var pe = $('it-p'); if (j.p && pe && !pe.value) pe.value = j.p;
     $('it-peek').innerHTML = (j.i ? '<img src="' + esc(j.i) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + (j.t ? 'Found it.' : 'The store wouldn’t say what it is. Type a short name.') + '</span>';
   })['catch'](function () { if (seq === peekSeq && $('it-peek')) $('it-peek').innerHTML = '<span>Couldn’t look it up. Type a short name.</span>'; });
 }
 function itemSave(id, owner) {
   var u = cleanLink($('it-u').value), n = ($('it-n').value || '').trim().slice(0, 140), x = ($('it-x').value || '').trim().slice(0, 160);
+  var pr = parseFloat(String($('it-p').value || '').replace(/[^0-9.]/g, '')); pr = pr > 0 && pr < 100000 ? Math.round(pr * 100) / 100 : 0;
   if (!u && !n) { toast('Paste a link or type what it is'); return; }
   var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u ? peekRes.i : '';
   if (old && old.u === u && !pic) pic = old.i || '';
-  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, a: old ? old.a : me() }, true);
+  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, p: pr, a: old ? old.a : me() }, true);
   closeSheet(); renderLists(); toast(id ? 'Saved' : 'Added to ' + (owner === me() ? 'your list' : owner + '’s list'));
 }
 
@@ -957,6 +1009,7 @@ function renderGames() {
     '<button class="gcard g4" data-game="draw"><i>✏️</i><div><b>Sketch-Off</b><span>Draw on the iPad, mirrored to the TV.</span></div></button>' +
     '<button class="gcard g5" data-game="char"><i>🎭</i><div><b>Charades</b><span>Secret cards and a timer.</span></div></button>' +
     '<button class="gcard g7 wide" data-game="deck"><i>🎄🧦🔥</i><div><b>Deck the Wall</b><span>A real-looking fireplace wall, bare. Drag on stockings, garland, a tree and more, then save it to the family album.</span></div></button>' +
+    '<button class="gcard g8 wide" data-game="rank"><i>🏆🎬🎵</i><div><b>Family Favorites</b><span>Rank your top ten Christmas movies and songs, then see the family’s list.</span></div></button>' +
     '<button class="gcard g6 wide" data-game="emoji"><i>🎄😱🏠</i><div><b>Emoji Guess</b><span>Name the movie or song from the emojis.</span></div></button></div>';
   h += '<h2>Scoreboard</h2>';
   if (!connected()) h += '<div class="box"><p class="note">Connect with the family code and scores show up here for everyone.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
@@ -1271,7 +1324,58 @@ function openGame(id) {
   else if (id === 'draw') { openLayer('Sketch-Off', 'draw'); drawMenu(); }
   else if (id === 'char') { openLayer('Charades', 'char'); chMenu(); }
   else if (id === 'deck') { deckOpen(); }
+  else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
+}
+
+/* ---------- Family Favorites: everyone ranks their top ten Christmas movies and songs ----------
+   A person's ranking is one shared entry, rk:m:<name> or rk:s:<name>, holding the titles in order. */
+var RK = { kind: 'm', view: 'mine' };
+function rkList() { return RK.kind === 'm' ? RANK_MOVIES : RANK_SONGS; }
+function rkMine() { var v = val('rk:' + RK.kind + ':' + me()); return v && v.r ? v.r.slice() : []; }
+function rkAll() { var out = [], p = 'rk:' + RK.kind + ':', k, v; for (k in S.map) if (k.indexOf(p) === 0 && (v = S.map[k][0]) && v.r && v.r.length) out.push([k.slice(p.length), v.r]); return out; }
+function rkRender() {
+  var noun = RK.kind === 'm' ? 'movies' : 'songs';
+  var h = '<div class="seg"><button class="chip' + (RK.kind === 'm' ? ' on' : '') + '" data-rk="kind" data-v="m">🎬 Movies</button><button class="chip' + (RK.kind === 's' ? ' on' : '') + '" data-rk="kind" data-v="s">🎵 Songs</button></div>';
+  if (!connected()) { body(h + '<div class="box"><p class="note">Connect with the family code to rank your favorites and see the family’s list.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>'); return; }
+  h += '<div class="seg"><button class="chip sm' + (RK.view === 'mine' ? ' on' : '') + '" data-rk="view" data-v="mine">My top ten</button><button class="chip sm' + (RK.view === 'all' ? ' on' : '') + '" data-rk="view" data-v="all">The family’s list</button></div>';
+  if (RK.view === 'mine') {
+    var mine = rkMine();
+    h += '<span class="scope">👪 Shared with the family</span>';
+    h += mine.length ? '<ol class="rk">' + mine.map(function (t, i) {
+      return '<li><b>' + (i + 1) + '</b><span>' + esc(t) + '</span><button class="rkb" data-rk="up" data-v="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>▲</button><button class="rkb" data-rk="dn" data-v="' + i + '" aria-label="Move down"' + (i < mine.length - 1 ? '' : ' disabled') + '>▼</button><button class="rkb" data-rk="rm" data-v="' + i + '" aria-label="Remove">✕</button></li>';
+    }).join('') + '</ol>' : '<div class="box center"><p class="note">Tap your favorite ' + noun + ' below, best one first.</p></div>';
+    if (mine.length < 10) {
+      var left = rkList().filter(function (t) { return mine.indexOf(t) < 0; });
+      h += '<h3 style="margin-top:18px">Tap to add your number ' + (mine.length + 1) + '</h3><div class="chips">' + left.map(function (t) { return '<button class="chip sm" data-rk="add" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+      h += '<label class="field" style="margin-top:16px"><span>Not on the list?</span><input id="rk-own" type="text" maxlength="50" placeholder="' + (RK.kind === 'm' ? 'The Family Stone' : 'Christmas Wrapping') + '"></label><div class="btns"><button class="btn" data-rk="own">Add it</button></div>';
+    } else h += '<p class="note" style="margin-top:12px">That’s your ten. Remove one to swap it.</p>';
+  } else {
+    var all = rkAll(), pts = {}, firsts = {}, cnt = {};
+    all.forEach(function (e) { e[1].slice(0, 10).forEach(function (t, i) { pts[t] = (pts[t] || 0) + (10 - i); cnt[t] = (cnt[t] || 0) + 1; if (!i) (firsts[t] = firsts[t] || []).push(e[0]); }); });
+    var rows = Object.keys(pts).sort(function (a, b) { return pts[b] - pts[a] || cnt[b] - cnt[a] || (a < b ? -1 : 1); });
+    h += rows.length ? '<ol class="rk">' + rows.slice(0, 25).map(function (t, i) {
+      return '<li><b>' + (i + 1) + '</b><span>' + esc(t) + (firsts[t] ? '<small>Number 1 for ' + esc(firsts[t].join(', ')) + '</small>' : '') + '</span><i>' + pts[t] + ' pts</i></li>';
+    }).join('') + '</ol><p class="small">A number 1 pick is worth 10 points, number 2 is worth 9, and so on down to 1. Ranked so far: ' + esc(all.map(function (e) { return e[0]; }).join(', ')) + '.</p>'
+      : '<div class="box center"><p class="note">Nobody has ranked their ' + noun + ' yet. Be the first.</p></div>';
+  }
+  body(h);
+}
+function rkAct(a, v) {
+  if (a === 'kind') { RK.kind = v; rkRender(); return; }
+  if (a === 'view') { RK.view = v; rkRender(); return; }
+  var m = rkMine(), i = +v, t;
+  if (a === 'add') { if (m.length < 10 && m.indexOf(v) < 0) m.push(v); }
+  else if (a === 'own') {
+    t = ($('rk-own').value || '').trim().replace(/\s+/g, ' ').slice(0, 50);
+    if (!t) { toast('Type a name first'); return; }
+    if (m.some(function (x) { return x.toLowerCase() === t.toLowerCase(); })) { toast('That’s already on your list'); return; }
+    m.push(rkList().filter(function (x) { return x.toLowerCase() === t.toLowerCase(); })[0] || t);
+  }
+  else if (a === 'up' && i > 0) { t = m[i]; m[i] = m[i - 1]; m[i - 1] = t; }
+  else if (a === 'dn' && i < m.length - 1) { t = m[i]; m[i] = m[i + 1]; m[i + 1] = t; }
+  else if (a === 'rm') m.splice(i, 1);
+  put('rk:' + RK.kind + ':' + me(), { r: m.slice(0, 10) }); rkRender();
 }
 
 /* ====================================================================
@@ -1515,6 +1619,8 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-game')) !== null) { openGame(v); return; }
   if ((v = at('data-who')) !== null) { pickWho = v; var o = $('fam-other'); if (o) o.value = ''; Array.prototype.forEach.call(document.querySelectorAll('#fam-who .chip'), function (b) { b.className = 'chip' + (b.getAttribute('data-who') === v ? ' on' : ''); }); return; }
   if ((v = at('data-lv')) !== null) { LV = v; set('lv', v); renderLists(); return; }
+  if ((v = at('data-lf')) !== null) { LF = v; renderLists(); return; }
+  if ((v = at('data-rk')) !== null) { rkAct(v, el.getAttribute('data-v')); return; }
   if ((v = at('data-claim')) !== null) { put('c:' + v, { b: me() }, true); renderLists(); toast('Marked. Nobody else will double up'); return; }
   if ((v = at('data-unclaim')) !== null) { put('c:' + v, null, true); renderLists(); return; }
   if ((v = at('data-edititem')) !== null) { itemSheet(v); return; }
@@ -1582,7 +1688,7 @@ document.addEventListener('click', function (e) {
 function drawClear() {}
 $('pick').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
 document.addEventListener('input', function (e) { if (e.target.id === 'bd-fake') bdDraft = e.target.value; });
-document.addEventListener('change', function (e) { if (e.target.id === 'it-u') itemPeek(); });
+document.addEventListener('change', function (e) { if (e.target.id === 'it-u') itemPeek(); if (e.target.id === 'lsort') { LS = e.target.value; set('ls', LS); renderLists(); } });
 document.addEventListener('paste', function (e) { if (e.target.id === 'it-u') setTimeout(itemPeek, 60); });
 document.addEventListener('focusout', function () { setTimeout(function () { if (onShared.wait && !typing()) onShared(); }, 300); });
 document.addEventListener('keydown', function (e) {

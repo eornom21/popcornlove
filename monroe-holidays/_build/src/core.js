@@ -131,6 +131,7 @@ function onShared() {
   var y = window.pageYOffset;
   if (TAB === 'lists' && !sheetOpen()) renderLists();
   if (TAB === 'games') renderGames();
+  if (GAME === 'rank') rkRender();
   renderHomeLive();
   window.scrollTo(0, y);
 }
@@ -193,7 +194,7 @@ function lockCard(what) {
 var LV = get('lv', '');
 function listItems(owner) {
   var a = [], k, v;
-  for (k in S.map) if (k.slice(0, 2) === 'w:' && (v = S.map[k][0]) && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: v.o, n: v.n, u: v.u, i: v.i, x: v.x, a: v.a, t: S.map[k][1] });
+  for (k in S.map) if (k.slice(0, 2) === 'w:' && (v = S.map[k][0]) && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: v.o, n: v.n, u: v.u, i: v.i, x: v.x, a: v.a, p: +v.p || 0, t: S.map[k][1] });
   a.sort(function (p, q) { return p.t - q.t; });
   return a;
 }
@@ -208,6 +209,31 @@ function cleanLink(u) {
   return u.slice(0, 600);
 }
 function storeEmoji(u) { var h = host(u); return /amazon/.test(h) ? '📦' : /walmart/.test(h) ? '🛒' : /homedepot|lowes/.test(h) ? '🔨' : /target/.test(h) ? '🎯' : '🎁'; }
+/* where a thing is ordered from, by its link; the ballpark price; and the sort and store filter above a list */
+var STORES = [[/amazon\.|(^|\.)a\.co$|amzn\./, 'Amazon'], [/walmart\./, 'Walmart'], [/target\./, 'Target'], [/homedepot\./, 'Home Depot'], [/lowes\./, 'Lowe’s'], [/etsy\./, 'Etsy'], [/bestbuy\./, 'Best Buy'], [/costco\./, 'Costco'], [/(^|\.)rei\.com$/, 'REI'], [/nike\./, 'Nike'], [/(^|\.)apple\.com$/, 'Apple'], [/kohls\./, 'Kohl’s'], [/dickssportinggoods\./, 'Dick’s'], [/ebay\./, 'eBay'], [/lego\./, 'LEGO']];
+function storeName(u) {
+  var h = host(u); if (!h) return 'No link';
+  for (var i = 0; i < STORES.length; i++) if (STORES[i][0].test(h)) return STORES[i][1];
+  var parts = h.split('.'), n = parts.length > 1 ? parts[parts.length - 2] : parts[0];
+  return n.charAt(0).toUpperCase() + n.slice(1);
+}
+function usd(p) { return '$' + (p >= 100 || p % 1 === 0 ? Math.round(p) : p.toFixed(2)); }
+var LF = 'all', LS = get('ls', 'added');
+function listView(items) {
+  var a = items.filter(function (x) { return LF === 'all' || storeName(x.u) === LF; });
+  if (!a.length) a = items.slice();
+  if (LS === 'lo' || LS === 'hi') a.sort(function (p, q) { if (!p.p !== !q.p) return p.p ? -1 : 1; return (LS === 'lo' ? p.p - q.p : q.p - p.p) || p.t - q.t; });
+  else if (LS === 'store') a.sort(function (p, q) { var s = storeName(p.u), r = storeName(q.u); if ((s === 'No link') !== (r === 'No link')) return s === 'No link' ? 1 : -1; return s < r ? -1 : s > r ? 1 : p.t - q.t; });
+  return a;
+}
+function listTools(items) {
+  if (items.length < 2) return '';
+  var n = {}, names = []; items.forEach(function (x) { var s = storeName(x.u); if (!n[s]) names.push(s); n[s] = (n[s] || 0) + 1; });
+  var cur = n[LF] ? LF : 'all', h = '';
+  if (names.length > 1) h += '<div class="scroller" style="margin-top:12px"><button class="chip sm' + (cur === 'all' ? ' on' : '') + '" data-lf="all">All stores</button>' + names.sort(function (a, b) { return (a === 'No link') - (b === 'No link') || (a < b ? -1 : 1); }).map(function (s) { return '<button class="chip sm' + (cur === s ? ' on' : '') + '" data-lf="' + esc(s) + '">' + esc(s) + '<small>' + n[s] + '</small></button>'; }).join('') + '</div>';
+  h += '<label class="lsort">Sort by <select id="lsort">' + [['added', 'When it was added'], ['lo', 'Price, low to high'], ['hi', 'Price, high to low'], ['store', 'Store']].map(function (o) { return '<option value="' + o[0] + '"' + (LS === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+  return h;
+}
 function renderLists() {
   var c = $('lists');
   if (!connected()) { c.innerHTML = '<h2>Christmas lists</h2>' + lockCard('Everyone’s Christmas lists'); return; }
@@ -225,7 +251,8 @@ function renderLists() {
     h += own ? '<span class="scope">👪 Shared with the family</span><p class="note">Paste links from Amazon, Walmart, Home Depot or anywhere. You won’t see who’s getting what from your list.</p>'
       : '<span class="scope">👪 Shared with the family</span><p class="note">Tap “I’m getting this” so nobody doubles up. ' + esc(LV) + ' won’t see it.</p>';
     h += '<div class="btns"><button class="btn pri big" data-act="additem">＋ Add to ' + esc(own ? 'my list' : LV + '’s list') + '</button></div>';
-    h += items.length ? '<ul class="items">' + items.map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
+    h += listTools(items);
+    h += items.length ? '<ul class="items">' + listView(items).map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
       : '<div class="box center"><p class="note">' + (own ? 'Nothing here yet. Add the first thing you’d love.' : esc(LV) + ' hasn’t added anything yet.') + '</p></div>';
   }
   c.innerHTML = h;
@@ -234,7 +261,7 @@ function itemHtml(x, own) {
   var cl = own ? null : claim(x.id), mineClaim = cl && cl.b === me(), canEdit = own || x.a === me();
   var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + storeEmoji(x.u) + '\'">' : storeEmoji(x.u);
   var h = '<li class="item' + (cl && !mineClaim ? ' got' : '') + '"><div class="pic">' + pic + '</div><div class="tx"><div class="nm">' + esc(x.n || 'Something from ' + (host(x.u) || 'a store')) + '</div>' +
-    '<div class="meta">' + esc(host(x.u) || 'No link') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
+    '<div class="meta">' + esc(storeName(x.u)) + (x.p ? ' · <b>about ' + usd(x.p) + '</b>' : '') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
   if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
   h += '<div class="acts">' + (x.u ? '<a class="btn" href="' + esc(x.u) + '" target="_blank" rel="noopener">Open</a>' : '');
   if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + x.id + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + x.id + '">I’m getting this</button>';
@@ -245,19 +272,22 @@ function renderShop() {
   var mine = me(), got = listItems().filter(function (x) { var c = x.o !== mine && claim(x.id); return c && c.b === mine; });
   if (!got.length) return '<div class="box center"><p class="note">Nothing yet. On someone’s list, tap “I’m getting this.”</p></div>';
   var by = {}; got.forEach(function (x) { (by[x.o] = by[x.o] || []).push(x); });
-  return '<span class="scope me">🔒 Just for you</span>' + Object.keys(by).map(function (p) {
-    return '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + by[p].map(function (x) { return itemHtml(x, false); }).join('') + '</ul>';
+  var total = 0; got.forEach(function (x) { total += x.p || 0; });
+  return '<span class="scope me">🔒 Just for you</span>' + (total ? '<p class="note">About ' + usd(total) + ' so far, counting the things with a price.</p>' : '') + listTools(got) + Object.keys(by).map(function (p) {
+    var a = listView(by[p]).filter(function (x) { return LF === 'all' || !got.some(function (y) { return storeName(y.u) === LF; }) || storeName(x.u) === LF; });
+    return a.length ? '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + a.map(function (x) { return itemHtml(x, false); }).join('') + '</ul>' : '';
   }).join('');
 }
 var peekSeq = 0, peekRes = null;
 function itemSheet(id) {
   var x = id ? listItems().filter(function (y) { return y.id === id; })[0] : null, owner = x ? x.o : LV;
   if (id && !x) return;
-  peekRes = x ? { t: x.n, i: x.i } : null;
+  peekRes = x ? { t: x.n, i: x.i, p: x.p } : null;
   openSheet('<h2>' + (x ? 'Edit' : 'Add to ' + esc(owner === me() ? 'my list' : owner + '’s list')) + '</h2>' +
     '<label class="field"><span>Link</span><input id="it-u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste a link from the store" value="' + esc(x ? x.u : '') + '"></label>' +
     '<div class="peek" id="it-peek">' + (x && x.i ? '<img src="' + esc(x.i) + '" alt="">' : '') + '</div>' +
     '<label class="field"><span>What is it?</span><input id="it-n" type="text" maxlength="140" placeholder="Fills in from the link when it can" value="' + esc(x ? x.n : '') + '"></label>' +
+    '<label class="field"><span>About how much? <span class="small">(fills in from the link when the store shows it)</span></span><input id="it-p" type="text" inputmode="decimal" maxlength="9" placeholder="25" value="' + (x && x.p ? x.p : '') + '"></label>' +
     '<label class="field"><span>Note <span class="small">(size, color, “any brand is fine”)</span></span><input id="it-x" type="text" maxlength="160" value="' + esc(x ? x.x || '' : '') + '"></label>' +
     '<p class="small">Shared with the family.</p>' +
     '<div class="btns"><button class="btn pri big" data-saveitem="' + (x ? x.id : '') + '" data-owner="' + esc(owner) + '">' + (x ? 'Save' : 'Add it') + '</button>' + (x ? '<button class="btn" data-delitem="' + x.id + '">Remove</button>' : '') + '<button class="btn" data-act="sheetclose">Cancel</button></div>');
@@ -272,15 +302,17 @@ function itemPeek() {
     peekRes = j;
     if (j.u && /amazon\./.test(j.u) && !/amazon\./.test(u)) { var cu = cleanLink(j.u); if (/\/dp\//.test(cu)) $('it-u').value = cu; }
     var n = $('it-n'); if (j.t && n && !n.value) n.value = j.t;
+    var pe = $('it-p'); if (j.p && pe && !pe.value) pe.value = j.p;
     $('it-peek').innerHTML = (j.i ? '<img src="' + esc(j.i) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + (j.t ? 'Found it.' : 'The store wouldn’t say what it is. Type a short name.') + '</span>';
   })['catch'](function () { if (seq === peekSeq && $('it-peek')) $('it-peek').innerHTML = '<span>Couldn’t look it up. Type a short name.</span>'; });
 }
 function itemSave(id, owner) {
   var u = cleanLink($('it-u').value), n = ($('it-n').value || '').trim().slice(0, 140), x = ($('it-x').value || '').trim().slice(0, 160);
+  var pr = parseFloat(String($('it-p').value || '').replace(/[^0-9.]/g, '')); pr = pr > 0 && pr < 100000 ? Math.round(pr * 100) / 100 : 0;
   if (!u && !n) { toast('Paste a link or type what it is'); return; }
   var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u ? peekRes.i : '';
   if (old && old.u === u && !pic) pic = old.i || '';
-  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, a: old ? old.a : me() }, true);
+  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, p: pr, a: old ? old.a : me() }, true);
   closeSheet(); renderLists(); toast(id ? 'Saved' : 'Added to ' + (owner === me() ? 'your list' : owner + '’s list'));
 }
 

@@ -116,6 +116,20 @@ function metaOf(html, names) {
   }
   return '';
 }
+function money(x) {
+  const m = /(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?/.exec(String(x || ''));
+  if (!m) return 0;
+  const v = parseFloat(m[1].replace(/,/g, '') + (m[2] ? '.' + m[2] : ''));
+  return v >= 0.5 && v <= 25000 ? Math.round(v * 100) / 100 : 0;
+}
+// A ballpark price from the page, or 0. Stores mark it up in different ways; people can correct it.
+export function pagePrice(html) {
+  let m, v = money(metaOf(html, ['product:price:amount', 'og:price:amount']));
+  if (!v && (m = /itemprop=["']price["'][^>]*content=["']\$?([\d,.]+)["']/i.exec(html))) v = money(m[1]);
+  if (!v && (m = /class=["'][^"']*a-offscreen[^"']*["'][^>]*>\s*\$\s*([\d,]+\.\d{2})\s*</.exec(html))) v = money(m[1]);
+  if (!v && (m = /"price"\s*:\s*"?\$?\s*([\d,]+(?:\.\d{1,2})?)"?/.exec(html))) v = money(m[1]);
+  return v;
+}
 export function pagePeek(html) {
   let t = metaOf(html, ['og:title', 'twitter:title', 'title']);
   let m;
@@ -127,7 +141,7 @@ export function pagePeek(html) {
   if (!i && (m = /data-old-hires=["'](https:[^"']+)["']/i.exec(html))) i = m[1];
   if (!i && (m = /"hiRes":"(https:[^"]+)"/i.exec(html))) i = m[1];
   if (!/^https:\/\//.test(i) || i.length > 500) i = '';
-  return { t: t.slice(0, 140), i };
+  return { t: t.slice(0, 140), i, p: pagePrice(html) };
 }
 async function peek(req) {
   const text = await req.text();

@@ -9,6 +9,8 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-game')) !== null) { openGame(v); return; }
   if ((v = at('data-who')) !== null) { pickWho = v; var o = $('fam-other'); if (o) o.value = ''; Array.prototype.forEach.call(document.querySelectorAll('#fam-who .chip'), function (b) { b.className = 'chip' + (b.getAttribute('data-who') === v ? ' on' : ''); }); return; }
   if ((v = at('data-lv')) !== null) { LV = v; set('lv', v); renderLists(); return; }
+  if ((v = at('data-lf')) !== null) { LF = v; renderLists(); return; }
+  if ((v = at('data-rk')) !== null) { rkAct(v, el.getAttribute('data-v')); return; }
   if ((v = at('data-claim')) !== null) { put('c:' + v, { b: me() }, true); renderLists(); toast('Marked. Nobody else will double up'); return; }
   if ((v = at('data-unclaim')) !== null) { put('c:' + v, null, true); renderLists(); return; }
   if ((v = at('data-edititem')) !== null) { itemSheet(v); return; }
@@ -76,7 +78,7 @@ document.addEventListener('click', function (e) {
 function drawClear() {}
 $('pick').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
 document.addEventListener('input', function (e) { if (e.target.id === 'bd-fake') bdDraft = e.target.value; });
-document.addEventListener('change', function (e) { if (e.target.id === 'it-u') itemPeek(); });
+document.addEventListener('change', function (e) { if (e.target.id === 'it-u') itemPeek(); if (e.target.id === 'lsort') { LS = e.target.value; set('ls', LS); renderLists(); } });
 document.addEventListener('paste', function (e) { if (e.target.id === 'it-u') setTimeout(itemPeek, 60); });
 document.addEventListener('focusout', function () { setTimeout(function () { if (onShared.wait && !typing()) onShared(); }, 300); });
 document.addEventListener('keydown', function (e) {

@@ -69,6 +69,10 @@ const p = W.pagePeek('<html><head><meta property="og:title" content="Klein Tools
 ok(p.t === 'Klein Tools 93MCLG & Case' && /media-amazon/.test(p.i), 'store page name and picture read');
 const p2 = W.pagePeek('<title>Amazon.com: Robot Check</title>');
 ok(p2.t === '', 'blocked page gives no name');
+ok(W.pagePrice('<meta property="product:price:amount" content="24.99">') === 24.99, 'price from a product tag');
+ok(W.pagePrice('<span class="a-price"><span class="a-offscreen">$1,299.00</span></span>') === 1299, 'price from an Amazon page');
+ok(W.pagePrice('<script type="application/ld+json">{"offers":{"price":"18.5","priceCurrency":"USD"}}</script>') === 18.5, 'price from page data');
+ok(W.pagePrice('<title>No price here</title>') === 0 && p.p === 0, 'no price gives 0');
 r = await post('/peek', { code: 'bad', url: 'https://example.com' });
 ok(r.status === 403, 'peek needs the code');
 

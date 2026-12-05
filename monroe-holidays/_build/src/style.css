@@ -288,3 +288,19 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 
 .dkturn{display:none;position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:6px 12px;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap;pointer-events:none}
 @media (orientation:portrait) and (max-width:700px){.dkturn{display:block}}
+
+/* ---------- lists: store filter and sort; Family Favorites ---------- */
+.chip.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.lsort{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin:12px 0 2px;color:var(--sub)}
+.lsort select{min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 10px;font:inherit;color:var(--ink);max-width:100%}
+.item .meta b{color:var(--ink);font-weight:800}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.rk{list-style:none;margin:10px 0 0;padding:0}
+.rk li{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin:6px 0}
+.rk li b{flex:0 0 30px;font:400 22px/1 var(--disp);color:var(--berry);text-align:center}
+.rk li span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
+.rk li small{display:block;font-weight:500;font-size:13px;color:var(--sub)}
+.rk li i{font-style:normal;font-weight:800;color:var(--spruce);white-space:nowrap}
+.rkb{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15px}
+.rkb:disabled{opacity:.3}
+.g8{background:linear-gradient(135deg,#1B2A4A,#34508c)}

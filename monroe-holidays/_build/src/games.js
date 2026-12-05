@@ -27,6 +27,7 @@ function renderGames() {
     '<button class="gcard g4" data-game="draw"><i>✏️</i><div><b>Sketch-Off</b><span>Draw on the iPad, mirrored to the TV.</span></div></button>' +
     '<button class="gcard g5" data-game="char"><i>🎭</i><div><b>Charades</b><span>Secret cards and a timer.</span></div></button>' +
     '<button class="gcard g7 wide" data-game="deck"><i>🎄🧦🔥</i><div><b>Deck the Wall</b><span>A real-looking fireplace wall, bare. Drag on stockings, garland, a tree and more, then save it to the family album.</span></div></button>' +
+    '<button class="gcard g8 wide" data-game="rank"><i>🏆🎬🎵</i><div><b>Family Favorites</b><span>Rank your top ten Christmas movies and songs, then see the family’s list.</span></div></button>' +
     '<button class="gcard g6 wide" data-game="emoji"><i>🎄😱🏠</i><div><b>Emoji Guess</b><span>Name the movie or song from the emojis.</span></div></button></div>';
   h += '<h2>Scoreboard</h2>';
   if (!connected()) h += '<div class="box"><p class="note">Connect with the family code and scores show up here for everyone.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
@@ -341,5 +342,56 @@ function openGame(id) {
   else if (id === 'draw') { openLayer('Sketch-Off', 'draw'); drawMenu(); }
   else if (id === 'char') { openLayer('Charades', 'char'); chMenu(); }
   else if (id === 'deck') { deckOpen(); }
+  else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
+}
+
+/* ---------- Family Favorites: everyone ranks their top ten Christmas movies and songs ----------
+   A person's ranking is one shared entry, rk:m:<name> or rk:s:<name>, holding the titles in order. */
+var RK = { kind: 'm', view: 'mine' };
+function rkList() { return RK.kind === 'm' ? RANK_MOVIES : RANK_SONGS; }
+function rkMine() { var v = val('rk:' + RK.kind + ':' + me()); return v && v.r ? v.r.slice() : []; }
+function rkAll() { var out = [], p = 'rk:' + RK.kind + ':', k, v; for (k in S.map) if (k.indexOf(p) === 0 && (v = S.map[k][0]) && v.r && v.r.length) out.push([k.slice(p.length), v.r]); return out; }
+function rkRender() {
+  var noun = RK.kind === 'm' ? 'movies' : 'songs';
+  var h = '<div class="seg"><button class="chip' + (RK.kind === 'm' ? ' on' : '') + '" data-rk="kind" data-v="m">🎬 Movies</button><button class="chip' + (RK.kind === 's' ? ' on' : '') + '" data-rk="kind" data-v="s">🎵 Songs</button></div>';
+  if (!connected()) { body(h + '<div class="box"><p class="note">Connect with the family code to rank your favorites and see the family’s list.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>'); return; }
+  h += '<div class="seg"><button class="chip sm' + (RK.view === 'mine' ? ' on' : '') + '" data-rk="view" data-v="mine">My top ten</button><button class="chip sm' + (RK.view === 'all' ? ' on' : '') + '" data-rk="view" data-v="all">The family’s list</button></div>';
+  if (RK.view === 'mine') {
+    var mine = rkMine();
+    h += '<span class="scope">👪 Shared with the family</span>';
+    h += mine.length ? '<ol class="rk">' + mine.map(function (t, i) {
+      return '<li><b>' + (i + 1) + '</b><span>' + esc(t) + '</span><button class="rkb" data-rk="up" data-v="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>▲</button><button class="rkb" data-rk="dn" data-v="' + i + '" aria-label="Move down"' + (i < mine.length - 1 ? '' : ' disabled') + '>▼</button><button class="rkb" data-rk="rm" data-v="' + i + '" aria-label="Remove">✕</button></li>';
+    }).join('') + '</ol>' : '<div class="box center"><p class="note">Tap your favorite ' + noun + ' below, best one first.</p></div>';
+    if (mine.length < 10) {
+      var left = rkList().filter(function (t) { return mine.indexOf(t) < 0; });
+      h += '<h3 style="margin-top:18px">Tap to add your number ' + (mine.length + 1) + '</h3><div class="chips">' + left.map(function (t) { return '<button class="chip sm" data-rk="add" data-v="' + esc(t) + '">' + esc(t) + '</button>'; }).join('') + '</div>';
+      h += '<label class="field" style="margin-top:16px"><span>Not on the list?</span><input id="rk-own" type="text" maxlength="50" placeholder="' + (RK.kind === 'm' ? 'The Family Stone' : 'Christmas Wrapping') + '"></label><div class="btns"><button class="btn" data-rk="own">Add it</button></div>';
+    } else h += '<p class="note" style="margin-top:12px">That’s your ten. Remove one to swap it.</p>';
+  } else {
+    var all = rkAll(), pts = {}, firsts = {}, cnt = {};
+    all.forEach(function (e) { e[1].slice(0, 10).forEach(function (t, i) { pts[t] = (pts[t] || 0) + (10 - i); cnt[t] = (cnt[t] || 0) + 1; if (!i) (firsts[t] = firsts[t] || []).push(e[0]); }); });
+    var rows = Object.keys(pts).sort(function (a, b) { return pts[b] - pts[a] || cnt[b] - cnt[a] || (a < b ? -1 : 1); });
+    h += rows.length ? '<ol class="rk">' + rows.slice(0, 25).map(function (t, i) {
+      return '<li><b>' + (i + 1) + '</b><span>' + esc(t) + (firsts[t] ? '<small>Number 1 for ' + esc(firsts[t].join(', ')) + '</small>' : '') + '</span><i>' + pts[t] + ' pts</i></li>';
+    }).join('') + '</ol><p class="small">A number 1 pick is worth 10 points, number 2 is worth 9, and so on down to 1. Ranked so far: ' + esc(all.map(function (e) { return e[0]; }).join(', ')) + '.</p>'
+      : '<div class="box center"><p class="note">Nobody has ranked their ' + noun + ' yet. Be the first.</p></div>';
+  }
+  body(h);
+}
+function rkAct(a, v) {
+  if (a === 'kind') { RK.kind = v; rkRender(); return; }
+  if (a === 'view') { RK.view = v; rkRender(); return; }
+  var m = rkMine(), i = +v, t;
+  if (a === 'add') { if (m.length < 10 && m.indexOf(v) < 0) m.push(v); }
+  else if (a === 'own') {
+    t = ($('rk-own').value || '').trim().replace(/\s+/g, ' ').slice(0, 50);
+    if (!t) { toast('Type a name first'); return; }
+    if (m.some(function (x) { return x.toLowerCase() === t.toLowerCase(); })) { toast('That’s already on your list'); return; }
+    m.push(rkList().filter(function (x) { return x.toLowerCase() === t.toLowerCase(); })[0] || t);
+  }
+  else if (a === 'up' && i > 0) { t = m[i]; m[i] = m[i - 1]; m[i - 1] = t; }
+  else if (a === 'dn' && i < m.length - 1) { t = m[i]; m[i] = m[i + 1]; m[i + 1] = t; }
+  else if (a === 'rm') m.splice(i, 1);
+  put('rk:' + RK.kind + ':' + me(), { r: m.slice(0, 10) }); rkRender();
 }
