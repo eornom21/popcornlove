@@ -1,5 +1,5 @@
 /* Offline support for the Monroe Holidays app. Bump VERSION (and BUILD in _build/src/data.js) when files change. */
-var VERSION = 'mh-v16';
+var VERSION = 'mh-v17';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img/ff-fist-up.webp', 'img/hero-off.jpg', 'fonts/shrikhand.woff2', 'fonts/figtree.woff2'];
 
 self.addEventListener('install', function (e) {
@@ -17,7 +17,8 @@ self.addEventListener('fetch', function (e) {
   if (url.origin !== self.location.origin) return; // the family store and store pictures go straight to the network
   if (req.mode === 'navigate' || /index\.html$/.test(url.pathname)) {
     e.respondWith(fetch(req).then(function (res) {
-      var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put('./', copy); }); return res;
+      if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put('./', copy); }); return res; }
+      return caches.match('./').then(function (r) { return r || res; });   /* the host hiccuped: show the saved copy */
     })['catch'](function () { return caches.match('./').then(function (r) { return r || caches.match('index.html'); }); }));
     return;
   }

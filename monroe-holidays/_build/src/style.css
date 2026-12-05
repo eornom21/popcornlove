@@ -16,9 +16,9 @@ a{color:var(--berry)}
 .wrap{max-width:620px;margin:0 auto;padding:0 18px}
 
 /* ---------- top: the cottage painting (it wakes up when tapped), the name, the count of sleeps ---------- */
-.top{position:relative;overflow:hidden;background:#1B2A4A;color:#fff;height:calc(clamp(250px,66vw,430px) + var(--sat));padding-top:var(--sat)}
-.scn{position:absolute;inset:0;z-index:0;overflow:hidden}
-.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+.top{position:relative;overflow:hidden;overflow:clip;background:#1B2A4A;color:#fff;height:calc(clamp(250px,66vw,430px) + var(--sat));padding-top:var(--sat)}
+.scn{position:absolute;inset:0;z-index:0;overflow:hidden;overflow:clip}   /* clip, not hidden: a hidden box can still be scrolled when a hot spot inside it takes focus, which slid the painting up on iPads */
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .scene:not([src]),.sco img:not([src]){visibility:hidden}
 .sco{position:absolute;isolation:isolate}
 .sco img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}

@@ -119,7 +119,7 @@ function checkUpdate(manual) {
   if (manual) toast('Checking…');
   fetch('index.html?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var m = /var BUILD = '(mh-v\d+)'/.exec(t);
-    if (m && m[1] !== BUILD && (manual || !overlayUp())) { if (manual) toast('Updating…'); location.reload(); return; }
+    if (m && +m[1].slice(4) > +BUILD.slice(4) && (manual || !overlayUp())) { if (manual) toast('Updating…'); location.reload(); return; }
     if (manual) toast(m ? 'You have the newest version' : 'Couldn’t check. Try again with a signal');
   })['catch'](function () { if (manual) toast('Couldn’t check. Try again with a signal'); });
 }

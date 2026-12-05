@@ -36,9 +36,9 @@ a{color:var(--berry)}
 .wrap{max-width:620px;margin:0 auto;padding:0 18px}
 
 /* ---------- top: the cottage painting (it wakes up when tapped), the name, the count of sleeps ---------- */
-.top{position:relative;overflow:hidden;background:#1B2A4A;color:#fff;height:calc(clamp(250px,66vw,430px) + var(--sat));padding-top:var(--sat)}
-.scn{position:absolute;inset:0;z-index:0;overflow:hidden}
-.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+.top{position:relative;overflow:hidden;overflow:clip;background:#1B2A4A;color:#fff;height:calc(clamp(250px,66vw,430px) + var(--sat));padding-top:var(--sat)}
+.scn{position:absolute;inset:0;z-index:0;overflow:hidden;overflow:clip}   /* clip, not hidden: a hidden box can still be scrolled when a hot spot inside it takes focus, which slid the painting up on iPads */
+.scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .scene:not([src]),.sco img:not([src]){visibility:hidden}
 .sco{position:absolute;isolation:isolate}
 .sco img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
@@ -557,7 +557,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 <header class="top" id="top">
   <div class="scn"><img class="scene" id="sc-base" alt="" width="1600" height="1062" decoding="async"><div class="sco" id="sco"><img class="full" id="sc-lit" alt="" decoding="async"></div></div>
   <script>/* The painting: unlit until its lights have been tapped on (fun.js), lit at once for a phone that has already done that. */
-  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*.62)+'px';o.style.width=w+'px';o.style.height=h+'px'}
+  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*.3)+'px';o.style.width=w+'px';o.style.height=h+'px'}
   (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mh.cot'))}catch(e){}scFit();if(c&&c.win&&c.lamp&&c.tree){var l=document.getElementById('sc-lit');l.src='img/hero-lit.jpg';l.className='full on'}else document.getElementById('sc-base').src='img/hero-off.jpg'})();</script>
   <div class="mast"><h1>Monroe Holidays</h1><p class="cothint">✨ Tap the cottage to wake it up</p></div>
   <div class="joke" id="joke" data-act="joke" role="status" aria-live="polite"></div>
@@ -613,7 +613,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v16';
+var BUILD = 'mh-v17';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -2184,6 +2184,7 @@ function glints(x, y, n, spread, col) { for (var i = 0; i < n; i++) part({ k: 0,
 function snowBtn() { var b = $('snowb'); if (!b) return; b.className = 'snowb' + (FX.on ? ' on' : ''); b.setAttribute('aria-pressed', FX.on ? 'true' : 'false'); }
 function snowToggle() {
   if (snowToggle.skip) { snowToggle.skip = false; return; }   /* that was a hold for a blizzard, not a tap */
+  if (Date.now() - (snowToggle.held || 0) < 500) return;
   FX.on = FX.on ? 0 : 1; FX.fill = false; set('snow', FX.on); snowBtn();
   if (FX.on) {
     sfx.twinkle(); motionAsk(); fxKick();
@@ -2232,6 +2233,8 @@ function cotInit() {
   for (k in COT_HS) { a = COT_HS[k]; over += '<button class="hs" data-cot="' + k + '" aria-label="' + a[4] + '" style="left:' + a[0] + '%;top:' + a[1] + '%;width:' + a[2] + '%;height:' + a[3] + '%"><i class="hint"></i></button>'; }
   o.insertAdjacentHTML('afterbegin', under); o.insertAdjacentHTML('beforeend', over);
   $('sc-sleigh').addEventListener('animationend', function () { this.className = 'sleigh'; sleighFly.busy = 0; clearInterval(sleighFly.t); });
+  /* older browsers without overflow:clip: undo any scroll a focused hot spot causes */
+  [$('top'), o.parentNode].forEach(function (e) { e.addEventListener('scroll', function () { if (e.scrollTop) e.scrollTop = 0; if (e.scrollLeft) e.scrollLeft = 0; }); });
   cotApply();
   setTimeout(cotLoad, 900);
 }
@@ -2659,7 +2662,7 @@ function funInit() {
   ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (NN.st === 'scan') nnUp(); }); });
   /* hold the snowflake for a blizzard (the same as a shake) */
   var sb = $('snowb'), ht = 0;
-  if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); ht = setTimeout(function () { if (FX.on) { snowToggle.skip = true; setTimeout(function () { snowToggle.skip = false; }, 1200); blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); }); }); }
+  if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }
   setTimeout(function () { ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
   setTimeout(sbCheck, 2500);
 }
@@ -2785,7 +2788,7 @@ function checkUpdate(manual) {
   if (manual) toast('Checking…');
   fetch('index.html?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var m = /var BUILD = '(mh-v\d+)'/.exec(t);
-    if (m && m[1] !== BUILD && (manual || !overlayUp())) { if (manual) toast('Updating…'); location.reload(); return; }
+    if (m && +m[1].slice(4) > +BUILD.slice(4) && (manual || !overlayUp())) { if (manual) toast('Updating…'); location.reload(); return; }
     if (manual) toast(m ? 'You have the newest version' : 'Couldn’t check. Try again with a signal');
   })['catch'](function () { if (manual) toast('Couldn’t check. Try again with a signal'); });
 }

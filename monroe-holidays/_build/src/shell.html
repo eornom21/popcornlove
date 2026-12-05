@@ -25,7 +25,7 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
 <header class="top" id="top">
   <div class="scn"><img class="scene" id="sc-base" alt="" width="1600" height="1062" decoding="async"><div class="sco" id="sco"><img class="full" id="sc-lit" alt="" decoding="async"></div></div>
   <script>/* The painting: unlit until its lights have been tapped on (fun.js), lit at once for a phone that has already done that. */
-  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*.62)+'px';o.style.width=w+'px';o.style.height=h+'px'}
+  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*.3)+'px';o.style.width=w+'px';o.style.height=h+'px'}
   (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mh.cot'))}catch(e){}scFit();if(c&&c.win&&c.lamp&&c.tree){var l=document.getElementById('sc-lit');l.src='img/hero-lit.jpg';l.className='full on'}else document.getElementById('sc-base').src='img/hero-off.jpg'})();</script>
   <div class="mast"><h1>Monroe Holidays</h1><p class="cothint">✨ Tap the cottage to wake it up</p></div>
   <div class="joke" id="joke" data-act="joke" role="status" aria-live="polite"></div>

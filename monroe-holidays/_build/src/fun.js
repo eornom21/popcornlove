@@ -207,6 +207,7 @@ function glints(x, y, n, spread, col) { for (var i = 0; i < n; i++) part({ k: 0,
 function snowBtn() { var b = $('snowb'); if (!b) return; b.className = 'snowb' + (FX.on ? ' on' : ''); b.setAttribute('aria-pressed', FX.on ? 'true' : 'false'); }
 function snowToggle() {
   if (snowToggle.skip) { snowToggle.skip = false; return; }   /* that was a hold for a blizzard, not a tap */
+  if (Date.now() - (snowToggle.held || 0) < 500) return;
   FX.on = FX.on ? 0 : 1; FX.fill = false; set('snow', FX.on); snowBtn();
   if (FX.on) {
     sfx.twinkle(); motionAsk(); fxKick();
@@ -255,6 +256,8 @@ function cotInit() {
   for (k in COT_HS) { a = COT_HS[k]; over += '<button class="hs" data-cot="' + k + '" aria-label="' + a[4] + '" style="left:' + a[0] + '%;top:' + a[1] + '%;width:' + a[2] + '%;height:' + a[3] + '%"><i class="hint"></i></button>'; }
   o.insertAdjacentHTML('afterbegin', under); o.insertAdjacentHTML('beforeend', over);
   $('sc-sleigh').addEventListener('animationend', function () { this.className = 'sleigh'; sleighFly.busy = 0; clearInterval(sleighFly.t); });
+  /* older browsers without overflow:clip: undo any scroll a focused hot spot causes */
+  [$('top'), o.parentNode].forEach(function (e) { e.addEventListener('scroll', function () { if (e.scrollTop) e.scrollTop = 0; if (e.scrollLeft) e.scrollLeft = 0; }); });
   cotApply();
   setTimeout(cotLoad, 900);
 }
@@ -682,7 +685,7 @@ function funInit() {
   ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (NN.st === 'scan') nnUp(); }); });
   /* hold the snowflake for a blizzard (the same as a shake) */
   var sb = $('snowb'), ht = 0;
-  if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); ht = setTimeout(function () { if (FX.on) { snowToggle.skip = true; setTimeout(function () { snowToggle.skip = false; }, 1200); blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); }); }); }
+  if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }
   setTimeout(function () { ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
   setTimeout(sbCheck, 2500);
 }
