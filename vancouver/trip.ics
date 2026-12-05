@@ -244,49 +244,33 @@ DESCRIPTION:Somewhere of their own choosing; Nate will add the name. Nate h
  as the kids.\n\nhttps://popcornlove.net/vancouver/
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d2-540@popcornlove.net
+UID:van26-d2-690@popcornlove.net
 DTSTAMP:20261128T000000Z
-DTSTART:20261205T170000Z
-DTEND:20261205T180000Z
-SUMMARY:Breakfast on the go
-DESCRIPTION:Grab something near the loft on the way out: Purebread (opens 8
- )\, Revolver (7:30) or Nesters Market.\n\nhttps://popcornlove.net/vancouve
- r/
-END:VEVENT
-BEGIN:VEVENT
-UID:van26-d2-600@popcornlove.net
-DTSTAMP:20261128T000000Z
-DTSTART:20261205T180000Z
-DTEND:20261205T200000Z
-SUMMARY:Granville Island Public Market
-DESCRIPTION:Graze here for a couple of hours: this is lunch too. Uber XL ab
- out 15 minutes\, or the Aquabus from downtown (10–15 min).\n• Food sta
- lls\, artisans\, Kids Market.\n• On the list: Nanaimo bars and candied s
- almon.\n• The original Lee's Donuts stall is here.\n\nhttps://popcornlov
- e.net/vancouver/
-LOCATION:Granville Island Public Market\, 1689 Johnston St\, Vancouver\, BC
-END:VEVENT
-BEGIN:VEVENT
-UID:van26-d2-720@popcornlove.net
-DTSTAMP:20261128T000000Z
-DTSTART:20261205T200000Z
-DTEND:20261205T210000Z
-SUMMARY:Playground: Rainbow Park
-DESCRIPTION:Uber XL from the market over the Granville Bridge\, about 10 mi
- nutes. A ground trampoline\, a big swirly slide and a net bridge\, downtow
- n at Richards and Smithe. Just a bit of play.\n• Portable washrooms only
- : use the market's before you leave.\n• The roller slide may be closed f
- or repairs.\n\nhttps://popcornlove.net/vancouver/
+DTSTART:20261205T193000Z
+DTEND:20261205T213000Z
+SUMMARY:Midday treat hunt: Rainbow Park loop
+DESCRIPTION:Head out whenever everyone is ready: a 15-minute walk or a 5-mi
+ nute Uber to Rainbow Park (Richards at Smithe). Four things to check off\,
+  all within about three blocks.\n• 🛝 Rainbow Park: ground trampoline\
+ , swirly slide\, net bridge. Portable washrooms only.\n• 🫖 London Fog
+ : Vancouver's own drink (Earl Grey\, steamed milk\, vanilla). Try Kafka's 
+ café right in the park; if it's not on the board\, Matchstick at Richards
+  and Drake (5 blocks south) has one.\n• 🌭 Japadog: the shop at 530 Ro
+ bson\, two blocks north of the park up Richards. Terimayo is the classic. 
+ This is lunch.\n• 🍫 Nanaimo bar: Blenz at Library Square (Robson at H
+ omer)\, one more block east. Blenz sells them\, but stock varies by store;
+  if they're out\, ask any café on Robson.\n• Then walk home from Librar
+ y Square\, about 12 minutes.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Rainbow Park playground\, 860 Richards St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d2-780@popcornlove.net
+UID:van26-d2-840@popcornlove.net
 DTSTAMP:20261128T000000Z
-DTSTART:20261205T210000Z
+DTSTART:20261205T220000Z
 DTEND:20261205T224500Z
-SUMMARY:Back to the loft to regroup
-DESCRIPTION:A 12 to 15 minute walk from the park\, or a 5-minute Uber. Rest
-  until about 2:45.\n\nhttps://popcornlove.net/vancouver/
+SUMMARY:Back to the loft
+DESCRIPTION:About 12 minutes on foot from Library Square\, or a 5-minute Ub
+ er. Warm up before Capilano at 2:45.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
 END:VEVENT
 BEGIN:VEVENT
@@ -352,11 +336,11 @@ UID:van26-d3-540@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261206T170000Z
 DTEND:20261206T181500Z
-SUMMARY:Breakfast: Nemesis Coffee
-DESCRIPTION:302 W Hastings St\, a 4-minute walk from the loft. Counter serv
- ice\, so it's quick on a packing morning.\n\nhttps://popcornlove.net/vanco
- uver/
-LOCATION:Nemesis Coffee Gastown\, 302 W Hastings St\, Vancouver\, BC
+SUMMARY:Breakfast: Café Medina
+DESCRIPTION:780 Richards St\, a 5-minute Uber or 15-minute walk. Table for 
+ 5 at 9:00\, booked. Waffles are the thing. Leave by about 10:15 for check-
+ out at 11.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Café Medina\, 780 Richards St\, Vancouver\, BC V6B 3A4
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-615@popcornlove.net
