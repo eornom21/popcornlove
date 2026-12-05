@@ -108,6 +108,7 @@ function showTab(t) {
   if (t === 'santa') renderSanta();
   window.scrollTo(0, 0);
   set('tab', t);
+  try { history.replaceState(null, '', '#' + t); } catch (e) {}   /* as the Vancouver app does */
 }
 
 /* ---------- sheets ---------- */

@@ -288,6 +288,28 @@ async function site(req, url) {
   return new Response(req.method === 'HEAD' ? null : up.body, { headers: h });
 }
 
+// Temporary (Dec 4): the app reports how the phone is showing it (full screen or with the
+// iPhone's browser bar), so the cause can be found without asking for screenshots. No names, no
+// code needed to write; reading needs the family code. Entries expire after three days.
+async function diag(req, env) {
+  const t = await req.text();
+  if (t.length > 1500) return reply(req, { error: 'too big' }, 413);
+  let d; try { d = JSON.parse(t); } catch (e) { return reply(req, { error: 'bad' }, 400); }
+  const have = await env.KV.list({ prefix: 'dg:' });
+  if (have.keys.length >= 120) return reply(req, { error: 'full' }, 429);
+  await env.KV.put('dg:' + Date.now(), JSON.stringify(d), { expirationTtl: 259200 });
+  return reply(req, { ok: true });
+}
+async function diagList(req, env) {
+  let b; try { b = JSON.parse(await req.text()); } catch (e) { return reply(req, { error: 'bad' }, 400); }
+  if (!(await okCode(b.code || ''))) return reply(req, { error: 'code' }, 403);
+  const have = await env.KV.list({ prefix: 'dg:' });
+  const keys = have.keys.map(k => k.name).sort().slice(-40);
+  const out = [];
+  for (const k of keys) out.push({ t: +k.slice(3), d: await env.KV.get(k, 'json') });
+  return reply(req, { items: out });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
@@ -299,6 +321,8 @@ export default {
     try {
       if (url.pathname === '/sync') return await sync(req, env);
       if (url.pathname === '/peek') return await peek(req);
+      if (url.pathname === '/diag') return await diag(req, env);
+      if (url.pathname === '/diaglist') return await diagList(req, env);
       if (url.pathname.slice(0, 7) === '/album/') return await album(req, env, url.pathname.slice(7));
     } catch (e) {
       return reply(req, { error: 'busy' }, 503);
