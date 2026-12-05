@@ -85,7 +85,6 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ---------- start ---------- */
-knit();
 $('music').href = PLAYLIST.url; $('musicname').textContent = PLAYLIST.name;
 renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive();
 showTab(get('tab', 'home') || 'home');

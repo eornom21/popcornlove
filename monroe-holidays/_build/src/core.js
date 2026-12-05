@@ -24,32 +24,6 @@ function dateOf(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[
 function daysUntil(s) { return Math.round((dateOf(s) - day0(new Date())) / 86400000); }
 var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-/* ---------- the knit band: a sweater stripe of red, white and green stitches ---------- */
-function knit() {
-  var W = 100, P = 4, rows = [
-    'R', 'W', 'G', 'zig', 'G', 'flake', 'G', 'zig2', 'G', 'W', 'R'
-  ];
-  var col = { R: '#C4243A', W: '#F4F7F5', G: '#123B2E', D: '#0B2820', Y: '#E2B24A' };
-  var flake = ['00100', '10101', '01110', '11011', '01110', '10101', '00100'];
-  var out = '', y = 0, i, x;
-  function px(x, y, c) { out += '<rect x="' + x * P + '" y="' + y * P / 2 + '" width="' + P + '" height="' + (P / 2 + 0.4) + '" fill="' + c + '"/>'; }
-  // a simple layout: 2px half-rows; draw background bands then motifs
-  out += '<rect width="400" height="46" fill="' + col.G + '"/>';
-  out += '<rect width="400" height="5" fill="' + col.R + '"/><rect y="41" width="400" height="5" fill="' + col.R + '"/>';
-  out += '<rect y="5" width="400" height="2" fill="' + col.W + '"/><rect y="39" width="400" height="2" fill="' + col.W + '"/>';
-  for (x = 0; x < W; x++) { // zigzags
-    var z = x % 4, zy = z < 2 ? z : 4 - z;
-    out += '<rect x="' + x * P + '" y="' + (9 + zy * 2) + '" width="' + P + '" height="2" fill="' + col.Y + '"/>';
-    out += '<rect x="' + x * P + '" y="' + (35 - zy * 2) + '" width="' + P + '" height="2" fill="' + col.Y + '"/>';
-  }
-  for (x = 2; x < W; x += 9) { // snowflakes
-    for (y = 0; y < 7; y++) for (i = 0; i < 5; i++) if (flake[y][i] === '1')
-      out += '<rect x="' + (x + i) * P + '" y="' + (16 + y * 2) + '" width="' + P + '" height="2" fill="' + col.W + '"/>';
-    out += '<rect x="' + (x + 7) * P + '" y="21" width="' + P + '" height="4" fill="' + col.R + '"/>';
-  }
-  $('knit').innerHTML = out;
-}
-
 /* ---------- countdown in the bauble, and what's next ---------- */
 function xmasInfo() {
   var now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
@@ -64,16 +38,8 @@ function eventWhen(ev) {
 }
 function renderTop() {
   var x = xmasInfo(), b = $('bnum');
-  if (x.merry) b.innerHTML = '🎄<small>Merry Christmas!</small>';
-  else b.innerHTML = x.sleeps + '<small>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till Christmas</small>';
-  var nx = null;
-  EVENTS.forEach(function (ev) { if (!nx && daysUntil(ev.d) >= 0) nx = ev; });
-  var h = '';
-  if (nx) {
-    var w = eventWhen(nx);
-    h = '<div class="lbl">Next up</div><div class="ttl">' + esc(nx.e + ' ' + nx.title) + '</div><div class="when">' + esc(w.rel) + (nx.t ? ' · ' + esc(nx.t) : ' <span>· ' + esc(nx.part ? nx.part.toLowerCase() + ', time to come' : 'time to come') + '</span>') + '</div>';
-  } else h = '<div class="lbl">That’s a wrap</div><div class="ttl">Merry Christmas, Monroes</div>';
-  $('nextup').innerHTML = h;
+  if (x.merry) b.innerHTML = '<b>🎄</b>Merry Christmas!';
+  else b.innerHTML = '<b>' + x.sleeps + '</b>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till Christmas';
 }
 function renderSched() {
   $('sched').innerHTML = EVENTS.map(function (ev) {

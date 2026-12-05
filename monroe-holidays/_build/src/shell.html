@@ -7,7 +7,7 @@ if (/(^|\.)popcornlove\.net$/.test(location.hostname)) location.replace('https:/
 else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https:' + location.href.slice(5));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#123B2E">
+<meta name="theme-color" content="#1B2A4A">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -23,27 +23,9 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
 </head>
 <body>
 <header class="top">
-  <svg class="knit" id="knit" viewBox="0 0 400 46" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+  <img class="scene" src="img/hero.jpg" alt="" width="1600" height="1063" decoding="async">
   <div class="mast"><h1>Monroe Holidays</h1><button class="who" id="whobtn" data-act="family" aria-label="Family sharing">👪 Connect</button></div>
-  <div class="hero">
-    <div class="bauble swing" id="bauble" aria-hidden="true">
-      <svg viewBox="0 0 150 190">
-        <defs>
-          <radialGradient id="bg1" cx="38%" cy="34%" r="70%"><stop offset="0" stop-color="#F0566A"/><stop offset=".45" stop-color="#C4243A"/><stop offset="1" stop-color="#6E0C19"/></radialGradient>
-          <linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#9C7420"/><stop offset=".45" stop-color="#F3D27A"/><stop offset="1" stop-color="#9C7420"/></linearGradient>
-        </defs>
-        <line x1="75" y1="0" x2="75" y2="30" stroke="#E2B24A" stroke-width="2"/>
-        <path d="M68 30 a7 7 0 0 1 14 0" fill="none" stroke="#E2B24A" stroke-width="2.5"/>
-        <rect x="60" y="30" width="30" height="16" rx="3" fill="url(#cap)"/>
-        <rect x="60" y="38" width="30" height="2" fill="#7a5a17" opacity=".5"/>
-        <circle cx="75" cy="113" r="69" fill="url(#bg1)"/>
-        <ellipse cx="50" cy="82" rx="17" ry="27" fill="#fff" opacity=".22" transform="rotate(32 50 82)"/>
-        <circle cx="44" cy="74" r="4" fill="#fff" opacity=".6"/>
-      </svg>
-      <div class="bnum" id="bnum">–<small>sleeps</small></div>
-    </div>
-    <div class="next" id="nextup"></div>
-  </div>
+  <p class="count" id="bnum"></p>
 </header>
 
 <main class="wrap">

@@ -1,6 +1,6 @@
 /* Offline support for the Monroe Holidays app. Bump VERSION (and BUILD in _build/src/data.js) when files change. */
-var VERSION = 'mh-v9';
-var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img/ff-fist-up.webp', 'fonts/shrikhand.woff2', 'fonts/figtree.woff2'];
+var VERSION = 'mh-v10';
+var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img/ff-fist-up.webp', 'img/hero.jpg', 'fonts/shrikhand.woff2', 'fonts/figtree.woff2'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));
