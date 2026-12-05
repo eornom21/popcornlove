@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https:' + location.href.slice(5));</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1c4a63">
+<title>Build your trip app · {{BRAND}}</title>
+<link rel="icon" type="image/png" href="../img/icon/icon-192.png">
+<link rel="preload" href="../fonts/kaushan.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Kaushan;src:url(../fonts/kaushan.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;src:url(../fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--page:#fbf4e6;--card:#fffdf8;--ink:#1d2b3a;--sub:#66727f;--deep:#1c4a63;--accent:#e2623f;--gold:#f0b24a;--tint:#e3f1f0;--line:#eadfc8;--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--page);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+a{color:var(--deep)}
+[hidden]{display:none!important}
+.bar{position:sticky;top:0;z-index:5;background:var(--page);padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 8px;display:flex;align-items:center;gap:10px}
+.bar img{width:38px;height:38px;object-fit:contain}
+.bar b{font:400 21px Kaushan,cursive;color:var(--deep);flex:1}
+.bar .n{font-size:13px;font-weight:700;color:var(--sub)}
+.prog{height:6px;background:var(--line);border-radius:4px;margin:0 16px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px;transition:width .3s}
+main{max-width:640px;margin:0 auto;padding:18px 16px calc(120px + var(--sab))}
+h1{font:400 34px/1.1 Kaushan,cursive;color:var(--deep);margin:6px 0 8px}
+.lede{color:var(--sub);margin:0 0 16px;font-size:16.5px}
+label.f{display:block;margin:14px 0 0}
+label.f>span,.lab{display:block;font-weight:700;font-size:14.5px;margin:0 0 5px}
+.lab{margin-top:16px}
+.lab small,label.f small{font-weight:500;color:var(--sub)}
+input[type=text],input[type=date],textarea{width:100%;font:inherit;font-size:16.5px;padding:12px 13px;border:1.5px solid var(--line);border-radius:13px;background:#fff;color:var(--ink);-webkit-appearance:none;appearance:none;min-height:50px}
+textarea{min-height:128px;resize:vertical;line-height:1.4}
+input:focus,textarea:focus{outline:2px solid var(--deep);outline-offset:1px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:46px;padding:9px 15px;border-radius:24px;background:var(--card);border:1.5px solid var(--line);font-weight:700;font-size:15px;color:var(--deep);display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--deep);border-color:var(--deep);color:#fff}
+.chip:active,.opt:active,.th:active,.btn:active{transform:scale(.97)}
+.opt{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:12px 14px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);margin:0 0 8px;font-weight:700}
+.opt small{display:block;font-weight:500;color:var(--sub);font-size:13.5px}
+.opt .em{font-size:28px;flex:none;width:36px;text-align:center}
+.opt.on{border-color:var(--deep);background:var(--tint);box-shadow:0 0 0 2px var(--deep) inset}
+.ths{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.th{position:relative;border-radius:16px;overflow:hidden;aspect-ratio:3/2;background:var(--line);border:3px solid transparent;display:block;width:100%}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 7px;color:#fff;font-weight:800;font-size:15px;background:linear-gradient(180deg,rgba(10,20,40,0),rgba(10,20,40,.7));text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.th.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.th.on::after{content:"✓";position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:50%;background:var(--accent);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.person{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px;margin:0 0 10px}
+.person .top{display:flex;gap:8px;align-items:center}
+.person .top input{flex:1;min-width:0}
+.person .x{width:44px;height:44px;border-radius:50%;color:var(--sub);font-size:22px;flex:none;display:flex;align-items:center;justify-content:center}
+.person .chips{margin-top:8px}
+.person .chip{min-height:40px;padding:6px 12px;font-size:14px}
+.person .about{margin-top:8px;font-size:15px;min-height:44px;padding:9px 12px}
+.person .you{font-size:12px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:var(--accent);margin-bottom:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:11px 20px;border-radius:14px;background:var(--tint);color:var(--deep);font-weight:800;font-size:16.5px;text-decoration:none;border:1.5px solid transparent}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.line{background:transparent;border-color:var(--line)}
+.btn.wide{width:100%}
+.foot{position:fixed;left:0;right:0;bottom:0;z-index:6;background:linear-gradient(180deg,rgba(251,244,230,0),var(--page) 26%);padding:22px 16px calc(14px + var(--sab));display:flex;gap:10px;justify-content:center}
+.foot .in{display:flex;gap:10px;width:100%;max-width:608px}
+.foot .btn.pri{flex:1}
+.note{background:#fff7e0;border:1px solid #f0d9a0;border-radius:12px;padding:10px 12px;font-size:14.5px;color:#4a3b12;margin-top:14px}
+.err{color:#b3261e;font-weight:700;font-size:14.5px;margin-top:10px;min-height:20px}
+.hello{text-align:center;padding-top:6px}
+.hello img.m{width:150px;height:150px;object-fit:contain;animation:bob 2.4s ease-in-out infinite}
+.hello ul{list-style:none;padding:0;margin:16px 0;text-align:left}
+.hello li{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 8px;font-weight:600}
+.hello li img{width:44px;height:44px;object-fit:contain;flex:none}
+.hello li small{display:block;font-weight:500;color:var(--sub)}
+.build{position:fixed;inset:0;z-index:20;background:var(--page);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.build img{width:170px;height:170px;object-fit:contain;animation:bob 1.1s ease-in-out infinite}
+.build h2{font:400 32px Kaushan,cursive;color:var(--deep);margin:14px 0 6px}
+.build p{margin:0;color:var(--sub);font-size:17px;min-height:26px}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-3deg)}}
+.days{font-weight:800;color:var(--accent);margin-top:10px;min-height:24px}
+@media (min-width:560px){.ths{grid-template-columns:repeat(3,1fr)}}
+@media (prefers-reduced-motion:reduce){.hello img.m,.build img{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar"><img src="../img/mascot.webp" alt=""><b>{{BRAND}}</b><span class="n" id="count"></span></div>
+<div class="prog" aria-hidden="true"><i id="progi"></i></div>
+<main id="main"></main>
+<div class="foot" id="foot"><div class="in"><button class="btn line" id="back">Back</button><button class="btn pri" id="next">Next</button></div></div>
+<div class="build" id="build" hidden><img src="../img/mascot.webp" alt=""><h2>Building your trip app</h2><p id="buildp">Reading your answers…</p></div>
+
+<script>
+/*THEMES*/
+/*INC:builder.js*/
+/* ====================================================================
+   The trip leader's questions. One at a time; answers are kept on this
+   phone (localStorage 'ta.answers') so they can come back and change
+   them. The last step builds the first draft right here (builder.js),
+   saves it as 'ta.draft' and opens the app on it (t/preview/).
+   A link can carry a set of answers (#a=…) so one person can text a
+   draft to another.
+   ==================================================================== */
+var THEME_NAMES = { beach: 'Beach', snow: 'Snow', lake: 'Lake or cabin', city: 'Big city', desert: 'Desert', tropic: 'Tropical', europe: 'Old-world towns', park: 'Theme parks', wine: 'Wine country', road: 'Road trip', camp: 'Camping', cruise: 'Cruise' };
+var KIND_OPTS = [['house', '🏡', 'One home base', 'A house or cabin. We cook a lot.'], ['hotel', '🏨', 'A hotel', 'We mostly eat out.'], ['move', '🧭', 'On the move', 'A new place most nights.']];
+var TRAVEL_OPTS = [['drive', '🚗 Driving'], ['fly', '✈️ Flying'], ['ship', '🚢 By ship']];
+var PACE_OPTS = [['packed', '⚡', 'Pack it in', 'Something every morning and afternoon.'], ['balanced', '⚖️', 'One big thing a day', 'Then free time.'], ['slow', '🌴', 'Slow mornings', 'One thing in the afternoon, if that.']];
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function blank() { return { dest: '', town: '', start: '', end: '', theme: '', kind: '', travel: 'drive', people: [{ n: '', r: 'lead' }], home: [], likes: [], pace: 'balanced', foods: [], eats: '', musts: '', stay: { n: '', 'in': '4:00 PM', out: '10:00 AM' }, name: '', tagline: '' }; }
+var A = blank(), STEP = 0;
+function load() { try { var a = JSON.parse(localStorage.getItem('ta.answers')); if (a && typeof a === 'object' && a.people) { var b = blank(), k; for (k in b) if (a[k] !== undefined) b[k] = a[k]; if (!b.people.length) b.people = [{ n: '', r: 'lead' }]; if (!b.stay || typeof b.stay !== 'object') b.stay = blank().stay; A = b; return true; } } catch (e) {} return false; }
+function save() { try { localStorage.setItem('ta.answers', JSON.stringify(A)); } catch (e) {} }
+function b64(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function nDays() { if (!A.start || !A.end || A.end < A.start) return 0; var a = A.start.split('-'), b = A.end.split('-'); return Math.round((new Date(+b[0], +b[1] - 1, +b[2]) - new Date(+a[0], +a[1] - 1, +a[2])) / 86400000) + 1; }
+function chips(list, on, act) { return '<div class="chips">' + list.map(function (o) { return '<button type="button" class="chip' + (on(o[0]) ? ' on' : '') + '" data-' + act + '="' + esc(o[0]) + '" aria-pressed="' + (on(o[0]) ? 'true' : 'false') + '">' + esc(o[1]) + '</button>'; }).join('') + '</div>'; }
+function opts(list, cur, act) { return list.map(function (o) { return '<button type="button" class="opt' + (cur === o[0] ? ' on' : '') + '" data-' + act + '="' + o[0] + '" aria-pressed="' + (cur === o[0] ? 'true' : 'false') + '"><span class="em">' + o[1] + '</span><span>' + esc(o[2]) + '<small>' + esc(o[3]) + '</small></span></button>'; }).join(''); }
+
+/* ---------- the steps: each draws itself, reads its fields back, and says if something is missing ---------- */
+var STEPS = [
+  { id: 'hello', draw: function () {
+      return '<div class="hello"><img class="m" src="../img/mascot.webp" alt=""><h1>Let’s build your trip app</h1><p class="lede">Answer a few questions about your trip. You get an app made for it, with a version for every person going.</p>' +
+        '<ul><li><img src="../img/tiles/cal.webp" alt=""><span>The whole plan in one place<small>Change it any time. Everyone’s app follows.</small></span></li>' +
+        '<li><img src="../img/tiles/sun.webp" alt=""><span>A version for each person<small>Kids get their own pages, read out loud.</small></span></li>' +
+        '<li><img src="../img/tiles/postcard.webp" alt=""><span>Family at home can follow along<small>The album, the chat, dares for the photo hunt.</small></span></li></ul>' +
+        '<p class="lede" style="font-size:14.5px">About five minutes. Nothing leaves this phone until you say so.</p>' +
+        (HAVE ? '<div class="note" style="text-align:left">You have a draft in progress' + (A.name || A.dest ? ': <b>' + esc(A.name || A.dest) + '</b>' : '') + '. <button type="button" class="chip" style="min-height:36px;padding:4px 12px;margin:6px 6px 0 0" data-open="1">Open it</button><button type="button" class="chip" style="min-height:36px;padding:4px 12px;margin-top:6px" data-fresh="1">Start over</button></div>' : '') +
+        '<p style="margin-top:16px"><a href="../t/calloway/">See a finished one first</a></p></div>';
+    }, next: function () { return HAVE ? 'Keep going' : 'Start'; } },
+  { id: 'where', draw: function () {
+      return '<h1>Where are you going?</h1><p class="lede">The place people would say if you asked them.</p>' +
+        '<label class="f"><span>Destination</span><input id="q-dest" type="text" maxlength="60" autocomplete="off" placeholder="Outer Banks, North Carolina" value="' + esc(A.dest) + '"></label>' +
+        '<label class="f"><span>Town you’re staying in <small>(optional; makes the map links better)</small></span><input id="q-town" type="text" maxlength="60" autocomplete="off" placeholder="Nags Head, NC" value="' + esc(A.town) + '"></label>';
+    }, read: function () { A.dest = $('q-dest').value.trim(); A.town = $('q-town').value.trim(); }, check: function () { return A.dest ? '' : 'Tell me where you’re going.'; } },
+  { id: 'when', draw: function () {
+      return '<h1>When?</h1><p class="lede">The day you leave and the day you come home.</p>' +
+        '<div class="row2"><label class="f"><span>First day</span><input id="q-start" type="date" value="' + esc(A.start) + '"></label><label class="f"><span>Last day</span><input id="q-end" type="date" value="' + esc(A.end) + '"></label></div><div class="days" id="q-days"></div>';
+    }, after: function () { function up() { A.start = $('q-start').value; A.end = $('q-end').value; if (A.start && (!A.end || A.end < A.start)) { $('q-end').min = A.start; } var n = nDays(); $('q-days').textContent = n ? n + (n === 1 ? ' day' : ' days') + (n > 21 ? '. The first draft plans the first 21.' : '') : ''; } $('q-start').addEventListener('change', function () { if (!$('q-end').value && $('q-start').value) { var p = $('q-start').value.split('-'), d = new Date(+p[0], +p[1] - 1, +p[2] + 6); $('q-end').value = ymd(d); } up(); }); $('q-end').addEventListener('change', up); up(); },
+    read: function () { A.start = $('q-start').value; A.end = $('q-end').value; }, check: function () { return !A.start || !A.end ? 'Pick both dates.' : A.end < A.start ? 'The last day is before the first day.' : ''; } },
+  { id: 'theme', draw: function () {
+      return '<h1>What kind of trip is it?</h1><p class="lede">This picks the painting and the colors for your app.</p><div class="ths">' +
+        Object.keys(THEME_NAMES).map(function (k) { return '<button type="button" class="th' + (A.theme === k ? ' on' : '') + '" data-theme="' + k + '" aria-pressed="' + (A.theme === k) + '"><img src="../img/themes/s/' + k + '.jpg" alt="" loading="lazy"><span>' + THEME_NAMES[k] + '</span></button>'; }).join('') + '</div>';
+    }, check: function () { return A.theme ? '' : 'Pick the one that is closest.'; } },
+  { id: 'how', draw: function () {
+      return '<h1>How are you doing it?</h1><p class="lede">A house trip gets dinner crews and a grocery list. A hotel trip gets places to eat.</p>' + opts(KIND_OPTS, A.kind, 'kind') +
+        '<div class="lab">Getting there</div>' + chips(TRAVEL_OPTS, function (k) { return A.travel === k; }, 'travel');
+    }, check: function () { return A.kind ? '' : 'Pick one.'; } },
+  { id: 'who', draw: function () {
+      return '<h1>Who’s going?</h1><p class="lede">Everyone gets their own version of the app. Add a note about anyone and the plan can bend around them.</p><div id="q-people">' + peopleHtml() + '</div>' +
+        '<button type="button" class="btn wide" id="q-addp">+ Add a person</button>';
+    }, read: readPeople, check: function () { return A.people.some(function (p) { return p.n; }) ? '' : 'Add at least your own name.'; } },
+  { id: 'home', draw: function () {
+      return '<h1>Anyone following from home?</h1><p class="lede">Grandparents, friends, whoever is feeding the cat. They get the album and the family chat, and they can dare you to find things for the photo hunt. They never see the address or the door code.</p>' +
+        '<div class="chips" id="q-home">' + homeHtml() + '</div><div style="display:flex;gap:8px;margin-top:12px"><input id="q-homen" type="text" maxlength="24" placeholder="Grandma Bea" autocomplete="off" enterkeyhint="done"><button type="button" class="btn" id="q-homeadd">Add</button></div>';
+    }, read: function () { var el = $('q-homen'), v = el ? el.value.trim() : ''; if (v && A.home.length < 20) { A.home.push({ n: v }); el.value = ''; } } },
+  { id: 'likes', draw: function () {
+      return '<h1>What are you all into?</h1><p class="lede">Tap everything that sounds like this group.</p>' + chips(Object.keys(IDEAS).map(function (k) { return [k, IDEAS[k].ic + ' ' + IDEAS[k].lbl]; }), function (k) { return A.likes.indexOf(k) >= 0; }, 'like') +
+        '<div class="lab">How full should the days be?</div>' + opts(PACE_OPTS, A.pace, 'pace');
+    } },
+  { id: 'food', draw: function () {
+      return '<h1>What do you like to eat?</h1><p class="lede">The group votes on these in the app.</p>' + chips(Object.keys(FOODS).map(function (k) { return [k, FOODS[k][0]]; }), function (k) { return A.foods.indexOf(k) >= 0; }, 'food') +
+        '<label class="f"><span>Any must-go restaurants? <small>(one a line)</small></span><textarea id="q-eats" maxlength="900" placeholder="Sam &amp; Omie’s&#10;That donut place">' + esc(A.eats) + '</textarea></label>';
+    }, read: function () { A.eats = $('q-eats').value; } },
+  { id: 'musts', draw: function () {
+      return '<h1>Any must-dos?</h1><p class="lede">One a line. Add the day or the time if you know it.</p>' +
+        '<label class="f"><span>The things this trip is not complete without</span><textarea id="q-musts" maxlength="1400" placeholder="Climb the lighthouse&#10;Whale watch Tue 2pm&#10;Family photo on Friday">' + esc(A.musts) + '</textarea></label>';
+    }, read: function () { A.musts = $('q-musts').value; } },
+  { id: 'stay', draw: function () {
+      return '<h1>Where are you staying?</h1><p class="lede">Just its name for now. The address, door code and wifi go in later, behind your group’s private codes.</p>' +
+        '<label class="f"><span>What do you call it? <small>(optional)</small></span><input id="q-stay" type="text" maxlength="50" autocomplete="off" placeholder="' + (A.kind === 'hotel' ? 'The Harbor Inn' : A.kind === 'move' ? 'First night’s stop' : 'Sandpiper House') + '" value="' + esc(A.stay.n) + '"></label>' +
+        '<div class="row2"><label class="f"><span>Check-in</span><input id="q-in" type="text" maxlength="12" placeholder="4:00 PM" value="' + esc(A.stay['in']) + '"></label><label class="f"><span>Check-out</span><input id="q-out" type="text" maxlength="12" placeholder="10:00 AM" value="' + esc(A.stay.out) + '"></label></div>';
+    }, read: function () { A.stay = { n: $('q-stay').value.trim(), 'in': $('q-in').value.trim(), out: $('q-out').value.trim() }; } },
+  { id: 'name', draw: function () {
+      var place = (A.town || A.dest || 'Trip').split(',')[0].trim(), yr = A.start ? A.start.slice(0, 4) : '', lead = (A.people.filter(function (p) { return p.r === 'lead' && p.n; })[0] || {}).n || '';
+      var sug = [place + ' ' + yr, { beach: 'Beach Week', snow: 'Snow Week', lake: 'Lake Week', city: 'City Break', desert: 'Desert Days', tropic: 'Island Time', europe: 'The Grand Tour', park: 'Park Days', wine: 'Wine Weekend', road: 'The Big Drive', camp: 'Camp Week', cruise: 'The Big Cruise' }[A.theme] || 'The Big Trip', 'The ' + place + ' Trip'].filter(function (v, i, a) { return v.trim() && a.indexOf(v) === i; });
+      return '<h1>Name your app</h1><p class="lede">This goes at the top, and under the icon on everyone’s phone.</p>' +
+        '<label class="f"><span>Trip name</span><input id="q-name" type="text" maxlength="40" autocomplete="off" placeholder="' + esc(sug[0]) + '" value="' + esc(A.name) + '"></label><div class="chips" style="margin-top:8px">' + sug.map(function (s) { return '<button type="button" class="chip" data-name="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '</div>' +
+        '<label class="f"><span>A line under it <small>(optional)</small></span><input id="q-tag" type="text" maxlength="70" autocomplete="off" placeholder="' + esc(A.theme && THEMES[A.theme] ? THEMES[A.theme].mood : 'Sun, sand and all of us') + '" value="' + esc(A.tagline) + '"></label>' +
+        '<div class="note">Next you get a <b>first draft</b>, built on this phone from your answers. It is a real app you can tap through and change. The finished service adds real places picked for your group, a painted title, a private code for each person, and sharing between phones.' + (DRAFTED ? '<br><br>Changed an answer? Building again replaces anything you changed by hand in the draft.' : '') + '</div>';
+    }, read: function () { A.name = $('q-name').value.trim(); A.tagline = $('q-tag').value.trim(); }, next: 'Build my app' }
+];
+function peopleHtml() {
+  return A.people.map(function (p, i) {
+    var kid = p.r === 'kid';
+    return '<div class="person" data-i="' + i + '">' + (i === 0 ? '<div class="you">You, the trip leader</div>' : '') + '<div class="top"><input type="text" class="pn" maxlength="24" autocomplete="off" placeholder="' + (i === 0 ? 'Your first name' : 'First name') + '" value="' + esc(p.n) + '">' + (i ? '<button type="button" class="x" data-delp="' + i + '" aria-label="Remove">×</button>' : '') + '</div>' +
+      (i ? '<div class="chips"><button type="button" class="chip' + (!kid ? ' on' : '') + '" data-role="' + i + ':crew">Grown-up</button><button type="button" class="chip' + (kid && p.lvl !== 'big' ? ' on' : '') + '" data-role="' + i + ':kid:early">Little kid</button><button type="button" class="chip' + (kid && p.lvl === 'big' ? ' on' : '') + '" data-role="' + i + ':kid:big">Big kid</button></div>' : '') +
+      '<input type="text" class="about pa" maxlength="200" autocomplete="off" placeholder="' + (kid ? 'Anything to know? Naps at 1. Loves trains.' : 'Anything to know? Early riser. Bad knee.') + '" value="' + esc(p.about || '') + '"></div>';
+  }).join('');
+}
+function readPeople() { var rows = document.querySelectorAll('#q-people .person'); Array.prototype.forEach.call(rows, function (r) { var i = +r.getAttribute('data-i'); if (!A.people[i]) return; A.people[i].n = r.querySelector('.pn').value.trim(); A.people[i].about = r.querySelector('.pa').value.trim(); }); }
+function homeHtml() { return A.home.map(function (p, i) { return '<button type="button" class="chip on" data-delh="' + i + '" aria-label="Remove ' + esc(p.n) + '">' + esc(p.n) + ' ×</button>'; }).join('') || '<span style="color:var(--sub)">Nobody yet. You can skip this.</span>'; }
+
+/* ---------- moving between steps ---------- */
+var HAVE = false, DRAFTED = false;
+try { DRAFTED = !!localStorage.getItem('ta.draft'); } catch (e) {}
+function show(i, noScroll) {
+  STEP = Math.max(0, Math.min(STEPS.length - 1, i));
+  var s = STEPS[STEP];
+  $('main').innerHTML = s.draw() + '<div class="err" id="err" role="alert"></div>';
+  if (s.after) s.after();
+  $('back').hidden = STEP === 0; $('next').textContent = (typeof s.next === 'function' ? s.next() : s.next) || 'Next';
+  $('count').textContent = STEP ? STEP + ' of ' + (STEPS.length - 1) : '';
+  $('progi').style.width = Math.round(100 * STEP / (STEPS.length - 1)) + '%';
+  if (!noScroll) window.scrollTo(0, 0);
+  try { history.replaceState(null, '', '#' + s.id); } catch (e) {}
+}
+function go(dir) {
+  var s = STEPS[STEP]; if (s.read) s.read(); save();
+  if (dir > 0) { var e = s.check ? s.check() : ''; if (e) { $('err').textContent = e; return; } }
+  if (dir > 0 && STEP === STEPS.length - 1) { build(); return; }
+  A.people = A.people.filter(function (p, i) { return i === 0 || p.n; });
+  show(STEP + dir);
+}
+$('next').addEventListener('click', function () { go(1); });
+$('back').addEventListener('click', function () { go(-1); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); if (e.target.id === 'q-homen') { $('q-homeadd').click(); return; } e.target.blur(); if (!e.target.closest('.person')) go(1); } });
+function pickOne(t, sel) { Array.prototype.forEach.call(document.querySelectorAll(sel), function (b) { var on = b === t; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('err').textContent = ''; }
+document.addEventListener('click', function (e) {
+  var t = e.target.closest ? e.target.closest('button') : null; if (!t) return;
+  var d = t.dataset, s = STEPS[STEP];
+  if (d.theme) { A.theme = d.theme; save(); pickOne(t, '.th'); }
+  else if (d.kind) { A.kind = d.kind; save(); pickOne(t, '[data-kind]'); }
+  else if (d.travel) { A.travel = d.travel; save(); pickOne(t, '[data-travel]'); }
+  else if (d.pace) { A.pace = d.pace; save(); pickOne(t, '[data-pace]'); }
+  else if (d.like) { var i = A.likes.indexOf(d.like); if (i >= 0) A.likes.splice(i, 1); else A.likes.push(d.like); save(); t.classList.toggle('on'); t.setAttribute('aria-pressed', t.classList.contains('on')); }
+  else if (d.food) { var j = A.foods.indexOf(d.food); if (j >= 0) A.foods.splice(j, 1); else A.foods.push(d.food); save(); t.classList.toggle('on'); t.setAttribute('aria-pressed', t.classList.contains('on')); }
+  else if (d.role) { readPeople(); var p = d.role.split(':'); A.people[+p[0]].r = p[1]; if (p[1] === 'kid') A.people[+p[0]].lvl = p[2]; else delete A.people[+p[0]].lvl; save(); $('q-people').innerHTML = peopleHtml(); }
+  else if (d.delp) { readPeople(); A.people.splice(+d.delp, 1); save(); $('q-people').innerHTML = peopleHtml(); }
+  else if (t.id === 'q-addp') { readPeople(); if (A.people.length >= 40) return; A.people.push({ n: '', r: 'crew' }); save(); $('q-people').innerHTML = peopleHtml(); var ins = document.querySelectorAll('#q-people .pn'); ins[ins.length - 1].focus(); }
+  else if (t.id === 'q-homeadd') { var v = $('q-homen').value.trim(); if (v && A.home.length < 20) { A.home.push({ n: v }); save(); $('q-home').innerHTML = homeHtml(); } $('q-homen').value = ''; $('q-homen').focus(); }
+  else if (d.delh) { A.home.splice(+d.delh, 1); save(); $('q-home').innerHTML = homeHtml(); }
+  else if (d.name) { $('q-name').value = d.name; A.name = d.name; save(); }
+  else if (d.open) { build(true, true); }
+  else if (d.fresh) { if (!t._arm) { t._arm = 1; t.textContent = 'Tap again to clear it'; return; } A = blank(); HAVE = false; save(); try { localStorage.removeItem('ta.draft'); } catch (x) {} show(0); }
+});
+
+/* ---------- build the first draft and open the app on it ---------- */
+function build(quick, keep) {
+  var was = '', key = JSON.stringify(A);
+  try { was = localStorage.getItem('ta.built') || ''; if ((keep || was === key) && localStorage.getItem('ta.draft')) { location.href = '../t/preview/'; return; } } catch (e) {}   /* same answers: open the draft as it is, hand-made changes and all */
+  var trip = buildTrip(A);
+  try {
+    localStorage.setItem('ta.draft', JSON.stringify(trip)); localStorage.setItem('ta.built', key);
+    /* a new draft starts clean: nothing left over from an earlier one */
+    var dead = [], i, k; for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf('ta.preview.') === 0) dead.push(k); } dead.forEach(function (x) { localStorage.removeItem(x); });
+  } catch (e) { $('err').textContent = 'This phone wouldn’t save the draft. Is private browsing on?'; return; }
+  if (quick) { location.href = '../t/preview/'; return; }
+  var lines = ['Reading your answers…', 'Laying out ' + trip.days.length + (trip.days.length === 1 ? ' day…' : ' days…'), trip.kind === 'house' ? 'Setting up dinner crews…' : 'Lining up places to eat…', 'Hiding ' + trip.hunt.length + ' things for the photo hunt…', 'Making a version for ' + (trip.people.length === 1 ? 'you' : 'each of the ' + trip.people.length + ' of you') + '…', 'Done!'], n = 0;
+  $('build').hidden = false; $('foot').hidden = true;
+  var t = setInterval(function () { n++; if (n < lines.length) $('buildp').textContent = lines[n]; if (n >= lines.length) { clearInterval(t); location.href = '../t/preview/'; } }, 520);
+}
+
+/* ---------- start ---------- */
+(function () {
+  var h = location.hash || '', m = /^#a=([A-Za-z0-9_\-]{20,9000})$/.exec(h);
+  if (m) {                       /* a draft somebody texted: their answers ride in the link */
+    try { var a = JSON.parse(unb64(m[1])); if (a && a.people) { var mine = localStorage.getItem('ta.answers'); if (mine) localStorage.setItem('ta.answers.prev', mine); localStorage.setItem('ta.answers', JSON.stringify(a)); localStorage.removeItem('ta.built'); } } catch (e) {}
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    HAVE = load(); if (HAVE) { $('main').innerHTML = '<div class="hello"><img class="m" src="../img/mascot.webp" alt=""><h1>Someone sent you a trip</h1><p class="lede"><b>' + esc(A.name || A.dest || 'A trip draft') + '</b><br>Open it to tap through the app, or change the answers.</p><button class="btn pri wide" id="sent-open">Open the app</button><p style="margin-top:14px"><button class="btn line wide" id="sent-edit">See the answers</button></p></div>'; $('foot').hidden = true; $('sent-open').onclick = function () { build(true); }; $('sent-edit').onclick = function () { $('foot').hidden = false; show(1); }; return; }
+  }
+  HAVE = load() && !!(A.dest || A.people[0].n);
+  var id = h.replace('#', ''), at = 0; STEPS.forEach(function (s, i) { if (s.id === id) at = i; });
+  show(HAVE ? at : 0);
+})();
+document.addEventListener('input', function () { var e = $('err'); if (e) e.textContent = ''; });
+document.addEventListener('change', function () { var e = $('err'); if (e) e.textContent = ''; });
+window.addEventListener('pagehide', function () { try { var s = STEPS[STEP]; if (s.read && $('main').firstChild) s.read(); save(); } catch (e) {} });
+</script>
+</body>
+</html>

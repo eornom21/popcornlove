@@ -1,0 +1,8 @@
+The two fonts in this folder are used unchanged and are licensed under the
+SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+
+kaushan.woff2   Kaushan Script, by Pablo Impallari (Impallari Type).
+figtree.woff2   Figtree, by Erik D. Kennedy (The Figtree Project Authors,
+                https://github.com/erikdkennedy/figtree).
+
+Each font is offered here under that same license and is not sold by itself.

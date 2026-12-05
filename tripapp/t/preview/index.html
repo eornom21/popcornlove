@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* Always https: an iPhone that adds an app from a plain http address opens it with its browser bar (learned Dec 4, 2026). */
+if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https:' + location.href.slice(5));
+var BOOT = {"preview":1};</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1c4a63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="My trip">
+<meta name="format-detection" content="telephone=no">
+<title>Your trip, first draft</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preload" href="../../fonts/kaushan.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Trip app engine. Colours are tokens set from the trip's theme (core.js, THEMES).
+   --page: the page itself   --onp / --onp2: words that sit straight on the page
+   --card / --ink / --sub: cards and the words on them   --deep: buttons and headings   --accent, --gold: highlights
+   Every class for a feature carries that feature's prefix (pl- plan, et- eat, hu- hunt, ch- chat, kz- kids, al- album). */
+@font-face{font-family:Kaushan;src:url(../../fonts/kaushan.woff2) format('woff2');font-display:swap}
+@font-face{font-family:Figtree;src:url(../../fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
+:root{--page:#fbf4e6;--onp:#1c3a4f;--onp2:#5d6b78;--card:#fffdf8;--ink:#1d2b3a;--sub:#66727f;--deep:#1c4a63;--accent:#e2623f;--gold:#f0b24a;--tint:#e6f2f1;--line:#eadfc8;--ok:#2e8b57;--shadow:0 2px 10px rgba(30,40,60,.08);--sab:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--page);-webkit-text-size-adjust:100%}
+html.locked,html.locked body{overflow:hidden}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.45 Figtree,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
+a{color:var(--deep)}
+img{max-width:100%}
+img.picbad{visibility:hidden}
+.icons{position:absolute}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none;vertical-align:-5px}
+.ic.sm{width:18px;height:18px;vertical-align:-4px}.ic.big{width:44px;height:44px;stroke-width:1.3}
+h2,h3{font-family:Kaushan,cursive;font-weight:400;color:var(--deep);margin:0}
+.small{font-size:13.5px;color:var(--sub)}
+[hidden]{display:none!important}
+
+/* ---------- opening ---------- */
+.boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:var(--page);z-index:200;color:var(--onp2);text-align:center;padding:24px}
+.boot img{width:120px;height:120px;object-fit:contain;animation:bob 1.6s ease-in-out infinite}
+.boot p{margin:0;font-size:17px;max-width:300px}
+.boot .btn{margin-top:10px}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-3deg)}}
+
+/* ---------- header: the painting whole on Today, a strip of its sky elsewhere ---------- */
+.top{position:relative;height:min(76vw,350px);overflow:clip;background:var(--deep);color:#fff}
+.top .scn{position:absolute;inset:0;overflow:clip}
+.top .scene{width:100%;height:100%;object-fit:cover;object-position:50% 62%;display:block}
+.top .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,40,.18) 0,rgba(10,20,40,0) 34%,rgba(10,20,40,0) 58%,rgba(10,20,40,.62) 100%);pointer-events:none}
+.top .mast{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 48px);display:flex;justify-content:center;padding:0 22px;pointer-events:none}
+#ttl{margin:0;font:400 34px/1.05 Kaushan,cursive;text-align:center;text-shadow:0 2px 0 rgba(20,40,70,.55),0 0 18px rgba(20,40,70,.45);color:#fff8e8;letter-spacing:.2px}
+#ttl img{display:none;width:min(72vw,330px);height:auto;filter:drop-shadow(0 3px 6px rgba(10,20,40,.35))}
+#ttl.pic .tt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ttl.pic img{display:block}
+.top .foot{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;font-weight:600;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.top .tag{font-size:15px;line-height:1.25;max-width:62%}
+.top .when{font-size:13.5px;text-align:right;opacity:.95}
+.top.slim{height:calc(96px + env(safe-area-inset-top,0px))}
+.top.slim .scene{object-position:50% 12%}
+.top.slim .mast{top:calc(env(safe-area-inset-top,0px) + 30px);padding:0 110px 0 20px;justify-content:flex-start}
+.top.slim #ttl{font-size:32px}
+.top.slim #ttl img,.top.slim .foot{display:none}
+.top.slim #ttl.pic .tt{position:static;width:auto;height:auto;clip:auto}
+.who{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2;min-height:44px;padding:6px 14px 6px 12px;border-radius:22px;background:rgba(255,253,246,.94);color:var(--deep);font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.who .ic{width:17px;height:17px}
+.ribbon{background:var(--gold);color:#3a2a08;font-size:13.5px;font-weight:600;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ribbon a,.ribbon button{color:#3a2a08;font-weight:800;text-decoration:underline;white-space:nowrap;padding:13px 0;margin:-8px 0}
+
+/* ---------- page, panes, tab bar ---------- */
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px calc(96px + var(--sab))}
+.pane{display:none}.pane.on{display:block}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--sab);box-shadow:0 -2px 14px rgba(30,40,60,.08)}
+.tabs button{flex:1;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:700;color:var(--sub)}
+.tabs button .ic{width:24px;height:24px}
+.tabs button.on{color:var(--accent)}
+.tabs button:active{transform:scale(.94)}
+
+/* ---------- cards, buttons, chips ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:var(--shadow)}
+.card.navy{background:var(--deep);color:#fff;border-color:rgba(255,255,255,.15)}
+.card.navy h2,.card.navy h3{color:#fff}.card.navy .small{color:rgba(255,255,255,.78)}
+.card.tint{background:var(--tint)}
+.sec{display:flex;align-items:center;gap:8px;font:400 23px/1.2 Kaushan,cursive;color:var(--onp);margin:20px 2px 8px}
+.sec small{font:600 12.5px Figtree,sans-serif;color:var(--onp2);margin-left:auto}
+.sec img{width:30px;height:30px;object-fit:contain}
+button.sec{width:100%;min-height:48px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 12px;margin:10px 0 0;color:var(--deep);box-shadow:var(--shadow)}
+button.sec>span{flex:1;min-width:0}
+button.sec .chev{margin-left:6px;transition:transform .2s}
+button.sec[aria-expanded="true"] .chev{transform:rotate(180deg)}
+button.sec small{color:var(--sub);margin-left:0;white-space:nowrap}
+.secb{padding:10px 0 2px}.secb.folded{display:none}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 15px;border-radius:12px;background:var(--tint);color:var(--deep);font-weight:700;font-size:15px;text-decoration:none;border:1px solid transparent}
+.btn.pri{background:var(--accent);color:#fff}
+.btn.dark{background:var(--deep);color:#fff}
+.btn.gold{background:var(--gold);color:#3a2a08}
+.btn.line{background:transparent;border-color:var(--line)}
+.btn.wide{width:100%}.btn.big{min-height:52px;font-size:17px}.btn.sm{min-height:36px;padding:5px 12px;font-size:14px}
+.btn:active,.chip:active,.tile:active,button.sec:active{transform:scale(.97)}
+.btn[disabled]{opacity:.5}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chips.wrapc{flex-wrap:wrap;overflow:visible}
+.chip{flex:none;min-height:44px;padding:8px 14px;border-radius:22px;background:var(--card);border:1px solid var(--line);font-weight:700;font-size:14.5px;color:var(--deep);display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep)}
+.chip.sm{min-height:36px;padding:5px 11px;font-size:13.5px}
+.chip small{font-weight:600;opacity:.75}
+.note{background:#fff7e0;border:1px solid #f0d9a0;border-radius:12px;padding:10px 12px;font-size:14.5px;color:#4a3b12}
+.lockc{display:flex;gap:12px;align-items:center}.lockc .ic{color:var(--accent)}
+.field{display:block;margin:12px 0 0}.field>span{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
+.field textarea{resize:vertical;min-height:84px}
+.empty{text-align:center;color:var(--sub);padding:22px 12px}
+.empty img{width:92px;height:92px;object-fit:contain}
+
+/* ---------- Today ---------- */
+.count{display:flex;align-items:center;gap:14px}
+.count .num{font:400 60px/1 Kaushan,cursive;color:#fff;min-width:74px;text-align:center;flex:none;padding-right:6px}
+.count .num.n3{font-size:44px}
+.count>div:last-child{flex:1;min-width:0}
+.count b{font-size:18px;display:block}
+.now .lbl{font-size:12px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;color:var(--accent)}
+.now .tt{font-weight:800;font-size:18px;margin:2px 0}
+.now .next{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;min-height:74px;display:flex;align-items:center;gap:10px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink);font-weight:800;font-size:15.5px;line-height:1.2}
+.tile img{width:52px;height:52px;object-fit:contain;flex:none}
+.tile small{display:block;font-weight:500;font-size:12.5px;color:var(--sub);margin-top:2px}
+.news{display:flex;gap:10px;align-items:flex-start}
+.news .ic{color:var(--accent);margin-top:2px}
+.news b{display:block}
+.wx{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.wx div{flex:1 0 62px;text-align:center;font-size:12.5px;color:var(--sub);background:var(--tint);border-radius:12px;padding:8px 4px}
+.wx div b{display:block;font-size:15px;color:var(--ink)}
+.wx div i{display:block;font-style:normal;font-size:22px;line-height:1.3}
+.stat{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.stat:first-child{border-top:0}
+.stat .av{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--deep);display:flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+.stat .av.home{background:#fde7d6;color:#9a4a1e}
+.stat b{display:block;line-height:1.2}.stat span{font-size:14px;color:var(--sub)}
+.install ol{margin:6px 0 0;padding-left:20px}.install li{margin:3px 0}
+
+/* ---------- Plan ---------- */
+.pl-day{display:flex;gap:12px;align-items:center}
+.pl-day img{width:64px;height:64px;object-fit:contain;flex:none}
+.pl-day h2{font-size:26px;line-height:1.1}
+.pl-row{display:block;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;margin:0 0 8px;box-shadow:var(--shadow);overflow:hidden}
+.pl-row.now{border-color:var(--accent);box-shadow:0 0 0 2px rgba(226,98,63,.18)}
+.pl-row.past{opacity:.62}
+.pl-h{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:8px 12px}
+.pl-h .tm{flex:none;width:68px;font-weight:800;font-size:13.5px;color:var(--deep);line-height:1.15}
+.pl-h .em{font-size:22px;flex:none;width:28px;text-align:center}
+.pl-h .tt{flex:1;font-weight:700;line-height:1.25}
+.pl-h .tg{font-size:11px;font-weight:800;border-radius:8px;padding:2px 6px;background:var(--accent);color:#fff;text-transform:uppercase;letter-spacing:.5px}
+.pl-h .tg.bk{background:var(--tint);color:var(--deep)}
+.pl-h .tg.idea{background:transparent;color:var(--sub);border:1px dashed var(--sub)}
+.pl-row.star{border-left:4px solid var(--gold)}
+.pl-b{padding:0 12px 12px 12px;border-top:1px dashed var(--line)}
+.pl-b p{margin:10px 0 0}
+.pl-b ul{margin:8px 0 0;padding-left:20px}.pl-b li{margin:4px 0}
+.pl-for{margin-top:10px;background:var(--tint);border-radius:10px;padding:8px 10px;font-size:14.5px}
+.pl-for b{color:var(--deep)}
+.pl-flag{margin-top:10px}
+
+/* ---------- Eat ---------- */
+.et-slot{margin:0 0 10px}
+.et-meal{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;margin-bottom:6px}
+.et-meal span{font-size:13.5px;color:var(--sub);font-weight:600}
+.et-opt{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px;background:#fff}
+.et-opt.pick{border-color:var(--accent);box-shadow:0 0 0 2px rgba(226,98,63,.15)}
+.et-lead{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#fff;background:var(--accent);border-radius:8px;padding:2px 7px;margin-bottom:5px}
+.et-opt b{font-size:16.5px}
+.et-opt .why{margin:3px 0 0;font-size:14.5px;color:var(--sub)}
+.et-votes{font-size:13px;color:var(--accent);font-weight:700;margin-top:6px}
+.et-crew{display:flex;align-items:center;gap:8px;background:var(--tint);border-radius:12px;padding:10px 12px}
+.heart.on{background:var(--accent);color:#fff}
+.heart.on .ic{fill:currentColor}
+
+/* ---------- lists ---------- */
+.ck{list-style:none;margin:0;padding:0}
+.ck li{border-top:1px solid var(--line)}.ck li:first-child{border-top:0}
+.ck button{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:6px 2px;font-size:15.5px;line-height:1.3}
+.ck .bx{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.ck .on .bx{background:var(--ok);border-color:var(--ok)}
+.ck .on span{color:var(--sub);text-decoration:line-through}
+.ck .bx .ic{width:18px;height:18px;stroke-width:2.6;opacity:0}.ck .on .bx .ic{opacity:1}
+.prog{height:8px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0 2px}
+.prog i{display:block;height:100%;background:var(--ok);border-radius:6px}
+.rows{width:100%;border-collapse:collapse}
+.rows td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+.rows tr:first-child td{border-top:0}
+.rows td:first-child{color:var(--sub);font-size:14px;width:38%;padding-right:10px}
+.rows td:last-child{font-weight:600}
+
+/* ---------- Fun: hunt, treats, bingo, chat ---------- */
+.hu-item{display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 2px;border-top:1px solid var(--line)}
+.hu-item:first-child{border-top:0}
+.hu-item .pts{flex:none;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#3a2a08;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.hu-item.done .pts{background:var(--ok);color:#fff}
+.hu-item .tx{flex:1;line-height:1.25}.hu-item .tx small{display:block;color:var(--sub);font-size:12.5px}
+.hu-item img.th{width:44px;height:44px;border-radius:8px;object-fit:cover}
+.lead{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.lead div{flex:none;background:var(--tint);border-radius:12px;padding:6px 12px;font-weight:700;font-size:14px}
+.lead div b{color:var(--accent)}
+.tr-row{padding:10px 0;border-top:1px solid var(--line)}.tr-row:first-child{border-top:0}
+.tr-row .nm{display:flex;justify-content:space-between;font-weight:700}
+.tr-row .nm span{color:var(--accent)}
+.tr-stars{display:flex;gap:4px;margin-top:4px}
+.tr-stars button{width:44px;height:44px;font-size:26px;filter:grayscale(1);opacity:.35}
+.tr-stars button.on{filter:none;opacity:1}
+.bg-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.bg-grid button{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:11px;line-height:1.15;font-weight:600;padding:3px;text-align:center;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.bg-grid button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.bg-grid button.free{background:var(--gold);font-size:18px}
+.ch-box{max-height:46vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px}
+.ch-m{max-width:84%;background:var(--tint);border-radius:14px 14px 14px 4px;padding:7px 11px;align-self:flex-start}
+.ch-m.me{align-self:flex-end;background:var(--deep);color:#fff;border-radius:14px 14px 4px 14px}
+.ch-m b{display:block;font-size:12px;color:var(--accent)}.ch-m.me b{color:var(--gold)}
+.ch-m.home{background:#fde7d6}
+.ch-m small{font-size:11px;opacity:.7;margin-left:6px}
+.ch-in{display:flex;gap:8px;margin-top:10px}
+.ch-in input{flex:1;min-width:0;font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:22px;background:#fff}
+.ch-in button{width:46px;height:46px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;flex:none}
+.joke{font-size:17px}.joke b{display:block;margin-top:8px;color:var(--accent)}
+.wrapd{text-align:center}
+.wrapd .big{font:400 54px/1 Kaushan,cursive;color:var(--gold)}
+.wrapd .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;text-align:center}
+.wrapd .grid div{background:rgba(255,255,255,.12);border-radius:12px;padding:10px}
+.wrapd .grid b{display:block;font:400 30px/1.1 Kaushan,cursive;color:#fff}
+.ad{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--onp2);margin:22px 4px 0;padding-top:12px;border-top:1px dashed var(--line)}
+.ad b{color:var(--onp)}
+.ad a{display:inline-block;padding:13px 8px}
+
+/* ---------- album ---------- */
+.al-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.al-grid button{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--line)}
+.al-grid img{width:100%;height:100%;object-fit:cover;display:block}
+.al-day{font-weight:800;margin:14px 2px 6px;color:var(--onp)}
+.viewer{position:fixed;inset:0;z-index:120;background:#0b0f1a;color:#fff;display:none;flex-direction:column}
+.viewer.on{display:flex}
+.viewer .vt{display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;font-size:14px}
+.viewer .vt button{width:44px;height:44px;display:flex;align-items:center;justify-content:center}
+.viewer .vi{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+.viewer .vi img{max-width:100%;max-height:100%;object-fit:contain}
+.viewer .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:72px;font-size:34px;color:#fff;opacity:.8}
+.viewer .nav.l{left:0}.viewer .nav.r{right:0}
+.viewer .vb{display:flex;gap:8px;justify-content:center;padding:10px 12px calc(12px + var(--sab))}
+.viewer .btn{background:rgba(255,255,255,.14);color:#fff}
+
+/* ---------- sheet, toast ---------- */
+.sheet{position:fixed;inset:0;z-index:100;background:rgba(15,25,40,.5);display:none;align-items:flex-end;justify-content:center}
+.sheet.on{display:flex}
+.sheet-c{position:relative;width:100%;max-width:720px;max-height:90vh;overflow-y:auto;background:var(--card);border-radius:22px 22px 0 0;padding:20px 16px calc(22px + var(--sab));animation:up .22s ease-out;outline:0}
+.sheet-c h2{font-size:27px;padding-right:44px;margin-bottom:6px}
+.sheet-c p{margin:8px 0}
+.shx{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+.toast{position:fixed;left:50%;bottom:calc(74px + var(--sab));transform:translate(-50%,20px);z-index:150;background:#1b2636;color:#fff;border-radius:14px;padding:10px 16px;font-size:14.5px;font-weight:600;max-width:88vw;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;display:flex;gap:12px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.act{pointer-events:auto}.toast button{color:var(--gold);font-weight:800;min-height:36px;padding:0 4px}
+.addr{font:800 30px/1.25 Figtree,sans-serif;text-align:center;padding:26px 8px}
+
+/* ---------- peekers: a little visitor leans in from a bottom corner ---------- */
+.pk{position:fixed;bottom:calc(56px + var(--sab));right:6px;z-index:55;width:104px;transform:translateY(110%);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.pk.l{right:auto;left:6px}
+.pk.on{transform:translateY(6%)}
+.pk.got{transform:translateY(-14%) rotate(-8deg) scale(1.12);transition:transform .18s}
+.pk img{display:block;width:100%;height:auto;pointer-events:none}
+
+/* ---------- kids' pages ---------- */
+.kidz{position:fixed;inset:0;z-index:110;background:#fff8e6;display:none;overflow-y:auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(30px + var(--sab));color:#23314a}
+.kidz.on{display:block}
+.kz-top{display:flex;align-items:center;gap:12px}
+.kz-top img{width:74px;height:74px;object-fit:contain}
+.kz-top h2{font-size:34px;line-height:1.05;color:var(--accent)}
+.kz-x{margin-left:auto;width:48px;height:48px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center}
+.kz-big{font:400 30px/1.2 Kaushan,cursive;color:var(--deep);margin:16px 0 6px}
+.kz-card{background:#fff;border:2px solid #f3e2b8;border-radius:20px;padding:14px;margin:0 0 12px;font-size:21px;line-height:1.35;font-weight:600}
+.kz-card .em{font-size:38px;line-height:1;display:block;margin-bottom:4px}
+.kz-card .tm{font-size:15px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.5px}
+.kz-mine{display:block;margin-top:6px;color:var(--accent)}
+.kz-say{margin-top:8px;min-height:44px;border-radius:22px;background:var(--tint);color:var(--deep);font-size:15px;font-weight:800;padding:6px 14px;display:inline-flex;gap:6px;align-items:center}
+
+/* ---------- night themes: only the page turns dark; cards stay pale ---------- */
+html.night .wrap>.pane>h2,html.night .al-day{color:var(--onp)}
+
+@media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}.top{height:360px}.top .scene{object-position:50% 58%}.al-grid{grid-template-columns:repeat(5,1fr)}.pk{width:130px}}
+@media (prefers-reduced-motion:reduce){.boot img{animation:none}.sheet-c{animation:none}.pk{transition:none}}
+
+</style>
+</head>
+<body>
+<svg class="icons" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3.2v2.2M12 18.6v2.2M3.2 12h2.2M18.6 12h2.2M5.8 5.8l1.5 1.5M16.7 16.7l1.5 1.5M18.2 5.8l-1.5 1.5M7.3 16.7l-1.5 1.5"/></symbol>
+<symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5.6" width="16" height="14.4" rx="2.4"/><path d="M4 10h16M8.4 3.6v3.6M15.6 3.6v3.6"/></symbol>
+<symbol id="i-fork" viewBox="0 0 24 24"><path d="M7.4 3.6v6.2a2.2 2.2 0 0 0 4.4 0V3.6M9.6 3.6v16.8"/><path d="M16.6 20.4V3.6c-2 1.2-3 3.6-3 6.6 0 1.9.9 2.8 3 3"/></symbol>
+<symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 4.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.5Z"/><path d="M17.6 14.4c.3 1.8 1 2.5 2.8 2.8-1.8.3-2.5 1-2.8 2.8-.3-1.8-1-2.5-2.8-2.8 1.8-.3 2.5-1 2.8-2.8Z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.4"/><path d="M12 11v5.4"/><circle cx="12" cy="7.9" r=".8" fill="currentColor"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 19.4c.3-3.6 2.6-5.7 5.6-5.7s5.3 2.1 5.6 5.7"/><circle cx="17" cy="9.6" r="2.4"/><path d="M16.5 13.9c2.4 0 4 1.7 4.3 4.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.4" y="10.6" width="13.2" height="9.4" rx="2.2"/><path d="M8.4 10.6V8.2a3.6 3.6 0 0 1 7.2 0v2.4"/><path d="M12 14.3v2.1"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.4"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M7 9.5l5 5 5-5"/></symbol>
+<symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 20.6s6.2-5.6 6.2-10.4a6.2 6.2 0 0 0-12.4 0c0 4.8 6.2 10.4 6.2 10.4Z"/><circle cx="12" cy="10.2" r="2.3"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.8h3l1.4 4-2 1.5a11.5 11.5 0 0 0 5.7 5.7l1.5-2 4 1.4v3a2 2 0 0 1-2.2 2A16.4 16.4 0 0 1 4.6 6a2 2 0 0 1 2-2.2Z"/></symbol>
+<symbol id="i-open" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8.2 8.2"/><path d="M11 6.5H6.8A1.8 1.8 0 0 0 5 8.3v8.9A1.8 1.8 0 0 0 6.8 19h8.9a1.8 1.8 0 0 0 1.8-1.8V13"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.4 9.3a1.8 1.8 0 0 1 1.8-1.8h2.1l1.5-2.3h6.4l1.5 2.3h2.1a1.8 1.8 0 0 1 1.8 1.8v8.1a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8Z"/><circle cx="12" cy="13.2" r="3.4"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M20.4 3.6 10.6 13.4M20.4 3.6l-6.2 16.8-3.6-7-7-3.6 16.8-6.2Z"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.6 19.4l.9-3.9L16 5a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L8.5 18.5l-3.9.9Z"/><path d="M14.4 6.6l3 3"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 7.2h14.4M9.6 7.2V5h4.8v2.2M6.8 7.2l.8 11.4a1.4 1.4 0 0 0 1.4 1.3h6a1.4 1.4 0 0 0 1.4-1.3l.8-11.4M10 11v5.4M14 11v5.4"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.9 4.4v4.2h-4.2"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.6S4.4 15 4.4 9.6A4.1 4.1 0 0 1 12 7.5a4.1 4.1 0 0 1 7.6 2.1c0 5.4-7.6 10-7.6 10Z"/></symbol>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.2l8.5 7.3"/><path d="M5.6 9.9v9.9h12.8V9.9"/><path d="M10 19.8v-5.2h4v5.2"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 17.2h11.6c-1.3-1.4-1.8-3-1.8-5.6a4 4 0 0 0-8 0c0 2.6-.5 4.2-1.8 5.6Z"/><path d="M10.4 19.7a1.7 1.7 0 0 0 3.2 0M12 5.2v2.4"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4.2l2.3 4.9 5.3.7-3.9 3.7 1 5.3L12 16.2l-4.7 2.6 1-5.3-3.9-3.7 5.3-.7L12 4.2Z"/></symbol>
+<symbol id="i-wait" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10"/><path d="M8.2 4c0 4.2 3.8 5 3.8 8s-3.8 3.8-3.8 8M15.8 4c0 4.2-3.8 5-3.8 8s3.8 3.8 3.8 8"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.4 21 19.4H3L12 4.4Z"/><path d="M12 10v4.4"/><circle cx="12" cy="16.9" r=".7" fill="currentColor"/></symbol>
+<symbol id="i-say" viewBox="0 0 24 24"><path d="M4 9.6v4.8h3.4l4.6 3.9V5.7L7.4 9.6H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.4 6.4a2 2 0 0 1 2-2h11.2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H11l-4.4 3.4v-3.4h-.2a2 2 0 0 1-2-2v-8Z"/></symbol>
+<symbol id="i-car" viewBox="0 0 24 24"><path d="M4.6 16.6v-4l1.8-4.8a1.8 1.8 0 0 1 1.7-1.2h7.8a1.8 1.8 0 0 1 1.7 1.2l1.8 4.8v4"/><path d="M3.6 12.6h16.8v4H3.6z"/><circle cx="7.6" cy="16.9" r="1.6"/><circle cx="16.4" cy="16.9" r="1.6"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 14.6V4M8.2 7.6 12 3.8l3.8 3.8"/><path d="M6.4 11.4H5.6a1.6 1.6 0 0 0-1.6 1.6v5.6a1.6 1.6 0 0 0 1.6 1.6h12.8a1.6 1.6 0 0 0 1.6-1.6V13a1.6 1.6 0 0 0-1.6-1.6h-.8"/></symbol>
+<symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.4h8v5.1a4 4 0 0 1-8 0V4.4Z"/><path d="M8 6H5.3c0 2.5 1 4 2.9 4.5M16 6h2.7c0 2.5-1 4-2.9 4.5"/><path d="M12 13.5v3.3M8.8 19.6h6.4M10 16.8h4"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><rect x="4.4" y="8" width="15.2" height="11.6" rx="2.2"/><path d="M9 8V6.2a1.8 1.8 0 0 1 1.8-1.8h2.4A1.8 1.8 0 0 1 15 6.2V8M4.4 13h15.2"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M9.4 7h10M9.4 12h10M9.4 17h10"/><path d="M4.6 6.6l1 1 1.8-2M4.6 11.6l1 1 1.8-2M4.6 16.6l1 1 1.8-2"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 6.2 12 6.2 21.2 12 21.2 12 17.8 17.8 12 17.8 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+</svg>
+
+<div id="boot" class="boot"><img id="bootm" alt="" width="120" height="120"><p id="boott">Opening your trip…</p></div>
+
+<header class="top" id="top" hidden>
+  <div class="scn"><img class="scene" id="hero" alt="" decoding="async"></div>
+  <div class="shade"></div>
+  <button class="who" id="whobtn" data-act="family"></button>
+  <div class="mast"><h1 id="ttl"><span class="tt" id="ttt"></span><img id="ttli" alt="" decoding="async"></h1></div>
+  <div class="foot"><div class="tag" id="tag"></div><div class="when" id="when"></div></div>
+</header>
+<div class="ribbon" id="ribbon" hidden></div>
+
+<main class="wrap" id="main" hidden>
+  <section class="pane on" id="p-today"></section>
+  <section class="pane" id="p-plan"></section>
+  <section class="pane" id="p-eat"></section>
+  <section class="pane" id="p-fun"></section>
+  <section class="pane" id="p-info"></section>
+</main>
+
+<nav class="tabs" id="tabs" hidden aria-label="Sections">
+  <button data-tab="today"><svg class="ic" aria-hidden="true"><use href="#i-sun"/></svg><span>Today</span></button>
+  <button data-tab="plan"><svg class="ic" aria-hidden="true"><use href="#i-cal"/></svg><span>Plan</span></button>
+  <button data-tab="eat"><svg class="ic" aria-hidden="true"><use href="#i-fork"/></svg><span>Eat</span></button>
+  <button data-tab="fun"><svg class="ic" aria-hidden="true"><use href="#i-spark"/></svg><span>Fun</span></button>
+  <button data-tab="info"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span>Info</span></button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="sheet-c" id="sheet-c" role="dialog" aria-modal="true"></div></div>
+<div class="kidz" id="kidz" role="dialog" aria-modal="true"></div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="pk" id="pk" data-act="pk" hidden aria-label="A visitor! Tap to catch it"><img id="pkimg" alt=""></button>
+<input type="file" id="pickphoto" accept="image/*" multiple hidden>
+<input type="file" id="pickone" accept="image/*" hidden>
+
+<script>
+/* The trip types. Each has a painting (img/themes/<key>.jpg) and colours taken from it. Used by the app and by the question page. */
+var THEMES = {
+  beach:  { page: '#fbf4e6', deep: '#1c4a63', accent: '#e2623f', gold: '#f0b24a', tint: '#e3f1f0', line: '#eadfc8', mood: 'Sun, sand and salt air' },
+  snow:   { page: '#1f2a5c', deep: '#27407a', accent: '#d9603f', gold: '#f3c15c', tint: '#e6edf8', line: '#dfe5f0', night: 1, mood: 'Snow, skis and something warm to drink' },
+  lake:   { page: '#f8f2e7', deep: '#2f4a3c', accent: '#d2553c', gold: '#eeb04e', tint: '#e5efe6', line: '#e6dcc8', mood: 'Dock days and campfire nights' },
+  city:   { page: '#f7f1ea', deep: '#3a3158', accent: '#d8553f', gold: '#f0b24a', tint: '#ece8f4', line: '#e6dccf', mood: 'Bright lights and good food' },
+  desert: { page: '#fbf1e2', deep: '#7a3b22', accent: '#d9622f', gold: '#f0b24a', tint: '#f7e8d6', line: '#ecdcc2', mood: 'Red rock and big skies' },
+  tropic: { page: '#f6fbf5', deep: '#0f5a5e', accent: '#e85a45', gold: '#f4b942', tint: '#dff3ee', line: '#d8eadc', mood: 'Palm trees and warm water' },
+  europe: { page: '#fbf3e8', deep: '#4b3a5a', accent: '#c9523f', gold: '#eab04a', tint: '#f1e8ee', line: '#eadccb', mood: 'Cobblestones and long lunches' },
+  park:   { page: '#1f2456', deep: '#33307a', accent: '#e0553f', gold: '#f6c453', tint: '#ebe8f7', line: '#e2def0', night: 1, mood: 'Rides, lights and treats' },
+  wine:   { page: '#fbf4e4', deep: '#4a3a23', accent: '#b9462f', gold: '#e9b04a', tint: '#f0ead6', line: '#e8dcc0', mood: 'Slow days and long tables' },
+  road:   { page: '#f8f4ea', deep: '#27475a', accent: '#cf5a3a', gold: '#efb44c', tint: '#e4eef0', line: '#e6dece', mood: 'Windows down, snacks up front' },
+  camp:   { page: '#172048', deep: '#243a6b', accent: '#e0683f', gold: '#f5c35a', tint: '#e7ecf6', line: '#dde3ee', night: 1, mood: 'Campfires and a sky full of stars' },
+  cruise: { page: '#f8f3ea', deep: '#1d4268', accent: '#dd5a43', gold: '#f1b54b', tint: '#e3edf5', line: '#e5dccc', mood: 'Sea days and new ports' }
+};
+
+/* ====================================================================
+   Trip app engine: one app, any trip. Everything about a trip is one
+   settings file (trip.json); this page only draws it.
+   BOOT (set in the page) says where the trip comes from:
+     {sample:1}  a made-up sample beside this page (./trip.json); sharing is pretend and stays on this phone
+     {preview:1} the draft a trip leader just built on this phone (start/ page)
+     {live:1,id} a real trip kept by the service (worker.js); people join with their own code
+   ==================================================================== */
+var BUILD = 'ta-v1';
+var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
+var T = null;                                  /* the trip */
+var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
+var TKEY = LIVE ? String(BOOT.id) : PREVIEW ? 'preview' : 'sample-' + (location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop() || 'x');
+var API = LIVE ? (BOOT.api || '.') : '';        /* the trip's own address on the service: ./sync, ./album/… */
+function $(id) { return document.getElementById(id); }
+function A(p) { return /^(https:|data:|blob:)/.test(p) ? p : '../../' + p; }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function enc(s) { return encodeURIComponent(s); }
+function safeUrl(u) { u = String(u || ''); return /^https:\/\/[^\s<>"'`]+$/.test(u) && u.length < 700 ? u : ''; }
+var mem = {};
+function get(k, d) { if (k in mem) return mem[k]; try { var v = localStorage.getItem('ta.' + TKEY + '.' + k); if (v != null) return (mem[k] = JSON.parse(v)); } catch (e) {} return d; }
+function set(k, v) { mem[k] = v; try { localStorage.setItem('ta.' + TKEY + '.' + k, JSON.stringify(v)); } catch (e) {} }
+function del(k) { delete mem[k]; try { localStorage.removeItem('ta.' + TKEY + '.' + k); } catch (e) {} }
+function uid() { return (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(-12); }
+function hash(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
+function seeded(seed) { var s = seed % 233280; return function () { s = (s * 9301 + 49297) % 233280; return s / 233280; }; }
+function ico(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '" aria-hidden="true" focusable="false"><use href="#i-' + n + '"/></svg>'; }
+function tile(n) { return A('img/tiles/' + n + '.webp'); }
+function draw(el, h) { if (typeof el === 'string') el = $(el); if (el && el._h !== h) { el._h = h; el.innerHTML = h; } }
+function safely(f) { try { return f(); } catch (e) { ERRS.n++; ERRS.last = String(e && e.message || e).slice(0, 160); try { console.error(e); } catch (x) {} } }
+var ERRS = { n: 0, last: '' };
+function standalone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
+function smsHref(body) { return 'sms:' + (isIOS() ? '&' : '?') + 'body=' + enc(body); }   /* a text message, already written; the person picks who gets it */
+function isIOS() { var u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && 'ontouchend' in document); }
+
+/* ---------- time. A sample or a preview can pretend it is any day of the trip (the "Jump to" chips). ---------- */
+var WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], WDL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function dateOf(s) { var p = String(s).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function addDays(s, n) { var d = dateOf(s); d.setDate(d.getDate() + n); return ymd(d); }
+function now() { var j = LIVE ? null : get('jump', null); if (!j) return new Date(); var d = dateOf(j.d); d.setHours(0, j.m || 0, 0, 0); return d; }
+function today() { return ymd(now()); }
+function nowMin() { var d = now(); return d.getHours() * 60 + d.getMinutes(); }
+function mins(t) {            /* "4:00 PM", "~9:15 am", "16:30", "Noon" -> minutes after midnight, or -1 */
+  t = String(t || '').toLowerCase();
+  if (/noon/.test(t)) return 720; if (/midnight/.test(t)) return 0;
+  var m = /(\d{1,2})(?::(\d{2}))?\s*([ap])?\.?m?/.exec(t); if (!m) return -1;
+  var h = +m[1], mm = +(m[2] || 0); if (m[3] === 'p' && h < 12) h += 12; else if (m[3] === 'a' && h === 12) h = 0; else if (!m[3] && h >= 1 && h <= 6) h += 12;   /* "2:30" on a trip means the afternoon */
+  return h > 23 || mm > 59 ? -1 : h * 60 + mm;
+}
+function dayLabel(s, long) { var d = dateOf(s); return (long ? WDL : WD)[d.getDay()] + ', ' + MO[d.getMonth()] + ' ' + d.getDate(); }
+function tripDays() { var a = [], d = T.dates[0], n = 0; while (d <= T.dates[1] && n++ < 40) { a.push(d); d = addDays(d, 1); } return a; }
+function phase() { var t = today(); return t < T.dates[0] ? 'before' : t > T.dates[1] ? 'after' : 'during'; }
+function sleeps() { return Math.round((dateOf(T.dates[0]) - dateOf(today())) / 86400000); }
+function dayNo() { return Math.round((dateOf(today()) - dateOf(T.dates[0])) / 86400000) + 1; }
+function ago(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' hr ago' : Math.round(m / 1440) + ' d ago'; }
+
+/* ---------- people. Everyone gets their own version; the trip leader can change the plan; "home" follows from afar. ---------- */
+function person(n) { for (var i = 0; i < T.people.length; i++) if (T.people[i].n === n) return T.people[i]; return null; }
+function me() { return S.cfg ? S.cfg.who : ''; }
+function myRole() { var p = person(me()); return p ? p.r || 'crew' : S.cfg && S.cfg.role || 'crew'; }
+function isLead() { return myRole() === 'lead'; }
+function isKidMe() { return myRole() === 'kid'; }
+function isHome() { return myRole() === 'home'; }
+function shown(n) { var p = person(n); return p && p.as || n; }
+function travelers() { return T.people.filter(function (p) { return p.r !== 'home'; }); }
+function kids() { return T.people.filter(function (p) { return p.r === 'kid'; }); }
+
+/* ---------- maps ---------- */
+function mapPref() { return get('map', isIOS() ? 'apple' : 'google'); }
+function mapQ(p) { return typeof p === 'string' ? p : (p.q || (p.n + (p.a ? ', ' + p.a : T.town ? ', ' + T.town : ''))); }
+function place(p) { var q = mapQ(p); return mapPref() === 'google' ? 'https://www.google.com/maps/search/?api=1&query=' + enc(q) : 'https://maps.apple.com/?q=' + enc(q); }
+function dirTo(p) { var q = mapQ(p); return mapPref() === 'google' ? 'https://www.google.com/maps/dir/?api=1&destination=' + enc(q) : 'https://maps.apple.com/?daddr=' + enc(q); }
+/* Where "home" is. The street address is never in the trip file: the leader keeps it behind the codes (x:home). */
+function homePlace() { var x = val('x:home'), h = T.home || {}; return { n: h.n || 'Home base', a: (x && x.a) || h.a || T.town || '' }; }
+
+/* ---------- messages ---------- */
+var toastT;
+function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, Math.min(6000, 2200 + String(t).length * 28)); }
+function toastDo(t, label, fn) {
+  var el = $('toast'), b = document.createElement('button');
+  el.textContent = t; b.textContent = label; b.onclick = function () { el.className = 'toast'; clearTimeout(toastT); fn(); }; el.appendChild(b);
+  el.className = 'toast on act'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, 7000);
+}
+
+/* ---------- sheets (slide up; a close button; the page holds still) ---------- */
+function lockPage(on) { document.documentElement.classList[on ? 'add' : 'remove']('locked'); }
+var FOC = [];
+function focIn(el, key) { if (FOC.length && FOC[FOC.length - 1].k === key) return; FOC.push({ k: key, el: document.activeElement }); try { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } catch (e) {} }
+function focOut(key) { for (var i = FOC.length - 1; i >= 0; i--) if (FOC[i].k === key) { var was = FOC[i].el; FOC.splice(i, 1); if (was && was.focus && document.contains(was) && was !== document.body) { try { was.focus({ preventScroll: true }); } catch (e) {} } return; } }
+function openSheet(h, form) {
+  var c = $('sheet-c');
+  c.innerHTML = '<button class="shx" data-act="sheetclose" aria-label="Close">' + ico('x') + '</button>' + h; c._h = null;
+  $('sheet').className = 'sheet on'; $('sheet')._form = !!form; c.scrollTop = 0; lockPage(true);
+  var t = c.querySelector('h2'); c.setAttribute('aria-label', t ? t.textContent : 'Details'); focIn(c, 'sheet');
+}
+function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; SHEET = ''; if (!overlayUp()) lockPage(false); focOut('sheet'); }
+function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
+function overlayUp() { return sheetOpen() || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
+var SHEET = '';                                 /* which sheet is up, so shared changes can redraw it */
+
+/* ---------- themes (themes.js): each trip type has a painting and colours taken from it ---------- */
+function applyTheme() {
+  var th = T.theme || {}, k = THEMES[th.key] ? th.key : 'beach', c = THEMES[k], r = document.documentElement.style, n = !!c.night;
+  r.setProperty('--page', c.page); r.setProperty('--deep', c.deep); r.setProperty('--accent', c.accent); r.setProperty('--gold', c.gold); r.setProperty('--tint', c.tint); r.setProperty('--line', c.line);
+  r.setProperty('--onp', n ? '#fff5dc' : c.deep); r.setProperty('--onp2', n ? '#c9d2ee' : '#5d6b78');
+  document.documentElement.classList[n ? 'add' : 'remove']('night');
+  var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', c.deep);
+  $('hero').src = A(th.hero || 'img/themes/' + k + '.jpg');
+  var ti = $('ttli');
+  if (th.title) { ti.addEventListener('load', function () { if (ti.naturalWidth) $('ttl').classList.add('pic'); }); ti.src = A(th.title); }
+  document.title = T.name;
+}
+
+/* ---------- tabs and the header ---------- */
+var TAB = 'today', TITLES = { today: '', plan: 'The Plan', eat: 'Eat', fun: 'Fun', info: 'Info' };
+function showTab(t, keepScroll) {
+  if (!(t in TITLES)) t = 'today';
+  TAB = t;
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { var on = b.getAttribute('data-tab') === t; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });
+  $('top').classList[t === 'today' ? 'remove' : 'add']('slim');
+  $('ttt').textContent = t === 'today' ? T.name : TITLES[t];
+  render();
+  if (!keepScroll) window.scrollTo(0, 0);
+  set('tab', t);
+  try { history.replaceState(null, '', '#' + t); } catch (e) {}
+}
+function render() {
+  safely(function () {
+    if (TAB === 'today') renderToday(); else if (TAB === 'plan') renderPlan(); else if (TAB === 'eat') renderEat(); else if (TAB === 'fun') renderFun(); else renderInfo();
+    renderWho(); renderRibbon();
+  });
+}
+function renderHeader() {
+  $('ttt').textContent = TAB === 'today' ? T.name : TITLES[TAB];
+  $('tag').textContent = T.tagline || '';
+  var a = dateOf(T.dates[0]), b = dateOf(T.dates[1]);
+  $('when').innerHTML = esc(T.where || '') + '<br>' + MO[a.getMonth()] + ' ' + a.getDate() + ' – ' + (a.getMonth() === b.getMonth() ? '' : MO[b.getMonth()] + ' ') + b.getDate() + ', ' + b.getFullYear();
+}
+function renderWho() {
+  var b = $('whobtn'), w = me();
+  if (w) { b.innerHTML = (S.err ? ico('warn') : waitingCount() ? ico('wait') : ico('people')) + '<span>' + esc(shown(w)) + '</span>'; b.setAttribute('aria-label', shown(w) + '. Change who this phone is, or sharing'); }
+  else { b.innerHTML = ico('people') + '<span>' + (LIVE ? 'Join' : 'Who are you?') + '</span>'; b.setAttribute('aria-label', 'Say who you are'); }
+}
+function renderRibbon() {
+  var r = $('ribbon'), h = '';
+  if (SAMPLE) h = '<span>Sample trip. The Calloways are made up.</span><a href="../../start/">Make yours</a>';
+  else if (PREVIEW) h = '<span>Your first draft. It lives on this phone only.</span><a href="../../start/">Change answers</a>';
+  if (!h) { r.hidden = true; return; }
+  r.hidden = false; draw(r, h);
+}
+/* a section that folds: a header button and its block */
+function fold(id, title, art, body, small, open) {
+  var o = open || FOLD[id];
+  return '<button class="sec" data-fold="' + id + '" aria-expanded="' + (o ? 'true' : 'false') + '">' + (art ? '<img src="' + tile(art) + '" alt="">' : '') + '<span>' + esc(title) + '</span>' + (small ? '<small>' + small + '</small>' : '') + ico('chev', 'chev') + '</button>' +
+    '<div class="secb' + (o ? '' : ' folded') + '" id="fb-' + id + '">' + body + '</div>';
+}
+var FOLD = {};
+function lockCard(what) {
+  return '<div class="card lockc">' + ico('lock', 'big') + '<div><b>' + esc(what) + '</b><div class="small">' + (LIVE ? 'Join with your own code to see this. It came in a text from your trip leader.' : 'Say who you are to try this.') + '</div><div class="btns"><button class="btn pri" data-act="family">' + (LIVE ? 'Enter my code' : 'Who are you?') + '</button></div></div></div>';
+}
+
+/* ====================================================================
+   The group's shared copy: checkmarks, picks, where-is-everybody notes,
+   the chat, hunt finds and suggestions, scores, the leader's updates.
+   Each entry is [value, time, arrival stamp]. In a live trip the service
+   (worker.js) keeps the copy and the time; this is the holiday app's
+   v21 design: a phone sends only what it changed and how long ago, gets
+   back only what is new, and keeps re-sending a change for 90 seconds.
+   In a sample or a preview there is no service: the copy lives on this
+   phone and a few pretend entries (trip.demo) make the sample feel lived in.
+
+   Keys:  ck:<list>:<i>[:<who>]  a checkmark          ep:<meal>:<who>  a restaurant pick
+          st:<who>  where I am                         m:<id>  a chat line {x, b}
+          hu:<item>:<who>  found it                    hs:<id>  a hunt idea from anyone {x, b}
+          tr:<i>:<who>  a treat score                  bg:<who>  a bingo card's marks
+          pk:<who>  peekers caught (only goes up)      n:<id>  an update from the trip leader {x}
+          x:home  the address, door code and wifi (leader writes; never sent to people following from home)
+   ==================================================================== */
+var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', lastTry: 0, ls: 0,
+  pend: get('pend', {}), since: get('since', 0), needFull: false, fullAt: 0, fast: 0, local: !LIVE, onRes: {} };
+function connected() { return !!(S.cfg && S.cfg.who && (S.local || S.cfg.code)); }
+function devId() { var d = get('dev', ''); if (!d) { d = 'd' + uid(); set('dev', d); } return d; }
+function val(k) { var e = S.map[k]; return e ? e[0] : undefined; }
+function when(k) { var e = S.map[k]; return e ? e[1] : 0; }
+function each(prefix, fn) { for (var k in S.map) if (k.indexOf(prefix) === 0 && S.map[k][0] !== null && S.map[k][0] !== undefined) fn(k, S.map[k][0], S.map[k][1]); }
+function growOnly(k) { return k.slice(0, 3) === 'pk:'; }
+function canon(v) { if (!v || typeof v !== 'object') return JSON.stringify(v); var ks = Object.keys(v).sort(), o = {}, i; for (i = 0; i < ks.length; i++) o[ks[i]] = v[ks[i]]; return JSON.stringify(o); }
+function waitingCount() { var n = 0, k; for (k in S.pend) if (!S.pend[k].ok) n++; return n; }
+function waitingLong(k) { var p = S.pend[k]; return !!(p && !p.ok && (S.err || Date.now() - p.at > 4000)); }
+/* Something this phone changed: it shows at once, and (live) waits in S.pend until the service has taken it. */
+function put(k, v, quick) {
+  var old = S.map[k], t = Date.now();
+  S.ls = Math.max(t, S.ls + 1);
+  S.map[k] = [v, S.ls, old ? old[2] || 0 : 0];
+  if (!S.local) { S.pend[k] = { v: v, at: t, nw: old ? 0 : 1 }; set('pend', S.pend); }
+  set('sync', S.map);
+  if (S.local) { onShared(); return; }
+  if (quick) syncNow(); else syncSoon();
+}
+function syncSoon() { if (S.local || !connected()) return; S.dirty = true; clearTimeout(syncSoon.t); syncSoon.t = setTimeout(function () { syncNow(); }, 900); }
+function post(path, body, cb, kind) {
+  if (!window.fetch) { cb(0); return; }
+  var done = false, to = setTimeout(function () { if (!done) { done = true; cb(0); } }, kind === 'up' ? 120000 : 25000);
+  fetch(API + '/' + path, { method: 'POST', body: typeof body === 'string' || body instanceof Blob ? body : JSON.stringify(body) }).then(function (r) {
+    return (r.status === 200 && kind === 'img' ? r.arrayBuffer() : r.json()).then(function (d) { if (!done) { done = true; clearTimeout(to); cb(r.status, d); } });
+  })['catch'](function () { if (!done) { done = true; clearTimeout(to); cb(0); } });
+}
+function syncNow(cb) {
+  if (S.local || !connected()) { if (cb) cb(false); return; }
+  if (S.busy) { S.dirty = true; if (cb) cb(false); return; }
+  S.busy = true; S.dirty = false; S.lastTry = Date.now();
+  var now = Date.now(), ks = Object.keys(S.pend).sort(function (a, b) { var p = S.pend[a], q = S.pend[b]; return (p.ok ? 1 : 0) - (q.ok ? 1 : 0) || p.at - q.at; }), ch = [], sent = {}, i, k;
+  for (i = 0; i < ks.length; i++) { k = ks[i]; if (ch.length >= 200) { if (!S.pend[k].ok) S.dirty = true; break; } ch.push([k, S.pend[k].v, Math.max(0, now - S.pend[k].at)]); sent[k] = canon(S.pend[k].v); }
+  post('sync', { v: 2, code: S.cfg.code, dev: devId(), since: S.needFull ? 0 : S.since || 0, ch: ch, rev: T ? T.rev || 0 : 0 }, function (s, j) {
+    S.busy = false;
+    if (s === 403) S.err = 'code'; else if (s !== 200 || !j || j.v !== 2) S.err = 'net';
+    else { S.err = ''; S.last = Date.now(); set('last', S.last); safely(function () { syncApply(j, sent); }); if (j.rev && T && j.rev > (T.rev || 0)) tripRefresh(); }
+    renderWho();
+    if (cb) cb(s === 200);
+    if (S.dirty || S.needFull) syncSoon();
+  });
+}
+function larger(a, b) { return typeof a === 'number' && typeof b === 'number' ? Math.max(a, b) : b == null ? a : b; }
+function syncApply(j, sent) {
+  var now = Date.now(), res = j.res || {}, ents = j.ents || {}, k, e, l, p, r, ch = false, alb = false, f;
+  for (k in res) {
+    r = res[k]; p = S.pend[k];
+    if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
+    else if (r !== 'retry') {
+      if (p && sent[k] === canon(p.v)) delete S.pend[k];
+      if (r === 'no') { delete S.map[k]; ch = true; toast('That one is for the trip leader to change'); }
+      else if (r === 'bad' || r === 'full') { S.needFull = true; toast(r === 'full' ? 'The shared copy is full. That wasn’t shared' : 'That couldn’t be shared'); }
+    }
+  }
+  if (j.full) { var keep = {}; for (k in S.pend) if (!S.pend[k].ok && S.map[k]) keep[k] = S.map[k]; S.map = {}; for (k in keep) S.map[k] = [keep[k][0], keep[k][1], 0]; S.needFull = false; S.fullAt = now; ch = true; }
+  for (k in ents) {
+    e = ents[k]; if (!e || e.length < 2) continue;
+    l = S.map[k]; p = S.pend[k];
+    if (p && !p.ok) { S.map[k] = [l ? l[0] : p.v, l ? l[1] : now, e[2] || 0]; p.nw = 0; continue; }
+    if (l && growOnly(k) && larger(l[0], e[0]) !== e[0]) { S.pend[k] = { v: l[0], at: now, nw: 0 }; S.dirty = true; continue; }
+    if (!l || canon(l[0]) !== canon(e[0])) { ch = true; if (k.slice(0, 3) === 'al:') alb = true; if (k.slice(0, 2) === 'n:' && l === undefined && !j.full) NEWS.fresh = k; }
+    S.map[k] = [e[0], e[1], e[2] || 0];
+  }
+  for (k in S.pend) if (S.pend[k].ok && now - S.pend[k].ok > 90000) delete S.pend[k];
+  if (j.a) { S.since = j.a; set('since', S.since); }
+  var n = 0, sum = 0;
+  for (k in S.map) { p = S.pend[k]; if (p && !p.ok && p.nw) continue; n++; sum = (sum + (S.map[k][2] || 0) % 1000000007) % 1000000007; }
+  if ((n !== j.n || sum !== j.sum) && now - S.fullAt > 30000) S.needFull = true;
+  set('sync', S.map); set('pend', S.pend);
+  if (alb) albRefresh();
+  if (ch) onShared();
+}
+var NEWS = { fresh: '' };
+function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); }
+var SHEETS = {};                                /* sheets that show shared things say how to redraw themselves */
+function onShared() {
+  if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
+  if (SHEET === 'chat') { chatDraw(); }           /* the chat keeps what is being typed: only its list is redrawn */
+  if (typing()) { onShared.wait = true; return; }
+  onShared.wait = false;
+  var y = window.pageYOffset;
+  if (SHEET && SHEETS[SHEET] && SHEET !== 'chat') safely(SHEETS[SHEET]);
+  if ($('kidz').className.indexOf('on') > 0) safely(kzDraw);
+  render();
+  window.scrollTo(0, y);
+}
+setInterval(function () {
+  if (!T) return;
+  if (onShared.wait && !typing()) onShared();
+  if (S.local || !connected() || document.hidden) return;
+  var iv = Date.now() < S.fast ? 4000 : 30000;
+  if (Date.now() - S.lastTry > iv) syncNow();
+}, 1000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && T) { render(); if (connected()) syncNow(); } });
+
+/* ---------- joining ---------- */
+function normCode(c) { return String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function joinWith(code, done) {
+  code = normCode(code);
+  if (code.length < 6) { done('short'); return; }
+  post('join', { code: code, dev: devId() }, function (s, j) {
+    if (s === 403) { done('code'); return; }
+    if (s !== 200 || !j || !j.trip) { done('net'); return; }
+    S.cfg = { code: code, who: j.who, role: j.role }; set('cfg', S.cfg);
+    T = j.trip; set('trip', T); S.needFull = true;
+    done('');
+  });
+}
+function tripRefresh() {
+  if (!LIVE || !connected() || tripRefresh.busy) return;
+  tripRefresh.busy = true;
+  post('trip', { code: S.cfg.code, rev: T ? T.rev || 0 : 0 }, function (s, j) {
+    tripRefresh.busy = false;
+    if (s === 200 && j && j.trip) { T = j.trip; set('trip', T); applyTheme(); renderHeader(); if (!overlayUp() && !typing()) render(); else onShared.wait = true; }
+    else if (s === 403) { S.err = 'code'; renderWho(); }
+  });
+}
+function leaveTrip() { S.cfg = null; del('cfg'); S.map = {}; S.pend = {}; S.since = 0; set('sync', {}); set('pend', {}); set('since', 0); del('trip'); albWipe(); }
+
+/* ---------- who is this phone? ---------- */
+var ROLE_LINE = { lead: 'Trip leader', kid: 'Kid', home: 'Following from home', crew: '' };
+ACT.family = function () {
+  var h;
+  if (LIVE) {
+    if (connected()) {
+      h = '<h2>' + esc(shown(me())) + '</h2><p>This phone is joined as <b>' + esc(shown(me())) + '</b>' + (ROLE_LINE[myRole()] ? ' (' + ROLE_LINE[myRole()].toLowerCase() + ')' : '') + '.</p>' +
+        '<p class="small" id="fam-st">' + famStatus() + '</p>' +
+        '<div class="btns"><button class="btn dark" data-act="syncnow">' + ico('refresh') + 'Check for changes</button><button class="btn line" data-act="leave">Leave on this phone</button></div>';
+    } else {
+      h = '<h2>Join the trip</h2><p>Type the code from your trip leader’s text. It is yours alone: it tells the app who you are.</p>' +
+        '<label class="field"><span>Your code</span><input id="fam-code" type="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="ABCD-EFGH"></label>' +
+        '<div class="btns"><button class="btn pri big wide" data-act="join">Join</button></div><p class="small" id="fam-err"></p>';
+    }
+    openSheet(h, !connected()); SHEET = 'family'; return;
+  }
+  h = '<h2>Who are you?</h2><p>' + (SAMPLE ? 'Everyone on a trip gets their own version. Pick a Calloway and look around as them.' : 'Pick anyone to see the app the way they will.') + '</p>';
+  var grp = { lead: [], crew: [], kid: [], home: [] };
+  T.people.forEach(function (p) { (grp[p.r || 'crew'] || grp.crew).push(p); });
+  [['lead', 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']].forEach(function (g) {
+    if (!grp[g[0]].length) return;
+    h += '<div class="field"><span>' + g[1] + '</span><div class="chips wrapc">' + grp[g[0]].map(function (p) { return '<button class="chip' + (p.n === me() ? ' on' : '') + '" data-act="iam" data-who="' + esc(p.n) + '">' + esc(p.as || p.n) + '</button>'; }).join('') + '</div></div>';
+  });
+  openSheet(h); SHEET = 'family';
+};
+function famStatus() { return S.err === 'code' ? 'This code no longer works. Ask your trip leader for a new one.' : S.err ? 'Can’t reach the trip right now. What you change is kept and sent when the signal is back.' : waitingCount() ? 'Sending your changes…' : S.last ? 'Up to date as of ' + ago(S.last) + '.' : 'Connecting…'; }
+ACT.iam = function (el) {
+  var w = el.getAttribute('data-who'); S.cfg = { who: w }; set('cfg', S.cfg); closeSheet(); pkReset();
+  toast('You’re ' + shown(w) + (ROLE_LINE[myRole()] ? ' · ' + ROLE_LINE[myRole()].toLowerCase() : ''));
+  showTab('today'); if (isKidMe()) kzOpen(w);
+};
+ACT.join = function () {
+  var inp = $('fam-code'), er = $('fam-err'); if (!inp) return;
+  er.textContent = 'Checking…';
+  joinWith(inp.value, function (e) {
+    if (e) { er.textContent = e === 'code' ? 'That code didn’t match. Check the text from your trip leader.' : e === 'short' ? 'The code is 8 letters and numbers.' : 'Couldn’t reach the trip. Check the signal and try again.'; return; }
+    closeSheet(); start(); toast('Welcome, ' + shown(me()));
+  });
+};
+ACT.syncnow = function () { syncNow(function () { var s = $('fam-st'); if (s) s.textContent = famStatus(); }); };
+ACT.leave = function (el) {
+  if (!el._arm) { el._arm = 1; el.textContent = 'Tap again to leave'; setTimeout(function () { el._arm = 0; el.textContent = 'Leave on this phone'; }, 4000); return; }
+  leaveTrip(); closeSheet(); location.reload();
+};
+ACT.sheetclose = function () { closeSheet(); };
+
+/* ====================================================================
+   The trip album. A photo is made smaller on the phone (1600px, plus a
+   400px preview). In a live trip it goes to the service with the
+   person's code in the request body and is seen only by people with a
+   code; every phone keeps copies so it opens without a signal. In a
+   sample or a preview it stays on this phone.
+   ==================================================================== */
+var ALB = { items: get('alb', []), at: 0, loading: false, q: [], urls: {}, db: null, dbFail: false, view: -1, err: '', paused: '' };
+function albDb(cb) {
+  if (ALB.db) { cb(ALB.db); return; }
+  if (ALB.dbFail || !window.indexedDB) { cb(null); return; }
+  try {
+    var r = indexedDB.open('ta-album-' + TKEY, 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('t'); r.result.createObjectStore('f'); r.result.createObjectStore('h'); };
+    r.onsuccess = function () { ALB.db = r.result; cb(ALB.db); };
+    r.onerror = function () { ALB.dbFail = true; cb(null); };
+  } catch (e) { ALB.dbFail = true; cb(null); }
+}
+function albDbGet(st, id, cb) { albDb(function (db) { if (!db) { cb(null); return; } try { var q = db.transaction(st).objectStore(st).get(id); q.onsuccess = function () { cb(q.result || null); }; q.onerror = function () { cb(null); }; } catch (e) { cb(null); } }); }
+function albDbPut(st, id, v) { albDb(function (db) { if (!db) return; try { db.transaction(st, 'readwrite').objectStore(st).put(v, id); } catch (e) {} }); }
+function albDbDel(st, id) { albDb(function (db) { if (!db) return; try { db.transaction(st, 'readwrite').objectStore(st)['delete'](id); } catch (e) {} }); }
+function albWipe() { ALB.items = []; set('alb', []); albDb(function (db) { if (!db) return; ['t', 'f', 'h'].forEach(function (s) { try { db.transaction(s, 'readwrite').objectStore(s).clear(); } catch (e) {} }); }); }
+function albRefresh(cb) {
+  if (S.local || !connected() || ALB.loading) { if (cb) cb(); return; }
+  ALB.loading = true;
+  post('album/list', { code: S.cfg.code }, function (s, j) {
+    ALB.loading = false;
+    if (s === 200 && j && j.items) { ALB.items = j.items; ALB.at = Date.now(); ALB.err = ''; set('alb', j.items); } else ALB.err = s === 403 ? 'code' : 'net';
+    if (TAB === 'fun' && !typing()) render();
+    if (cb) cb();
+  });
+}
+function albMaybeRefresh() { if (!S.local && connected() && Date.now() - ALB.at > 15000) albRefresh(); }
+function albTell() { if (!S.local) put('al:' + devId(), { n: ALB.items.length }, true); }
+function albSrc(k, id, cb) {
+  var key = k + id; if (ALB.urls[key]) { cb(ALB.urls[key]); return; }
+  albDbGet(k, id, function (buf) {
+    function fin(b) { if (!b) { cb(null); return; } var u = URL.createObjectURL(new Blob([b], { type: 'image/jpeg' })); ALB.urls[key] = u; cb(u); }
+    if (buf) { fin(buf); return; }
+    if (S.local || k === 'h') { cb(null); return; }
+    post('album/get', { code: S.cfg.code, id: id, k: k }, function (s, d) { if (s === 200 && d && d.byteLength > 100) { albDbPut(k, id, d); fin(d); } else cb(null); }, 'img');
+  });
+}
+function shrinkPhoto(file, cb) {
+  var u = URL.createObjectURL(file), im = new Image();
+  im.onload = function () {
+    function at(max, q) { var s = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); }
+    try { var f = at(1600, .82); if (f.length * .75 > 880 * 1024) f = at(1300, .75); var t = at(400, .7); URL.revokeObjectURL(u); cb({ full: dataBuf(f), thumb: dataBuf(t), w: im.width, h: im.height }); }
+    catch (e) { URL.revokeObjectURL(u); cb(null); }
+  };
+  im.onerror = function () { URL.revokeObjectURL(u); cb(null); };
+  im.src = u;
+}
+function dataBuf(d) { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+/* The queue keeps each photo's id across tries, and a failure pauses it; it never empties itself. */
+function albAdd(files) {
+  var all = Array.prototype.slice.call(files || []), room = Math.max(0, 20 - ALB.q.length), take = all.slice(0, room);
+  if (!all.length) return;
+  if (all.length > take.length) toast(take.length ? 'Adding the first ' + take.length + '. Pick the rest again when these are in' : 'Twenty photos are already on their way');
+  ALB.q = ALB.q.concat(take.map(function (f) { return { f: f, id: 'p' + uid(), n: 0 }; })); ALB.paused = ''; render(); albPump();
+}
+function albPump() {
+  if (albPump.busy || !ALB.q.length) return;
+  albPump.busy = true;
+  var it = ALB.q[0];
+  shrinkPhoto(it.f, function (r) {
+    if (!r) { ALB.q.shift(); albPump.busy = false; toast('One photo couldn’t be read'); render(); albPump(); return; }
+    var id = it.id;
+    function kept(item) { albDbPut('t', id, r.thumb.buffer); albDbPut('f', id, r.full.buffer); ALB.items = ALB.items.filter(function (y) { return y.id !== id; }); ALB.items.unshift(item); set('alb', ALB.items); }
+    if (S.local) { ALB.q.shift(); albPump.busy = false; kept({ id: id, t: Date.now(), by: me(), w: r.w, h: r.h }); render(); albPump(); return; }
+    var meta = new TextEncoder().encode(JSON.stringify({ code: S.cfg.code, id: id, w: r.w, h: r.h })), head = new Uint8Array(8 + meta.length), dv = new DataView(head.buffer);
+    dv.setUint32(0, meta.length); head.set(meta, 4); dv.setUint32(4 + meta.length, r.thumb.length);
+    post('album/add', new Blob([head, r.thumb, r.full]), function (s, j) {
+      albPump.busy = false;
+      if (s === 200) { ALB.q.shift(); kept(j && j.item ? j.item : { id: id, t: Date.now(), by: me() }); albTell(); render(); albPump(); }
+      else if (s === 429) { ALB.q = []; toast(j && j.error === 'full' ? 'The album is full' : 'The album has taken all it can today'); render(); }
+      else if (s === 403) { ALB.q = []; toast(j && j.error === 'role' ? 'People following from home can look, not add' : 'Your code no longer works'); render(); }
+      else if (s === 413 || s === 415) { ALB.q.shift(); toast('That one is too big for the album'); render(); albPump(); }
+      else if (++it.n < 3) setTimeout(albPump, it.n * 2500);
+      else { it.n = 0; ALB.paused = 'No signal. ' + (ALB.q.length === 1 ? 'Your photo is' : 'Your ' + ALB.q.length + ' photos are') + ' waiting'; toast('No signal. Your photos are waiting'); render(); }
+    }, 'up');
+  });
+}
+function albHtml() {
+  if (!connected()) return lockCard('The trip album');
+  var canAdd = !isHome() || S.local, h = '<div class="card">';
+  h += '<div class="btns" style="margin-top:0">' + (canAdd ? '<button class="btn pri" data-act="addphoto">' + ico('camera') + 'Add photos</button>' : '') + (S.local ? '' : '<button class="btn" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button>') + '</div>' +
+    '<p class="small" style="margin:8px 0 0">' + ico('lock', 'sm') + ' ' + (S.local ? 'In a real trip, only people with a code see these, including family following from home. Here they stay on this phone.' : 'Only people with a code for this trip can see these.') + '</p>';
+  if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
+  var day = '', list = ALB.items;
+  if (!list.length && !ALB.q.length) h += '<div class="empty"><img src="' + tile('photos') + '" alt=""><p><b>No photos yet</b><br>Add the first one.</p></div>';
+  list.forEach(function (x, i) {
+    var d = dayLabel(ymd(new Date(x.t)), 1); if (d !== day) { if (day) h += '</div>'; day = d; h += '<div class="al-day">' + esc(d) + '</div><div class="al-grid">'; }
+    h += '<button data-act="albview" data-i="' + i + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + esc(x.id) + '" alt=""></button>';
+  });
+  if (day) h += '</div>';
+  return h + '</div>';
+}
+function albFill(root) { Array.prototype.forEach.call((root || document).querySelectorAll('img[data-th]'), function (im) { if (im.getAttribute('src')) return; albSrc('t', im.getAttribute('data-th'), function (u) { if (u) im.src = u; }); }); }
+function albView(i) {
+  var L = ALB.items, x = L[i], v = $('viewer'); if (!x) return;
+  ALB.view = i;
+  var canDel = x.by === me() || isLead();
+  v.innerHTML = '<div class="vt"><span>' + esc(shown(x.by || '')) + ' · ' + esc(dayLabel(ymd(new Date(x.t)))) + ' · ' + (i + 1) + ' of ' + L.length + '</span><button data-act="viewclose" aria-label="Close">' + ico('x') + '</button></div>' +
+    '<div class="vi"><img id="vimg" alt=""><button class="nav l" data-act="albnav" data-d="-1" aria-label="Previous">‹</button><button class="nav r" data-act="albnav" data-d="1" aria-label="Next">›</button></div>' +
+    '<div class="vb"><button class="btn" data-act="albshare">' + ico('share') + 'Save or share</button>' + (canDel ? '<button class="btn" data-act="albdel">' + ico('trash') + 'Remove</button>' : '') + '</div>';
+  v.className = 'viewer on'; lockPage(true); focIn(v, 'viewer');
+  albSrc('t', x.id, function (u) { var im = $('vimg'); if (u && im && !im.getAttribute('src')) im.src = u; });
+  albSrc('f', x.id, function (u) { var im = $('vimg'); if (u && im && ALB.view === i) im.src = u; });
+}
+ACT.addphoto = function () { $('pickphoto').click(); };
+ACT.albrefresh = function () { albRefresh(function () { toast('Album is up to date'); }); };
+ACT.albgo = function () { ALB.paused = ''; albPump(); render(); };
+ACT.albview = function (el) { albView(+el.getAttribute('data-i')); };
+ACT.albnav = function (el) { var n = ALB.view + (+el.getAttribute('data-d')); if (n >= 0 && n < ALB.items.length) albView(n); };
+ACT.viewclose = function () { $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; ALB.view = -1; if (!overlayUp()) lockPage(false); focOut('viewer'); };
+ACT.albshare = function () {
+  var x = ALB.items[ALB.view]; if (!x) return;
+  albSrc('f', x.id, function (u) {
+    if (!u) { toast('Not on this phone yet'); return; }
+    fetch(u).then(function (r) { return r.blob(); }).then(function (b) {
+      var file = new File([b], 'trip-' + x.id + '.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] })['catch'](function () {});
+      else { var a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); }
+    });
+  });
+};
+ACT.albdel = function (el) {
+  var x = ALB.items[ALB.view]; if (!x) return;
+  if (el._arm !== x.id) { el._arm = x.id; toast('Tap Remove again to take it out of the album'); setTimeout(function () { el._arm = ''; }, 4000); return; }
+  function gone() { ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albDbDel('t', x.id); albDbDel('f', x.id); ACT.viewclose(); render(); toast('Removed'); }
+  if (S.local) { gone(); return; }
+  post('album/del', { code: S.cfg.code, id: x.id }, function (s, j) {
+    if (s === 403) { toast('Only ' + shown(j && j.by || 'the person who added it') + ' or the trip leader can take that one out'); return; }
+    if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
+    albTell(); gone();
+  });
+};
+
+/* ====================================================================
+   Today: the countdown or what is on now, the leader's latest update,
+   what is just for you, the big buttons, where everybody is, weather.
+   ==================================================================== */
+function itemsOn(d) { for (var i = 0; i < T.days.length; i++) if (T.days[i].d === d) return T.days[i]; return null; }
+function timed(day) { return (day ? day.items || [] : []).map(function (x) { return { x: x, m: mins(x.at) }; }).filter(function (o) { return o.m >= 0; }).sort(function (a, b) { return a.m - b.m; }); }
+function nowNext() {
+  var day = itemsOn(today()), list = timed(day).filter(function (o) { return isLead() || forWho(o.x, me()); }), m = nowMin(), cur = null, nxt = null, i;
+  for (i = 0; i < list.length; i++) { if (list[i].m <= m) cur = list[i].x; else { nxt = list[i].x; break; } }
+  return { day: day, cur: cur, nxt: nxt };
+}
+function forWho(x, w) { return !x.who || !x.who.length || !w || x.who.indexOf(w) >= 0; }   /* a stop with a "who" list is only for those people */
+function shortly(s, n) { s = String(s || ''); if (s.length <= n) return s; var c = s.slice(0, n), i = c.lastIndexOf(' '); return c.slice(0, i > n * .6 ? i : n).replace(/[\s,;:.]+$/, '') + '…'; }
+function greet() { var h = now().getHours(), w = me(); return (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (w ? ', ' + shown(w) : ''); }
+function latestNews() { var best = null; each('n:', function (k, v, t) { if (v && v.x && (!best || t > best.t)) best = { k: k, x: v.x, t: t }; }); return best; }
+function stopLine(x, lbl) {
+  var pl = x.home ? homePlace() : x.map;
+  return '<div class="lbl">' + lbl + '</div><div class="tt">' + (x.ic ? x.ic + ' ' : '') + esc(x.tt) + '</div><div class="small">' + esc(x.at || '') + (x.sb ? ' · ' + esc(shortly(x.sb, 110)) : '') + '</div>' +
+    (pl ? '<div class="btns"><a class="btn" href="' + esc(dirTo(pl)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Directions</a><button class="btn line" data-act="goplan" data-d="' + esc(today()) + '">See the day</button></div>' : '');
+}
+function forMe(d) {             /* the lines written just for this person, for one day */
+  var w = me(), out = [], day = itemsOn(d); if (!w || !day) return out;
+  (day.items || []).forEach(function (x) {
+    if (x['for'] && x['for'][w]) out.push({ at: x.at, t: x['for'][w], tt: x.tt });
+    else if (x.who && x.who.indexOf(w) >= 0) out.push({ at: x.at, t: 'You’re in for this one.', tt: x.tt });
+  });
+  (T.eat || []).forEach(function (s) { if (s.d === d && s.crew && s.crew.indexOf(w) >= 0) out.push({ at: s.at, tt: s.meal + ' crew', t: 'You’re cooking' + (s.crew.length > 1 ? ' with ' + s.crew.filter(function (n) { return n !== w; }).map(shown).join(' and ') : '') + (s.what ? ': ' + s.what : '') + '.' }); });
+  return out;
+}
+var SPOTS = { house: ['At the house', 'On the beach', 'At the pool', 'Out for a walk', 'Gone for food', 'Napping'], other: ['At the hotel', 'Out exploring', 'At dinner', 'Heading back', 'Shopping', 'Resting'] };
+function spots() { return T.spots || SPOTS[T.kind === 'house' ? 'house' : 'other']; }
+function whereHtml() {
+  if (!connected()) return lockCard('Where is everybody?');
+  var h = '<div class="card">', any = false, mine = val('st:' + me());
+  T.people.forEach(function (p) {
+    var v = val('st:' + p.n), t = when('st:' + p.n);
+    if (!v || !v.x || (!S.local && Date.now() - t > 36 * 3600000)) return;
+    any = true;
+    h += '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc((p.as || p.n).slice(0, 1)) + '</div><div><b>' + esc(p.as || p.n) + '</b><span>' + esc(v.x) + ' · ' + ago(t) + '</span></div></div>';
+  });
+  if (!any) h += '<p class="small" style="margin:0">Nobody has said yet. Tap where you are and the whole group sees it.</p>';
+  if (!isHome()) h += '<div class="chips" style="margin-top:10px;padding-bottom:0">' + spots().map(function (s) { return '<button class="chip sm' + (mine && mine.x === s ? ' on' : '') + '" data-act="spot" data-x="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '<button class="chip sm" data-act="spotother">Somewhere else…</button></div>';
+  return h + '</div>';
+}
+function jumpHtml() {
+  if (LIVE) return '';
+  var j = get('jump', null), days = tripDays(), h = '<div class="chips" aria-label="See the app on another day"><span class="chip sm" style="border-style:dashed;background:transparent">' + ico('eye', 'sm') + 'See it on</span>';
+  h += '<button class="chip sm' + (!j ? ' on' : '') + '" data-act="jump" data-d="">Today</button>';
+  [1, Math.min(3, days.length), days.length].filter(function (v, i, a) { return a.indexOf(v) === i; }).forEach(function (n) { var d = days[n - 1]; h += '<button class="chip sm' + (j && j.d === d ? ' on' : '') + '" data-act="jump" data-d="' + d + '">Day ' + n + '</button>'; });
+  var aft = addDays(T.dates[1], 2);
+  return h + '<button class="chip sm' + (j && j.d === aft ? ' on' : '') + '" data-act="jump" data-d="' + aft + '">After</button></div>';
+}
+function renderToday() {
+  var ph = phase(), h = jumpHtml(), w = me(), nn, nw = latestNews(), mineT = forMe(today());
+  /* the count */
+  h += '<div class="card navy"><div class="count">';
+  if (ph === 'before') { var n = sleeps(); h += '<div class="num' + (n > 99 ? ' n3' : '') + '">' + n + '</div><div><b>' + (n === 1 ? 'sleep' : 'sleeps') + ' until ' + esc(T.short || T.name) + '</b><span class="small">' + esc(greet()) + '. ' + (isHome() ? 'They leave ' : 'You leave ') + esc(dayLabel(T.dates[0], 1)) + '.</span></div>'; }
+  else if (ph === 'during') { var dd = itemsOn(today()); h += '<div class="num">' + dayNo() + '</div><div><b>Day ' + dayNo() + ' of ' + tripDays().length + (dd && dd.t ? ' · ' + esc(dd.t) : '') + '</b><span class="small">' + esc(greet()) + '. ' + esc(dayLabel(today(), 1)) + '.</span></div>'; }
+  else h += '<div class="num">♡</div><div><b>That was ' + esc(T.short || T.name) + '</b><span class="small">Home again. See how it went.</span><div class="btns"><button class="btn gold" data-act="goto" data-tab="fun" data-fold="wrapped">Trip Wrapped</button></div></div>';
+  h += '</div></div>';
+  /* the leader's latest word */
+  if (nw || isLead()) {
+    h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From your trip leader · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
+      (isLead() ? '<div class="btns"><button class="btn" data-act="postnews">' + ico('pencil') + 'Post an update</button></div>' : '') + '</div>';
+  }
+  /* now and next */
+  if (ph === 'during') {
+    nn = nowNext();
+    if (nn.cur || nn.nxt) h += '<div class="card now">' + (nn.cur ? stopLine(nn.cur, 'Now') : '') + (nn.nxt ? '<div class="' + (nn.cur ? 'next' : '') + '">' + stopLine(nn.nxt, 'Next up') + '</div>' : '') + '</div>';
+    else if (nn.day) h += '<div class="card now"><div class="lbl">Today</div><div class="tt">' + esc(nn.day.t || 'A free day') + '</div><div class="small">' + esc(nn.day.sub || 'Nothing on the clock.') + '</div></div>';
+  } else if (ph === 'before' && T.days.length) {
+    var d0 = T.days[0], f = timed(d0)[0];
+    h += '<div class="card now"><div class="lbl">First up · ' + esc(dayLabel(d0.d)) + '</div><div class="tt">' + esc(d0.t || 'Day 1') + '</div>' + (f ? '<div class="small">' + esc(f.x.at) + ' · ' + esc(f.x.tt) + '</div>' : '') + '<div class="btns"><button class="btn" data-act="goplan" data-d="' + esc(d0.d) + '">See the plan</button></div></div>';
+  }
+  /* just for you */
+  if (w && mineT.length && ph === 'during') h += '<div class="card tint"><h3 style="font-size:22px">Just for ' + esc(shown(w)) + '</h3>' + mineT.map(function (o) { return '<p style="margin:8px 0 0"><b>' + esc(o.at ? o.at + ' · ' : '') + esc(o.tt) + '</b><br>' + esc(o.t) + '</p>'; }).join('') + '</div>';
+  if (w && ph === 'before' && !isHome()) { var pk = myPack(); if (pk) h += '<div class="card tint"><h3 style="font-size:22px">' + esc(shown(w)) + '’s packing</h3><div class="prog"><i style="width:' + Math.round(100 * pk.done / pk.all) + '%"></i></div><div class="small">' + pk.done + ' of ' + pk.all + ' packed</div><div class="btns"><button class="btn" data-act="goto" data-tab="info" data-fold="l-' + esc(pk.id) + '">Open my list</button></div></div>'; }
+  /* the big buttons */
+  var hp = homePlace(), tl = [];
+  if (isHome()) tl = [['goto', 'photos', 'The album', 'See their photos', 'fun', 'album'], ['chat', 'postcard', 'Family chat', 'Say hello from home'], ['goto', 'camera', 'Photo hunt', 'Send them a dare', 'fun', 'hunt'], ['tab', 'cal', 'The plan', 'What they’re up to', 'plan']];
+  else tl = [['home', 'home', 'Take us home', hp.n], ['driver', 'compass', 'Show the driver', 'Our address, big'], ['tab', 'picnic', 'Where to eat', 'Picks and votes', 'eat'], ['chat', 'postcard', 'Family chat', chatLine()], ['goto', 'camera', 'Photo hunt', huntLine(), 'fun', 'hunt'], ['goto', 'photos', 'The album', ALB.items.length ? ALB.items.length + ' photos' : 'Add the first photo', 'fun', 'album'], ['tab', 'pack', 'Lists', 'Packing and more', 'info'], ['mykid', 'sun', 'For the kids', kids().map(function (p) { return p.n; }).slice(0, 3).join(', ') || 'Kid pages']];
+  h += '<div class="tiles">' + tl.map(function (t) {
+    if (t[0] === 'mykid' && !kids().length) return '';
+    var inner = '<img src="' + tile(t[1]) + '" alt=""><span>' + esc(t[2]) + '<small>' + esc(t[3] || '') + '</small></span>';
+    if (t[0] === 'home') return '<a class="tile" href="' + esc(dirTo(hp)) + '" target="_blank" rel="noopener">' + inner + '</a>';
+    return '<button class="tile" data-act="' + (t[0] === 'tab' ? 'tab' : t[0]) + '"' + (t[4] ? ' data-tab="' + t[4] + '"' : '') + (t[5] ? ' data-fold="' + t[5] + '"' : '') + '>' + inner + '</button>';
+  }).join('') + '</div>';
+  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p><p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p><div class="btns"><a class="btn dark" href="../../start/#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>';
+  /* where is everybody */
+  h += '<h2 class="sec"><img src="' + tile('map') + '" alt="">Where is everybody?</h2>' + whereHtml();
+  /* weather */
+  h += '<h2 class="sec"><img src="' + tile('sun') + '" alt="">Weather<small id="wx-src"></small></h2><div class="card" id="wx">' + wxHtml() + '</div>';
+  h += installHtml();
+  draw('p-today', h);
+  wxLoad();
+}
+function myPack() { var L = (T.lists || []).filter(function (l) { return l.per; })[0]; if (!L) return null; var done = 0; L.items.forEach(function (x, i) { if (val('ck:' + L.id + ':' + i + ':' + me())) done++; }); return { id: L.id, done: done, all: L.items.length || 1 }; }
+function installHtml() {
+  if (standalone() || get('instx', 0) || SAMPLE) return '';
+  return '<div class="card install"><b>Add this to your phone like an app</b><ol>' +
+    (isIOS() ? '<li>Open this page in <b>Safari</b> (a texted link opens there).</li><li>Tap <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Find the new <b>' + esc(T.short || 'trip') + '</b> app on your phone and open it.</li>' : '<li>Open the browser menu.</li><li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>') +
+    '</ol><div class="btns"><button class="btn" data-act="instx">Got it</button></div></div>';
+}
+/* A first draft can be texted: the link carries the answers (not the built trip), and the other phone builds the same draft. */
+ACT.sharedraft = function () {
+  var a = ''; try { a = localStorage.getItem('ta.answers') || ''; } catch (e) {}
+  if (!a) { toast('Nothing to send yet'); return; }
+  var b = btoa(unescape(encodeURIComponent(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  var link = location.origin + location.pathname.replace(/t\/preview\/(index\.html)?$/, 'start/') + '#a=' + b, msg = 'Here is a first draft of an app for ' + T.name + '. Tap to open it: ' + link;
+  openSheet('<h2>Text this draft</h2><p>They get the draft the way your answers built it. Changes you made by hand stay on this phone.</p><p class="small">The link holds your answers, first names included. Send it only to people you would tell about the trip.</p><div class="btns"><a class="btn pri big" style="flex:1" href="' + esc(smsHref(msg)) + '">' + ico('send') + 'Text it</a><button class="btn big" data-act="copy" data-x="' + esc(link) + '">Copy the link</button></div>');
+};
+ACT.instx = function () { set('instx', 1); render(); };
+ACT.tab = function (el) { showTab(el.getAttribute('data-tab')); };
+ACT.goto = function (el) { secGo(el.getAttribute('data-tab'), el.getAttribute('data-fold')); };
+function secGo(tab, id) { FOLD = {}; FOLD[id] = 1; showTab(tab); var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b) setTimeout(function () { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+ACT.goplan = function (el) { PL.day = el.getAttribute('data-d'); showTab('plan'); };
+ACT.jump = function (el) { var d = el.getAttribute('data-d'); if (d) set('jump', { d: d, m: 10 * 60 + 20 }); else del('jump'); PL.day = ''; render(); };
+ACT.driver = function () { var p = homePlace(); openSheet('<h2>Show the driver</h2><div class="addr">' + esc(p.n) + (p.a ? '<br><span style="font-weight:600;font-size:22px">' + esc(p.a) + '</span>' : '') + '</div>' + (val('x:home') ? '' : '<p class="small">The trip leader can add the street address under Info. It is only ever shown to people on the trip.</p>') + '<div class="btns"><a class="btn pri wide big" href="' + esc(dirTo(p)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Open in Maps</a></div>'); };
+ACT.spot = function (el) { if (!connected()) { ACT.family(); return; } put('st:' + me(), { x: el.getAttribute('data-x') }, true); };
+ACT.spotother = function () { openSheet('<h2>Where are you?</h2><label class="field"><span>Tell the group</span><input id="spot-x" type="text" maxlength="60" placeholder="At the ice cream place"></label><div class="btns"><button class="btn pri wide big" data-act="spotsave">Share it</button></div>', true); };
+ACT.spotsave = function () { var v = ($('spot-x').value || '').trim(); if (!v) return; put('st:' + me(), { x: v.slice(0, 60) }, true); closeSheet(); };
+ACT.postnews = function () { openSheet('<h2>Post an update</h2><p class="small">Everyone on the trip, and everyone following from home, sees this at the top of Today.</p><label class="field"><span>What changed?</span><textarea id="news-x" maxlength="240" placeholder="Dinner moved to 6:30. Meet on the deck at 6:15."></textarea></label><div class="btns"><button class="btn pri wide big" data-act="newssave">Post it</button></div>', true); };
+ACT.newssave = function () { var v = ($('news-x').value || '').trim(); if (!v) return; put('n:' + uid(), { x: v.slice(0, 240) }, true); closeSheet(); toast('Posted to everyone'); };
+ACT.mykid = function (el) { var k = kids(), d = el && el.getAttribute('data-d') || ''; if (k.length === 1) { kzOpen(k[0].n, d); return; } openSheet('<h2>For the kids</h2><p>Each kid gets the trip in their own words.</p><div class="chips wrapc">' + k.map(function (p) { return '<button class="chip" data-act="kid" data-who="' + esc(p.n) + '"' + (d ? ' data-d="' + esc(d) + '"' : '') + '>' + esc(p.n) + '</button>'; }).join('') + '</div>'); };
+
+/* ---------- weather. US trips: the National Weather Service (public, no key). Kept an hour. ---------- */
+var WX = get('wx', null);
+function wxEmoji(s) { s = String(s).toLowerCase(); return /thunder/.test(s) ? '⛈️' : /snow|flurr|sleet/.test(s) ? '🌨️' : /rain|shower|drizzle/.test(s) ? '🌧️' : /fog|haze/.test(s) ? '🌫️' : /partly|mostly sunny|mostly clear/.test(s) ? '⛅' : /cloud|overcast/.test(s) ? '☁️' : '☀️'; }
+function wxHtml() {
+  if (!T.geo || !T.geo.us) return '<span class="small">Weather links come with trips in the United States for now.</span><div class="btns"><a class="btn" target="_blank" rel="noopener" href="https://www.google.com/search?q=' + enc('weather ' + (T.town || T.where || '')) + '">' + ico('open') + 'Look it up</a></div>';
+  if (!WX || !WX.days) return '<span class="small">Loading the forecast for ' + esc(T.town || T.where) + '…</span>';
+  return '<div class="wx">' + WX.days.slice(0, 7).map(function (d) { return '<div>' + esc(d.n) + '<i>' + wxEmoji(d.s) + '</i><b>' + d.hi + '°</b>' + (d.lo != null ? d.lo + '°' : '') + (d.p ? '<br>' + d.p + '% rain' : '') + '</div>'; }).join('') + '</div>';
+}
+function wxLoad() {
+  var src = $('wx-src'); if (src && WX && WX.days) src.textContent = (T.town || '') + ' · right now';
+  if (!T.geo || !T.geo.us || !window.fetch || wxLoad.busy || (WX && Date.now() - WX.at < 3600000)) return;
+  wxLoad.busy = true;
+  function fail() { wxLoad.busy = false; if (!WX) { WX = { at: Date.now() - 3300000, days: null }; var c = $('wx'); if (c) c.innerHTML = '<span class="small">The forecast isn’t answering right now.</span>'; } }
+  fetch('https://api.weather.gov/points/' + (+T.geo.lat).toFixed(4) + ',' + (+T.geo.lon).toFixed(4)).then(function (r) { return r.json(); }).then(function (j) {
+    return fetch(j.properties.forecast).then(function (r) { return r.json(); });
+  }).then(function (j) {
+    var ps = j.properties.periods || [], days = [], i, p, cur;
+    for (i = 0; i < ps.length; i++) {
+      p = ps[i];
+      if (p.isDaytime) { cur = { n: /^(today|this)/i.test(p.name) ? 'Today' : String(p.name).slice(0, 3), s: p.shortForecast, hi: p.temperature, lo: null, p: p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value || 0 }; days.push(cur); }
+      else if (cur) { cur.lo = p.temperature; cur = null; }
+      else days.push({ n: 'Tonight', s: p.shortForecast, hi: p.temperature, lo: null, p: p.probabilityOfPrecipitation && p.probabilityOfPrecipitation.value || 0 });
+    }
+    if (!days.length) return fail();
+    WX = { at: Date.now(), days: days }; set('wx', WX); wxLoad.busy = false;
+    var c = $('wx'); if (c) c.innerHTML = wxHtml(); var s2 = $('wx-src'); if (s2) s2.textContent = (T.town || '') + ' · right now';
+  })['catch'](fail);
+}
+
+/* ====================================================================
+   The plan. Scan first, open what you want (learned on a real trip): each stop is
+   one short row and a tap opens its details. The trip leader can change
+   any stop on the spot, and every phone gets the change.
+   ==================================================================== */
+var PL = { day: '', open: {} };
+function ensureIds() { T.days.forEach(function (d, di) { (d.items || (d.items = [])).forEach(function (x, i) { if (!x.id) x.id = 's' + di + 'x' + i; }); }); (T.eat || []).forEach(function (s, i) { if (!s.id) s.id = 'e' + i; }); }
+function uberTo(p) { return 'https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff%5Bformatted_address%5D=' + enc(mapQ(p)); }
+function rowHtml(x, d, st) {
+  var open = !!PL.open[x.id], w = me(), mine = x['for'] && w && x['for'][w], pl = x.home ? homePlace() : x.map, tag = '';
+  if (st === 'now') tag = '<span class="tg">now</span>'; else if (x.flag) tag = '<span aria-label="Heads up">⚠️</span>'; else if (x.bk) tag = '<span class="tg bk">booked</span>'; else if (x.idea) tag = '<span class="tg idea">idea</span>';
+  var h = '<div class="pl-row ' + st + (x.star ? ' star' : '') + '" id="pl-' + esc(x.id) + '"><button class="pl-h" data-act="plrow" data-id="' + esc(x.id) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="tm">' + esc(x.at || 'Any time') + '</span><span class="em" aria-hidden="true">' + (x.ic || '•') + '</span><span class="tt">' + esc(x.tt) + (mine ? ' <span style="color:var(--accent)">★</span>' : '') + '</span>' + tag + '</button>';
+  if (!open) return h + '</div>';
+  h += '<div class="pl-b">';
+  if (x.flag) h += '<div class="note pl-flag">⚠️ ' + esc(x.flag) + '</div>';
+  if (x.sb) h += '<p>' + esc(x.sb) + '</p>';
+  if (x.idea) h += '<div class="note pl-flag">' + (isLead() ? 'Not picked yet. Tap Find ideas, choose a place, then tap Change and put its name here.' : 'The place isn’t picked yet. Your trip leader is on it.') + '</div>';
+  if (x.li && x.li.length) h += '<ul>' + x.li.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+  if (x.who && x.who.length) h += '<p class="small">Who: ' + x.who.map(shown).map(esc).join(', ') + '</p>';
+  if (mine) h += '<div class="pl-for"><b>Just for ' + esc(shown(w)) + ':</b> ' + esc(mine) + '</div>';
+  var b = '';
+  if (pl) b += '<a class="btn" href="' + esc(dirTo(pl)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Directions</a>' + (T.kind !== 'house' || x.ub ? '<a class="btn line" href="' + esc(uberTo(pl)) + '" target="_blank" rel="noopener">' + ico('car') + 'Uber there</a>' : '');
+  if (x.tel) b += '<a class="btn line" href="tel:' + esc(String(x.tel).replace(/[^0-9+]/g, '')) + '">' + ico('phone') + 'Call</a>';
+  (x.links || []).forEach(function (l) { var u = safeUrl(l[1]); if (u) b += '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; });
+  if (x.kid && kids().length) b += '<button class="btn line" data-act="mykid" data-d="' + esc(d) + '">' + (kids().length === 1 ? 'For ' + esc(kids()[0].n) : 'For the kids') + '</button>';
+  if (isLead()) b += '<button class="btn dark" data-act="pledit" data-id="' + esc(x.id) + '" data-d="' + esc(d) + '">' + ico('pencil') + 'Change</button>';
+  return h + (b ? '<div class="btns">' + b + '</div>' : '') + '</div></div>';
+}
+function renderPlan() {
+  var days = T.days, td = today(), h, cur;
+  if (!PL.day || !itemsOn(PL.day)) PL.day = itemsOn(td) ? td : days.length ? days[0].d : '';
+  cur = itemsOn(PL.day);
+  h = '<div class="chips">' + days.map(function (d, i) { var dt = dateOf(d.d); return '<button class="chip' + (d.d === PL.day ? ' on' : '') + '" data-act="plday" data-d="' + d.d + '">' + WD[dt.getDay()] + ' <small>' + dt.getDate() + '</small>' + (d.d === td ? ' ·' : '') + '</button>'; }).join('') + '</div>';
+  if (!cur) { draw('p-plan', h + '<div class="card empty"><img src="' + tile('cal') + '" alt=""><p>No plan yet.</p></div>'); return; }
+  h += '<div class="card pl-day"><img src="' + tile(cur.art || 'map') + '" alt=""><div><div class="small">' + esc(dayLabel(cur.d, 1)) + ' · Day ' + (days.indexOf(cur) + 1) + '</div><h2>' + esc(cur.t || 'Day ' + (days.indexOf(cur) + 1)) + '</h2>' + (cur.sub ? '<div class="small">' + esc(cur.sub) + '</div>' : '') + '</div></div>';
+  var m = nowMin(), isToday = cur.d === td, list = (cur.items || []).slice().sort(function (a, b) { var x = mins(a.at), y = mins(b.at); return (x < 0 ? 9999 : x) - (y < 0 ? 9999 : y); }), nowId = '';
+  if (isToday) list.forEach(function (x) { var mm = mins(x.at); if (mm >= 0 && mm <= m) nowId = x.id; });
+  h += list.map(function (x) { var mm = mins(x.at), st = cur.d < td ? 'past' : isToday && x.id === nowId ? 'now' : isToday && mm >= 0 && mm < m ? 'past' : ''; return rowHtml(x, cur.d, st); }).join('');
+  if (!list.length) h += '<div class="card empty"><p>A free day. Nothing on the clock.</p></div>';
+  h += '<div class="btns">' + (isLead() ? '<button class="btn dark" data-act="pladd" data-d="' + esc(cur.d) + '">' + ico('plus') + 'Add a stop</button>' : '') + '<button class="btn" data-act="ics">' + ico('cal') + 'Add the trip to my calendar</button></div>';
+  if (isLead()) h += '<p class="small" style="margin:10px 2px 0">You’re the trip leader: open any stop and tap Change. Everyone’s app updates.</p>';
+  draw('p-plan', h);
+}
+ACT.plday = function (el) { PL.day = el.getAttribute('data-d'); render(); window.scrollTo(0, 0); };
+ACT.plrow = function (el) { var id = el.getAttribute('data-id'); PL.open[id] = !PL.open[id]; render(); };
+
+/* ---------- the trip leader changes the plan ---------- */
+function findStop(d, id) { var day = itemsOn(d), i; if (!day) return null; for (i = 0; i < day.items.length; i++) if (day.items[i].id === id) return { day: day, i: i, x: day.items[i] }; return null; }
+function editSheet(d, id) {
+  var f = id ? findStop(d, id) : null, x = f ? f.x : { at: '', tt: '', sb: '' };
+  openSheet('<h2>' + (f ? 'Change this stop' : 'Add a stop') + '</h2><p class="small">' + esc(dayLabel(d, 1)) + '</p>' +
+    '<label class="field"><span>Time</span><input id="pe-at" type="text" value="' + esc(x.at || '') + '" placeholder="6:30 PM"></label>' +
+    '<label class="field"><span>What</span><input id="pe-tt" type="text" maxlength="90" value="' + esc(x.tt || '') + '" placeholder="Mini golf"></label>' +
+    '<label class="field"><span>Details <span class="small">(optional)</span></span><textarea id="pe-sb" maxlength="400" placeholder="Anything people should know">' + esc(x.sb || '') + '</textarea></label>' +
+    '<label class="field"><span>Place <span class="small">(optional, for directions)</span></span><input id="pe-map" type="text" maxlength="90" value="' + esc(x.map ? x.map.n || '' : '') + '" placeholder="Name of the place"></label>' +
+    '<label class="field" style="display:flex;gap:10px;align-items:center"><input id="pe-tell" type="checkbox" checked style="width:24px;height:24px"><span style="margin:0">Tell everyone it changed</span></label>' +
+    '<div class="btns"><button class="btn pri big" style="flex:1" data-act="plsave" data-d="' + esc(d) + '" data-id="' + esc(id || '') + '">Save</button>' + (f ? '<button class="btn line big" data-act="pldel" data-d="' + esc(d) + '" data-id="' + esc(id) + '">' + ico('trash') + 'Remove</button>' : '') + '</div>', true);
+}
+ACT.pledit = function (el) { editSheet(el.getAttribute('data-d'), el.getAttribute('data-id')); };
+ACT.pladd = function (el) { editSheet(el.getAttribute('data-d'), ''); };
+ACT.plsave = function (el) {
+  var d = el.getAttribute('data-d'), id = el.getAttribute('data-id'), f = id ? findStop(d, id) : null, day = itemsOn(d);
+  var at = ($('pe-at').value || '').trim(), tt = ($('pe-tt').value || '').trim(), sb = ($('pe-sb').value || '').trim(), mp = ($('pe-map').value || '').trim(), tell = $('pe-tell').checked;
+  if (!tt) { toast('Give the stop a name'); return; }
+  var x = f ? f.x : { id: 's' + uid(), ic: '📌' }, note;
+  note = f ? (x.at !== at && at ? '“' + tt + '” is now at ' + at + ' (' + dayLabel(d) + ').' : '“' + tt + '” (' + dayLabel(d) + ') was updated.') : 'New on ' + dayLabel(d) + (at ? ' at ' + at : '') + ': ' + tt + '.';
+  x.at = at; x.tt = tt; x.sb = sb; if (mp) { x.map = { n: mp }; delete x.idea; } else if (!x.home) delete x.map;
+  if (!f) day.items.push(x);
+  PL.open[x.id] = true; closeSheet();
+  saveTrip(tell ? note : '', function (ok) { if (ok) toast(tell ? 'Saved. Everyone has been told' : 'Saved'); render(); });
+};
+ACT.pldel = function (el) {
+  var d = el.getAttribute('data-d'), f = findStop(d, el.getAttribute('data-id')); if (!f) return;
+  if (!el._arm) { el._arm = 1; el.lastChild.textContent = 'Tap again'; setTimeout(function () { el._arm = 0; }, 4000); return; }
+  var gone = f.day.items.splice(f.i, 1)[0]; closeSheet();
+  saveTrip('“' + gone.tt + '” (' + dayLabel(d) + ') is off the plan.', function () { toast('Removed'); render(); });
+};
+/* Save the changed trip. Live: the service checks it, gives it the next version number and tells every phone. */
+function saveTrip(note, done) {
+  T.rev = (T.rev || 1) + 1;
+  if (LIVE) {
+    post('save', { code: S.cfg.code, trip: T, note: note || '' }, function (s, j) {
+      if (s === 200 && j && j.trip) { T = j.trip; set('trip', T); syncNow(); if (done) done(true); }
+      else { toast(s === 403 ? 'Only the trip leader can change the plan' : 'Couldn’t save. Check the signal and try again'); tripRefresh(); if (done) done(false); }
+    });
+    return;
+  }
+  if (PREVIEW) { try { localStorage.setItem('ta.draft', JSON.stringify(T)); } catch (e) {} } else set('edit', T);
+  if (note) put('n:' + uid(), { x: note });
+  if (done) done(true);
+}
+
+/* ---------- the calendar file: every timed stop, no alerts ---------- */
+function icsText() {
+  function z(n) { return ('0' + n).slice(-2); }
+  function stamp(d, m) { var p = d.split('-'); return p[0] + p[1] + p[2] + 'T' + z(Math.floor(m / 60)) + z(m % 60) + '00'; }
+  function tx(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Trip app//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + tx(T.name)];
+  T.days.forEach(function (d) {
+    var list = timed(d);
+    list.forEach(function (o, i) {
+      var end = Math.min(i + 1 < list.length ? Math.max(o.m + 30, Math.min(list[i + 1].m, o.m + 120)) : o.m + 60, 1439);
+      L.push('BEGIN:VEVENT', 'UID:' + (T.id || 'trip') + '-' + d.d + '-' + o.x.id + '@tripapp', 'DTSTAMP:' + stamp(T.dates[0], 0) + 'Z', 'DTSTART:' + stamp(d.d, o.m), 'DTEND:' + stamp(d.d, end), 'SUMMARY:' + tx(o.x.tt));
+      if (o.x.sb) L.push('DESCRIPTION:' + tx(o.x.sb));
+      if (o.x.map && o.x.map.n) L.push('LOCATION:' + tx(o.x.map.n));
+      L.push('END:VEVENT');
+    });
+  });
+  L.push('END:VCALENDAR');
+  return L.join('\r\n') + '\r\n';
+}
+ACT.ics = function () {
+  try {
+    var u = URL.createObjectURL(new Blob([icsText()], { type: 'text/calendar' })), a = document.createElement('a');
+    a.href = u; a.download = (T.short || 'trip').replace(/[^A-Za-z0-9]+/g, '-') + '.ics'; document.body.appendChild(a); a.click(); a.remove();
+    toast('Open the file to add every stop. No alerts are set');
+  } catch (e) { toast('This phone can’t make the calendar file'); }
+};
+
+/* ====================================================================
+   Eat. Meals by day; one place a meal, the rest behind "alternatives"
+   (learned on a real trip). Anyone can heart the place they want; the group sees
+   the votes. Nights in show who is cooking.
+   ==================================================================== */
+var ET = { open: {}, alt: {} };
+function votes(slot) { var by = {}; each('ep:' + slot.id + ':', function (k, v) { var w = k.split(':')[2]; if (typeof v === 'number' && v >= 0) (by[v] = by[v] || []).push(w); }); return by; }
+function optHtml(slot, o, i, by, lead) {
+  var mine = val('ep:' + slot.id + ':' + me()) === i, v = by[i] || [], b = '';
+  if (!isHome()) b += '<button class="btn heart' + (mine ? ' on' : '') + '" data-act="etpick" data-s="' + esc(slot.id) + '" data-i="' + i + '" aria-pressed="' + (mine ? 'true' : 'false') + '">' + ico('heart') + (mine ? 'My pick' : 'Pick this') + '</button>';
+  b += '<a class="btn line" href="' + esc(place(o.q || o.n + (o.area ? ', ' + o.area : ''))) + '" target="_blank" rel="noopener">' + ico('pin') + 'Map</a>';
+  if (o.tel) b += '<a class="btn line" href="tel:' + esc(String(o.tel).replace(/[^0-9+]/g, '')) + '">' + ico('phone') + 'Call</a>';
+  (o.links || []).forEach(function (l) { var u = safeUrl(l[1]); if (u) b += '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; });
+  return '<div class="et-opt' + (lead ? ' pick' : '') + '">' + (lead ? '<span class="et-lead">In the lead</span><br>' : '') + '<b>' + esc(o.n) + '</b>' + (o.area ? ' <span class="small">· ' + esc(o.area) + '</span>' : '') + (o.why ? '<p class="why">' + esc(o.why) + '</p>' : '') +
+    (v.length ? '<div class="et-votes">♥ ' + v.map(shown).map(esc).join(', ') + '</div>' : '') + '<div class="btns">' + b + '</div></div>';
+}
+function slotHtml(s) {
+  var h = '<div class="card et-slot"><div class="et-meal"><b>' + esc(s.meal || 'Meal') + '</b><span>' + esc(s.at || '') + '</span></div>';
+  if (s['in']) {
+    h += '<div class="et-crew"><img src="' + tile('picnic') + '" alt="" width="40" height="40"><div><b>' + esc(s.what || 'At the house') + '</b>' + (s.crew && s.crew.length ? '<div class="small">Cooking: ' + s.crew.map(shown).map(esc).join(' and ') + '</div>' : '') + (s.note ? '<div class="small">' + esc(s.note) + '</div>' : '') + '</div></div>';
+    return h + '</div>';
+  }
+  var by = votes(s), opts = s.opts || [], n = Math.max(1, s.n || 1), top = 0, i;
+  for (i in by) if (by[i].length > (by[top] || []).length) top = +i;           /* the group's favourite shows first */
+  var order = opts.map(function (o, j) { return j; }).sort(function (a, b) { return (b === top && by[top] ? 1 : 0) - (a === top && by[top] ? 1 : 0) || a - b; });
+  var lead = by[top] && opts.length > 1 ? top : -1;
+  order.slice(0, n).forEach(function (j) { h += optHtml(s, opts[j], j, by, j === lead); });
+  if (opts.length > n) {
+    if (ET.alt[s.id]) order.slice(n).forEach(function (j) { h += optHtml(s, opts[j], j, by, false); });
+    h += '<div class="btns"><button class="btn line" data-act="etalt" data-s="' + esc(s.id) + '">' + (ET.alt[s.id] ? 'Hide alternatives' : 'View alternatives (' + (opts.length - n) + ')') + '</button></div>';
+  }
+  if (s.note) h += '<p class="small" style="margin:8px 0 0">' + esc(s.note) + '</p>';
+  return h + '</div>';
+}
+function renderEat() {
+  var slots = T.eat || [], td = today(), h = '', days = {}, order = [];
+  if (!slots.length) { draw('p-eat', '<div class="card empty"><img src="' + tile('picnic') + '" alt=""><p><b>No meals planned yet</b><br>Your trip leader can add places to eat.</p></div>'); return; }
+  slots.forEach(function (s) { var d = s.d || ''; if (!days[d]) { days[d] = []; order.push(d); } days[d].push(s); });
+  order.sort();
+  var first = order.indexOf(td) >= 0 ? td : order.filter(function (d) { return d >= td; })[0] || order[0];
+  h += '<p class="small" style="margin:0 2px 10px;color:var(--onp2)">' + (isHome() ? 'Where they are eating, and how the votes are going.' : ico('heart', 'sm') + ' Tap “Pick this” on the place you want. Everyone sees the votes.') + '</p>';
+  order.forEach(function (d) {
+    var open = d in ET.open ? ET.open[d] : d === first, body = days[d].map(slotHtml).join('');
+    h += '<button class="sec" data-act="etday" data-d="' + esc(d) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span>' + (d ? esc(dayLabel(d, 1)) : 'Any day') + '</span><small>' + days[d].length + (days[d].length === 1 ? ' meal' : ' meals') + (d === td ? ' · today' : '') + '</small>' + ico('chev', 'chev') + '</button><div class="secb' + (open ? '' : ' folded') + '">' + body + '</div>';
+  });
+  draw('p-eat', h);
+}
+ACT.etday = function (el) { var d = el.getAttribute('data-d'); ET.open[d] = el.getAttribute('aria-expanded') !== 'true'; render(); };
+ACT.etalt = function (el) { var s = el.getAttribute('data-s'); ET.alt[s] = !ET.alt[s]; render(); };
+ACT.etpick = function (el) {
+  if (!connected()) { ACT.family(); return; }
+  if (isHome()) { toast('Following from home: you can cheer in the chat'); return; }
+  var k = 'ep:' + el.getAttribute('data-s') + ':' + me(), i = +el.getAttribute('data-i');
+  put(k, val(k) === i ? -1 : i);
+};
+
+/* ====================================================================
+   Fun: the family chat, the photo hunt (with dares from people at home),
+   the album, the treat scorecard, bingo, a joke a day, the scoreboard,
+   Trip Wrapped, the kids' own pages, and the peekers.
+   ==================================================================== */
+
+/* ---------- family chat: travellers and people following from home ---------- */
+function chatList() { var a = []; each('m:', function (k, v, t) { if (v && v.x) a.push({ k: k, x: v.x, b: v.b || '', t: t }); }); a.sort(function (p, q) { return p.t - q.t; }); return a.slice(-200); }
+function chatNew() { var seen = get('chatSeen', 0), n = 0; chatList().forEach(function (m) { if (m.t > seen && m.b !== me()) n++; }); return n; }
+function chatLine() { var n = connected() ? chatNew() : 0; return n ? n + ' new' : 'With everyone at home'; }
+function chatDraw() {
+  var box = $('ch-box'); if (!box) return;
+  var L = chatList(), h = L.map(function (m) { var p = person(m.b), cls = m.b === me() ? ' me' : p && p.r === 'home' ? ' home' : ''; return '<div class="ch-m' + cls + '">' + (m.b === me() ? '' : '<b>' + esc(shown(m.b)) + (p && p.r === 'home' ? ' · at home' : '') + '</b>') + esc(m.x) + '<small>' + ago(m.t) + '</small></div>'; }).join('');
+  if (!L.length) h = '<div class="empty"><p>Nobody has said anything yet.<br>Go first.</p></div>';
+  var atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
+  if (box._h !== h) { box._h = h; box.innerHTML = h; if (atEnd || !box._once) { box.scrollTop = box.scrollHeight; box._once = 1; } }
+  if (L.length) set('chatSeen', L[L.length - 1].t);
+}
+ACT.chat = function () {
+  if (!connected()) { ACT.family(); return; }
+  openSheet('<h2>Family chat</h2><p class="small">Everyone on the trip, plus family and friends following from home.</p><div class="ch-box" id="ch-box"></div><form class="ch-in" id="ch-form"><input id="ch-x" type="text" maxlength="400" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send">' + ico('send') + '</button></form>', true);
+  SHEET = 'chat'; S.fast = Date.now() + 10 * 60000; chatDraw();
+  $('ch-form').addEventListener('submit', function (e) { e.preventDefault(); var i = $('ch-x'), v = (i.value || '').trim(); if (!v) return; i.value = ''; put('m:' + uid(), { x: v.slice(0, 400), b: me() }, true); chatDraw(); });
+  if (!S.local) syncNow();
+};
+
+/* ---------- photo scavenger hunt ---------- */
+function huntItems() { var a = (T.hunt || []).map(function (x) { return { id: x.id, t: x.t, p: x.p || 1 }; }); each('hs:', function (k, v) { if (v && v.x) a.push({ id: 'hs-' + k.slice(3), t: v.x, p: 1, by: v.b || '' }); }); return a; }
+function huntScores() { var pts = {}, items = huntItems(), byId = {}; items.forEach(function (x) { byId[x.id] = x; }); each('hu:', function (k, v) { var p = k.split(':'); if (v && byId[p[1]]) pts[p[2]] = (pts[p[2]] || 0) + byId[p[1]].p; }); return pts; }
+function huntLine() { var w = me(), s = huntScores(); return w && s[w] ? s[w] + ' points so far' : (T.hunt || []).length + ' things to find'; }
+function huntHtml() {
+  if (!connected()) return lockCard('The photo hunt');
+  var items = huntItems(), sc = huntScores(), w = me(), h = '<div class="card">';
+  var board = Object.keys(sc).sort(function (a, b) { return sc[b] - sc[a]; });
+  if (board.length) h += '<div class="lead">' + board.map(function (n, i) { return '<div>' + (i === 0 ? '🏆 ' : '') + esc(shown(n)) + ' <b>' + sc[n] + '</b></div>'; }).join('') + '</div>';
+  h += '<p class="small" style="margin:' + (board.length ? '10px' : '0') + ' 0 6px">' + (isHome() ? 'You’re following from home: dare them to find something.' : 'Find it, snap it, tap Got it. Photos stay on your phone unless you add them to the album.') + '</p>';
+  items.forEach(function (x) {
+    var mine = !!val('hu:' + x.id + ':' + w), who = []; each('hu:' + x.id + ':', function (k, v) { if (v) who.push(k.split(':')[2]); });
+    h += '<div class="hu-item' + (mine ? ' done' : '') + '"><div class="pts">' + (mine ? ico('check') : x.p) + '</div><div class="tx">' + esc(x.t) + '<small>' + (x.by ? 'A dare from ' + esc(shown(x.by)) + (who.length ? ' · ' : '') : '') + (who.length ? 'Found by ' + who.map(shown).map(esc).join(', ') : '') + '</small></div>' +
+      (mine ? '<img class="th" data-hu="' + esc(x.id) + '" alt="">' : isHome() ? '' : '<button class="btn" data-act="hugot" data-id="' + esc(x.id) + '">Got it</button>') + '</div>';
+  });
+  h += '<div class="btns"><button class="btn line" data-act="hudare">' + ico('plus') + (isHome() ? 'Send a dare' : 'Add one') + '</button></div>';
+  return h + '</div>';
+}
+var HUPICK = '';
+ACT.hugot = function (el) { HUPICK = el.getAttribute('data-id'); openSheet('<h2>Got it!</h2><p>Add the photo as proof, or just take the points.</p><div class="btns"><button class="btn pri big" data-act="huphoto">' + ico('camera') + 'Add the photo</button><button class="btn big" data-act="hujust">Just the points</button></div>'); };
+ACT.hujust = function () { put('hu:' + HUPICK + ':' + me(), 1, true); closeSheet(); toast('Points!'); };
+ACT.huphoto = function () { $('pickone').click(); };
+function huPhoto(file) {
+  var id = HUPICK; closeSheet();
+  shrinkPhoto(file, function (r) {
+    put('hu:' + id + ':' + me(), 1, true);
+    if (!r) { toast('Points! (The photo couldn’t be read)'); return; }
+    albDbPut('h', id + ':' + me(), r.thumb.buffer); delete ALB.urls['h' + id + ':' + me()];
+    render();
+    toastDo('Points! Add it to the album too?', 'Add', function () { albAdd([file]); });
+  });
+}
+ACT.hudare = function () { openSheet('<h2>' + (isHome() ? 'Dare them' : 'Add to the hunt') + '</h2><p class="small">One point for whoever finds it.</p><label class="field"><span>Find and photograph…</span><input id="hs-x" type="text" maxlength="80" placeholder="Pop asleep in a beach chair"></label><div class="btns"><button class="btn pri wide big" data-act="hssave">Add it</button></div>', true); };
+ACT.hssave = function () { var v = ($('hs-x').value || '').trim(); if (!v) return; put('hs:' + uid(), { x: v.slice(0, 80), b: me() }, true); closeSheet(); toast('Added to the hunt'); };
+function huFill() { Array.prototype.forEach.call(document.querySelectorAll('img[data-hu]'), function (im) { if (im.getAttribute('src')) return; albSrc('h', im.getAttribute('data-hu') + ':' + me(), function (u) { if (u) im.src = u; else im.style.display = 'none'; }); }); }
+
+/* ---------- treat scorecard ---------- */
+function treatsHtml() {
+  if (!connected()) return lockCard('The treat scorecard');
+  var h = '<div class="card">', w = me();
+  (T.treats || []).forEach(function (t, i) {
+    var sum = 0, n = 0, mine = val('tr:' + i + ':' + w) || 0; each('tr:' + i + ':', function (k, v) { if (v > 0) { sum += +v; n++; } });
+    h += '<div class="tr-row"><div class="nm"><b>' + esc(t) + '</b><span>' + (n ? (sum / n).toFixed(1) + ' · ' + n + (n === 1 ? ' vote' : ' votes') : 'Not rated yet') + '</span></div>' +
+      (isHome() ? '' : '<div class="tr-stars" role="group" aria-label="Your score for ' + esc(t) + '">' + [1, 2, 3, 4, 5].map(function (s) { return '<button class="' + (s <= mine ? 'on' : '') + '" data-act="treat" data-i="' + i + '" data-s="' + s + '" aria-label="' + s + ' out of 5">🍦</button>'; }).join('') + '</div>') + '</div>';
+  });
+  return h + '</div>';
+}
+ACT.treat = function (el) { var k = 'tr:' + el.getAttribute('data-i') + ':' + me(), s = +el.getAttribute('data-s'); put(k, val(k) === s ? 0 : s); };
+
+/* ---------- bingo: everyone's card is in a different order ---------- */
+function bingoCard(w) { var src = (T.bingo || []).slice(0, 40), r = seeded(hash(w + '|' + (T.id || T.name))), i, j, t; for (i = src.length - 1; i > 0; i--) { j = Math.floor(r() * (i + 1)); t = src[i]; src[i] = src[j]; src[j] = t; } src = src.slice(0, 24); src.splice(12, 0, '★'); return src; }
+function bingoLines(m) { var L = [], i, a = function (x) { return m[x] === '1'; }; for (i = 0; i < 5; i++) { L.push([0, 1, 2, 3, 4].map(function (c) { return i * 5 + c; })); L.push([0, 1, 2, 3, 4].map(function (r) { return r * 5 + i; })); } L.push([0, 6, 12, 18, 24], [4, 8, 12, 16, 20]); return L.filter(function (l) { return l.every(a); }).length; }
+function bingoMarks(w) { var v = val('bg:' + w), m = v && typeof v.m === 'string' && v.m.length === 25 ? v.m : '0000000000001000000000000'; return m.slice(0, 12) + '1' + m.slice(13); }
+function bingoHtml() {
+  if (!connected()) return lockCard('Trip bingo');
+  if ((T.bingo || []).length < 24) return '';
+  var w = me(), card = bingoCard(w), m = bingoMarks(w), n = bingoLines(m);
+  return '<div class="card"><p class="small" style="margin:0 0 8px">' + (isHome() ? 'Their cards are live. This is yours to play along.' : 'Spot it, tap it. Five in a row wins bragging rights.') + (n ? ' <b style="color:var(--accent)">' + (n === 1 ? 'BINGO!' : n + ' bingos!') + '</b>' : '') + '</p><div class="bg-grid">' +
+    card.map(function (t, i) { return '<button class="' + (i === 12 ? 'free' : m[i] === '1' ? 'on' : '') + '" data-act="bingo" data-i="' + i + '"' + (i === 12 ? ' aria-label="Free space"' : ' aria-pressed="' + (m[i] === '1') + '"') + '>' + esc(t) + '</button>'; }).join('') + '</div></div>';
+}
+ACT.bingo = function (el) { var i = +el.getAttribute('data-i'), w = me(), m = bingoMarks(w), was = bingoLines(m); if (i === 12) return; m = m.slice(0, i) + (m[i] === '1' ? '0' : '1') + m.slice(i + 1); put('bg:' + w, { m: m }); if (bingoLines(m) > was) toast('BINGO! 🎉'); };
+
+/* ---------- joke of the day ---------- */
+function jokeToday() { var J = T.jokes || []; if (!J.length) return null; var i = Math.abs(Math.round((dateOf(today()) - dateOf('2026-01-01')) / 86400000)) % J.length; return J[i]; }
+ACT.joke = function (el) { el.parentNode.querySelector('b').hidden = false; el.hidden = true; };
+
+/* ---------- scoreboard and Trip Wrapped ---------- */
+function scoreHtml() {
+  var hs = huntScores(), pk = {}, rows = '';
+  each('pk:', function (k, v) { if (v > 0) pk[k.slice(3)] = +v; });
+  travelers().concat(T.people.filter(function (p) { return p.r === 'home'; })).forEach(function (p) { if (hs[p.n] || pk[p.n]) rows += '<tr><td>' + esc(p.as || p.n) + '</td><td>' + (hs[p.n] || 0) + ' hunt · ' + (pk[p.n] || 0) + ' caught</td></tr>'; });
+  return '<div class="card">' + (rows ? '<table class="rows">' + rows + '</table>' : '<p class="small" style="margin:0">Hunt points and peekers caught show up here. A little visitor leans in from the corner now and then: tap it.</p>') + '</div>';
+}
+function wrappedHtml() {
+  var hs = huntScores(), finds = 0, top = '', k, msgs = chatList().length, checks = 0, pkn = 0, best = '', bestAvg = 0;
+  for (k in hs) { finds += hs[k]; if (!top || hs[k] > hs[top]) top = k; }
+  each('ck:', function (k2, v) { if (v) checks++; }); each('pk:', function (k2, v) { pkn += +v || 0; });
+  (T.treats || []).forEach(function (t, i) { var s = 0, n = 0; each('tr:' + i + ':', function (k2, v) { if (v > 0) { s += +v; n++; } }); if (n && s / n > bestAvg) { bestAvg = s / n; best = t; } });
+  return '<div class="card navy wrapd"><div class="big">' + esc(T.short || T.name) + '</div><div class="small">' + tripDays().length + ' days · ' + travelers().length + ' travellers' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' cheering from home' : '') + '</div>' +
+    '<div class="grid"><div><b>' + ALB.items.length + '</b>photos</div><div><b>' + finds + '</b>hunt points</div><div><b>' + msgs + '</b>chat messages</div><div><b>' + pkn + '</b>peekers caught</div></div>' +
+    (top ? '<p style="margin:12px 0 0">🏆 Top hunter: <b>' + esc(shown(top)) + '</b></p>' : '') + (best ? '<p style="margin:6px 0 0">🍦 Best treat: <b>' + esc(best) + '</b> (' + bestAvg.toFixed(1) + ')</p>' : '') +
+    '<p class="small" style="margin:12px 0 0">Coming with the full service: your album as a printed photo book.</p></div>';
+}
+
+function renderFun() {
+  var h = '', j = jokeToday(), n = connected() ? chatNew() : 0;
+  h += '<button class="tile" data-act="chat" style="width:100%;margin-bottom:10px"><img src="' + tile('postcard') + '" alt=""><span>Family chat<small>' + (n ? n + ' new message' + (n === 1 ? '' : 's') : 'Everyone on the trip, and everyone following from home') + '</small></span></button>';
+  if (j) h += '<div class="card joke"><span class="small">Joke of the day</span><br>' + esc(j[0]) + '<b hidden>' + esc(j[1]) + '</b><div class="btns"><button class="btn sm" data-act="joke">Tell me</button></div></div>';
+  h += fold('hunt', 'Photo hunt', 'camera', huntHtml(), huntItems().length + ' to find');
+  h += fold('album', 'The album', 'photos', albHtml(), ALB.items.length ? ALB.items.length + ' photos' : '');
+  if ((T.treats || []).length) h += fold('treats', 'Treat scorecard', 'icecream', treatsHtml(), T.treats.length + ' treats');
+  if ((T.bingo || []).length >= 24) h += fold('bingo', 'Trip bingo', 'bingo', bingoHtml(), '');
+  if (kids().length) h += fold('kids', 'For the kids', 'sun', '<div class="card"><p style="margin:0 0 8px">Each kid gets the trip in their own words, with big type and a read-it-to-me button.</p><div class="chips wrapc">' + kids().map(function (p) { return '<button class="chip" data-act="kid" data-who="' + esc(p.n) + '">' + esc(p.n) + '’s ' + esc(T.short || 'trip') + '</button>'; }).join('') + '</div></div>', '');
+  h += fold('score', 'Scoreboard', 'medal', scoreHtml(), '');
+  if (phase() === 'after' || !LIVE) h += fold('wrapped', 'Trip Wrapped', 'gift', wrappedHtml(), phase() === 'after' ? '' : 'a peek');
+  if (T.ad) h += '<div class="ad"><span>A word from our sponsor:</span> <b>' + esc(T.ad) + '</b></div>';
+  draw('p-fun', h);
+  albFill($('p-fun')); huFill();
+  if (FOLD.album) albMaybeRefresh();
+}
+
+/* ---------- the kids' own pages ---------- */
+var KZ = { who: '', d: '' };
+function kidText(x, p) { var k = x.kid; if (!k) return ''; if (typeof k === 'string') return k; return (p && p.lvl === 'big' ? k.b || k.e : k.e || k.b) || ''; }
+function kzOpen(w, d) { KZ.who = w; KZ.d = d || (itemsOn(today()) ? today() : T.days.length ? T.days[0].d : ''); $('kidz').className = 'kidz on'; lockPage(true); kzDraw(); $('kidz').scrollTop = 0; focIn($('kidz'), 'kidz'); }
+function kzDraw() {
+  var p = person(KZ.who) || { n: KZ.who }, ph = phase(), day = itemsOn(KZ.d), early = p.lvl !== 'big', j = jokeToday(), pk = (T.theme && T.theme.pk || ['case'])[0], h;
+  h = '<div class="kz-top"><img src="' + A('img/mascot.webp') + '" alt=""><h2>' + esc(p.n) + '’s<br>' + esc(T.short || T.name) + '</h2><button class="kz-x" data-act="kidclose" aria-label="Close">' + ico('x') + '</button></div>';
+  if (ph === 'before') h += '<div class="kz-big">' + sleeps() + (sleeps() === 1 ? ' more sleep!' : ' more sleeps!') + '</div>';
+  else if (ph === 'during') h += '<div class="kz-big">It’s day ' + dayNo() + '!</div>';
+  h += '<div class="chips">' + T.days.map(function (d) { var dt = dateOf(d.d); return '<button class="chip sm' + (d.d === KZ.d ? ' on' : '') + '" data-act="kidday" data-d="' + d.d + '">' + WD[dt.getDay()] + '</button>'; }).join('') + '</div>';
+  var any = false;
+  if (day) (day.items || []).forEach(function (x) {
+    var t = kidText(x, p); if (!t || !forWho(x, p.n)) return; any = true;
+    var mine = x['for'] && x['for'][p.n];
+    h += '<div class="kz-card"><span class="em" aria-hidden="true">' + (x.ic || '⭐') + '</span>' + (x.at ? '<div class="tm">' + esc(x.at) + '</div>' : '') + '<span class="kz-t">' + esc(t) + (mine ? '<span class="kz-mine">' + esc(mine) + '</span>' : '') + '</span><br><button class="kz-say" data-act="say">' + ico('say') + 'Read it to me</button></div>';
+  });
+  if (!any) h += '<div class="kz-card"><span class="em">🌤️</span><span class="kz-t">' + (day ? 'A free day. What do you want to do?' : 'The plan is coming soon!') + '</span></div>';
+  if (j) h += '<div class="kz-big">Joke time</div><div class="kz-card"><span class="kz-t">' + esc(j[0]) + ' … ' + esc(j[1]) + '</span><br><button class="kz-say" data-act="say">' + ico('say') + 'Read it to me</button></div>';
+  h += '<div class="btns"><button class="btn pri big" data-act="kidhunt">' + ico('camera') + 'My photo hunt</button><button class="btn big" data-act="kidclose">Back to the grown-up app</button></div>';
+  if (early) h = h.replace(/kz-card"/g, 'kz-card" style="font-size:24px"');
+  draw('kidz', h);
+}
+ACT.kid = function (el) { if (sheetOpen()) closeSheet(); kzOpen(el.getAttribute('data-who'), el.getAttribute('data-d')); };
+ACT.kidday = function (el) { KZ.d = el.getAttribute('data-d'); kzDraw(); };
+ACT.kidclose = function () { try { speechSynthesis.cancel(); } catch (e) {} $('kidz').className = 'kidz'; if (!overlayUp()) lockPage(false); focOut('kidz'); };
+ACT.kidhunt = function () { ACT.kidclose(); secGo('fun', 'hunt'); };
+ACT.say = function (el) {
+  var t = el.parentNode.querySelector('.kz-t'); if (!t || !window.speechSynthesis) { toast('This phone can’t read aloud'); return; }
+  try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(t.textContent); u.rate = .92; u.pitch = 1.05; speechSynthesis.speak(u); } catch (e) {}
+};
+
+/* ---------- peekers: a little visitor leans in from a bottom corner; a tap catches it ---------- */
+var PK = { t: 0, on: false, n: 0 };
+function pkCan() { return T && connected() && !overlayUp() && !typing() && !document.hidden && get('pkon', 1); }
+function pkReset() { clearTimeout(PK.t); PK.t = setTimeout(pkShow, 9000 + Math.random() * 7000); }
+function pkShow() {
+  var b = $('pk'), list = T && T.theme && T.theme.pk && T.theme.pk.length ? T.theme.pk : ['case'];
+  if (!pkCan()) { PK.t = setTimeout(pkShow, 15000); return; }
+  var im = $('pkimg'), name = list[PK.n++ % list.length];
+  im.onload = function () { b.hidden = false; b.className = 'pk' + (Math.random() < .5 ? ' l' : ''); void b.offsetWidth; b.classList.add('on'); PK.on = true; PK.t = setTimeout(pkHide, 5200); };
+  im.onerror = function () { PK.t = setTimeout(pkShow, 60000); };
+  im.src = A('img/pk/' + name + '.webp');
+}
+function pkHide() { var b = $('pk'); b.classList.remove('on'); b.classList.remove('got'); PK.on = false; setTimeout(function () { b.hidden = true; }, 520); clearTimeout(PK.t); PK.t = setTimeout(pkShow, 70000 + Math.random() * 40000); }
+ACT.pk = function () {
+  if (!PK.on) return; PK.on = false;
+  var b = $('pk'), k = 'pk:' + me(), n = (+val(k) || 0) + 1; b.classList.add('got'); put(k, n);
+  if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) {}
+  toast('Caught! That’s ' + n); clearTimeout(PK.t); PK.t = setTimeout(pkHide, 700);
+};
+
+/* ====================================================================
+   Info: home base (the address, door code and wifi stay behind the
+   codes), the leader's sections, the lists, who is on the trip and
+   their codes, the trip desk, settings.
+   ==================================================================== */
+function rowsHtml(rows) { return '<table class="rows">' + rows.map(function (r) { return '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table>'; }
+function houseHtml() {
+  var hm = T.home || {}, x = val('x:home'), h = '<div class="card">', rows = [];
+  if (hm.n) rows.push(['Where', hm.n + (hm.a ? ', ' + hm.a : '')]);
+  if (hm['in']) rows.push(['Check-in', hm['in']]); if (hm.out) rows.push(['Check-out', hm.out]);
+  if (rows.length) h += rowsHtml(rows);
+  if (hm.lines && hm.lines.length) h += '<ul style="margin:10px 0 0;padding-left:20px">' + hm.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
+  var g = safeUrl(hm.guide); if (g) h += '<div class="btns"><a class="btn" href="' + esc(g) + '" target="_blank" rel="noopener">' + ico('open') + 'House guide</a></div>';
+  h += '</div>';
+  if (!connected() || isHome()) return h + '<div class="card lockc">' + ico('lock', 'big') + '<div><b>Address, door code and wifi</b><div class="small">' + (isHome() ? 'Only people on the trip see these.' : 'Only people with a code for this trip see these.') + '</div></div></div>';
+  h += '<div class="card tint"><div style="display:flex;gap:8px;align-items:center;font-weight:800">' + ico('lock') + 'Only for people on the trip</div>';
+  if (x && (x.a || x.door || x.wifi || x.note)) h += rowsHtml([['Address', x.a], ['Door code', x.door], ['Wifi', x.wifi], ['Notes', x.note]].filter(function (r) { return r[1]; }));
+  else h += '<p class="small" style="margin:8px 0 0">' + (isLead() ? 'Add the street address, door code and wifi here. They are never in the public part of the app.' : 'Your trip leader hasn’t added these yet.') + '</p>';
+  if (isLead()) h += '<div class="btns"><button class="btn dark" data-act="homeedit">' + ico('pencil') + (x ? 'Change' : 'Add them') + '</button></div>';
+  return h + '</div>';
+}
+ACT.homeedit = function () {
+  var x = val('x:home') || {};
+  openSheet('<h2>Private details</h2><p class="small">Shown only to people on the trip. People following from home never get these.</p>' +
+    '<label class="field"><span>Street address</span><input id="hx-a" type="text" maxlength="140" value="' + esc(x.a || '') + '"></label>' +
+    '<label class="field"><span>Door or gate code</span><input id="hx-door" type="text" maxlength="60" value="' + esc(x.door || '') + '"></label>' +
+    '<label class="field"><span>Wifi name and password</span><input id="hx-wifi" type="text" maxlength="120" value="' + esc(x.wifi || '') + '"></label>' +
+    '<label class="field"><span>Anything else</span><textarea id="hx-note" maxlength="300">' + esc(x.note || '') + '</textarea></label>' +
+    '<div class="btns"><button class="btn pri wide big" data-act="homesave">Save</button></div>', true);
+};
+ACT.homesave = function () { var g = function (i) { return ($(i).value || '').trim(); }; put('x:home', { a: g('hx-a'), door: g('hx-door'), wifi: g('hx-wifi'), note: g('hx-note') }, true); closeSheet(); toast('Saved for people on the trip'); };
+
+function listHtml(L) {
+  if (!connected()) return lockCard(L.t);
+  var w = me(), per = !!L.per, done = 0, h = '<div class="card">', items = L.items || [];
+  if (isHome() && per) return '<div class="card"><p class="small" style="margin:0">A list for each traveller. You’re following from home, so nothing to pack.</p></div>';
+  var body = items.map(function (t, i) { var k = 'ck:' + L.id + ':' + i + (per ? ':' + w : ''), on = !!val(k); if (on) done++; return '<li><button class="' + (on ? 'on' : '') + '" data-act="ck" data-k="' + esc(k) + '" aria-pressed="' + (on ? 'true' : 'false') + '"><i class="bx">' + ico('check') + '</i><span>' + esc(t) + '</span></button></li>'; }).join('');
+  h += (per ? '<div class="small">' + esc(shown(w)) + '’s own list</div>' : '') + '<div class="prog"><i style="width:' + (items.length ? Math.round(100 * done / items.length) : 0) + '%"></i></div><div class="small">' + done + ' of ' + items.length + ' done' + (L.note ? ' · ' + esc(L.note) : '') + '</div><ul class="ck">' + body + '</ul>';
+  if (per && isLead()) { h += '<p class="small" style="margin:10px 0 0"><b>Everyone:</b> ' + travelers().map(function (p) { var n = 0; items.forEach(function (t, i) { if (val('ck:' + L.id + ':' + i + ':' + p.n)) n++; }); return esc(p.as || p.n) + ' ' + n + '/' + items.length; }).join(' · ') + '</p>'; }
+  return h + '</div>';
+}
+ACT.ck = function (el) { var k = el.getAttribute('data-k'); put(k, val(k) ? 0 : 1); };
+
+function peopleHtml() {
+  var h = '<div class="card">', grp = [['lead', 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']];
+  grp.forEach(function (g) { var L = T.people.filter(function (p) { return (p.r || 'crew') === g[0]; }); if (L.length) h += '<p style="margin:0 0 8px"><span class="small">' + g[1] + '</span><br><b>' + L.map(function (p) { return esc(p.as || p.n); }).join(', ') + '</b></p>'; });
+  if (LIVE && isLead()) h += '<div class="btns"><button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button></div>';
+  else if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
+  return h + '</div>';
+}
+ACT.codes = function () {
+  openSheet('<h2>Codes and links</h2><p class="small">One for each person. Text each link to its owner; it opens their own version of the app.</p><div id="codes-b"><p class="small">Loading…</p></div>'); SHEET = 'codes';
+  post('codes', { code: S.cfg.code }, function (s, j) {
+    var b = $('codes-b'); if (!b) return;
+    if (s !== 200 || !j || !j.people) { b.innerHTML = '<p class="note">Couldn’t load them. Check the signal.</p>'; return; }
+    var base = location.origin + location.pathname.replace(/index\.html$/, '');
+    b.innerHTML = j.people.map(function (p) {
+      var link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link;
+      return '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc(p.n.slice(0, 1)) + '</div><div style="flex:1"><b>' + esc(shown(p.n)) + '</b><span>' + esc(ROLE_LINE[p.r] || 'On the trip') + ' · ' + esc(p.code) + '</span></div><a class="btn sm" href="' + esc(smsHref(msg)) + '">Text it</a><button class="btn line" data-act="copy" data-x="' + esc(link) + '" aria-label="Copy the link">' + ico('share') + '</button></div>';
+    }).join('');
+  });
+};
+ACT.copy = function (el) { var x = el.getAttribute('data-x'); if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(x).then(function () { toast('Copied'); }, function () { toast(x); }); else toast(x); };
+
+/* ---------- the trip desk: the leader asks for a change in plain words, checks it, and it goes to every phone ---------- */
+var DESK = { log: [], busy: false, draft: null };
+function deskDraw() {
+  var b = $('desk-b'); if (!b) return;
+  b.innerHTML = DESK.log.map(function (m) { return '<div class="ch-m' + (m.me ? ' me' : '') + '">' + esc(m.x) + '</div>'; }).join('') + (DESK.busy ? '<div class="ch-m">Working on it…</div>' : '') +
+    (DESK.draft ? '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '');
+  b.scrollTop = b.scrollHeight;
+}
+ACT.desk = function () {
+  openSheet('<h2>Trip desk</h2><p class="small">Tell it what to change, or ask for ideas. You see the changes before anyone else does.</p><div class="ch-box" id="desk-b"></div><form class="ch-in" id="desk-f"><input id="desk-x" type="text" maxlength="400" placeholder="Move Tuesday dinner to 6:30 and add mini golf after" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send">' + ico('send') + '</button></form>', true);
+  SHEET = 'desk';
+  if (!DESK.log.length) DESK.log.push({ x: LIVE ? 'What should change? I can move, add or drop stops, suggest places for the group you described, and tell everyone when it’s done.' : 'This is where a trip leader changes the plan in plain words: “It’s raining tomorrow, swap the beach and the aquarium.” It switches on with a live trip. In this ' + (SAMPLE ? 'sample' : 'preview') + ', open any stop on the Plan tab and tap Change.' });
+  deskDraw();
+  $('desk-f').addEventListener('submit', function (e) {
+    e.preventDefault(); var i = $('desk-x'), v = (i.value || '').trim(); if (!v || DESK.busy) return; i.value = '';
+    DESK.log.push({ me: 1, x: v }); DESK.draft = null;
+    if (!LIVE) { DESK.log.push({ x: 'The trip desk needs a live trip. Nothing was changed.' }); deskDraw(); return; }
+    DESK.busy = true; deskDraw();
+    post('desk', { code: S.cfg.code, ask: v, rev: T.rev || 0 }, function (s, j) {
+      DESK.busy = false;
+      if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '' }; }
+      else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only the trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
+      deskDraw();
+    });
+  });
+};
+ACT.deskapply = function () { if (!DESK.draft) return; var d = DESK.draft; DESK.draft = null; var rev = T.rev; T = d.trip; T.rev = rev; ensureIds(); saveTrip(d.note, function (ok) { DESK.log.push({ x: ok ? 'Done. Everyone’s app has the new plan.' : 'It didn’t save.' }); deskDraw(); render(); }); };
+ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothing changed.' }); deskDraw(); };
+
+function settingsHtml() {
+  var mp = mapPref(), pk = get('pkon', 1);
+  return '<div class="card"><div class="field" style="margin-top:0"><span>Open directions in</span><div class="chips wrapc"><button class="chip' + (mp === 'apple' ? ' on' : '') + '" data-act="setmap" data-v="apple">Apple Maps</button><button class="chip' + (mp === 'google' ? ' on' : '') + '" data-act="setmap" data-v="google">Google Maps</button></div></div>' +
+    '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
+    (!LIVE ? '<div class="btns"><button class="btn line" data-act="resetdemo">' + ico('refresh') + 'Start this ' + (SAMPLE ? 'sample' : 'preview') + ' fresh</button></div>' : '<div class="btns"><button class="btn line" data-act="update">' + ico('refresh') + 'Check for the latest version</button></div>') +
+    '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + '</p></div>';
+}
+ACT.setmap = function (el) { set('map', el.getAttribute('data-v')); render(); };
+ACT.setpk = function (el) { set('pkon', +el.getAttribute('data-v')); render(); };
+ACT.resetdemo = function (el) {
+  if (!el._arm) { el._arm = 1; el.lastChild.textContent = 'Tap again to clear what you tried'; return; }
+  ['sync', 'pend', 'since', 'seeded', 'edit', 'jump', 'alb', 'cfg', 'chatSeen', 'asked', 'tab'].forEach(del); albWipe(); location.reload();
+};
+ACT.update = function () { checkUpdate(true); };
+
+function renderInfo() {
+  var h = '';
+  if (T.home) h += fold('house', T.kind === 'house' ? 'The house' : 'Where we’re staying', 'home', houseHtml(), '');
+  (T.info || []).forEach(function (s, i) {
+    var b = '<div class="card">' + (s.body ? '<p style="margin:0 0 8px">' + esc(s.body) + '</p>' : '') + (s.rows ? rowsHtml(s.rows) : '') + (s.lines ? '<ul style="margin:' + (s.rows ? '10px' : '0') + ' 0 0;padding-left:20px">' + s.lines.map(function (l) { return '<li style="margin:4px 0">' + esc(l) + '</li>'; }).join('') + '</ul>' : '');
+    (s.links || []).forEach(function (l, j) { var u = safeUrl(l[1]); if (u) b += (j ? '' : '<div class="btns">') + '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; }); if ((s.links || []).length) b += '</div>';
+    h += fold('i-' + (s.id || i), s.t, s.art || '', b + '</div>', '');
+  });
+  (T.lists || []).forEach(function (L) { var n = 0; if (connected()) (L.items || []).forEach(function (t, i) { if (val('ck:' + L.id + ':' + i + (L.per ? ':' + me() : ''))) n++; }); h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), connected() ? n + '/' + (L.items || []).length : ''); });
+  h += fold('people', 'Who’s coming', 'medal', peopleHtml(), travelers().length + ' going' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' at home' : ''));
+  if (isLead()) h += '<button class="tile" data-act="desk" style="width:100%;margin-top:10px"><img src="' + tile('compass') + '" alt=""><span>Trip desk<small>Change the plan in plain words. Only you see this</small></span></button>';
+  h += fold('set', 'Settings', '', settingsHtml(), '');
+  h += '<div class="ad" style="justify-content:center;text-align:center;flex-direction:column;gap:2px"><span>' + (T.madeWith ? 'Made with ' + esc(T.madeWith) : 'Made with a trip app') + '</span>' + (SAMPLE || PREVIEW ? '<a href="../../" style="font-weight:800">Make one for your trip</a>' : '') + '</div>';
+  draw('p-info', h);
+}
+
+/* ====================================================================
+   Start-up, taps, pictures that fail, and the offline copy.
+   ==================================================================== */
+function bootMsg(t, btn) { var b = $('boot'); b.hidden = false; $('boott').innerHTML = t + (btn || ''); }
+function start() {
+  ensureIds(); applyTheme(); renderHeader();
+  $('boot').hidden = true; $('top').hidden = false; $('main').hidden = false; $('tabs').hidden = false;
+  var h = (location.hash || '').replace('#', ''), t = h in TITLES ? h : get('tab', 'today');
+  showTab(t);
+  pkReset();
+  if (LIVE && connected()) { syncNow(); albRefresh(); }
+  if (SAMPLE && !me() && !get('asked', 0)) { set('asked', 1); setTimeout(function () { if (!overlayUp()) ACT.family(); }, 900); }
+}
+function seedDemo() {            /* a sample starts with a little pretend family activity, so it feels lived in */
+  if (get('seeded', 0) || !T.demo) return;
+  var now = Date.now();
+  T.demo.forEach(function (e, i) { S.map[e[0]] = [e[1], now - (e[2] || 0) * 60000, i + 1]; });
+  set('sync', S.map); set('seeded', 1);
+  if (SAMPLE && T.days.length > 2 && get('jump', undefined) === undefined) set('jump', { d: T.days[2].d, m: 10 * 60 + 20 });   /* a sample opens mid-trip, where there is the most to see */
+}
+function boot() {
+  $('bootm').src = A('img/mascot.webp');
+  if (SAMPLE) {
+    var ed = get('edit', null);
+    fetch('trip.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { T = ed && ed.id === j.id && (ed.rev || 0) > (j.rev || 0) ? ed : j; seedDemo(); start(); })['catch'](function () { if (ed) { T = ed; start(); } else bootMsg('This sample didn’t load. Check the signal and try again.'); });
+    return;
+  }
+  if (PREVIEW) {
+    var d = null; try { d = JSON.parse(localStorage.getItem('ta.draft')); } catch (e) {}
+    if (!d || !d.days) { bootMsg('No draft on this phone yet.', '<br><a class="btn pri" href="../../start/">Answer the questions</a>'); return; }
+    T = d;
+    var lead = T.people.filter(function (p) { return p.r === 'lead'; })[0];
+    if (!S.cfg && lead) { S.cfg = { who: lead.n }; set('cfg', S.cfg); }
+    seedDemo(); start(); return;
+  }
+  /* a live trip */
+  var hash = (location.hash || '').replace(/^#/, ''), code = /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(hash) && !(hash in TITLES) ? hash : '';
+  if (code) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }   /* the code never stays in the address bar */
+  var cached = get('trip', null);
+  if (code && (!S.cfg || normCode(code) !== S.cfg.code)) {
+    bootMsg('Opening your trip…');
+    joinWith(code, function (e) { if (!e) { start(); toast('Welcome, ' + shown(me())); } else if (cached && S.cfg) { T = cached; start(); } else welcome(e); });
+    return;
+  }
+  if (S.cfg && cached) { T = cached; start(); tripRefresh(); return; }
+  welcome('');
+}
+function welcome(err) {          /* a phone with no code yet: the trip's name and painting, and a place to type the code */
+  fetch(API + '/public').then(function (r) { return r.json(); }).then(function (p) {
+    if (p && p.name) { T = { name: p.name, short: p.short, theme: p.theme || {}, dates: ['2000-01-01', '2000-01-01'], people: [], days: [] }; applyTheme(); $('top').hidden = false; $('ttt').textContent = p.name; }
+    bootMsg(err === 'code' ? 'That link’s code didn’t match. Type the code from your trip leader.' : 'This trip is private. Open the link your trip leader texted you, or type your code.', '<br><button class="btn pri" data-act="family">Enter my code</button>');
+    $('boot').style.top = $('top').hidden ? '0' : $('top').offsetHeight + 'px';
+  })['catch'](function () { bootMsg('Couldn’t reach this trip. Check the signal and try again.'); });
+}
+
+/* ---------- taps ---------- */
+document.addEventListener('click', function (e) {
+  var el = e.target.closest ? e.target.closest('[data-act],[data-fold],nav.tabs button') : null;
+  if (!el) { if (e.target === $('sheet') && !$('sheet')._form) closeSheet(); return; }
+  if (el.hasAttribute('data-act')) { var f = ACT[el.getAttribute('data-act')]; if (f) { if (el.tagName !== 'A') e.preventDefault(); safely(function () { f(el, e); }); } return; }
+  if (el.hasAttribute('data-fold')) { var id = el.getAttribute('data-fold'), was = !!FOLD[id]; FOLD = {}; if (!was) FOLD[id] = 1; render(); if (!was) { var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'start' }); } return; }
+  if (el.hasAttribute('data-tab')) showTab(el.getAttribute('data-tab'));
+});
+document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if ($('viewer').className.indexOf('on') > 0) ACT.viewclose(); else if (sheetOpen()) closeSheet(); else if ($('kidz').className.indexOf('on') > 0) ACT.kidclose(); });
+$('pickphoto').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
+$('pickone').addEventListener('change', function () { if (this.files && this.files[0]) huPhoto(this.files[0]); this.value = ''; });
+
+/* ---------- a picture that fails is hidden and asked for again, up to four times ---------- */
+document.addEventListener('error', function (e) {
+  var im = e.target; if (!im || im.tagName !== 'IMG') return;
+  var src = im.getAttribute('src') || ''; if (!/\/(img|fonts)\//.test(src) || /^blob:/.test(src)) return;
+  var n = +(im.getAttribute('data-try') || 0); im.classList.add('picbad');
+  if (n >= 4) return;
+  im.setAttribute('data-try', n + 1);
+  setTimeout(function () { im.src = src.replace(/[?&]r=\d+/, '') + (src.indexOf('?') < 0 ? '?' : '&') + 'r=' + Date.now(); }, 800 * (n + 1));
+}, true);
+document.addEventListener('load', function (e) { var im = e.target; if (im && im.tagName === 'IMG') im.classList.remove('picbad'); }, true);
+
+/* ---------- the offline copy. A new version never takes over by itself: the page says "go" once it is quiet. ---------- */
+var SW = { reg: null, born: Date.now() };
+function swTick() {
+  if (!SW.reg || !SW.reg.waiting) return;
+  var busy = Array.prototype.some.call(document.images, function (i) { return !i.complete; });
+  if ((Date.now() - SW.born > 6000 && !busy && !overlayUp()) || Date.now() - SW.born > 45000) { try { SW.reg.waiting.postMessage({ t: 'go' }); } catch (e) {} }
+}
+/* Everything this trip draws with, so it can all be kept for a day with no signal: the painting, the title, the tiles, the visitors, the fonts. */
+function swWarm() {
+  var c = navigator.serviceWorker && navigator.serviceWorker.controller, mark = BUILD + '|' + (T && T.theme ? T.theme.key : '');
+  if (!c || !T || !navigator.onLine || get('warm', '') === mark) return;
+  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1 };
+  function add(p) { try { u[new URL(A(p), location.href).href] = 1; } catch (e) {} }
+  (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
+  ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);
+  if (th.title) add(th.title);
+  (th.pk && th.pk.length ? th.pk : ['case']).forEach(function (p) { add('img/pk/' + p + '.webp'); });
+  Object.keys(tl).forEach(function (t) { add('img/tiles/' + t + '.webp'); });
+  ['manifest.webmanifest', 'icon-180.png', 'icon-192.png'].concat(SAMPLE ? ['trip.json'] : []).forEach(function (f) { try { u[new URL(f, location.href.split('#')[0]).href] = 1; } catch (e) {} });
+  try { c.postMessage({ t: 'warm', urls: Object.keys(u) }); set('warm', mark); } catch (e) {}
+}
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || /^(localhost|127\.)/.test(location.hostname))) {
+  navigator.serviceWorker.register('sw.js').then(function (r) { SW.reg = r; setInterval(swTick, 3000); setTimeout(swWarm, 4000); })['catch'](function () {});
+  navigator.serviceWorker.addEventListener('controllerchange', function () { if (navigator.serviceWorker.controller) { try { navigator.serviceWorker.controller.postMessage({ t: 'tidy' }); } catch (e) {} setTimeout(swWarm, 1500); } });
+}
+function checkUpdate(say) {
+  if (!window.fetch) return;
+  fetch('sw.js', { cache: 'no-store' }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = /VERSION = 'ta-v(\d+)'/.exec(t), mine = +BUILD.replace('ta-v', '');
+    if (m && +m[1] > mine) { if (overlayUp() && !say) return; if (say) toast('Getting the new version…'); setTimeout(function () { location.reload(); }, say ? 700 : 0); }
+    else if (say) toast('You have the latest version');
+  })['catch'](function () { if (say) toast('Couldn’t check. Try again with a signal'); });
+}
+setInterval(function () { if (!document.hidden) checkUpdate(false); }, 30 * 60000);
+boot();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+#!/usr/bin/env python3
+"""Builds the trip app from _build/src into the pages GitHub Pages serves.
+
+    python3 tripapp/_build/build.py           build everything
+    python3 tripapp/_build/build.py --check   say whether what is built matches the source (changes nothing)
+
+What it writes (never edit these by hand):
+  t/<id>/                 one folder per sample trip in _build/trips/<id>.json:
+                          index.html (the app, told it is a sample), trip.json, sw.js, manifest.webmanifest, icons
+  t/preview/              the same app, told to show the draft a trip leader just made on this phone (start/)
+  app/shell.html, sw.js   the app with its "where does the trip come from" line left open; the service
+                          (worker.js) fills that in for a live trip
+  start/index.html        the trip leader's questions
+  index.html              the front page
+
+The version: BUILD in src/core.js is the one number. This script stamps it into every sw.js, so the two
+can never disagree. Bump it whenever anything under src/ or img/ changes, or phones keep the old files.
+"""
+import json, os, re, shutil, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.normpath(os.path.join(HERE, '..'))
+SRC = os.path.join(HERE, 'src')
+APP_JS = ['themes.js', 'core.js', 'sync.js', 'album.js', 'today.js', 'plan.js', 'eat.js', 'fun.js', 'info.js', 'main.js']
+BRAND = 'Your Trip App'        # the working name, in one place. Not yet cleared as a trademark: see claude/tripapp.md in the project.
+CHECK = '--check' in sys.argv
+changed = []
+
+
+def read(*p):
+    with open(os.path.join(*p), encoding='utf-8') as f:
+        return f.read()
+
+
+def write(rel, text, binary=False):
+    path = os.path.join(ROOT, rel)
+    data = text if binary else text.encode('utf-8')
+    old = None
+    if os.path.exists(path):
+        with open(path, 'rb') as f:
+            old = f.read()
+    if old == data:
+        return
+    changed.append(rel)
+    if CHECK:
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'wb') as f:
+        f.write(data)
+
+
+def copy(src_rel, dst_rel):
+    with open(os.path.join(ROOT, src_rel), 'rb') as f:
+        write(dst_rel, f.read(), binary=True)
+
+
+def no_close_tag(js, name):
+    if re.search(r'</script', js, re.I):
+        sys.exit(name + ' contains "</script": it would end the page early')
+    return js
+
+
+core = read(SRC, 'core.js')
+m = re.search(r"var BUILD = '(ta-v\d+)'", core)
+if not m:
+    sys.exit('BUILD not found in core.js')
+BUILD = m.group(1)
+
+css = read(SRC, 'style.css')
+js = '\n'.join(no_close_tag(read(SRC, f), f) for f in APP_JS)
+shell = read(SRC, 'shell.html')
+for mark in ('/*CSS*/', '/*JS*/', '/*BOOT*/{}/*END*/'):
+    if shell.count(mark) != 1:
+        sys.exit('shell.html must contain %s exactly once' % mark)
+page = shell.replace('/*CSS*/', css).replace('/*JS*/', js)
+
+sw = read(SRC, 'sw.js')
+if "var VERSION = 'ta-v" not in sw:
+    sys.exit('VERSION not found in sw.js')
+sw = re.sub(r"var VERSION = 'ta-v\d+'", "var VERSION = '%s'" % BUILD, sw)
+
+themes_js = read(SRC, 'themes.js')
+THEME_DEEP = dict(re.findall(r"(\w+):\s*\{ page: '[^']+', deep: '(#[0-9a-fA-F]{6})'", themes_js))
+
+
+def boot(page_html, boot_obj, title, short):
+    h = page_html.replace('/*BOOT*/{}/*END*/', json.dumps(boot_obj, separators=(',', ':')))
+    h = h.replace('<title>Trip app</title>', '<title>%s</title>' % title)
+    return h.replace('name="apple-mobile-web-app-title" content="Trip"', 'name="apple-mobile-web-app-title" content="%s"' % short)
+
+
+def manifest(name, short, theme_key):
+    deep = THEME_DEEP.get(theme_key, '#1c4a63')
+    return json.dumps({
+        'name': name, 'short_name': short, 'start_url': './', 'scope': './', 'id': './', 'display': 'standalone',
+        'background_color': deep, 'theme_color': deep,
+        'icons': [{'src': 'icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
+                  {'src': 'icon-512.png', 'sizes': '512x512', 'type': 'image/png'},
+                  {'src': 'icon-512m.png', 'sizes': '512x512', 'type': 'image/png', 'purpose': 'maskable'}]}, indent=1)
+
+
+def icons(folder, own):
+    """A trip with its own painted icon (img/<id>/icon-*.png) uses it; the rest use the suitcase."""
+    for n in ('icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-512m.png'):
+        src = os.path.join('img', own, n) if own and os.path.exists(os.path.join(ROOT, 'img', own, n)) else os.path.join('img', 'icon', n)
+        copy(src, os.path.join(folder, n))
+
+
+def esc(s):
+    return str(s).replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
+
+
+# ---- sample trips
+samples = []
+trips_dir = os.path.join(HERE, 'trips')
+for f in sorted(os.listdir(trips_dir)):
+    if not f.endswith('.json'):
+        continue
+    trip = json.loads(read(trips_dir, f))
+    trip['madeWith'] = BRAND
+    tid = f[:-5]
+    if trip.get('id') != tid:
+        sys.exit('%s: "id" must be %s' % (f, tid))
+    if len(trip.get('bingo', [])) not in (0,) and len(trip['bingo']) < 24:
+        sys.exit('%s: bingo needs at least 24 squares (or none)' % f)
+    names = [p['n'] for p in trip['people']]
+    for d in trip['days']:
+        for x in d.get('items', []):
+            for who in list((x.get('for') or {}).keys()) + list(x.get('who') or []):
+                if who not in names:
+                    sys.exit('%s: "%s" on %s is not in people' % (f, who, x.get('tt')))
+    for s in trip.get('eat', []):
+        for who in s.get('crew') or []:
+            if who not in names:
+                sys.exit('%s: cook "%s" is not in people' % (f, who))
+    folder = os.path.join('t', tid)
+    short = trip.get('short') or trip['name']
+    write(os.path.join(folder, 'index.html'), boot(page, {'sample': 1}, esc(trip['name']), esc(short)))
+    write(os.path.join(folder, 'trip.json'), json.dumps(trip, ensure_ascii=False, separators=(',', ':')))
+    write(os.path.join(folder, 'sw.js'), sw)
+    write(os.path.join(folder, 'manifest.webmanifest'), manifest(trip['name'], short, (trip.get('theme') or {}).get('key', 'beach')))
+    icons(folder, tid)
+    samples.append(tid)
+
+# ---- the draft preview, and the open shell the service fills in
+write('t/preview/index.html', boot(page, {'preview': 1}, 'Your trip, first draft', 'My trip'))
+write('t/preview/sw.js', sw)
+write('t/preview/manifest.webmanifest', manifest('Your trip (first draft)', 'My trip', 'beach'))
+icons('t/preview', '')
+write('app/shell.html', page)
+write('app/sw.js', sw)
+
+# ---- the question page and the front page
+for name, out in (('start.html', 'start/index.html'), ('landing.html', 'index.html')):
+    p = os.path.join(SRC, name)
+    if not os.path.exists(p):
+        continue
+    h = read(p)
+    h = h.replace('/*THEMES*/', themes_js)
+    for inc in re.findall(r'/\*INC:([\w.\-]+)\*/', h):
+        h = h.replace('/*INC:%s*/' % inc, no_close_tag(read(SRC, inc), inc) if inc.endswith('.js') else read(SRC, inc))
+    write(out, h.replace('/*BUILD*/', BUILD).replace('{{BRAND}}', BRAND))
+
+if CHECK:
+    if changed:
+        print('NOT up to date. Run build.py. Would change:')
+        for c in changed:
+            print('  ' + c)
+        sys.exit(1)
+    print('Up to date (%s).' % BUILD)
+else:
+    print('%s: built %d sample(s) %s; wrote %d file(s)' % (BUILD, len(samples), samples, len(changed)))
+    print('app page: %.0f KB' % (len(page.encode('utf-8')) / 1024))
