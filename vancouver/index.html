@@ -1151,7 +1151,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v67';
+var BUILD='van-v68';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -1600,7 +1600,7 @@ function renderShare(){
     return;
   }
   if($('share-code'))return;
-  c.innerHTML='<div class="small">Connect this phone and a tap here shows up on everyone\'s. It also opens the family photo album. You type the family code once.</div><div class="mini"><input id="share-code" type="text" maxlength="60" placeholder="Family code" aria-label="Family code" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div><div class="small" style="margin-top:10px">Whose phone or iPad is this?</div><div class="raters">'+['Courtenay','Nate','Amy','Vivi','Charlie'].map(function(n){return'<button class="btn'+(n===shareWho?' pri':'')+'" data-sharewho="'+n+'">'+n+'</button>'}).join('')+'</div><div class="btns"><button class="btn pri" data-shareconnect>Connect</button></div>';
+  c.innerHTML='<div class="small">Connect this phone and a tap here shows up on everyone\'s. It also opens the family photo album. You type the family code once.</div><div class="mini"><input id="share-code" type="text" maxlength="60" placeholder="Family code" aria-label="Family code" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></div><div class="small" style="margin-top:10px">Whose phone or iPad is this?</div><div class="raters">'+['Courtenay','Nate','Amy','Vivi','Charlie','Grandma','Uncle Dave'].map(function(n){return'<button class="btn'+(n===shareWho?' pri':'')+'" data-sharewho="'+n+'">'+n+'</button>'}).join('')+'</div><div class="btns"><button class="btn pri" data-shareconnect>Connect</button></div>';
 }
 function shareConnect(){
   var el=$('share-code'),code=el?el.value:'';
@@ -2879,7 +2879,7 @@ function albRender(){
   if(alb.io)alb.io.disconnect();
   b.innerHTML=h;b.scrollTop=y;albPaint(b);albStatus();
 }
-function albCanDel(it){var w=syncCfg?syncCfg.who:'';return !!it.pend||it.by===w||!KIDZ[String(w).toLowerCase()]}
+function albCanDel(it){var w=syncCfg?syncCfg.who:'';return !!it.pend||it.by===w||['Nate','Courtenay','Amy'].indexOf(w)>=0}
 function albView(id){
   var L=albAll(),i=-1,k,it,v=$('alb-v');
   for(k=0;k<L.length;k++)if(L[k].id===id)i=k;
