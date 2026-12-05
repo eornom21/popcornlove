@@ -237,6 +237,22 @@ button.sec small{color:var(--sub);margin-left:0;white-space:nowrap}
 .ad b{color:var(--onp)}
 .ad a{display:inline-block;padding:13px 8px}
 
+/* ---------- the trip playlist ---------- */
+.mu-add{margin:12px 0 2px}
+.mu-hint{margin:10px 0 0}
+.mu-row{padding:4px 0;border-top:1px solid var(--line)}
+#mu-list .mu-row:first-of-type{border-top:0}
+.mu-top{display:flex;align-items:center;gap:6px}
+.mu-t{flex:1;min-width:0;min-height:48px;padding:5px 0;display:flex;flex-direction:column;justify-content:center;color:inherit;text-decoration:none}
+a.mu-t:active{opacity:.6}
+.mu-t b{display:block;line-height:1.25;overflow-wrap:anywhere}
+.mu-t small{color:var(--sub);font-size:12.5px}
+.mu-x{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+.mu-x:active{background:var(--tint)}
+.mu-row .btns{margin:0 0 8px}
+.mu-row .btns .mu-x{border:1px solid var(--line)}
+.mu-row.on .mu-t b::before{content:"✓ ";color:var(--ok)}
+
 /* ---------- album ---------- */
 .al-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .al-grid button{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--line)}
@@ -392,7 +408,7 @@ var THEMES = {
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v1';
+var BUILD = 'ta-v2';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
@@ -445,7 +461,9 @@ function ago(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); ret
 function person(n) { for (var i = 0; i < T.people.length; i++) if (T.people[i].n === n) return T.people[i]; return null; }
 function me() { return S.cfg ? S.cfg.who : ''; }
 function myRole() { var p = person(me()); return p ? p.r || 'crew' : S.cfg && S.cfg.role || 'crew'; }
-function isLead() { return myRole() === 'lead'; }
+function isLead() { return myRole() === 'lead'; }               /* a trip can have several trip leaders; each can do everything a leader can */
+function leads() { return T.people.filter(function (p) { return p.r === 'lead'; }); }
+function aLeader(cap) { var L = leads(); return L.length === 1 ? shown(L[0].n) : cap ? 'A trip leader' : 'a trip leader'; }   /* "Jo", or "a trip leader" when there are several */
 function isKidMe() { return myRole() === 'kid'; }
 function isHome() { return myRole() === 'home'; }
 function shown(n) { var p = person(n); return p && p.as || n; }
@@ -561,7 +579,8 @@ function lockCard(what) {
           st:<who>  where I am                         m:<id>  a chat line {x, b}
           hu:<item>:<who>  found it                    hs:<id>  a hunt idea from anyone {x, b}
           tr:<i>:<who>  a treat score                  bg:<who>  a bingo card's marks
-          pk:<who>  peekers caught (only goes up)      n:<id>  an update from the trip leader {x}
+          sg:<id>  a song for the trip playlist {x, b, in}
+          pk:<who>  peekers caught (only goes up)      n:<id>  an update from a trip leader {x, b}
           x:home  the address, door code and wifi (leader writes; never sent to people following from home)
    ==================================================================== */
 var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', lastTry: 0, ls: 0,
@@ -616,7 +635,7 @@ function syncApply(j, sent) {
     if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
     else if (r !== 'retry') {
       if (p && sent[k] === canon(p.v)) delete S.pend[k];
-      if (r === 'no') { delete S.map[k]; ch = true; toast('That one is for the trip leader to change'); }
+      if (r === 'no') { delete S.map[k]; ch = true; toast('That one is for a trip leader to change'); }
       else if (r === 'bad' || r === 'full') { S.needFull = true; toast(r === 'full' ? 'The shared copy is full. That wasn’t shared' : 'That couldn’t be shared'); }
     }
   }
@@ -644,6 +663,7 @@ var SHEETS = {};                                /* sheets that show shared thing
 function onShared() {
   if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
   if (SHEET === 'chat') { chatDraw(); }           /* the chat keeps what is being typed: only its list is redrawn */
+  if (TAB === 'fun') muDraw();                    /* the same for the playlist's song box */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   var y = window.pageYOffset;
@@ -704,7 +724,7 @@ ACT.family = function () {
   h = '<h2>Who are you?</h2><p>' + (SAMPLE ? 'Everyone on a trip gets their own version. Pick a Calloway and look around as them.' : 'Pick anyone to see the app the way they will.') + '</p>';
   var grp = { lead: [], crew: [], kid: [], home: [] };
   T.people.forEach(function (p) { (grp[p.r || 'crew'] || grp.crew).push(p); });
-  [['lead', 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']].forEach(function (g) {
+  [['lead', grp.lead.length > 1 ? 'Trip leaders' : 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']].forEach(function (g) {
     if (!grp[g[0]].length) return;
     h += '<div class="field"><span>' + g[1] + '</span><div class="chips wrapc">' + grp[g[0]].map(function (p) { return '<button class="chip' + (p.n === me() ? ' on' : '') + '" data-act="iam" data-who="' + esc(p.n) + '">' + esc(p.as || p.n) + '</button>'; }).join('') + '</div></div>';
   });
@@ -864,7 +884,7 @@ ACT.albdel = function (el) {
   function gone() { ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albDbDel('t', x.id); albDbDel('f', x.id); ACT.viewclose(); render(); toast('Removed'); }
   if (S.local) { gone(); return; }
   post('album/del', { code: S.cfg.code, id: x.id }, function (s, j) {
-    if (s === 403) { toast('Only ' + shown(j && j.by || 'the person who added it') + ' or the trip leader can take that one out'); return; }
+    if (s === 403) { toast('Only ' + shown(j && j.by || 'the person who added it') + ' or a trip leader can take that one out'); return; }
     if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
     albTell(); gone();
   });
@@ -884,7 +904,7 @@ function nowNext() {
 function forWho(x, w) { return !x.who || !x.who.length || !w || x.who.indexOf(w) >= 0; }   /* a stop with a "who" list is only for those people */
 function shortly(s, n) { s = String(s || ''); if (s.length <= n) return s; var c = s.slice(0, n), i = c.lastIndexOf(' '); return c.slice(0, i > n * .6 ? i : n).replace(/[\s,;:.]+$/, '') + '…'; }
 function greet() { var h = now().getHours(), w = me(); return (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (w ? ', ' + shown(w) : ''); }
-function latestNews() { var best = null; each('n:', function (k, v, t) { if (v && v.x && (!best || t > best.t)) best = { k: k, x: v.x, t: t }; }); return best; }
+function latestNews() { var best = null; each('n:', function (k, v, t) { if (v && v.x && (!best || t > best.t)) best = { k: k, x: v.x, b: v.b || '', t: t }; }); return best; }
 function stopLine(x, lbl) {
   var pl = x.home ? homePlace() : x.map;
   return '<div class="lbl">' + lbl + '</div><div class="tt">' + (x.ic ? x.ic + ' ' : '') + esc(x.tt) + '</div><div class="small">' + esc(x.at || '') + (x.sb ? ' · ' + esc(shortly(x.sb, 110)) : '') + '</div>' +
@@ -932,7 +952,7 @@ function renderToday() {
   h += '</div></div>';
   /* the leader's latest word */
   if (nw || isLead()) {
-    h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From your trip leader · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
+    h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From ' + (nw.b && person(nw.b) ? esc(shown(nw.b)) : 'your trip leader') + ' · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
       (isLead() ? '<div class="btns"><button class="btn" data-act="postnews">' + ico('pencil') + 'Post an update</button></div>' : '') + '</div>';
   }
   /* now and next */
@@ -992,7 +1012,7 @@ ACT.spot = function (el) { if (!connected()) { ACT.family(); return; } put('st:'
 ACT.spotother = function () { openSheet('<h2>Where are you?</h2><label class="field"><span>Tell the group</span><input id="spot-x" type="text" maxlength="60" placeholder="At the ice cream place"></label><div class="btns"><button class="btn pri wide big" data-act="spotsave">Share it</button></div>', true); };
 ACT.spotsave = function () { var v = ($('spot-x').value || '').trim(); if (!v) return; put('st:' + me(), { x: v.slice(0, 60) }, true); closeSheet(); };
 ACT.postnews = function () { openSheet('<h2>Post an update</h2><p class="small">Everyone on the trip, and everyone following from home, sees this at the top of Today.</p><label class="field"><span>What changed?</span><textarea id="news-x" maxlength="240" placeholder="Dinner moved to 6:30. Meet on the deck at 6:15."></textarea></label><div class="btns"><button class="btn pri wide big" data-act="newssave">Post it</button></div>', true); };
-ACT.newssave = function () { var v = ($('news-x').value || '').trim(); if (!v) return; put('n:' + uid(), { x: v.slice(0, 240) }, true); closeSheet(); toast('Posted to everyone'); };
+ACT.newssave = function () { var v = ($('news-x').value || '').trim(); if (!v) return; put('n:' + uid(), { x: v.slice(0, 240), b: me() }, true); closeSheet(); toast('Posted to everyone'); };
 ACT.mykid = function (el) { var k = kids(), d = el && el.getAttribute('data-d') || ''; if (k.length === 1) { kzOpen(k[0].n, d); return; } openSheet('<h2>For the kids</h2><p>Each kid gets the trip in their own words.</p><div class="chips wrapc">' + k.map(function (p) { return '<button class="chip" data-act="kid" data-who="' + esc(p.n) + '"' + (d ? ' data-d="' + esc(d) + '"' : '') + '>' + esc(p.n) + '</button>'; }).join('') + '</div>'); };
 
 /* ---------- weather. US trips: the National Weather Service (public, no key). Kept an hour. ---------- */
@@ -1064,7 +1084,7 @@ function renderPlan() {
   h += list.map(function (x) { var mm = mins(x.at), st = cur.d < td ? 'past' : isToday && x.id === nowId ? 'now' : isToday && mm >= 0 && mm < m ? 'past' : ''; return rowHtml(x, cur.d, st); }).join('');
   if (!list.length) h += '<div class="card empty"><p>A free day. Nothing on the clock.</p></div>';
   h += '<div class="btns">' + (isLead() ? '<button class="btn dark" data-act="pladd" data-d="' + esc(cur.d) + '">' + ico('plus') + 'Add a stop</button>' : '') + '<button class="btn" data-act="ics">' + ico('cal') + 'Add the trip to my calendar</button></div>';
-  if (isLead()) h += '<p class="small" style="margin:10px 2px 0">You’re the trip leader: open any stop and tap Change. Everyone’s app updates.</p>';
+  if (isLead()) h += '<p class="small" style="margin:10px 2px 0">You lead this trip: open any stop and tap Change. Everyone’s app updates.</p>';
   draw('p-plan', h);
 }
 ACT.plday = function (el) { PL.day = el.getAttribute('data-d'); render(); window.scrollTo(0, 0); };
@@ -1103,16 +1123,18 @@ ACT.pldel = function (el) {
 };
 /* Save the changed trip. Live: the service checks it, gives it the next version number and tells every phone. */
 function saveTrip(note, done) {
-  T.rev = (T.rev || 1) + 1;
+  var base = T.rev || 1;          /* the plan this change was made on. With more than one trip leader, the service refuses a change made on a plan that has moved on. */
+  T.rev = base + 1;
   if (LIVE) {
-    post('save', { code: S.cfg.code, trip: T, note: note || '' }, function (s, j) {
+    post('save', { code: S.cfg.code, dev: devId(), trip: T, note: note || '', base: base }, function (s, j) {
       if (s === 200 && j && j.trip) { T = j.trip; set('trip', T); syncNow(); if (done) done(true); }
-      else { toast(s === 403 ? 'Only the trip leader can change the plan' : 'Couldn’t save. Check the signal and try again'); tripRefresh(); if (done) done(false); }
+      else if (s === 409 && j && j.trip) { T = j.trip; set('trip', T); applyTheme(); renderHeader(); toast('Someone else changed the plan a moment ago. This is the latest. Make your change again.'); render(); if (done) done(false); }
+      else { toast(s === 403 ? 'Only a trip leader can change the plan' : 'Couldn’t save. Check the signal and try again'); tripRefresh(); if (done) done(false); }
     });
     return;
   }
   if (PREVIEW) { try { localStorage.setItem('ta.draft', JSON.stringify(T)); } catch (e) {} } else set('edit', T);
-  if (note) put('n:' + uid(), { x: note });
+  if (note) put('n:' + uid(), { x: note, b: me() });
   if (done) done(true);
 }
 
@@ -1305,7 +1327,8 @@ function wrappedHtml() {
   (T.treats || []).forEach(function (t, i) { var s = 0, n = 0; each('tr:' + i + ':', function (k2, v) { if (v > 0) { s += +v; n++; } }); if (n && s / n > bestAvg) { bestAvg = s / n; best = t; } });
   return '<div class="card navy wrapd"><div class="big">' + esc(T.short || T.name) + '</div><div class="small">' + tripDays().length + ' days · ' + travelers().length + ' travellers' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' cheering from home' : '') + '</div>' +
     '<div class="grid"><div><b>' + ALB.items.length + '</b>photos</div><div><b>' + finds + '</b>hunt points</div><div><b>' + msgs + '</b>chat messages</div><div><b>' + pkn + '</b>peekers caught</div></div>' +
-    (top ? '<p style="margin:12px 0 0">🏆 Top hunter: <b>' + esc(shown(top)) + '</b></p>' : '') + (best ? '<p style="margin:6px 0 0">🍦 Best treat: <b>' + esc(best) + '</b> (' + bestAvg.toFixed(1) + ')</p>' : '') +
+    (songs().length ? '<p style="margin:12px 0 0">🎵 ' + songs().length + (songs().length === 1 ? ' song' : ' songs') + ' on the trip playlist</p>' : '') +
+    (top ? '<p style="margin:' + (songs().length ? '6px' : '12px') + ' 0 0">🏆 Top hunter: <b>' + esc(shown(top)) + '</b></p>' : '') + (best ? '<p style="margin:6px 0 0">🍦 Best treat: <b>' + esc(best) + '</b> (' + bestAvg.toFixed(1) + ')</p>' : '') +
     '<p class="small" style="margin:12px 0 0">Coming with the full service: your album as a printed photo book.</p></div>';
 }
 
@@ -1315,6 +1338,8 @@ function renderFun() {
   if (j) h += '<div class="card joke"><span class="small">Joke of the day</span><br>' + esc(j[0]) + '<b hidden>' + esc(j[1]) + '</b><div class="btns"><button class="btn sm" data-act="joke">Tell me</button></div></div>';
   h += fold('hunt', 'Photo hunt', 'camera', huntHtml(), huntItems().length + ' to find');
   h += fold('album', 'The album', 'photos', albHtml(), ALB.items.length ? ALB.items.length + ' photos' : '');
+  var sgN = connected() ? songs().length : 0;
+  h += fold('music', 'Trip playlist', 'radio', musicHtml(), isLead() && connected() && muWait() ? muWait() + ' to add' : sgN ? sgN + (sgN === 1 ? ' song' : ' songs') : '');
   if ((T.treats || []).length) h += fold('treats', 'Treat scorecard', 'icecream', treatsHtml(), T.treats.length + ' treats');
   if ((T.bingo || []).length >= 24) h += fold('bingo', 'Trip bingo', 'bingo', bingoHtml(), '');
   if (kids().length) h += fold('kids', 'For the kids', 'sun', '<div class="card"><p style="margin:0 0 8px">Each kid gets the trip in their own words, with big type and a read-it-to-me button.</p><div class="chips wrapc">' + kids().map(function (p) { return '<button class="chip" data-act="kid" data-who="' + esc(p.n) + '">' + esc(p.n) + '’s ' + esc(T.short || 'trip') + '</button>'; }).join('') + '</div></div>', '');
@@ -1378,6 +1403,99 @@ ACT.pk = function () {
 };
 
 /* ====================================================================
+   The trip playlist. Anyone on the trip, and family following from home,
+   adds a song. A trip leader picks the music app the group uses and
+   pastes the link to the real playlist; every song gets a one-tap search
+   in that app, and a check once a leader has approved it and put it on
+   the real one.
+   Songs cannot flow into the real playlist by themselves: Spotify caps a
+   small outside app at five users, Amazon Music's door is invite-only,
+   and Pandora has none (checked Dec 5, 2026; see _build/CLAUDE.md).
+   A song is one shared entry:   sg:<id> = {x: "Song, artist", b: who, in: 1 once it is on the real playlist}
+   ==================================================================== */
+var MUSIC = {
+  spotify: { n: 'Spotify', q: function (s) { return 'https://open.spotify.com/search/' + enc(s); } },
+  apple:   { n: 'Apple Music', q: function (s) { return 'https://music.apple.com/us/search?term=' + enc(s); } },
+  pandora: { n: 'Pandora', q: function (s) { return 'https://www.pandora.com/search/' + enc(s) + '/all'; } },
+  amazon:  { n: 'Amazon Music', q: function (s) { return 'https://music.amazon.com/search/' + enc(s); } },
+  youtube: { n: 'YouTube Music', q: function (s) { return 'https://music.youtube.com/search?q=' + enc(s); } }
+};
+function musicHost(u) {         /* which app a pasted playlist link belongs to, or '' */
+  u = safeUrl(u); if (!u) return '';
+  var h = u.slice(8).split(/[/?#]/)[0].toLowerCase();
+  return /(^|\.)spotify\.(com|link)$/.test(h) ? 'spotify' : /(^|\.)music\.apple\.com$/.test(h) ? 'apple' : /(^|\.)pandora\.com$|(^|\.)pandora\.app\.link$/.test(h) ? 'pandora' : /^music\.amazon\.[a-z.]{2,6}$/.test(h) ? 'amazon' : /(^|\.)youtube\.com$|^youtu\.be$/.test(h) ? 'youtube' : '';
+}
+function songs() {              /* waiting ones first, newest first */
+  var a = []; each('sg:', function (k, v, t) { if (v && v.x) a.push({ k: k, x: String(v.x), b: v.b || '', on: !!v['in'], t: t }); });
+  a.sort(function (p, q) { return (p.on ? 1 : 0) - (q.on ? 1 : 0) || q.t - p.t; }); return a;
+}
+var MU_ALL = false;             /* show every song that is already on the playlist, not just the latest few */
+function muListHtml() {
+  var mu = T.music || {}, app = MUSIC[mu.app], L = songs(), w = me(), lead = isLead(), nOn = 0, hid = 0;
+  if (!L.length) return '<div class="empty" style="padding:14px 8px 6px"><p>No songs yet. What should this trip sound like?</p></div>';
+  var h = app ? '<p class="small mu-hint">Tap a song to ' + (lead ? 'find it' : 'hear it') + ' on ' + app.n + '.</p>' : '';
+  h += L.map(function (s) {
+    if (s.on && ++nOn > 6 && !MU_ALL) { hid++; return ''; }
+    var sub = (s.b ? 'From ' + esc(shown(s.b)) : '') + (s.on ? ' · on the playlist' : lead ? '' : ' · waiting for ' + esc(aLeader()));
+    var t = '<b>' + esc(s.x) + '</b><small>' + sub + '</small>';
+    var del = s.b === w || lead ? '<button class="mu-x" data-act="mudel" data-k="' + esc(s.k) + '" aria-label="Remove ' + esc(s.x) + '">' + ico('trash') + '</button>' : '';
+    var todo = lead && !s.on;       /* a trip leader's to-do: find it, put it on the real playlist, tick it */
+    return '<div class="mu-row' + (s.on ? ' on' : '') + '"><div class="mu-top">' +
+      (app ? '<a class="mu-t" href="' + esc(app.q(s.x)) + '" target="_blank" rel="noopener">' + t + '</a>' : '<div class="mu-t">' + t + '</div>') + (todo ? '' : del) + '</div>' +
+      (todo ? '<div class="btns">' + (app ? '<a class="btn" href="' + esc(app.q(s.x)) + '" target="_blank" rel="noopener">' + ico('open') + 'Find it</a>' : '') + '<button class="btn line" data-act="muin" data-k="' + esc(s.k) + '">' + ico('check') + 'I added it</button>' + del + '</div>' : '') + '</div>';
+  }).join('');
+  if (hid) h += '<div class="btns"><button class="btn line wide" data-act="muall">Show all ' + nOn + ' on the playlist</button></div>';
+  return h;
+}
+function muWait() { return songs().filter(function (s) { return !s.on; }).length; }
+function muDraw() { var el = $('mu-list'); if (el) draw(el, muListHtml()); }
+function musicHtml() {
+  if (!connected()) return lockCard('The trip playlist');
+  var mu = T.music || {}, app = MUSIC[mu.app], url = musicHost(mu.url) ? safeUrl(mu.url) : '', L = songs(), lead = isLead(), h = '<div class="card">';
+  var n = L.filter(function (s) { return s.on; }).length;
+  if (url && app) h += '<a class="btn pri big wide" href="' + esc(url) + '" target="_blank" rel="noopener">▶&nbsp; Play the trip playlist</a><p class="small" style="margin:8px 0 0">On ' + app.n + '. ' + (n ? n + (n === 1 ? ' song' : ' songs') + ' from the group so far.' : 'Add the first song below.') + (lead ? ' <button class="chip sm" data-act="musicset" style="margin-left:4px">Change</button>' : '') + '</p>';
+  else if (lead) h += '<div class="note">' + (app ? 'Your group is on ' + app.n + '. Paste the link to your playlist there and everyone gets a Play button.' : 'Pick the music app your group uses and paste the link to your playlist there. Then everyone gets a Play button.') + '</div><div class="btns"><button class="btn dark" data-act="musicset">' + ico('pencil') + 'Set up the playlist</button></div>';
+  else h += '<p class="small" style="margin:0">' + esc(aLeader(1)) + ' has not linked the playlist yet. Add your songs now and they will be waiting.</p>';
+  h += '<form class="ch-in mu-add" id="mu-form"><input id="mu-x" type="text" maxlength="100" placeholder="Song and artist" autocomplete="off" enterkeyhint="done" aria-label="A song for the trip playlist"><button type="submit" aria-label="Add the song">' + ico('plus') + '</button></form>';
+  return h + '<div id="mu-list">' + muListHtml() + '</div></div>';
+}
+document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'mu-form') { e.preventDefault(); safely(ACT.muadd); } });
+ACT.muadd = function () {
+  if (!connected()) { ACT.family(); return; }
+  var i = $('mu-x'), v = (i.value || '').replace(/\s+/g, ' ').trim().slice(0, 100), L = songs(); if (!v) return;
+  if (L.some(function (s) { return s.x.toLowerCase() === v.toLowerCase(); })) { toast('That one is already on the list'); i.value = ''; return; }
+  if (L.length >= 200) { toast('The list is full'); return; }
+  i.value = ''; put('sg:' + uid(), { x: v, b: me() }, true); muDraw(); toast('Added');
+};
+ACT.muin = function (el) {      /* a trip leader: "I put this one on the real playlist" */
+  var k = el.getAttribute('data-k'), v = val(k); if (!v || !isLead()) return;
+  put(k, { x: v.x, b: v.b, 'in': 1 }, true); muDraw();
+  toastDo('On the playlist', 'Undo', function () { put(k, { x: v.x, b: v.b }, true); muDraw(); });
+};
+ACT.muall = function () { MU_ALL = true; muDraw(); };
+ACT.mudel = function (el) { var k = el.getAttribute('data-k'), v = val(k); if (!v) return; put(k, null, true); muDraw(); toastDo('Removed “' + String(v.x).slice(0, 40) + '”', 'Undo', function () { put(k, v, true); muDraw(); }); };
+ACT.musicset = function () {
+  var mu = T.music || {};
+  openSheet('<h2>The trip playlist</h2><p class="small">Make a playlist in your music app (one the group can add to works best), then paste its share link here. Everyone on the trip gets a Play button.</p>' +
+    '<div class="field"><span>Which app does your group use?</span><div class="chips wrapc" id="mu-apps">' + Object.keys(MUSIC).map(function (k) { return '<button type="button" class="chip' + (mu.app === k ? ' on' : '') + '" data-act="muapp" data-v="' + k + '" aria-pressed="' + (mu.app === k) + '">' + MUSIC[k].n + '</button>'; }).join('') + '</div></div>' +
+    '<label class="field"><span>Link to the playlist <span class="small">(you can add it later)</span></span><input id="mu-url" type="url" inputmode="url" maxlength="400" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="https://" value="' + esc(mu.url || '') + '"></label><p class="small" id="mu-err" role="alert" style="color:#b3261e;font-weight:700;min-height:18px"></p>' +
+    '<div class="btns"><button class="btn pri wide big" data-act="musicsave">Save</button></div>', true);
+  SHEET = 'music';
+};
+ACT.muapp = function (el) { Array.prototype.forEach.call(document.querySelectorAll('#mu-apps .chip'), function (b) { var on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }); $('mu-err').textContent = ''; };
+ACT.musicsave = function () {
+  var url = ($('mu-url').value || '').trim(), on = document.querySelector('#mu-apps .chip.on'), app = on ? on.getAttribute('data-v') : '', er = $('mu-err'), had = T.music && T.music.url;
+  if (url && !/^https:\/\//i.test(url)) url = 'https://' + url.replace(/^http:\/\//i, '');
+  var host = url ? musicHost(url) : '';
+  if (url && !host) { er.textContent = 'That is not a playlist link from Spotify, Apple Music, Pandora, Amazon Music or YouTube Music.'; return; }
+  if (host) app = host;                         /* the link itself says which app it is */
+  if (!MUSIC[app]) { er.textContent = 'Pick the app first.'; return; }
+  T.music = { app: app }; if (url) T.music.url = url;
+  closeSheet();
+  saveTrip(url && !had ? 'The trip playlist is up on ' + MUSIC[app].n + '. Add your songs under Fun.' : '', function (ok) { if (ok) toast('Saved'); render(); });
+};
+
+/* ====================================================================
    Info: home base (the address, door code and wifi stay behind the
    codes), the leader's sections, the lists, who is on the trip and
    their codes, the trip desk, settings.
@@ -1421,7 +1539,7 @@ function listHtml(L) {
 ACT.ck = function (el) { var k = el.getAttribute('data-k'); put(k, val(k) ? 0 : 1); };
 
 function peopleHtml() {
-  var h = '<div class="card">', grp = [['lead', 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']];
+  var h = '<div class="card">', grp = [['lead', leads().length > 1 ? 'Trip leaders' : 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']];
   grp.forEach(function (g) { var L = T.people.filter(function (p) { return (p.r || 'crew') === g[0]; }); if (L.length) h += '<p style="margin:0 0 8px"><span class="small">' + g[1] + '</span><br><b>' + L.map(function (p) { return esc(p.as || p.n); }).join(', ') + '</b></p>'; });
   if (LIVE && isLead()) h += '<div class="btns"><button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button></div>';
   else if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
@@ -1446,7 +1564,7 @@ var DESK = { log: [], busy: false, draft: null };
 function deskDraw() {
   var b = $('desk-b'); if (!b) return;
   b.innerHTML = DESK.log.map(function (m) { return '<div class="ch-m' + (m.me ? ' me' : '') + '">' + esc(m.x) + '</div>'; }).join('') + (DESK.busy ? '<div class="ch-m">Working on it…</div>' : '') +
-    (DESK.draft ? '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '');
+    (DESK.draft ? (DESK.draft.changes && DESK.draft.changes.length ? '<div class="ch-m" style="max-width:100%;background:#fff7e0"><b style="color:#4a3b12">What would change</b><ul style="margin:4px 0 0;padding-left:18px">' + DESK.draft.changes.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '');
   b.scrollTop = b.scrollHeight;
 }
 ACT.desk = function () {
@@ -1461,13 +1579,13 @@ ACT.desk = function () {
     DESK.busy = true; deskDraw();
     post('desk', { code: S.cfg.code, ask: v, rev: T.rev || 0 }, function (s, j) {
       DESK.busy = false;
-      if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '' }; }
-      else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only the trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
+      if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '', changes: j.changes || [] }; }
+      else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only a trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
       deskDraw();
     });
   });
 };
-ACT.deskapply = function () { if (!DESK.draft) return; var d = DESK.draft; DESK.draft = null; var rev = T.rev; T = d.trip; T.rev = rev; ensureIds(); saveTrip(d.note, function (ok) { DESK.log.push({ x: ok ? 'Done. Everyone’s app has the new plan.' : 'It didn’t save.' }); deskDraw(); render(); }); };
+ACT.deskapply = function () { if (!DESK.draft) return; var d = DESK.draft; DESK.draft = null; T = d.trip; ensureIds(); saveTrip(d.note, function (ok) { DESK.log.push({ x: ok ? 'Done. Everyone’s app has the new plan.' : 'It didn’t save. If someone else just changed the plan, ask me again.' }); deskDraw(); render(); }); };   /* the draft keeps the plan number it was made from, so a plan that moved on since is caught by the service */
 ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothing changed.' }); deskDraw(); };
 
 function settingsHtml() {
@@ -1590,7 +1708,7 @@ function swTick() {
 function swWarm() {
   var c = navigator.serviceWorker && navigator.serviceWorker.controller, mark = BUILD + '|' + (T && T.theme ? T.theme.key : '');
   if (!c || !T || !navigator.onLine || get('warm', '') === mark) return;
-  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1 };
+  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1, radio: 1 };
   function add(p) { try { u[new URL(A(p), location.href).href] = 1; } catch (e) {} }
   (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
   ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);

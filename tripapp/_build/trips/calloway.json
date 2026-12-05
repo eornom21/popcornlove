@@ -13,10 +13,11 @@
   "madeWith": "Your Trip App",
   "ad": "Yummy Glovey. Coming soon.",
   "theme": { "key": "beach", "title": "img/calloway/title.webp", "pk": ["crab", "gull", "case"] },
+  "music": { "app": "spotify" },
   "people": [
     { "n": "Jo", "as": "Grandma Jo", "r": "lead" },
     { "n": "Pop", "r": "crew" },
-    { "n": "Meg", "r": "crew" },
+    { "n": "Meg", "r": "lead" },
     { "n": "Dan", "r": "crew" },
     { "n": "Rob", "r": "crew" },
     { "n": "Kim", "r": "crew" },
@@ -143,7 +144,7 @@
     { "id": "help", "t": "If something goes wrong", "art": "compass", "rows": [["Emergency", "Call 911"], ["Lost on the beach", "Walk to the nearest lifeguard stand and stay there"], ["Lost anywhere else", "Stay put and share your spot from the Today tab"], ["Everything else", "Ask Grandma Jo. She has the folder"]] }
   ],
   "demo": [
-    ["n:welcome", { "x": "Family photo is Friday at 7:15 PM on the dune. White shirts, bare feet." }, 300],
+    ["n:welcome", { "x": "Family photo is Friday at 7:15 PM on the dune. White shirts, bare feet.", "b": "Jo" }, 300],
     ["st:Pop", { "x": "On the pier, watching the fishing" }, 26],
     ["st:Meg", { "x": "On the beach" }, 9],
     ["st:Max", { "x": "Gone for food" }, 41],
@@ -160,6 +161,12 @@
     ["pk:Theo", 6, 30], ["pk:Nora", 4, 50], ["pk:Pop", 1, 70],
     ["ck:book:0", 1, 900], ["ck:book:1", 1, 900], ["ck:book:2", 1, 800], ["ck:book:3", 1, 700],
     ["ck:pack:0:Jo", 1, 500], ["ck:pack:1:Jo", 1, 500], ["ck:pack:2:Jo", 1, 500], ["ck:pack:6:Jo", 1, 400],
+    ["sg:song01", { "x": "Under the Boardwalk, The Drifters", "b": "Pop", "in": 1 }, 400],
+    ["sg:song02", { "x": "Kokomo, The Beach Boys", "b": "Meg", "in": 1 }, 380],
+    ["sg:song03", { "x": "Carolina in My Mind, James Taylor", "b": "Jo", "in": 1 }, 350],
+    ["sg:song04", { "x": "Here Comes the Sun, The Beatles", "b": "Bea" }, 170],
+    ["sg:song05", { "x": "Walking on Sunshine, Katrina and the Waves", "b": "Nora" }, 45],
+    ["sg:song06", { "x": "Baby Shark, Pinkfong", "b": "Ivy" }, 20],
     ["x:home", { "a": "Milepost 11½, Beach Road (a made-up address)", "door": "4471", "wifi": "SandpiperGuest / saltair2027", "note": "Trash goes out Tuesday and Friday nights." }, 2000]
   ]
 }

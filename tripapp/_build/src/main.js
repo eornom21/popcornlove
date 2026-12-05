@@ -87,7 +87,7 @@ function swTick() {
 function swWarm() {
   var c = navigator.serviceWorker && navigator.serviceWorker.controller, mark = BUILD + '|' + (T && T.theme ? T.theme.key : '');
   if (!c || !T || !navigator.onLine || get('warm', '') === mark) return;
-  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1 };
+  var u = {}, th = T.theme || {}, tl = { home: 1, compass: 1, picnic: 1, postcard: 1, camera: 1, photos: 1, pack: 1, sun: 1, map: 1, cal: 1, medal: 1, icecream: 1, bingo: 1, gift: 1, radio: 1 };
   function add(p) { try { u[new URL(A(p), location.href).href] = 1; } catch (e) {} }
   (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
   ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);

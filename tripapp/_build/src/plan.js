@@ -38,7 +38,7 @@ function renderPlan() {
   h += list.map(function (x) { var mm = mins(x.at), st = cur.d < td ? 'past' : isToday && x.id === nowId ? 'now' : isToday && mm >= 0 && mm < m ? 'past' : ''; return rowHtml(x, cur.d, st); }).join('');
   if (!list.length) h += '<div class="card empty"><p>A free day. Nothing on the clock.</p></div>';
   h += '<div class="btns">' + (isLead() ? '<button class="btn dark" data-act="pladd" data-d="' + esc(cur.d) + '">' + ico('plus') + 'Add a stop</button>' : '') + '<button class="btn" data-act="ics">' + ico('cal') + 'Add the trip to my calendar</button></div>';
-  if (isLead()) h += '<p class="small" style="margin:10px 2px 0">You’re the trip leader: open any stop and tap Change. Everyone’s app updates.</p>';
+  if (isLead()) h += '<p class="small" style="margin:10px 2px 0">You lead this trip: open any stop and tap Change. Everyone’s app updates.</p>';
   draw('p-plan', h);
 }
 ACT.plday = function (el) { PL.day = el.getAttribute('data-d'); render(); window.scrollTo(0, 0); };
@@ -77,16 +77,18 @@ ACT.pldel = function (el) {
 };
 /* Save the changed trip. Live: the service checks it, gives it the next version number and tells every phone. */
 function saveTrip(note, done) {
-  T.rev = (T.rev || 1) + 1;
+  var base = T.rev || 1;          /* the plan this change was made on. With more than one trip leader, the service refuses a change made on a plan that has moved on. */
+  T.rev = base + 1;
   if (LIVE) {
-    post('save', { code: S.cfg.code, trip: T, note: note || '' }, function (s, j) {
+    post('save', { code: S.cfg.code, dev: devId(), trip: T, note: note || '', base: base }, function (s, j) {
       if (s === 200 && j && j.trip) { T = j.trip; set('trip', T); syncNow(); if (done) done(true); }
-      else { toast(s === 403 ? 'Only the trip leader can change the plan' : 'Couldn’t save. Check the signal and try again'); tripRefresh(); if (done) done(false); }
+      else if (s === 409 && j && j.trip) { T = j.trip; set('trip', T); applyTheme(); renderHeader(); toast('Someone else changed the plan a moment ago. This is the latest. Make your change again.'); render(); if (done) done(false); }
+      else { toast(s === 403 ? 'Only a trip leader can change the plan' : 'Couldn’t save. Check the signal and try again'); tripRefresh(); if (done) done(false); }
     });
     return;
   }
   if (PREVIEW) { try { localStorage.setItem('ta.draft', JSON.stringify(T)); } catch (e) {} } else set('edit', T);
-  if (note) put('n:' + uid(), { x: note });
+  if (note) put('n:' + uid(), { x: note, b: me() });
   if (done) done(true);
 }
 

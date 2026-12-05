@@ -6,7 +6,7 @@
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v1';
+var BUILD = 'ta-v2';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
@@ -59,7 +59,9 @@ function ago(t) { var m = Math.max(0, Math.round((Date.now() - t) / 60000)); ret
 function person(n) { for (var i = 0; i < T.people.length; i++) if (T.people[i].n === n) return T.people[i]; return null; }
 function me() { return S.cfg ? S.cfg.who : ''; }
 function myRole() { var p = person(me()); return p ? p.r || 'crew' : S.cfg && S.cfg.role || 'crew'; }
-function isLead() { return myRole() === 'lead'; }
+function isLead() { return myRole() === 'lead'; }               /* a trip can have several trip leaders; each can do everything a leader can */
+function leads() { return T.people.filter(function (p) { return p.r === 'lead'; }); }
+function aLeader(cap) { var L = leads(); return L.length === 1 ? shown(L[0].n) : cap ? 'A trip leader' : 'a trip leader'; }   /* "Jo", or "a trip leader" when there are several */
 function isKidMe() { return myRole() === 'kid'; }
 function isHome() { return myRole() === 'home'; }
 function shown(n) { var p = person(n); return p && p.as || n; }

@@ -104,7 +104,8 @@ function wrappedHtml() {
   (T.treats || []).forEach(function (t, i) { var s = 0, n = 0; each('tr:' + i + ':', function (k2, v) { if (v > 0) { s += +v; n++; } }); if (n && s / n > bestAvg) { bestAvg = s / n; best = t; } });
   return '<div class="card navy wrapd"><div class="big">' + esc(T.short || T.name) + '</div><div class="small">' + tripDays().length + ' days · ' + travelers().length + ' travellers' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' cheering from home' : '') + '</div>' +
     '<div class="grid"><div><b>' + ALB.items.length + '</b>photos</div><div><b>' + finds + '</b>hunt points</div><div><b>' + msgs + '</b>chat messages</div><div><b>' + pkn + '</b>peekers caught</div></div>' +
-    (top ? '<p style="margin:12px 0 0">🏆 Top hunter: <b>' + esc(shown(top)) + '</b></p>' : '') + (best ? '<p style="margin:6px 0 0">🍦 Best treat: <b>' + esc(best) + '</b> (' + bestAvg.toFixed(1) + ')</p>' : '') +
+    (songs().length ? '<p style="margin:12px 0 0">🎵 ' + songs().length + (songs().length === 1 ? ' song' : ' songs') + ' on the trip playlist</p>' : '') +
+    (top ? '<p style="margin:' + (songs().length ? '6px' : '12px') + ' 0 0">🏆 Top hunter: <b>' + esc(shown(top)) + '</b></p>' : '') + (best ? '<p style="margin:6px 0 0">🍦 Best treat: <b>' + esc(best) + '</b> (' + bestAvg.toFixed(1) + ')</p>' : '') +
     '<p class="small" style="margin:12px 0 0">Coming with the full service: your album as a printed photo book.</p></div>';
 }
 
@@ -114,6 +115,8 @@ function renderFun() {
   if (j) h += '<div class="card joke"><span class="small">Joke of the day</span><br>' + esc(j[0]) + '<b hidden>' + esc(j[1]) + '</b><div class="btns"><button class="btn sm" data-act="joke">Tell me</button></div></div>';
   h += fold('hunt', 'Photo hunt', 'camera', huntHtml(), huntItems().length + ' to find');
   h += fold('album', 'The album', 'photos', albHtml(), ALB.items.length ? ALB.items.length + ' photos' : '');
+  var sgN = connected() ? songs().length : 0;
+  h += fold('music', 'Trip playlist', 'radio', musicHtml(), isLead() && connected() && muWait() ? muWait() + ' to add' : sgN ? sgN + (sgN === 1 ? ' song' : ' songs') : '');
   if ((T.treats || []).length) h += fold('treats', 'Treat scorecard', 'icecream', treatsHtml(), T.treats.length + ' treats');
   if ((T.bingo || []).length >= 24) h += fold('bingo', 'Trip bingo', 'bingo', bingoHtml(), '');
   if (kids().length) h += fold('kids', 'For the kids', 'sun', '<div class="card"><p style="margin:0 0 8px">Each kid gets the trip in their own words, with big type and a read-it-to-me button.</p><div class="chips wrapc">' + kids().map(function (p) { return '<button class="chip" data-act="kid" data-who="' + esc(p.n) + '">' + esc(p.n) + '’s ' + esc(T.short || 'trip') + '</button>'; }).join('') + '</div></div>', '');

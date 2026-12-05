@@ -42,7 +42,7 @@ function listHtml(L) {
 ACT.ck = function (el) { var k = el.getAttribute('data-k'); put(k, val(k) ? 0 : 1); };
 
 function peopleHtml() {
-  var h = '<div class="card">', grp = [['lead', 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']];
+  var h = '<div class="card">', grp = [['lead', leads().length > 1 ? 'Trip leaders' : 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']];
   grp.forEach(function (g) { var L = T.people.filter(function (p) { return (p.r || 'crew') === g[0]; }); if (L.length) h += '<p style="margin:0 0 8px"><span class="small">' + g[1] + '</span><br><b>' + L.map(function (p) { return esc(p.as || p.n); }).join(', ') + '</b></p>'; });
   if (LIVE && isLead()) h += '<div class="btns"><button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button></div>';
   else if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
@@ -67,7 +67,7 @@ var DESK = { log: [], busy: false, draft: null };
 function deskDraw() {
   var b = $('desk-b'); if (!b) return;
   b.innerHTML = DESK.log.map(function (m) { return '<div class="ch-m' + (m.me ? ' me' : '') + '">' + esc(m.x) + '</div>'; }).join('') + (DESK.busy ? '<div class="ch-m">Working on it…</div>' : '') +
-    (DESK.draft ? '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '');
+    (DESK.draft ? (DESK.draft.changes && DESK.draft.changes.length ? '<div class="ch-m" style="max-width:100%;background:#fff7e0"><b style="color:#4a3b12">What would change</b><ul style="margin:4px 0 0;padding-left:18px">' + DESK.draft.changes.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>' : '') + '<div class="btns"><button class="btn pri" data-act="deskapply">Use these changes</button><button class="btn line" data-act="deskdrop">Never mind</button></div>' : '');
   b.scrollTop = b.scrollHeight;
 }
 ACT.desk = function () {
@@ -82,13 +82,13 @@ ACT.desk = function () {
     DESK.busy = true; deskDraw();
     post('desk', { code: S.cfg.code, ask: v, rev: T.rev || 0 }, function (s, j) {
       DESK.busy = false;
-      if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '' }; }
-      else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only the trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
+      if (s === 200 && j) { DESK.log.push({ x: j.reply || 'Done.' }); if (j.trip) DESK.draft = { trip: j.trip, note: j.note || '', changes: j.changes || [] }; }
+      else DESK.log.push({ x: s === 503 ? 'The trip desk isn’t switched on for this trip yet. Open a stop on the Plan tab and tap Change.' : s === 403 ? 'Only a trip leader can use the trip desk.' : 'That didn’t go through. Check the signal and try again.' });
       deskDraw();
     });
   });
 };
-ACT.deskapply = function () { if (!DESK.draft) return; var d = DESK.draft; DESK.draft = null; var rev = T.rev; T = d.trip; T.rev = rev; ensureIds(); saveTrip(d.note, function (ok) { DESK.log.push({ x: ok ? 'Done. Everyone’s app has the new plan.' : 'It didn’t save.' }); deskDraw(); render(); }); };
+ACT.deskapply = function () { if (!DESK.draft) return; var d = DESK.draft; DESK.draft = null; T = d.trip; ensureIds(); saveTrip(d.note, function (ok) { DESK.log.push({ x: ok ? 'Done. Everyone’s app has the new plan.' : 'It didn’t save. If someone else just changed the plan, ask me again.' }); deskDraw(); render(); }); };   /* the draft keeps the plan number it was made from, so a plan that moved on since is caught by the service */
 ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothing changed.' }); deskDraw(); };
 
 function settingsHtml() {

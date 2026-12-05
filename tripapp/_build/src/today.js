@@ -12,7 +12,7 @@ function nowNext() {
 function forWho(x, w) { return !x.who || !x.who.length || !w || x.who.indexOf(w) >= 0; }   /* a stop with a "who" list is only for those people */
 function shortly(s, n) { s = String(s || ''); if (s.length <= n) return s; var c = s.slice(0, n), i = c.lastIndexOf(' '); return c.slice(0, i > n * .6 ? i : n).replace(/[\s,;:.]+$/, '') + '…'; }
 function greet() { var h = now().getHours(), w = me(); return (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (w ? ', ' + shown(w) : ''); }
-function latestNews() { var best = null; each('n:', function (k, v, t) { if (v && v.x && (!best || t > best.t)) best = { k: k, x: v.x, t: t }; }); return best; }
+function latestNews() { var best = null; each('n:', function (k, v, t) { if (v && v.x && (!best || t > best.t)) best = { k: k, x: v.x, b: v.b || '', t: t }; }); return best; }
 function stopLine(x, lbl) {
   var pl = x.home ? homePlace() : x.map;
   return '<div class="lbl">' + lbl + '</div><div class="tt">' + (x.ic ? x.ic + ' ' : '') + esc(x.tt) + '</div><div class="small">' + esc(x.at || '') + (x.sb ? ' · ' + esc(shortly(x.sb, 110)) : '') + '</div>' +
@@ -60,7 +60,7 @@ function renderToday() {
   h += '</div></div>';
   /* the leader's latest word */
   if (nw || isLead()) {
-    h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From your trip leader · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
+    h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From ' + (nw.b && person(nw.b) ? esc(shown(nw.b)) : 'your trip leader') + ' · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
       (isLead() ? '<div class="btns"><button class="btn" data-act="postnews">' + ico('pencil') + 'Post an update</button></div>' : '') + '</div>';
   }
   /* now and next */
@@ -120,7 +120,7 @@ ACT.spot = function (el) { if (!connected()) { ACT.family(); return; } put('st:'
 ACT.spotother = function () { openSheet('<h2>Where are you?</h2><label class="field"><span>Tell the group</span><input id="spot-x" type="text" maxlength="60" placeholder="At the ice cream place"></label><div class="btns"><button class="btn pri wide big" data-act="spotsave">Share it</button></div>', true); };
 ACT.spotsave = function () { var v = ($('spot-x').value || '').trim(); if (!v) return; put('st:' + me(), { x: v.slice(0, 60) }, true); closeSheet(); };
 ACT.postnews = function () { openSheet('<h2>Post an update</h2><p class="small">Everyone on the trip, and everyone following from home, sees this at the top of Today.</p><label class="field"><span>What changed?</span><textarea id="news-x" maxlength="240" placeholder="Dinner moved to 6:30. Meet on the deck at 6:15."></textarea></label><div class="btns"><button class="btn pri wide big" data-act="newssave">Post it</button></div>', true); };
-ACT.newssave = function () { var v = ($('news-x').value || '').trim(); if (!v) return; put('n:' + uid(), { x: v.slice(0, 240) }, true); closeSheet(); toast('Posted to everyone'); };
+ACT.newssave = function () { var v = ($('news-x').value || '').trim(); if (!v) return; put('n:' + uid(), { x: v.slice(0, 240), b: me() }, true); closeSheet(); toast('Posted to everyone'); };
 ACT.mykid = function (el) { var k = kids(), d = el && el.getAttribute('data-d') || ''; if (k.length === 1) { kzOpen(k[0].n, d); return; } openSheet('<h2>For the kids</h2><p>Each kid gets the trip in their own words.</p><div class="chips wrapc">' + k.map(function (p) { return '<button class="chip" data-act="kid" data-who="' + esc(p.n) + '"' + (d ? ' data-d="' + esc(d) + '"' : '') + '>' + esc(p.n) + '</button>'; }).join('') + '</div>'); };
 
 /* ---------- weather. US trips: the National Weather Service (public, no key). Kept an hour. ---------- */

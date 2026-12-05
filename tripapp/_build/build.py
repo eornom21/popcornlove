@@ -21,7 +21,7 @@ import json, os, re, shutil, sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..'))
 SRC = os.path.join(HERE, 'src')
-APP_JS = ['themes.js', 'core.js', 'sync.js', 'album.js', 'today.js', 'plan.js', 'eat.js', 'fun.js', 'info.js', 'main.js']
+APP_JS = ['themes.js', 'core.js', 'sync.js', 'album.js', 'today.js', 'plan.js', 'eat.js', 'fun.js', 'music.js', 'info.js', 'main.js']
 BRAND = 'Your Trip App'        # the working name, in one place. Not yet cleared as a trademark: see claude/tripapp.md in the project.
 CHECK = '--check' in sys.argv
 changed = []

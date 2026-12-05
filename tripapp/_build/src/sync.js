@@ -12,7 +12,8 @@
           st:<who>  where I am                         m:<id>  a chat line {x, b}
           hu:<item>:<who>  found it                    hs:<id>  a hunt idea from anyone {x, b}
           tr:<i>:<who>  a treat score                  bg:<who>  a bingo card's marks
-          pk:<who>  peekers caught (only goes up)      n:<id>  an update from the trip leader {x}
+          sg:<id>  a song for the trip playlist {x, b, in}
+          pk:<who>  peekers caught (only goes up)      n:<id>  an update from a trip leader {x, b}
           x:home  the address, door code and wifi (leader writes; never sent to people following from home)
    ==================================================================== */
 var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', lastTry: 0, ls: 0,
@@ -67,7 +68,7 @@ function syncApply(j, sent) {
     if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
     else if (r !== 'retry') {
       if (p && sent[k] === canon(p.v)) delete S.pend[k];
-      if (r === 'no') { delete S.map[k]; ch = true; toast('That one is for the trip leader to change'); }
+      if (r === 'no') { delete S.map[k]; ch = true; toast('That one is for a trip leader to change'); }
       else if (r === 'bad' || r === 'full') { S.needFull = true; toast(r === 'full' ? 'The shared copy is full. That wasn’t shared' : 'That couldn’t be shared'); }
     }
   }
@@ -95,6 +96,7 @@ var SHEETS = {};                                /* sheets that show shared thing
 function onShared() {
   if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
   if (SHEET === 'chat') { chatDraw(); }           /* the chat keeps what is being typed: only its list is redrawn */
+  if (TAB === 'fun') muDraw();                    /* the same for the playlist's song box */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   var y = window.pageYOffset;
@@ -155,7 +157,7 @@ ACT.family = function () {
   h = '<h2>Who are you?</h2><p>' + (SAMPLE ? 'Everyone on a trip gets their own version. Pick a Calloway and look around as them.' : 'Pick anyone to see the app the way they will.') + '</p>';
   var grp = { lead: [], crew: [], kid: [], home: [] };
   T.people.forEach(function (p) { (grp[p.r || 'crew'] || grp.crew).push(p); });
-  [['lead', 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']].forEach(function (g) {
+  [['lead', grp.lead.length > 1 ? 'Trip leaders' : 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']].forEach(function (g) {
     if (!grp[g[0]].length) return;
     h += '<div class="field"><span>' + g[1] + '</span><div class="chips wrapc">' + grp[g[0]].map(function (p) { return '<button class="chip' + (p.n === me() ? ' on' : '') + '" data-act="iam" data-who="' + esc(p.n) + '">' + esc(p.as || p.n) + '</button>'; }).join('') + '</div></div>';
   });

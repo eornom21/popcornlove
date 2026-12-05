@@ -12,7 +12,7 @@ function sound(t, label, a) {
   ok(t.dates[0] <= t.dates[1], label + ': dates in order');
   const span = Math.round((new Date(t.dates[1] + 'T12:00') - new Date(t.dates[0] + 'T12:00')) / 864e5) + 1;
   ok(t.days.length === span && span <= 21, label + ': one day entry per date (' + t.days.length + ' vs ' + span + ')');
-  ok(t.people.filter(p => p.r === 'lead').length === 1, label + ': exactly one trip leader');
+  ok(t.people.filter(p => p.r === 'lead').length >= 1, label + ': at least one trip leader');
   ok(new Set(names.map(x => x.toLowerCase())).size === names.length, label + ': no two people share a name');
   t.days.forEach((d, i) => {
     ok(d.t && d.d === t.days[0].d.replace(/.*/, d.d), label + ': day ' + (i + 1) + ' has a title');
@@ -69,6 +69,12 @@ ok(got['Whale watch'] && got['Whale watch'].startsWith('2027-06-15'), 'tricky: "
 ok(got['Bonfire'] === '2027-06-16 8:00 PM', 'tricky: "Day 5 bonfire at 8pm" lands on day 5 at 8 PM');
 ok(got['Monument at 3'], 'tricky: a bare "at 3" is left alone');
 
+// several trip leaders, and the playlist app
+t = buildTrip(Object.assign({}, base, { music: 'apple', people: [{ n: 'Jo', r: 'lead' }, { n: 'Meg', r: 'lead' }, { n: 'Pop', r: 'crew' }, { n: 'Theo', r: 'kid' }] })); sound(t, 'two leaders');
+ok(t.people.filter(p => p.r === 'lead').map(p => p.n).join() === 'Jo,Meg', 'two leaders: both stay trip leaders');
+ok(t.info.find(i => i.id === 'help').rows.some(r => r[1] === 'Ask Jo or Meg') && t.lists.find(l => l.id === 'book').note === 'The trip leaders’ list', 'two leaders: the words say so');
+ok(t.music && t.music.app === 'apple' && !buildTrip(Object.assign({}, base, { music: 'napster' })).music && !buildTrip(base).music, 'the music app is kept when it is one we know, and left out otherwise');
+
 // 2. a hotel trip by plane, packed, no kids
 t = buildTrip(Object.assign({}, base, { kind: 'hotel', travel: 'fly', theme: 'city', pace: 'packed', people: [{ n: 'Ann', r: 'lead' }, { n: 'Bo', r: 'crew' }], home: [], eats: '', musts: '', likes: ['museums', 'food', 'shows', 'night'] })); sound(t, 'hotel');
 ok(t.eat.every(s => !s.in) && t.eat.some(s => s.opts.length > 1 && s.n > 1), 'hotel: every dinner is out, with places to vote on');
@@ -91,7 +97,7 @@ t = buildTrip(Object.assign({}, base, { start: 'soon', end: '' })); sound(t, 'no
 sound(buildTrip({}), 'empty'); sound(buildTrip(null), 'null');
 t = buildTrip({ dest: '<script>alert(1)</script>', people: [{ n: '<b>Al</b>', r: 'lead' }, { n: 'al', r: 'lead' }, { n: '', r: 'kid' }, { n: 'Al', r: 'kid' }], musts: '<img src=x onerror=alert(1)>\n' + 'x'.repeat(500), eats: '"; drop', likes: ['nope'], foods: ['nope'], theme: 'nope', kind: 'nope', home: [{ n: 'AL' }], stay: { n: '<i>', in: 'whenever', out: '25:99' } });
 sound(t, 'hostile'); ok(!/[<>]/.test(JSON.stringify(t.days) + JSON.stringify(t.people) + t.name + t.where), 'hostile: no angle brackets get through');
-ok(t.people.filter(p => p.r === 'lead').length === 1 && t.people.length === 3, 'hostile: two leaders become one, blank names dropped, same names told apart (' + t.people.map(p => p.n + ':' + p.r).join(', ') + ')');
+ok(t.people.filter(p => p.r === 'lead').length === 2 && t.people.length === 3, 'hostile: blank names dropped, same names told apart, both leaders kept (' + t.people.map(p => p.n + ':' + p.r).join(', ') + ')');
 t = buildTrip(Object.assign({}, base, { people: [{ n: 'Kid', r: 'kid' }] })); sound(t, 'only a kid'); ok(t.people[0].r === 'lead', 'only a kid: somebody is still the trip leader');
 t = buildTrip(Object.assign({}, base, { musts: Array.from({ length: 30 }, (_, i) => 'Thing ' + (i + 1)).join('\n') })); sound(t, 'many must-dos');
 t = buildTrip(Object.assign({}, base, { people: Array.from({ length: 60 }, (_, i) => ({ n: 'P' + i, r: i ? 'crew' : 'lead' })) })); sound(t, 'sixty people'); ok(t.people.length === 40, 'sixty people: capped at 40');

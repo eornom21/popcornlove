@@ -216,6 +216,22 @@ button.sec small{color:var(--sub);margin-left:0;white-space:nowrap}
 .ad b{color:var(--onp)}
 .ad a{display:inline-block;padding:13px 8px}
 
+/* ---------- the trip playlist ---------- */
+.mu-add{margin:12px 0 2px}
+.mu-hint{margin:10px 0 0}
+.mu-row{padding:4px 0;border-top:1px solid var(--line)}
+#mu-list .mu-row:first-of-type{border-top:0}
+.mu-top{display:flex;align-items:center;gap:6px}
+.mu-t{flex:1;min-width:0;min-height:48px;padding:5px 0;display:flex;flex-direction:column;justify-content:center;color:inherit;text-decoration:none}
+a.mu-t:active{opacity:.6}
+.mu-t b{display:block;line-height:1.25;overflow-wrap:anywhere}
+.mu-t small{color:var(--sub);font-size:12.5px}
+.mu-x{flex:none;width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--sub)}
+.mu-x:active{background:var(--tint)}
+.mu-row .btns{margin:0 0 8px}
+.mu-row .btns .mu-x{border:1px solid var(--line)}
+.mu-row.on .mu-t b::before{content:"✓ ";color:var(--ok)}
+
 /* ---------- album ---------- */
 .al-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
 .al-grid button{aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--line)}

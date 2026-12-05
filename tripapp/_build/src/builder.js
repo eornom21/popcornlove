@@ -11,7 +11,7 @@
      people: [{n, r: 'lead'|'crew'|'kid', lvl: 'early'|'big', about}],  home: [{n}],
      likes: [keys of IDEAS], pace: 'packed' | 'balanced' | 'slow',
      foods: [keys of FOODS], eats: "one restaurant a line", musts: "one must-do a line",
-     stay: {n, in, out}, name, tagline
+     stay: {n, in, out}, name, tagline, music (a key of MUSIC_APPS, or '')
    Also runs under Node (tests): module.exports at the end.
    ==================================================================== */
 var IDEAS = {
@@ -37,6 +37,7 @@ var FOODS = {
   italian: ['Italian', 'Italian restaurants'], burgers: ['Burgers', 'burgers'], asian: ['Asian', 'Asian restaurants'], breakfast: ['Big breakfasts', 'breakfast and brunch'],
   icecream: ['Ice cream', 'ice cream'], coffee: ['Coffee and bakeries', 'coffee and bakeries'], veg: ['Vegetarian-friendly', 'vegetarian friendly restaurants'], fancy: ['One fancy night', 'fine dining']
 };
+var MUSIC_APPS = { spotify: 'Spotify', apple: 'Apple Music', pandora: 'Pandora', amazon: 'Amazon Music', youtube: 'YouTube Music' };
 var KINDS = { house: 'One home base: a house or cabin, and we cook a lot', hotel: 'A hotel, and we mostly eat out', move: 'On the move: a new place most nights' };
 var TRAVEL = { drive: 'Driving', fly: 'Flying', ship: 'By ship' };
 var PACK_BASE = ['Phone charger', 'Sunscreen', 'Refillable water bottle', 'A book', 'Comfortable shoes', 'Any medicine you take', 'Toothbrush', 'Pajamas', 'A light jacket'];
@@ -115,10 +116,9 @@ function buildTrip(a) {
   });
   if (!people.length) people.push({ n: 'Me', r: 'lead' });
   if (!people.some(function (p) { return p.r === 'lead'; })) { var f = people.filter(function (p) { return p.r !== 'kid'; })[0] || people[0]; f.r = 'lead'; delete f.lvl; }
-  var leadSeen = false; people.forEach(function (p) { if (p.r === 'lead') { if (leadSeen) p.r = 'crew'; leadSeen = true; } });
   (a.home || []).forEach(function (p) { var n = clean(p && p.n, 24); if (!n || seen[n.toLowerCase()]) return; seen[n.toLowerCase()] = 1; people.push({ n: n, r: 'home' }); });
   people = people.slice(0, 40);
-  var lead = people.filter(function (p) { return p.r === 'lead'; })[0];
+  var leadsL = people.filter(function (p) { return p.r === 'lead'; }), lead = leadsL[0];      /* any number of trip leaders; the first one is the person answering */
   var adults = people.filter(function (p) { return p.r === 'lead' || p.r === 'crew'; }), kidsL = people.filter(function (p) { return p.r === 'kid'; }), goers = adults.concat(kidsL);
   var pick = 0;
   function fill(t) {            /* {adult} {kid} {lead} in the fun lists become real names, a different one each time */
@@ -251,7 +251,7 @@ function buildTrip(a) {
   if (travel === 'fly') book.push('Flights and seats', 'A ride from the airport');
   if (travel === 'ship') book.push('Boarding papers', 'Shore trips');
   mustNames.forEach(function (m) { book.push(m); }); eats.forEach(function (r) { book.push('A table at ' + r); });
-  lists.push({ id: 'book', t: 'Book ahead', art: 'tickets', note: lead.n + '’s list', items: book.slice(0, 24) });
+  lists.push({ id: 'book', t: 'Book ahead', art: 'tickets', note: leadsL.length > 1 ? 'The trip leaders’ list' : lead.n + '’s list', items: book.slice(0, 24) });
   lists.push(kind === 'house' ? { id: 'leave', t: 'Before we leave', art: 'home', items: ['Strip the beds', 'Run the dishwasher', 'Empty the fridge', 'Trash out', 'Check every drawer and under every bed', 'Lock the doors and windows'] }
     : { id: 'leave', t: 'Before we check out', art: 'home', items: ['Check the drawers and the closet', 'Check the shower', 'Check under the beds', 'Chargers out of the walls', 'Room keys back'] });
 
@@ -266,7 +266,7 @@ function buildTrip(a) {
   info.push({ id: 'go', t: 'Getting there', art: 'map', rows: [['How', TRAVEL[travel]], ['Arrive', dates.length ? WDL[dOf(s0).getDay()] + ', check-in at ' + tin : tin], ['Leave', WDL[dOf(e0).getDay()] + ', out by ' + tout]], lines: travel === 'drive' ? ['Share your spot on the Today tab when you are close.'] : travel === 'fly' ? ['Flight numbers and seats go here. Your trip leader adds them.'] : ['Boarding time and terminal go here. Your trip leader adds them.'] });
   if (kind === 'house' && adults.length > 1) info.push({ id: 'crews', t: 'Dinner crews', art: 'picnic', rows: eat.filter(function (s) { return s.meal !== 'Lunch'; }).map(function (s) { return [WDL[dOf(s.d).getDay()], s['in'] ? (s.crew ? list(s.crew) + ': ' + s.what.toLowerCase() : s.what) : 'Out: ' + s.opts[0].n]; }), lines: ['Cooks do not clean. Everyone else does.'] });
   info.push({ id: 'rules', t: 'Ground rules', art: 'compass', lines: pack.rules.concat(kidsL.length ? RULES_BASE : RULES_BASE.slice(1)) });
-  info.push({ id: 'help', t: 'If something goes wrong', art: 'light', rows: [['Emergency', 'Call the local emergency number (911 in the US)'], ['Lost', 'Stay put and share your spot from the Today tab'], ['Everything else', 'Ask ' + lead.n]] });
+  info.push({ id: 'help', t: 'If something goes wrong', art: 'light', rows: [['Emergency', 'Call the local emergency number (911 in the US)'], ['Lost', 'Stay put and share your spot from the Today tab'], ['Everything else', 'Ask ' + leadsL.map(function (p) { return p.n; }).join(' or ')]] });
 
   /* ---- the name ---- */
   var place = town.split(',')[0];
@@ -279,9 +279,11 @@ function buildTrip(a) {
     home: { n: homeName, a: town, 'in': WDL[dOf(s0).getDay()] + ', ' + tin, out: WDL[dOf(e0).getDay()] + ', ' + tout, lines: [kind === 'house' ? 'Your trip leader adds the address, door code and wifi. Only people on the trip see them.' : 'Your trip leader adds the address and confirmation. Only people on the trip see them.'] },
     spots: (kind === 'house' ? ['At the house'] : kind === 'hotel' ? ['At the hotel'] : ['With the group']).concat(pack.spots, ['Out for a walk', 'Gone for food', 'Resting']),
     days: days, eat: eat, lists: lists, hunt: hunt, treats: pack.treats.slice(), bingo: bingo, jokes: jokes, info: info,
-    demo: [['n:welcome', { x: 'Welcome to the ' + name + ' app. Start with your packing list under Info.' }, 3]]
+    music: MUSIC_APPS[a.music] ? { app: a.music } : undefined,
+    demo: [['n:welcome', { x: 'Welcome to the ' + name + ' app. Start with your packing list under Info.', b: lead.n }, 3]]
   };
+  if (!trip.music) delete trip.music;
   return trip;
   function THEMES_MOOD(k) { try { return THEMES[k].mood; } catch (e) { return ''; } }
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = { buildTrip: buildTrip, IDEAS: IDEAS, FOODS: FOODS, PACKS: PACKS, KINDS: KINDS, TRAVEL: TRAVEL };
+if (typeof module !== 'undefined' && module.exports) module.exports = { buildTrip: buildTrip, IDEAS: IDEAS, FOODS: FOODS, PACKS: PACKS, KINDS: KINDS, TRAVEL: TRAVEL, MUSIC_APPS: MUSIC_APPS };

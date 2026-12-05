@@ -131,7 +131,7 @@ ACT.albdel = function (el) {
   function gone() { ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albDbDel('t', x.id); albDbDel('f', x.id); ACT.viewclose(); render(); toast('Removed'); }
   if (S.local) { gone(); return; }
   post('album/del', { code: S.cfg.code, id: x.id }, function (s, j) {
-    if (s === 403) { toast('Only ' + shown(j && j.by || 'the person who added it') + ' or the trip leader can take that one out'); return; }
+    if (s === 403) { toast('Only ' + shown(j && j.by || 'the person who added it') + ' or a trip leader can take that one out'); return; }
     if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
     albTell(); gone();
   });

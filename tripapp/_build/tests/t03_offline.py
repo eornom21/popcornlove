@@ -12,7 +12,7 @@ with App(storage={'ta.sample-calloway.cfg': '{"who":"Jo"}', 'ta.sample-calloway.
     c.ok(True, 'the keeper takes charge on a first visit')
     p.wait_for_function('localStorage.getItem("ta.sample-calloway.warm") !== null', timeout=15000)
     p.wait_for_timeout(3500)
-    keys = p.evaluate('caches.open("ta-v1").then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))')
+    keys = p.evaluate('caches.open(BUILD).then(c => c.keys()).then(ks => ks.map(k => new URL(k.url).pathname))')
     for need in ('/tripapp/t/calloway/', '/tripapp/t/calloway/trip.json', '/tripapp/img/themes/beach.jpg', '/tripapp/img/calloway/title.webp', '/tripapp/fonts/kaushan.woff2', '/tripapp/fonts/figtree.woff2', '/tripapp/img/tiles/postcard.webp', '/tripapp/img/pk/crab.webp', '/tripapp/img/mascot.webp'):
         c.ok(need in keys, 'kept for later: ' + need)
     c.ok(len(keys) >= 25, 'about thirty files kept in all (%d)' % len(keys))

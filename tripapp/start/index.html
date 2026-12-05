@@ -120,7 +120,7 @@ var THEMES = {
      people: [{n, r: 'lead'|'crew'|'kid', lvl: 'early'|'big', about}],  home: [{n}],
      likes: [keys of IDEAS], pace: 'packed' | 'balanced' | 'slow',
      foods: [keys of FOODS], eats: "one restaurant a line", musts: "one must-do a line",
-     stay: {n, in, out}, name, tagline
+     stay: {n, in, out}, name, tagline, music (a key of MUSIC_APPS, or '')
    Also runs under Node (tests): module.exports at the end.
    ==================================================================== */
 var IDEAS = {
@@ -146,6 +146,7 @@ var FOODS = {
   italian: ['Italian', 'Italian restaurants'], burgers: ['Burgers', 'burgers'], asian: ['Asian', 'Asian restaurants'], breakfast: ['Big breakfasts', 'breakfast and brunch'],
   icecream: ['Ice cream', 'ice cream'], coffee: ['Coffee and bakeries', 'coffee and bakeries'], veg: ['Vegetarian-friendly', 'vegetarian friendly restaurants'], fancy: ['One fancy night', 'fine dining']
 };
+var MUSIC_APPS = { spotify: 'Spotify', apple: 'Apple Music', pandora: 'Pandora', amazon: 'Amazon Music', youtube: 'YouTube Music' };
 var KINDS = { house: 'One home base: a house or cabin, and we cook a lot', hotel: 'A hotel, and we mostly eat out', move: 'On the move: a new place most nights' };
 var TRAVEL = { drive: 'Driving', fly: 'Flying', ship: 'By ship' };
 var PACK_BASE = ['Phone charger', 'Sunscreen', 'Refillable water bottle', 'A book', 'Comfortable shoes', 'Any medicine you take', 'Toothbrush', 'Pajamas', 'A light jacket'];
@@ -224,10 +225,9 @@ function buildTrip(a) {
   });
   if (!people.length) people.push({ n: 'Me', r: 'lead' });
   if (!people.some(function (p) { return p.r === 'lead'; })) { var f = people.filter(function (p) { return p.r !== 'kid'; })[0] || people[0]; f.r = 'lead'; delete f.lvl; }
-  var leadSeen = false; people.forEach(function (p) { if (p.r === 'lead') { if (leadSeen) p.r = 'crew'; leadSeen = true; } });
   (a.home || []).forEach(function (p) { var n = clean(p && p.n, 24); if (!n || seen[n.toLowerCase()]) return; seen[n.toLowerCase()] = 1; people.push({ n: n, r: 'home' }); });
   people = people.slice(0, 40);
-  var lead = people.filter(function (p) { return p.r === 'lead'; })[0];
+  var leadsL = people.filter(function (p) { return p.r === 'lead'; }), lead = leadsL[0];      /* any number of trip leaders; the first one is the person answering */
   var adults = people.filter(function (p) { return p.r === 'lead' || p.r === 'crew'; }), kidsL = people.filter(function (p) { return p.r === 'kid'; }), goers = adults.concat(kidsL);
   var pick = 0;
   function fill(t) {            /* {adult} {kid} {lead} in the fun lists become real names, a different one each time */
@@ -360,7 +360,7 @@ function buildTrip(a) {
   if (travel === 'fly') book.push('Flights and seats', 'A ride from the airport');
   if (travel === 'ship') book.push('Boarding papers', 'Shore trips');
   mustNames.forEach(function (m) { book.push(m); }); eats.forEach(function (r) { book.push('A table at ' + r); });
-  lists.push({ id: 'book', t: 'Book ahead', art: 'tickets', note: lead.n + '’s list', items: book.slice(0, 24) });
+  lists.push({ id: 'book', t: 'Book ahead', art: 'tickets', note: leadsL.length > 1 ? 'The trip leaders’ list' : lead.n + '’s list', items: book.slice(0, 24) });
   lists.push(kind === 'house' ? { id: 'leave', t: 'Before we leave', art: 'home', items: ['Strip the beds', 'Run the dishwasher', 'Empty the fridge', 'Trash out', 'Check every drawer and under every bed', 'Lock the doors and windows'] }
     : { id: 'leave', t: 'Before we check out', art: 'home', items: ['Check the drawers and the closet', 'Check the shower', 'Check under the beds', 'Chargers out of the walls', 'Room keys back'] });
 
@@ -375,7 +375,7 @@ function buildTrip(a) {
   info.push({ id: 'go', t: 'Getting there', art: 'map', rows: [['How', TRAVEL[travel]], ['Arrive', dates.length ? WDL[dOf(s0).getDay()] + ', check-in at ' + tin : tin], ['Leave', WDL[dOf(e0).getDay()] + ', out by ' + tout]], lines: travel === 'drive' ? ['Share your spot on the Today tab when you are close.'] : travel === 'fly' ? ['Flight numbers and seats go here. Your trip leader adds them.'] : ['Boarding time and terminal go here. Your trip leader adds them.'] });
   if (kind === 'house' && adults.length > 1) info.push({ id: 'crews', t: 'Dinner crews', art: 'picnic', rows: eat.filter(function (s) { return s.meal !== 'Lunch'; }).map(function (s) { return [WDL[dOf(s.d).getDay()], s['in'] ? (s.crew ? list(s.crew) + ': ' + s.what.toLowerCase() : s.what) : 'Out: ' + s.opts[0].n]; }), lines: ['Cooks do not clean. Everyone else does.'] });
   info.push({ id: 'rules', t: 'Ground rules', art: 'compass', lines: pack.rules.concat(kidsL.length ? RULES_BASE : RULES_BASE.slice(1)) });
-  info.push({ id: 'help', t: 'If something goes wrong', art: 'light', rows: [['Emergency', 'Call the local emergency number (911 in the US)'], ['Lost', 'Stay put and share your spot from the Today tab'], ['Everything else', 'Ask ' + lead.n]] });
+  info.push({ id: 'help', t: 'If something goes wrong', art: 'light', rows: [['Emergency', 'Call the local emergency number (911 in the US)'], ['Lost', 'Stay put and share your spot from the Today tab'], ['Everything else', 'Ask ' + leadsL.map(function (p) { return p.n; }).join(' or ')]] });
 
   /* ---- the name ---- */
   var place = town.split(',')[0];
@@ -388,12 +388,14 @@ function buildTrip(a) {
     home: { n: homeName, a: town, 'in': WDL[dOf(s0).getDay()] + ', ' + tin, out: WDL[dOf(e0).getDay()] + ', ' + tout, lines: [kind === 'house' ? 'Your trip leader adds the address, door code and wifi. Only people on the trip see them.' : 'Your trip leader adds the address and confirmation. Only people on the trip see them.'] },
     spots: (kind === 'house' ? ['At the house'] : kind === 'hotel' ? ['At the hotel'] : ['With the group']).concat(pack.spots, ['Out for a walk', 'Gone for food', 'Resting']),
     days: days, eat: eat, lists: lists, hunt: hunt, treats: pack.treats.slice(), bingo: bingo, jokes: jokes, info: info,
-    demo: [['n:welcome', { x: 'Welcome to the ' + name + ' app. Start with your packing list under Info.' }, 3]]
+    music: MUSIC_APPS[a.music] ? { app: a.music } : undefined,
+    demo: [['n:welcome', { x: 'Welcome to the ' + name + ' app. Start with your packing list under Info.', b: lead.n }, 3]]
   };
+  if (!trip.music) delete trip.music;
   return trip;
   function THEMES_MOOD(k) { try { return THEMES[k].mood; } catch (e) { return ''; } }
 }
-if (typeof module !== 'undefined' && module.exports) module.exports = { buildTrip: buildTrip, IDEAS: IDEAS, FOODS: FOODS, PACKS: PACKS, KINDS: KINDS, TRAVEL: TRAVEL };
+if (typeof module !== 'undefined' && module.exports) module.exports = { buildTrip: buildTrip, IDEAS: IDEAS, FOODS: FOODS, PACKS: PACKS, KINDS: KINDS, TRAVEL: TRAVEL, MUSIC_APPS: MUSIC_APPS };
 
 /* ====================================================================
    The trip leader's questions. One at a time; answers are kept on this
@@ -409,7 +411,7 @@ var TRAVEL_OPTS = [['drive', '🚗 Driving'], ['fly', '✈️ Flying'], ['ship',
 var PACE_OPTS = [['packed', '⚡', 'Pack it in', 'Something every morning and afternoon.'], ['balanced', '⚖️', 'One big thing a day', 'Then free time.'], ['slow', '🌴', 'Slow mornings', 'One thing in the afternoon, if that.']];
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function blank() { return { dest: '', town: '', start: '', end: '', theme: '', kind: '', travel: 'drive', people: [{ n: '', r: 'lead' }], home: [], likes: [], pace: 'balanced', foods: [], eats: '', musts: '', stay: { n: '', 'in': '4:00 PM', out: '10:00 AM' }, name: '', tagline: '' }; }
+function blank() { return { dest: '', town: '', start: '', end: '', theme: '', kind: '', travel: 'drive', people: [{ n: '', r: 'lead' }], home: [], likes: [], pace: 'balanced', foods: [], eats: '', music: '', musts: '', stay: { n: '', 'in': '4:00 PM', out: '10:00 AM' }, name: '', tagline: '' }; }
 var A = blank(), STEP = 0;
 function load() { try { var a = JSON.parse(localStorage.getItem('ta.answers')); if (a && typeof a === 'object' && a.people) { var b = blank(), k; for (k in b) if (a[k] !== undefined) b[k] = a[k]; if (!b.people.length) b.people = [{ n: '', r: 'lead' }]; if (!b.stay || typeof b.stay !== 'object') b.stay = blank().stay; A = b; return true; } } catch (e) {} return false; }
 function save() { try { localStorage.setItem('ta.answers', JSON.stringify(A)); } catch (e) {} }
@@ -450,7 +452,7 @@ var STEPS = [
         '<div class="lab">Getting there</div>' + chips(TRAVEL_OPTS, function (k) { return A.travel === k; }, 'travel');
     }, check: function () { return A.kind ? '' : 'Pick one.'; } },
   { id: 'who', draw: function () {
-      return '<h1>Who’s going?</h1><p class="lede">Everyone gets their own version of the app. Add a note about anyone and the plan can bend around them.</p><div id="q-people">' + peopleHtml() + '</div>' +
+      return '<h1>Who’s going?</h1><p class="lede">Everyone gets their own version of the app. Add a note about anyone and the plan can bend around them. A trip can have more than one trip leader: each one can change the plan.</p><div id="q-people">' + peopleHtml() + '</div>' +
         '<button type="button" class="btn wide" id="q-addp">+ Add a person</button>';
     }, read: readPeople, check: function () { return A.people.some(function (p) { return p.n; }) ? '' : 'Add at least your own name.'; } },
   { id: 'home', draw: function () {
@@ -465,6 +467,11 @@ var STEPS = [
       return '<h1>What do you like to eat?</h1><p class="lede">The group votes on these in the app.</p>' + chips(Object.keys(FOODS).map(function (k) { return [k, FOODS[k][0]]; }), function (k) { return A.foods.indexOf(k) >= 0; }, 'food') +
         '<label class="f"><span>Any must-go restaurants? <small>(one a line)</small></span><textarea id="q-eats" maxlength="900" placeholder="Sam &amp; Omie’s&#10;That donut place">' + esc(A.eats) + '</textarea></label>';
     }, read: function () { A.eats = $('q-eats').value; } },
+  { id: 'music', draw: function () {
+      return '<h1>What does everyone listen with?</h1><p class="lede">Your app gets a trip playlist. Everyone adds songs, family at home too, and you put them on one playlist in the app you pick.</p>' +
+        chips(Object.keys(MUSIC_APPS).map(function (k) { return [k, MUSIC_APPS[k]]; }), function (k) { return A.music === k; }, 'music') +
+        '<p class="lede" style="font-size:14.5px;margin-top:14px">Not sure? Skip it. You can pick later in the app.</p>';
+    } },
   { id: 'musts', draw: function () {
       return '<h1>Any must-dos?</h1><p class="lede">One a line. Add the day or the time if you know it.</p>' +
         '<label class="f"><span>The things this trip is not complete without</span><textarea id="q-musts" maxlength="1400" placeholder="Climb the lighthouse&#10;Whale watch Tue 2pm&#10;Family photo on Friday">' + esc(A.musts) + '</textarea></label>';
@@ -487,7 +494,7 @@ function peopleHtml() {
   return A.people.map(function (p, i) {
     var kid = p.r === 'kid';
     return '<div class="person" data-i="' + i + '">' + (i === 0 ? '<div class="you">You, the trip leader</div>' : '') + '<div class="top"><input type="text" class="pn" maxlength="24" autocomplete="off" placeholder="' + (i === 0 ? 'Your first name' : 'First name') + '" value="' + esc(p.n) + '">' + (i ? '<button type="button" class="x" data-delp="' + i + '" aria-label="Remove">×</button>' : '') + '</div>' +
-      (i ? '<div class="chips"><button type="button" class="chip' + (!kid ? ' on' : '') + '" data-role="' + i + ':crew">Grown-up</button><button type="button" class="chip' + (kid && p.lvl !== 'big' ? ' on' : '') + '" data-role="' + i + ':kid:early">Little kid</button><button type="button" class="chip' + (kid && p.lvl === 'big' ? ' on' : '') + '" data-role="' + i + ':kid:big">Big kid</button></div>' : '') +
+      (i ? '<div class="chips"><button type="button" class="chip' + (p.r === 'crew' ? ' on' : '') + '" data-role="' + i + ':crew">Grown-up</button><button type="button" class="chip' + (p.r === 'lead' ? ' on' : '') + '" data-role="' + i + ':lead">Trip leader too</button><button type="button" class="chip' + (kid && p.lvl !== 'big' ? ' on' : '') + '" data-role="' + i + ':kid:early">Little kid</button><button type="button" class="chip' + (kid && p.lvl === 'big' ? ' on' : '') + '" data-role="' + i + ':kid:big">Big kid</button></div>' : '') +
       '<input type="text" class="about pa" maxlength="200" autocomplete="off" placeholder="' + (kid ? 'Anything to know? Naps at 1. Loves trains.' : 'Anything to know? Early riser. Bad knee.') + '" value="' + esc(p.about || '') + '"></div>';
   }).join('');
 }
@@ -526,6 +533,7 @@ document.addEventListener('click', function (e) {
   else if (d.kind) { A.kind = d.kind; save(); pickOne(t, '[data-kind]'); }
   else if (d.travel) { A.travel = d.travel; save(); pickOne(t, '[data-travel]'); }
   else if (d.pace) { A.pace = d.pace; save(); pickOne(t, '[data-pace]'); }
+  else if (d.music) { if (A.music === d.music) { A.music = ''; save(); pickOne(null, '[data-music]'); } else { A.music = d.music; save(); pickOne(t, '[data-music]'); } }
   else if (d.like) { var i = A.likes.indexOf(d.like); if (i >= 0) A.likes.splice(i, 1); else A.likes.push(d.like); save(); t.classList.toggle('on'); t.setAttribute('aria-pressed', t.classList.contains('on')); }
   else if (d.food) { var j = A.foods.indexOf(d.food); if (j >= 0) A.foods.splice(j, 1); else A.foods.push(d.food); save(); t.classList.toggle('on'); t.setAttribute('aria-pressed', t.classList.contains('on')); }
   else if (d.role) { readPeople(); var p = d.role.split(':'); A.people[+p[0]].r = p[1]; if (p[1] === 'kid') A.people[+p[0]].lvl = p[2]; else delete A.people[+p[0]].lvl; save(); $('q-people').innerHTML = peopleHtml(); }
