@@ -25,16 +25,16 @@ function dkWall() { for (var i = 0; i < DECK_WALLS.length; i++) if (DECK_WALLS[i
 function deckOpen() {
   dkLoad(); DK.open = true; DK.sel = -1;
   var d = $('deck');
-  d.innerHTML = '<div class="dkbar"><button class="dkx" data-act="deckclose" aria-label="Close">✕</button><b>Deck the Wall</b><span class="grow"></span>' +
-    '<button class="dkb" data-act="dkwall">🧱 Wall</button><button class="dkb' + (DK.cozy ? ' on' : '') + '" data-act="dkcozy">🕯️ Cozy lights</button><button class="dkb" data-act="dkclear">Start over</button><button class="dkb gold" data-act="dksave">📸 Save to album</button></div>' +
+  d.innerHTML = '<div class="dkbar"><button class="dkx" data-act="deckclose" aria-label="Close">' + ico('x') + '</button><b>Deck the Wall</b><span class="grow"></span>' +
+    '<button class="dkb" data-act="dkwall">' + ico('wall') + 'Wall</button><button class="dkb' + (DK.cozy ? ' on' : '') + '" data-act="dkcozy" aria-pressed="' + !!DK.cozy + '">' + ico('candle') + 'Cozy lights</button><button class="dkb" data-act="dkclear">Start over</button><button class="dkb gold" data-act="dksave">' + ico('camera') + 'Save to album</button></div>' +
     '<div class="dkstage" id="dkstage"><div class="dkroom" id="dkroom"><img class="dkbg" id="dkbg" alt="" draggable="false"><div class="dkdim"></div><img class="dklive" id="dklive" alt="" draggable="false"><div class="dkfire" id="dkfire"></div><div id="dkitems"></div></div><div class="dkhint" id="dkhint">Tap a decoration below to add it, then drag it into place. Pinch or use the size slider to resize.</div><div class="dkturn">Turn your phone sideways for a bigger wall</div></div>' +
     '<div class="dkedit" id="dkedit"></div>' +
     '<div class="dktray"><div class="dkgroups" id="dkgroups"></div><div class="dkpick" id="dkpick"></div></div>';
-  d.className = 'deck on';
+  d.className = 'deck on'; focIn(d, 'deck');
   $('dkbg').onload = dkLayout; $('dkbg').src = dkWall().src;
   dkGroups(); dkRender();
 }
-function deckClose() { DK.open = false; $('deck').className = 'deck'; $('deck').innerHTML = ''; }
+function deckClose() { DK.open = false; $('deck').className = 'deck'; $('deck').innerHTML = ''; focOut('deck'); }
 function dkGroups() {
   var gs = []; DECK_ITEMS.forEach(function (x) { if (gs.indexOf(x[2]) < 0) gs.push(x[2]); });
   $('dkgroups').innerHTML = gs.map(function (g) { return '<button class="dkg' + (g === DK.group ? ' on' : '') + '" data-dkg="' + esc(g) + '">' + esc(g) + '</button>'; }).join('');
@@ -71,7 +71,7 @@ function dkEditBar() {
   if (!x) { e.className = 'dkedit'; e.innerHTML = ''; return; }
   e.className = 'dkedit on';
   e.innerHTML = '<span class="dkn">' + esc(dkItem(x.id)[1]) + '</span><label class="dks">Size <input type="range" id="dksize" min="2" max="70" step=".5" value="' + (x.w * 100).toFixed(1) + '"></label>' +
-    '<button class="dkb" data-act="dkflip">↔️ Flip</button><button class="dkb" data-act="dkfront">⬆️ Front</button><button class="dkb" data-act="dkback">⬇️ Back</button><button class="dkb" data-act="dkcopy">➕ Copy</button><button class="dkb" data-act="dkdel">🗑️ Remove</button><button class="dkb" data-act="dkdone">Done</button>';
+    '<button class="dkb" data-act="dkflip">' + ico('flip') + 'Flip</button><button class="dkb" data-act="dkfront">' + ico('up') + 'Front</button><button class="dkb" data-act="dkback">' + ico('down') + 'Back</button><button class="dkb" data-act="dkcopy">' + ico('copy') + 'Copy</button><button class="dkb" data-act="dkdel">' + ico('trash') + 'Remove</button><button class="dkb" data-act="dkdone">Done</button>';
 }
 function dkAdd(id) {
   var it = dkItem(id); if (!it) return;

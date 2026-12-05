@@ -50,13 +50,13 @@ function albSrc(k, id, cb) {
 function albDayLabel(t) { var d = new Date(t); return WDL[d.getDay()] + ', ' + MO[d.getMonth()] + ' ' + d.getDate(); }
 function renderPhotos() {
   var c = $('photos');
-  if (!connected()) { c.innerHTML = '<h2>Family photos</h2>' + lockCard('The family photo album'); return; }
-  var h = '<h2>Family photos</h2><span class="scope">👪 Only phones with the family code</span>' +
-    '<div class="btns"><button class="btn pri big" data-act="addphoto">📷 Add photos</button><button class="btn" data-act="albrefresh">Refresh</button></div>';
+  if (!connected()) { c.innerHTML = lockCard('The family photo album'); return; }
+  var h = '<div class="btns ptop"><button class="btn pri big" data-act="addphoto">' + ico('camera') + 'Add photos</button><button class="btn big" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button></div>' +
+    '<p class="lhint">' + ico('lock') + '<span>Only phones with the family code can see these.</span></p>';
   if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
   if (ALB.err === 'net' && !ALB.items.length) h += '<p class="note" style="margin-top:10px">Can’t reach the album right now. Check the signal.</p>';
   var day = '', list = ALB.items;
-  if (!list.length && !ALB.q.length) h += '<div class="box center" style="margin-top:14px"><p class="note">No photos yet. Add the first one.</p></div>';
+  if (!list.length && !ALB.q.length) h += '<div class="box center empty">' + ico('camera', 'big') + '<p><b>No photos yet</b></p><p class="note">Add the first one. Everyone with the family code will see it.</p></div>';
   list.forEach(function (x, i) {
     var d = albDayLabel(x.t); if (d !== day) { if (day) h += '</div>'; day = d; h += '<div class="aday">' + esc(d) + '</div><div class="agrid">'; }
     h += '<button data-albv="' + i + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + x.id + '" alt=""></button>';
@@ -109,10 +109,10 @@ function albView(i) {
   var L = ALB.items, x = L[i], v = $('viewer'); if (!x) return;
   ALB.view = i;
   var canDel = x.by === me() || me() === 'Nate' || me() === 'Courtenay';
-  v.innerHTML = '<div class="vt"><span>' + esc(x.by || '') + ' · ' + esc(albDayLabel(x.t)) + ' · ' + (i + 1) + ' of ' + L.length + '</span><button class="x" data-act="viewclose" aria-label="Close">✕</button></div>' +
+  v.innerHTML = '<div class="vt"><span>' + esc(x.by || '') + ' · ' + esc(albDayLabel(x.t)) + ' · ' + (i + 1) + ' of ' + L.length + '</span><button class="x" data-act="viewclose" aria-label="Close">' + ico('x') + '</button></div>' +
     '<div class="vi"><img id="vimg" alt=""><button class="nav l" data-albnav="-1" aria-label="Previous">‹</button><button class="nav r" data-albnav="1" aria-label="Next">›</button></div>' +
     '<div class="vb"><button class="btn" data-act="albshare">Save or share</button>' + (canDel ? '<button class="btn" data-act="albdel">Remove</button>' : '') + '</div>';
-  v.className = 'viewer on';
+  v.className = 'viewer on'; focIn(v, 'viewer');
   albSrc('t', x.id, function (u) { var im = $('vimg'); if (u && im && !im.getAttribute('src')) im.src = u; });
   albSrc('f', x.id, function (u) { var im = $('vimg'); if (u && im && ALB.view === i) im.src = u; });
 }
@@ -134,6 +134,6 @@ function albDelete() {
     if (s === 403 && j && j.error === 'not yours') { toast('Only ' + (j.by || 'the person who added it') + ' can take that one out'); return; }
     if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
     ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albTell();
-    $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; renderPhotos(); toast('Removed');
+    viewClose(); renderPhotos(); toast('Removed');
   });
 }

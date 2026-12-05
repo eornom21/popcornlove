@@ -7,7 +7,7 @@ if (/(^|\.)popcornlove\.net$/.test(location.hostname)) location.replace('https:/
 else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https:' + location.href.slice(5));</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1B2A4A">
+<meta name="theme-color" content="#252E5E">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21,14 +21,15 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
 @font-face{font-family:'Shrikhand';src:url(fonts/shrikhand.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Figtree';src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
 :root{
-  --spruce:#123B2E;--night:#0B2820;--frost:#EEF3F0;--paper:#FFFFFF;--berry:#C4243A;--berry2:#9E1729;
-  --gilt:#E2B24A;--ink:#16241E;--sub:#557064;--line:#D3DFD8;--mint:#DCEBE3;
+  /* taken from the cottage painting: its twilight sky (deep, night), its snow (bg, tint, line), the window light (gilt) and the wreath's bow (berry) */
+  --deep:#252E5E;--night:#141A3A;--bg:#F1F2F9;--paper:#FFFFFF;--berry:#C4243A;--berry2:#9E1729;
+  --gilt:#E2B24A;--ink:#171B33;--sub:#565D80;--line:#D7DAEA;--tint:#E3E6F5;
   --disp:'Shrikhand',Georgia,serif;--body:'Figtree',system-ui,-apple-system,sans-serif;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%}
-body{background:var(--frost);color:var(--ink);font:400 16.5px/1.5 var(--body);min-height:100vh;overscroll-behavior-y:none}
+body{background:var(--bg);color:var(--ink);font:400 16.5px/1.5 var(--body);min-height:100vh;overscroll-behavior-y:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 input,textarea{font:inherit;color:var(--ink)}
 a{color:var(--berry)}
@@ -36,7 +37,7 @@ a{color:var(--berry)}
 .wrap{max-width:620px;margin:0 auto;padding:0 18px}
 
 /* ---------- top: the cottage painting (it wakes up when tapped), the name, the count of sleeps ---------- */
-.top{position:relative;overflow:hidden;overflow:clip;background:#1B2A4A;color:#fff;height:calc(clamp(250px,66vw,430px) + var(--sat));padding-top:var(--sat)}
+.top{position:relative;overflow:hidden;overflow:clip;background:#2A3566;color:#fff;height:calc(clamp(250px,66vw,430px) + var(--sat));padding-top:var(--sat)}
 .scn{position:absolute;inset:0;z-index:0;overflow:hidden;overflow:clip}   /* clip, not hidden: a hidden box can still be scrolled when a hot spot inside it takes focus, which slid the painting up on iPads */
 .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .scene:not([src]),.sco img:not([src]){visibility:hidden}
@@ -88,7 +89,6 @@ img.picbad{visibility:hidden!important}   /* a picture that has not arrived: nev
 .who,.snowb{height:38px;min-width:38px;padding:0 12px;border-radius:19px;background:rgba(14,22,48,.46);border:1.5px solid rgba(255,255,255,.4);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);white-space:nowrap}
 .who{max-width:38vw;overflow:hidden;text-overflow:ellipsis}
 .who.off{background:var(--gilt);color:var(--night);border-color:var(--gilt)}
-.snowb i{font-style:normal;font-size:18px;line-height:1}
 .snowb.on{background:#fff;color:#1B2A4A;border-color:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.28)}
 .snowb.on i{animation:spin 6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -110,13 +110,10 @@ main.wrap{padding-bottom:calc(104px + var(--sab))}
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,255,255,.96);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:6px 6px calc(6px + var(--sab));display:flex;justify-content:center}
 nav.tabs .in{display:flex;width:100%;max-width:620px}
 nav.tabs button{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 4px;border-radius:14px;font-size:12px;font-weight:700;color:var(--sub)}
-nav.tabs button i{font-style:normal;font-size:23px;line-height:1.1;filter:grayscale(.45);opacity:.85}
-nav.tabs button.on{color:var(--spruce);background:var(--mint)}
-nav.tabs button.on i{filter:none;opacity:1}
-nav.tabs button b{display:none;position:absolute}
+nav.tabs button.on{color:var(--deep);background:var(--tint)}
 
 /* ---------- type and blocks ---------- */
-h2{font:400 26px/1.1 var(--disp);color:var(--spruce);margin:26px 0 10px}
+h2{font:400 26px/1.1 var(--disp);color:var(--deep);margin:26px 0 10px}
 h2:first-child{margin-top:4px}
 h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .note{font-size:14.5px;color:var(--sub)}
@@ -125,7 +122,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .grow{flex:1;min-width:0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-weight:700;font-size:15.5px;color:var(--ink);text-decoration:none}
 .btn.pri{background:var(--berry);border-color:var(--berry);color:#fff}
-.btn.dark{background:var(--spruce);border-color:var(--spruce);color:#fff}
+.btn.dark{background:var(--deep);border-color:var(--deep);color:#fff}
 .btn.gold{background:var(--gilt);border-color:var(--gilt);color:var(--night)}
 .btn.big{min-height:52px;font-size:17px;padding:12px 20px}
 .btn.wide{width:100%}
@@ -136,12 +133,12 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .field>span{display:block;font-weight:700;font-size:14.5px;margin-bottom:5px}
 .field input,.field textarea{width:100%;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font-size:17px;-webkit-appearance:none;appearance:none}
 .field textarea{resize:vertical;min-height:88px;line-height:1.35}
-.field input:focus,.field textarea:focus{border-color:var(--spruce);outline:none;box-shadow:0 0 0 3px rgba(18,59,46,.12)}
-.scope{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--spruce);background:var(--mint);border-radius:9px;padding:4px 9px;margin:2px 0 6px}
+.field input:focus,.field textarea:focus{border-color:var(--deep);outline:none;box-shadow:0 0 0 3px rgba(37,46,94,.14)}
+.scope{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--deep);background:var(--tint);border-radius:9px;padding:4px 9px;margin:2px 0 6px}
 .scope.me{background:#FBEFD2;color:#6b4c0b}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:7px 14px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font-weight:700;font-size:15px}
-.chip.on{background:var(--spruce);border-color:var(--spruce);color:#fff}
+.chip.on{background:var(--deep);border-color:var(--deep);color:#fff}
 .chip small{font-weight:600;opacity:.65;margin-left:4px}
 .scroller{display:flex;gap:8px;overflow-x:auto;padding:2px 18px 8px;margin:0 -18px;scrollbar-width:none}
 .scroller::-webkit-scrollbar{display:none}
@@ -185,36 +182,29 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .music{display:flex;align-items:center;gap:14px;background:var(--night);color:#fff;border-radius:22px;padding:16px;text-decoration:none}
 .music .disc{flex:0 0 58px;height:58px;border-radius:50%;background:radial-gradient(circle,#111 0 9px,var(--gilt) 10px 13px,#1d1d1d 14px 100%);box-shadow:inset 0 0 0 2px #333}
 .music b{display:block;font-size:17px}
-.music span{font-size:14px;color:#B9D3C7}
+.music span{font-size:14px;color:#C5CAE6}
 .music .go{margin-left:auto;background:#1DB954;color:#062b14;font-weight:800;border-radius:12px;padding:9px 12px;font-size:14.5px;white-space:nowrap}
 
 /* ---------- lists ---------- */
 .items{list-style:none}
 .item{display:flex;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px;margin:10px 0}
-.item .pic{flex:0 0 74px;height:74px;border-radius:12px;background:var(--mint);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
+.item .pic{flex:0 0 74px;height:74px;border-radius:12px;background:var(--tint);display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden}
 .item .pic img{width:100%;height:100%;object-fit:contain;background:#fff}
 .item .tx{flex:1;min-width:0}
 .item .nm{font-weight:800;font-size:16.5px;line-height:1.25;overflow-wrap:anywhere}
 .item .meta{font-size:13.5px;color:var(--sub);margin-top:2px}
-.item .xn{font-size:14.5px;margin-top:3px;color:#33463d}
+.item .xn{font-size:14.5px;margin-top:3px;color:#3A4160}
 .item .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .item .acts .btn{min-height:36px;padding:5px 11px;font-size:14px;border-radius:11px}
-.item.got{background:#F3F6F4}
-.item.got .nm{color:#55665e}
+.item.got{background:#F4F5FA}
+.item.got .nm{color:#5B6282}
 .tag{display:inline-block;font-size:13px;font-weight:800;border-radius:8px;padding:3px 8px}
 .tag.mine{background:#FBEFD2;color:#6b4c0b}
-.tag.taken{background:#E4E9E6;color:#4d5d55}
+.tag.taken{background:#E6E8F2;color:#4E5576}
 .peek{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--sub);margin-top:6px;min-height:20px}
 .peek img{width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fff;border:1px solid var(--line)}
 
 /* ---------- games ---------- */
-.gg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.gcard{text-align:left;border-radius:20px;padding:16px 14px;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative;overflow:hidden}
-.gcard b{display:block;font:400 21px/1.1 var(--disp)}
-.gcard span{display:block;font-size:13.5px;line-height:1.3;opacity:.92;margin-top:6px}
-.gcard i{font-style:normal;font-size:34px;line-height:1}
-.gcard.wide{grid-column:1/-1;min-height:118px}
-.g7{background:linear-gradient(135deg,#5a2a12,#8c3b14 55%,#a85c16)}.g1{background:var(--berry)}.g2{background:var(--spruce)}.g3{background:#2F5D8C}.g4{background:#7A4A9E}.g5{background:#9C5216}.g6{background:#3C6E47}
 .live{display:flex;align-items:center;gap:12px;background:#FFF4D6;border:1.5px solid var(--gilt);border-radius:18px;padding:12px 14px;margin:10px 0}
 .live b{display:block}
 .board{list-style:none}
@@ -223,25 +213,24 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .board li b{font-variant-numeric:tabular-nums}
 
 /* full-screen game layer */
-.layer{position:fixed;inset:0;z-index:50;background:var(--frost);display:none;flex-direction:column;overflow:hidden}
+.layer{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;overflow:hidden}
 .layer.on{display:flex}
-.layer .bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;background:var(--spruce);color:#fff}
-.layer .bar h3{font:400 22px/1 var(--disp);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer .bar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(10px + var(--sat)) 14px 10px;background:var(--deep);color:#fff}
 .layer .x{flex:0 0 42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);font-size:20px;font-weight:800;color:#fff}
 .layer .body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 18px calc(30px + var(--sab))}
 .layer .body .wrap{padding:0}
-.gbig{font:400 34px/1.15 var(--disp);color:var(--spruce);text-align:center;margin:14px 0}
+.gbig{font:400 34px/1.15 var(--disp);color:var(--deep);text-align:center;margin:14px 0}
 .center{text-align:center}
 .opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:16px;padding:14px 16px;margin:9px 0;font-size:16.5px;font-weight:600;line-height:1.35}
-.opt.sel{border-color:var(--spruce);background:var(--mint)}
+.opt.sel{border-color:var(--deep);background:var(--tint)}
 .opt.right{border-color:#2E8B57;background:#E2F4E8}
 .opt.wrong{border-color:var(--berry);background:#FBE6E9}
 .opt small{display:block;font-weight:700;font-size:13px;color:var(--sub);margin-top:4px}
-.pill{display:inline-block;background:var(--mint);color:var(--spruce);font-weight:800;border-radius:10px;padding:4px 10px;font-size:14px;margin:2px}
+.pill{display:inline-block;background:var(--tint);color:var(--deep);font-weight:800;border-radius:10px;padding:4px 10px;font-size:14px;margin:2px}
 .prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:6px 0 14px}
 .prog i{display:block;height:100%;background:var(--berry);transition:width .3s}
-.secret{user-select:none;-webkit-user-select:none;background:var(--spruce);color:#fff;border-radius:22px;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font:400 30px/1.2 var(--disp);touch-action:none}
-.secret.hid{background:repeating-linear-gradient(45deg,var(--spruce) 0 14px,#17463a 14px 28px);font:700 17px var(--body);color:#cfe0d8}
+.secret{user-select:none;-webkit-user-select:none;background:var(--deep);color:#fff;border-radius:22px;min-height:180px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font:400 30px/1.2 var(--disp);touch-action:none}
+.secret.hid{background:repeating-linear-gradient(45deg,var(--deep) 0 14px,#303B74 14px 28px);font:700 17px var(--body);color:#D5DAF0}
 
 /* forehead game, full screen */
 .fh{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;text-align:center;background:var(--berry);color:#fff;padding:24px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -251,7 +240,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .fh .s{position:absolute;top:calc(12px + var(--sat));left:18px;font:800 26px var(--body)}
 .fh .h{position:absolute;bottom:calc(14px + var(--sab));left:0;right:0;font-size:15px;opacity:.85}
 .fh .q{position:absolute;top:calc(12px + var(--sat));left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.2);font-size:20px;color:#fff}
-.fh.ok{background:#1F8A4C}.fh.pass{background:#9A5F08}.fh.wait{background:var(--spruce)}
+.fh.ok{background:#1F8A4C}.fh.pass{background:#9A5F08}.fh.wait{background:var(--deep)}
 .fh .sub{font:700 20px/1.3 var(--body);margin-top:10px;opacity:.9}
 
 /* drawing */
@@ -262,17 +251,17 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .dtools .c{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px var(--line)}
 .dtools .c.on{box-shadow:0 0 0 3px var(--ink)}
 .dtools .t{min-width:44px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-weight:800;padding:0 10px}
-.dtools .t.on{background:var(--spruce);color:#fff;border-color:var(--spruce)}
+.dtools .t.on{background:var(--deep);color:#fff;border-color:var(--deep)}
 .dtop{position:absolute;top:calc(10px + var(--sat));left:12px;right:12px;display:flex;justify-content:space-between;align-items:center;gap:8px;pointer-events:none}
 .dtop>*{pointer-events:auto}
-.dclock{font:400 34px var(--disp);color:var(--spruce);background:rgba(255,255,255,.92);border-radius:18px;padding:4px 16px;min-width:96px;text-align:center}
+.dclock{font:400 34px var(--disp);color:var(--deep);background:rgba(255,255,255,.92);border-radius:18px;padding:4px 16px;min-width:96px;text-align:center}
 .dclock.low{color:var(--berry)}
 .dteams{display:flex;gap:8px}
 .dteams button{background:rgba(255,255,255,.95);border:1.5px solid var(--line);border-radius:16px;padding:6px 12px;font-weight:800;font-size:16px}
 
 /* photos */
 .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:10px}
-.agrid button{aspect-ratio:1;background:var(--mint);border-radius:8px;overflow:hidden;position:relative}
+.agrid button{aspect-ratio:1;background:var(--tint);border-radius:8px;overflow:hidden;position:relative}
 .agrid img{width:100%;height:100%;object-fit:cover;display:block}
 .agrid .pend{opacity:.55}
 .aday{font-weight:800;color:var(--sub);font-size:14px;margin:16px 0 0}
@@ -289,34 +278,32 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .viewer .x{width:42px;height:42px;border-radius:50%;background:#222;color:#fff;font-size:20px;font-weight:800}
 
 /* Santa */
-.sky{background:radial-gradient(ellipse at 50% 0%,#1d4b6e 0%,#0d2238 55%,#081626 100%);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden}
+.sky{background:radial-gradient(ellipse at 50% 0%,#34478F 0%,#171F4D 55%,#0C1130 100%);color:#fff;border-radius:22px;padding:18px;position:relative;overflow:hidden}
 .sky .cd{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}
 .sky .cd div{background:rgba(255,255,255,.08);border-radius:14px;padding:8px 6px;min-width:66px;text-align:center}
 .sky .cd b{display:block;font:400 32px/1 var(--disp);color:var(--gilt)}
-.sky .cd small{font-size:12px;color:#B9D3C7;font-weight:700}
+.sky .cd small{font-size:12px;color:#C5CAE6;font-weight:700}
 .sky .st{font-size:15.5px;text-align:center;color:#dfe9f2}
 .sky .st b{color:#fff}
-.map{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px;background:#0b1d31}
-.map .land{fill:#21486a}
-.map .lit{fill:#2a5a83}
+.map{width:100%;height:auto;display:block;margin-top:12px;border-radius:12px;background:#0E1536}
+.map .land{fill:#2F3F7E}
+.map .lit{fill:#3D52A0}
 .map .trail{fill:none;stroke:var(--gilt);stroke-width:.9;stroke-dasharray:2 2;opacity:.8}
 .map .stop{fill:var(--gilt)}
 .map .night{fill:rgba(0,0,0,.28)}
 .sleigh{font-size:12px}
 
 /* sheet (forms) */
-.sheet{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(11,40,32,.45)}
+.sheet{position:fixed;inset:0;z-index:80;display:none;align-items:flex-end;justify-content:center;background:rgba(20,26,58,.5)}
 .sheet.on{display:flex}
-.sheet .card{background:var(--frost);width:100%;max-width:620px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + var(--sab));-webkit-overflow-scrolling:touch}
-.sheet .grab{width:44px;height:5px;border-radius:3px;background:#b9c9c0;margin:0 auto 10px}
+.sheet .card{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:18px 18px calc(22px + var(--sab));-webkit-overflow-scrolling:touch}
+.sheet .grab{width:44px;height:5px;border-radius:3px;background:#BFC4DC;margin:0 auto 10px}
 .sheet h2{margin-top:0}
 .toast{position:fixed;left:50%;bottom:calc(96px + var(--sab));transform:translateX(-50%);background:var(--night);color:#fff;padding:10px 18px;border-radius:14px;font-weight:700;font-size:15px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1}
 .install{background:#FFF4D6;border:1.5px solid var(--gilt);border-radius:18px;padding:14px 16px;margin:12px 0;font-size:15px}
 .install ol{margin:6px 0 0 20px}
 .small{font-size:13.5px;color:var(--sub)}
-@media (min-width:700px){.gg{grid-template-columns:1fr 1fr 1fr}.gcard.wide{grid-column:span 3}}
-
 
 /* Deck the Wall */
 .deck{position:fixed;inset:0;z-index:65;background:#1b1410;display:none;flex-direction:column;color:#fff;touch-action:none}
@@ -366,8 +353,6 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 
 /* ---------- lists: store filter and sort; Family Favorites ---------- */
 .chip.sm{min-height:36px;padding:5px 12px;font-size:14px}
-.lsort{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14.5px;margin:12px 0 2px;color:var(--sub)}
-.lsort select{min-height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 10px;font:inherit;color:var(--ink);max-width:100%}
 .item .meta b{color:var(--ink);font-weight:800}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .rk{list-style:none;margin:10px 0 0;padding:0}
@@ -375,10 +360,9 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .rk li b{flex:0 0 30px;font:400 22px/1 var(--disp);color:var(--berry);text-align:center}
 .rk li span{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere}
 .rk li small{display:block;font-weight:500;font-size:13px;color:var(--sub)}
-.rk li i{font-style:normal;font-weight:800;color:var(--spruce);white-space:nowrap}
+.rk li i{font-style:normal;font-weight:800;color:var(--deep);white-space:nowrap}
 .rkb{flex:0 0 40px;width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:15px}
 .rkb:disabled{opacity:.3}
-.g8{background:linear-gradient(135deg,#1B2A4A,#34508c)}
 .verbox{text-align:center;margin-top:26px}
 .verbox .small{margin-top:6px}
 
@@ -449,19 +433,14 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .splat.wipe{transition:transform .42s ease-in,opacity .42s;transform:translateY(60%) rotate(4deg);opacity:0;animation:none}
 
 /* home: the tree card and the two tiles */
-.ftcard{display:flex;width:100%;text-align:left;gap:14px;align-items:stretch;background:linear-gradient(135deg,#123B2E,#0B2820);color:#fff;border-radius:22px;padding:12px;margin:4px 0 6px;position:relative;overflow:hidden}
+.ftcard{display:flex;width:100%;text-align:left;gap:14px;align-items:stretch;background:linear-gradient(135deg,#2E3A78,#141A3A);color:#fff;border-radius:22px;padding:12px;margin:4px 0 6px;position:relative;overflow:hidden}
 .ftcard::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(closest-side,rgba(226,178,74,.22),rgba(226,178,74,0));pointer-events:none}
 .ftart{display:block;flex:0 0 118px;border-radius:14px;overflow:hidden;position:relative;box-shadow:0 0 0 1.5px rgba(226,178,74,.55)}
 .fttx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;position:relative;z-index:1}
 .fttx b{font:400 23px/1.05 var(--disp)}
-.fttx .s{font-size:14px;line-height:1.3;color:#cfe0d8}
+.fttx .s{font-size:14px;line-height:1.3;color:#D5DAF0}
 .fttx .cta{align-self:flex-start;background:var(--gilt);color:var(--night);font-weight:800;font-size:14.5px;border-radius:12px;padding:8px 12px;margin-top:2px}
 #funrow{margin-top:14px}
-.fsb{background:linear-gradient(160deg,#2c5488,#16294d)}
-.fsb i img{width:46px;height:46px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
-.fnn{background:#6f1220 url(img/fun/scanner-s.jpg) 50% 46%/190% auto}
-.fnn::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(60,8,16,.1),rgba(50,6,14,.86) 62%)}
-.fnn>*{position:relative}
 .setrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
 
 /* the family tree */
@@ -477,7 +456,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .orn.pend{animation:pend 1s ease-in-out infinite;filter:drop-shadow(0 0 7px rgba(255,226,140,.95)) drop-shadow(0 1px 2px rgba(0,0,0,.4))}
 @keyframes pend{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-56%) scale(1.14)}}
 .orn.topper{width:17%;filter:drop-shadow(0 0 10px rgba(255,214,110,.95)) drop-shadow(0 0 22px rgba(255,190,80,.6))}
-.otag{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 22px));background:rgba(11,40,32,.94);color:#fff;font-size:12.5px;font-weight:600;line-height:1.25;padding:7px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:tagin .2s ease-out}
+.otag{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 22px));background:rgba(20,26,58,.94);color:#fff;font-size:12.5px;font-weight:600;line-height:1.25;padding:7px 10px;border-radius:12px;white-space:nowrap;pointer-events:none;box-shadow:0 6px 16px rgba(0,0,0,.3);animation:tagin .2s ease-out}
 .otag b{display:block;font-size:15px;color:var(--gilt)}
 .otag.l{transform:translate(-18%,calc(-100% - 22px))}.otag.r{transform:translate(-82%,calc(-100% - 22px))}
 @keyframes tagin{from{opacity:0}to{opacity:1}}
@@ -486,7 +465,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .orntray{margin-top:10px;padding-top:4px}
 .ornb{flex:0 0 66px;height:66px;border-radius:16px;background:var(--paper);border:1.5px solid var(--line);position:relative}
 .ornb .orn{left:50%;top:50%;width:52px}
-.ornb:active{background:var(--mint)}
+.ornb:active{background:var(--tint)}
 
 /* the naughty-or-nice scanner */
 .layer.nnl{background:radial-gradient(ellipse at 50% 30%,#3a0d16,#1c0509 75%)}
@@ -566,14 +545,13 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .dkb,.dkg{min-height:44px}
 .dkg{padding:8px 14px}
 .who,.snowb{height:44px;min-width:44px;border-radius:22px}
-.lsort select{min-height:44px;font-size:16px}
 .dtools .c{width:44px;height:44px;border-width:6px}       /* the same dot, with a wider white ring to hit */
 .dtools .t{height:44px}
 .lnk{display:inline-flex;align-items:center;min-height:44px}
 input[type=range]{min-height:44px}
 /* pressed: whatever can be tapped answers the finger */
-.btn,.chip,.rkb,.dkb,.dkg,.who,.snowb,nav.tabs button,.gcard,.music,.fsb,.fnn{transition:transform .09s ease,filter .09s ease}
-.btn:active,.chip:active,.rkb:active,.dkb:active,.dkg:active,.who:active,.snowb:active,nav.tabs button:active,.gcard:active,.music:active,.fsb:active,.fnn:active{transform:scale(.96);filter:brightness(.93)}
+.btn,.chip,.rkb,.dkb,.dkg,.who,.snowb,nav.tabs button,.music{transition:transform .09s ease,filter .09s ease}
+.btn:active,.chip:active,.rkb:active,.dkb:active,.dkg:active,.who:active,.snowb:active,nav.tabs button:active,.music:active{transform:scale(.96);filter:brightness(.93)}
 /* messages: as wide as their words, centred, clear of the tab bar, never in the way of a tap */
 .toast{left:16px;right:16px;margin:0 auto;width:fit-content;max-width:min(440px,calc(100vw - 32px));transform:translateY(8px);bottom:calc(var(--navh,64px) + 14px);transition:opacity .2s,transform .2s;line-height:1.3}
 .toast.on{opacity:1;transform:none}
@@ -588,7 +566,7 @@ input[type=range]{min-height:44px}
 .sheet .card>h2:first-of-type{padding-right:52px}
 html.locked,html.locked body{overflow:hidden}
 /* the welcome */
-.welc{position:fixed;inset:0;z-index:88;background:var(--frost);display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.welc{position:fixed;inset:0;z-index:88;background:var(--bg);display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .welc.on{display:flex}
 .welp{position:relative;flex:0 0 auto;height:min(32vh,280px);overflow:hidden;overflow:clip;background:#16223f}
 .welp img{width:100%;height:100%;object-fit:cover;object-position:62% 58%;display:block}
@@ -604,22 +582,19 @@ html.locked,html.locked body{overflow:hidden}
 .pk{width:min(31vw,128px)}
 .pk.snow{width:min(29vw,118px)}
 /* Santa's map */
-.map .pole{font:700 4.6px var(--body);fill:#9fc2dc;letter-spacing:.1px}
+.map .pole{font:700 4.6px var(--body);fill:#B4C0EA;letter-spacing:.1px}
 /* trivia and Balderdash: right and wrong are marked, not only coloured */
 .opt.right::before{content:'✓ ';font-weight:800;color:#1f6b41}
 .opt.wrong::before{content:'✗ ';font-weight:800;color:#a3182b}
 /* Deck the Wall on a phone held upright: every button of the bar is on the screen */
 @media (orientation:portrait) and (max-width:700px){.dkbar{flex-wrap:wrap;overflow:visible;row-gap:6px}.dkbar b{flex:1 0 55%}}
-@media (prefers-reduced-motion:reduce){.btn,.chip,.rkb,.dkb,.dkg,.who,.snowb,nav.tabs button,.gcard,.music,.fsb,.fnn,.sheet,.sheet .card,.toast{transition:none}}
+@media (prefers-reduced-motion:reduce){.btn,.chip,.rkb,.dkb,.dkg,.who,.snowb,nav.tabs button,.music,.sheet,.sheet .card,.toast{transition:none}}
 .map .sleighpic{filter:drop-shadow(0 0 1.6px rgba(255,226,160,.9))}
 /* the tree room never taller than the screen, so the ornaments to choose from are in view (small phones, iPads) */
 .ftroom:not(.mini){width:min(100%,calc((100vh - 270px) * 1050 / 1406));width:min(100%,calc((100dvh - 270px) * 1050 / 1406));margin-left:auto;margin-right:auto}
 /* iPads: a wider column, and rows of tiles with no holes in them */
 @media (min-width:700px){
   .wrap,nav.tabs .in{max-width:720px}
-  .gg{grid-template-columns:repeat(4,1fr)}
-  .gcard.wide{grid-column:1/-1}
-  .gg .fsb,.gg .fnn{grid-column:span 2}
   .sheet{align-items:center}
   .sheet .card{border-radius:24px;max-height:86vh}
   .welp{height:min(36vh,420px)}
@@ -627,18 +602,157 @@ html.locked,html.locked body{overflow:hidden}
 .layer .x{flex:0 0 44px;height:44px}
 .dtools button{min-height:44px}
 
+/* ====================================================================
+   Round 3 (v23): one product. One drawn icon set, the painting whole on Home
+   and a slim strip of its sky everywhere else, Lists with the first present
+   near the top, Games as two shelves of painted tiles.
+   ==================================================================== */
+svg.icons{position:absolute;width:0;height:0;overflow:hidden}
+.ic{width:1.3em;height:1.3em;flex:0 0 auto;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.28em}
+[tabindex="-1"]:focus{outline:none}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.chip small{margin-left:0}
+.opt .ic,.opt .oe{margin-right:10px}
+.opt .oe{font-style:normal}
+.pill .ic{width:1.15em;height:1.15em;margin-right:5px}
+.tag .ic{width:1.05em;height:1.05em;stroke-width:2.6;margin-right:4px}
+.btn .bi{width:26px;height:26px;object-fit:contain;margin:-4px 0}
+.lock .e{line-height:1}
+.lock .e .ic{width:42px;height:42px;stroke-width:1.5;color:var(--deep)}
+.sheet .shx .ic,.layer .x .ic,.viewer .x .ic,.dkx .ic,.fh .q .ic{width:20px;height:20px;stroke-width:2.4;vertical-align:middle}
+.layer .bar h2{font:400 22px/1 var(--disp);margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}
+.item .pic .ic{width:32px;height:32px;stroke-width:1.5;color:var(--deep);opacity:.7}
+.forh{margin-top:16px}
+
+/* the header: who, snow, and on every tab but Home a slim strip with the tab's name */
+.who{gap:6px}
+.who span{overflow:hidden;text-overflow:ellipsis}
+.who .ic{width:18px;height:18px}
+.snowb i{display:flex;font-style:normal}
+.snowb .ic{width:21px;height:21px;stroke-width:1.7}
+.cothint .ic{width:15px;height:15px;margin-right:5px;vertical-align:-3px}
+.top.slim{height:calc(60px + var(--sat))}
+.top.slim .scene{object-position:50% 4%}
+.top.slim::before{height:100%;-webkit-mask-image:none;mask-image:none;background:linear-gradient(90deg,rgba(14,20,52,.66),rgba(14,20,52,.3) 58%,rgba(14,20,52,.5))}
+.top.slim::after{display:none}
+.top.slim .mast{height:60px;padding:0 18px;display:flex;align-items:center}
+.top.slim .mast h1{font-size:28px;white-space:nowrap}
+.top.slim .cothint,.top.slim .joke,.top.slim .count,.top.slim .hs,.top.slim .sleigh{display:none}
+.top.slim .foot{bottom:8px;justify-content:flex-end}
+.top.slim .snowb span{display:none}
+
+/* the tab bar */
+nav.tabs button{gap:3px;padding:7px 0 5px}
+nav.tabs button .ic{width:25px;height:25px;stroke-width:1.75}
+nav.tabs button.on .ic{stroke-width:2.1}
+
+/* Lists: which lists, whose, one line on who sees what, sort and stores, the things */
+.lseg{display:flex;background:var(--tint);border-radius:16px;padding:4px;gap:4px;margin:0 0 12px}
+.lseg button{flex:1;min-width:0;min-height:44px;border-radius:12px;font-weight:800;font-size:15px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:7px;padding:0 8px;transition:transform .09s ease}
+.lseg button:active{transform:scale(.97)}
+.lseg button.on{background:var(--paper);color:var(--deep);box-shadow:0 1px 3px rgba(20,26,58,.18)}
+.lseg button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lseg small{font-weight:800;font-size:12.5px;background:var(--berry);color:#fff;border-radius:10px;padding:1px 7px}
+.lhint{display:flex;align-items:flex-start;gap:7px;font-size:13.5px;line-height:1.35;color:var(--sub);margin:2px 0 10px}
+.lhint .ic{width:17px;height:17px;margin-top:1px;color:var(--deep)}
+.ltools{padding-bottom:10px;align-items:center}
+.lsortb{position:relative;flex:0 0 auto;gap:3px}
+.lsortb .ic{width:16px;height:16px;stroke-width:2.4}
+.lsortb select{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;-webkit-appearance:none;appearance:none;cursor:pointer;border:0}
+.lsortb:focus-within{outline:3px solid var(--gilt);outline-offset:2px}
+.fab{position:fixed;z-index:28;right:max(16px,calc(50% - 294px));bottom:calc(var(--navh,64px) + 14px);min-height:52px;padding:0 20px 0 15px;border-radius:26px;background:var(--berry);color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;gap:7px;box-shadow:0 6px 18px rgba(120,16,34,.34),0 1px 3px rgba(0,0,0,.2);transition:transform .09s ease,filter .09s ease}
+.fab[hidden]{display:none}
+.fab:active{transform:scale(.96);filter:brightness(.93)}
+.fab .ic{width:22px;height:22px;stroke-width:2.5}
+.fab:not([hidden])~.toast{bottom:calc(var(--navh,64px) + 78px)}
+.items.fabroom{padding-bottom:66px}
+.empty{padding:26px 18px}
+.empty .ic.big{width:46px;height:46px;stroke-width:1.4;color:var(--deep);opacity:.75;margin-bottom:4px}
+.empty p{margin:4px 0}
+.ptop{margin:0 0 10px}
+.ptop .btn:first-child{flex:1}
+
+/* Games: two shelves of painted tiles and one scoreboard card */
+.gs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.gt{display:flex;flex-direction:column;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:transform .09s ease,filter .09s ease}
+.gt:active{transform:scale(.97);filter:brightness(.95)}
+.gt img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;background:var(--tint)}
+.gt .gtx{display:block;padding:10px 12px 12px}
+.gt b{display:block;font-weight:800;font-size:16px;line-height:1.2}
+.gt .gtx span{display:block;font-size:13.5px;line-height:1.3;color:var(--sub);margin-top:3px}
+.gt.big{grid-column:1/-1;flex-direction:row;align-items:stretch}
+.gt.big img{width:44%;aspect-ratio:auto;min-height:118px}
+.gt.big .gtx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:12px 14px}
+.gt.big b{font-size:18px}
+.live .lth{width:52px;height:52px;border-radius:12px;object-fit:cover;flex:0 0 auto}
+.sbrd{padding:0;margin-top:22px;overflow:hidden}
+.sbrd summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;min-height:64px}
+.sbrd summary::-webkit-details-marker{display:none}
+.sbrd summary>.ic:first-child,.sbrd.off>.ic{width:28px;height:28px;color:#8A5E08}
+.sbrd summary b{display:block;font-size:17px}
+.sbrd summary .note{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px}
+.sbrd .cv{width:22px;height:22px;color:var(--sub);transition:transform .2s}
+.sbrd[open] .cv{transform:rotate(180deg)}
+.sbrd[open] summary{border-bottom:1px solid var(--line)}
+.sbrd>h3,.sbrd>.board,.sbrd>p{margin-left:16px;margin-right:16px}
+.sbrd>h3{margin-top:14px;font-size:16px}
+h3 small{font-weight:600;font-size:13px;color:var(--sub);margin-left:4px}
+.sbrd>p:last-child{margin-bottom:14px}
+.board li.sb1 b{color:var(--berry)}
+.sbrd.off{display:flex;align-items:flex-start;gap:12px;padding:16px}
+.sbrd.off b{font-size:17px}
+
+/* inside a game: short rules, a lead line, the drawing tools */
+.rules{list-style:none;counter-reset:rule;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:4px 16px;margin:4px 0 16px}
+.rules li{counter-increment:rule;position:relative;padding:11px 0 11px 32px;border-top:1px solid var(--line);font-size:15.5px;line-height:1.35}
+.rules li:first-child{border-top:0}
+.rules li::before{content:counter(rule);position:absolute;left:0;top:10px;width:22px;height:22px;border-radius:50%;background:var(--tint);color:var(--deep);font-weight:800;font-size:12.5px;display:flex;align-items:center;justify-content:center}
+.lead{font-size:17px;line-height:1.4;margin:6px 0 12px}
+.dteams button{display:flex;align-items:center}
+.dteams .dot{display:inline-block;width:15px;height:15px;border-radius:50%;margin-right:6px}
+.dteams .dot.r{background:#D8263F}.dteams .dot.g{background:#1F8A4C}
+.dtools .t.z{display:flex;align-items:center;justify-content:center;padding:0}
+.dtools .t.z i{display:block;border-radius:50%;background:var(--ink)}
+.dtools .t.z.on i{background:#fff}
+.dwin{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.93);padding:24px}
+.dwin.r .gbig{color:#C4243A}.dwin.g .gbig{color:#1F7A44}
+
+@media (min-width:700px){
+  .gs{grid-template-columns:repeat(4,1fr)}
+  #funrow .gs{grid-template-columns:1fr 1fr}
+  .gt.big img{width:36%}
+  .fab{right:calc(50% - 342px)}
+  .mast,.foot{max-width:720px}
+}
+@media (max-width:350px){
+  .lseg button{font-size:14px;gap:5px}.lseg button .ic{display:none}.gt b{font-size:15px}
+  .fab{width:56px;height:56px;min-height:0;padding:0;justify-content:center;border-radius:50%}   /* a small phone: the round button alone, so it hides less of the list */
+  .fab span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){.gt,.fab,.lseg button,.sbrd .cv{transition:none}}
+.dkb .ic{width:17px;height:17px;margin-right:5px;vertical-align:-3px}
+.rkb .ic{width:18px;height:18px;stroke-width:2.4;vertical-align:middle}
+.live .lth+.grow b{line-height:1.25}
+h3 .ic{width:20px;height:20px;vertical-align:-4px;color:var(--deep)}
+/* Large text (the switch at the bottom of Home): the pages and the sheets are drawn 14% larger. Games keep their own sizes. */
+html.bigtx main,html.bigtx .sheet .card{zoom:1.14}
+.dteams button{min-height:44px}
+html.bigtx .lseg button .ic{display:none}
+
 </style>
 </head>
 <body>
+<svg class="icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.2l8.5 7.3"/><path d="M5.6 9.9v9.9h12.8V9.9"/><path d="M10 19.8v-5.2h4v5.2"/><path d="M16.1 7.6V4.9h2.3v4.6"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4.8 11.2h14.4v8.6H4.8z"/><path d="M3.6 7.6h16.8v3.6H3.6z"/><path d="M12 7.6v12.2"/><path d="M12 7.6C10.9 4.3 7.2 3.9 7.2 6c0 1.5 2.6 1.7 4.8 1.6Zm0 0C13.1 4.3 16.8 3.9 16.8 6c0 1.5-2.6 1.7-4.8 1.6Z"/></symbol><symbol id="i-die" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.8"/><g fill="currentColor" stroke="none"><circle cx="8.7" cy="8.7" r="1.3"/><circle cx="15.3" cy="8.7" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.7" cy="15.3" r="1.3"/><circle cx="15.3" cy="15.3" r="1.3"/></g></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.4 9.3a1.8 1.8 0 0 1 1.8-1.8h2.1l1.5-2.3h6.4l1.5 2.3h2.1a1.8 1.8 0 0 1 1.8 1.8v8.1a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8Z"/><circle cx="12" cy="13.2" r="3.4"/></symbol><symbol id="i-hat" viewBox="0 0 24 24"><path d="M4.7 16.3h12.4a1.7 1.7 0 0 1 0 3.4H4.7a1.7 1.7 0 0 1 0-3.4Z"/><path d="M5.7 16.3C6.1 9.9 9.1 4.7 13 4.7c3 0 5.3 2.5 6.3 5.9"/><path d="M16.2 16.3c-.2-2.4-.9-4.3-2.1-5.8 1.5.2 2.7.9 3.5 1.9"/><circle cx="19.3" cy="12.7" r="1.9"/></symbol><symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3.4 12 20.6"/><path d="M19.45 7.7 4.55 16.3"/><path d="M19.45 16.3 4.55 7.7"/><path d="M10.1 5.3 12 7.2 13.9 5.3"/><path d="M16.85 7 16.16 9.6 18.75 10.3"/><path d="M18.75 13.7 16.16 14.4 16.85 17"/><path d="M13.9 18.7 12 16.8 10.1 18.7"/><path d="M7.15 17 7.84 14.4 5.25 13.7"/><path d="M5.25 10.3 7.84 9.6 7.15 7"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 19.4c.3-3.6 2.6-5.7 5.6-5.7s5.3 2.1 5.6 5.7"/><circle cx="17" cy="9.6" r="2.4"/><path d="M16.5 13.9c2.4 0 4 1.7 4.3 4.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.4" y="10.6" width="13.2" height="9.4" rx="2.2"/><path d="M8.4 10.6V8.2a3.6 3.6 0 0 1 7.2 0v2.4"/><path d="M12 14.3v2.1"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.6 8.2h12.8l1 11.8H4.6l1-11.8Z"/><path d="M9 11.2V7.4a3 3 0 0 1 6 0v3.8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M7 9.5l5 5 5-5"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.4h8v5.1a4 4 0 0 1-8 0V4.4Z"/><path d="M8 6H5.3c0 2.5 1 4 2.9 4.5M16 6h2.7c0 2.5-1 4-2.9 4.5"/><path d="M12 13.5v3.3M8.8 19.6h6.4M10 16.8h4"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.4 21 19.4H3L12 4.4Z"/><path d="M12 10v4.4"/><circle cx="12" cy="16.9" r=".7" fill="currentColor"/></symbol><symbol id="i-wait" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10"/><path d="M8.2 4c0 4.2 3.8 5 3.8 8s-3.8 3.8-3.8 8M15.8 4c0 4.2-3.8 5-3.8 8s3.8 3.8 3.8 8"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.6 19.4l.9-3.9L16 5a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L8.5 18.5l-3.9.9Z"/><path d="M14.4 6.6l3 3"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 17.2h11.6c-1.3-1.4-1.8-3-1.8-5.6a4 4 0 0 0-8 0c0 2.6-.5 4.2-1.8 5.6Z"/><path d="M10.4 19.7a1.7 1.7 0 0 0 3.2 0M12 5.2v2.4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 6.2 12 6.2 21.2 12 21.2 12 17.8 17.8 12 17.8 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4.2 4.2l15.6 15.6"/><path d="M9.9 6.5c.7-.2 1.4-.3 2.1-.3 5.8 0 9.2 5.8 9.2 5.8s-.9 1.6-2.6 3.1M6.3 8.1C4 9.8 2.8 12 2.8 12s3.4 5.8 9.2 5.8c1.2 0 2.3-.2 3.3-.6"/><path d="M9.9 10.1a2.8 2.8 0 0 0 4 3.9"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 7.2h14.4M9.6 7.2V5h4.8v2.2M6.8 7.2l.8 11.4a1.4 1.4 0 0 0 1.4 1.3h6a1.4 1.4 0 0 0 1.4-1.3l.8-11.4M10 11v5.4M14 11v5.4"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M8.6 8.2 4.8 12l3.8 3.8M15.4 8.2l3.8 3.8-3.8 3.8"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5V4.8M6.2 10.6 12 4.8l5.8 5.8"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v14.7M6.2 13.4l5.8 5.8 5.8-5.8"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.4" y="8.4" width="11.2" height="11.2" rx="2.2"/><path d="M15.6 8.4V6.6a2.2 2.2 0 0 0-2.2-2.2H6.6a2.2 2.2 0 0 0-2.2 2.2v6.8a2.2 2.2 0 0 0 2.2 2.2h1.8"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="14" rx="1.6"/><path d="M3.6 9.7h16.8M3.6 14.3h16.8M9.2 5v4.7M14.8 9.7v4.6M9.2 14.3V19"/></symbol><symbol id="i-candle" viewBox="0 0 24 24"><path d="M9.4 20v-8.6h5.2V20M7.2 20h9.6"/><path d="M12 4.2c1.4 1.7 1.9 2.6 1.9 3.5a1.9 1.9 0 0 1-3.8 0c0-.9.5-1.8 1.9-3.5Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 4.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.5Z"/><path d="M17.6 14.4c.3 1.8 1 2.5 2.8 2.8-1.8.3-2.5 1-2.8 2.8-.3-1.8-1-2.5-2.8-2.8 1.8-.3 2.5-1 2.8-2.8Z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.9 4.4v4.2h-4.2"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4.2l2.3 4.9 5.3.7-3.9 3.7 1 5.3L12 16.2l-4.7 2.6 1-5.3-3.9-3.7 5.3-.7L12 4.2Z"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M3.6 19 9.2 5.4h1L15.8 19M5.8 14h7.8"/><path d="M19.2 6.4v6M16.2 9.4h6"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8.2 8.2"/><path d="M11 6.5H6.8A1.8 1.8 0 0 0 5 8.3v8.9A1.8 1.8 0 0 0 6.8 19h8.9a1.8 1.8 0 0 0 1.8-1.8V13"/></symbol></svg>
 <header class="top" id="top">
   <div class="scn"><img class="scene" id="sc-base" alt="" width="1600" height="1062" decoding="async"><div class="sco" id="sco"><img class="full" id="sc-lit" alt="" decoding="async"></div></div>
-  <script>/* The painting: unlit until its lights have been tapped on (fun.js), lit at once for a phone that has already done that. */
-  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*.3)+'px';o.style.width=w+'px';o.style.height=h+'px'}
-  (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mh.cot'))}catch(e){}scFit();if(c&&c.win&&c.lamp&&c.tree){var l=document.getElementById('sc-lit');l.src='img/hero-lit.jpg';l.className='full on'}else document.getElementById('sc-base').src='img/hero-off.jpg'})();</script>
-  <div class="mast"><h1>Monroe Holidays</h1><p class="cothint">✨ Tap the cottage to wake it up</p></div>
+  <script>/* The painting: unlit until its lights have been tapped on (fun.js), lit at once for a phone that has already done that.
+     Home shows it whole; every other tab shows a slim strip of its sky (class "slim", set here at once for the tab the phone was last on). */
+  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*(/(^| )slim( |$)/.test(t.className)?.04:.3))+'px';o.style.width=w+'px';o.style.height=h+'px'}
+  (function(){var c=null,tb='';try{c=JSON.parse(localStorage.getItem('mh.cot'));tb=JSON.parse(localStorage.getItem('mh.tab'));if(JSON.parse(localStorage.getItem('mh.big')))document.documentElement.classList.add('bigtx')}catch(e){}if(tb&&tb!=='home')document.getElementById('top').className='top slim';scFit();if(c&&c.win&&c.lamp&&c.tree){var l=document.getElementById('sc-lit');l.src='img/hero-lit.jpg';l.className='full on'}else document.getElementById('sc-base').src='img/hero-off.jpg'})();</script>
+  <div class="mast"><h1 id="ttl">Monroe Holidays</h1><p class="cothint"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Tap the cottage to wake it up</p></div>
   <div class="joke" id="joke" data-act="joke" role="status" aria-live="polite"></div>
   <div class="foot"><button class="count" id="bnum" data-act="joke" aria-label="Sleeps till Christmas. Tap for a joke"></button>
-    <div class="hbtns"><button class="snowb" id="snowb" data-act="snow" aria-pressed="false" aria-label="Let it snow"><i>❄</i><span>Snow</span></button><button class="who" id="whobtn" data-act="family" aria-label="Family sharing">👪 Connect</button></div></div>
+    <div class="hbtns"><button class="snowb" id="snowb" data-act="snow" aria-pressed="false" aria-label="Let it snow"><i><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-snow"/></svg></i><span>Snow</span></button><button class="who" id="whobtn" data-act="family" aria-label="Family sharing"></button></div></div>
 </header>
 
 <main class="wrap">
@@ -654,7 +768,7 @@ html.locked,html.locked body{overflow:hidden}
     <h2>Music</h2>
     <div id="musics"></div>
 
-    <div class="box ff" style="margin-top:22px"><button class="btn gold big wide" data-act="ff">👊 The Family Fist Bump</button>
+    <div class="box ff" style="margin-top:22px"><button class="btn gold big wide" data-act="ff"><img class="bi" src="img/ff-fist-up.webp" alt="" width="26" height="26">The Family Fist Bump</button>
       <div class="ffbox" id="ffbox" aria-hidden="true"><img class="fl" src="img/ff-fist-up.webp" alt=""><img class="fr" src="img/ff-fist-up.webp" alt=""><i class="fb">💥</i></div></div>
 
     <div id="homelive"></div>
@@ -669,19 +783,20 @@ html.locked,html.locked body{overflow:hidden}
 </main>
 
 <nav class="tabs" aria-label="Sections"><div class="in">
-  <button class="on" data-tab="home"><i>🏠</i>Home</button>
-  <button data-tab="lists"><i>🎁</i>Lists</button>
-  <button data-tab="games"><i>🎲</i>Games</button>
-  <button data-tab="photos"><i>📸</i>Photos</button>
-  <button data-tab="santa"><i>🎅</i>Santa</button>
+  <button class="on" data-tab="home" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><span>Home</span></button>
+  <button data-tab="lists"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gift"/></svg><span>Lists</span></button>
+  <button data-tab="games"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-die"/></svg><span>Games</span></button>
+  <button data-tab="photos"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>Photos</span></button>
+  <button data-tab="santa"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hat"/></svg><span>Santa</span></button>
 </div></nav>
 
-<div class="layer" id="layer"><div class="bar"><h3 id="layer-t"></h3><button class="x" data-act="layerclose" aria-label="Close">✕</button></div><div class="body" id="layer-b"></div></div>
-<div class="fh" id="fh"></div>
-<div class="draw" id="draw"></div>
-<div class="deck" id="deck"></div>
-<div class="viewer" id="viewer"></div>
-<div class="sheet" id="sheet"><div class="card" id="sheet-c"></div></div>
+<button class="fab" id="fab" data-act="additem" hidden></button>
+<div class="layer" id="layer" role="dialog" aria-modal="true" aria-labelledby="layer-t"><div class="bar"><h2 id="layer-t"></h2><button class="x" data-act="layerclose" aria-label="Close"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-x"/></svg></button></div><div class="body" id="layer-b"></div></div>
+<div class="fh" id="fh" role="dialog" aria-modal="true" aria-label="Forehead Frenzy"></div>
+<div class="draw" id="draw" role="dialog" aria-modal="true" aria-label="Sketch-Off drawing screen"></div>
+<div class="deck" id="deck" role="dialog" aria-modal="true" aria-label="Deck the Wall"></div>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo"></div>
+<div class="sheet" id="sheet"><div class="card" id="sheet-c" role="dialog" aria-modal="true" aria-label="Details"></div></div>
 <input type="file" id="pick" accept="image/*" multiple hidden>
 <div class="welc" id="welc" role="dialog" aria-modal="true" aria-label="Welcome"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -690,7 +805,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v22';
+var BUILD = 'mh-v23';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -830,7 +945,7 @@ var SANTA_STOPS = [
 ];
 
 /* Family Favorites (Games): the starting lists people rank from. They can add their own. */
-var RANK_MOVIES = ["Elf", "Home Alone", "National Lampoon's Christmas Vacation", "A Christmas Story", "It's a Wonderful Life", "How the Grinch Stole Christmas (cartoon)", "How the Grinch Stole Christmas (Jim Carrey)", "The Polar Express", "Rudolph the Red-Nosed Reindeer", "A Charlie Brown Christmas", "Frosty the Snowman", "Miracle on 34th Street", "White Christmas", "The Santa Clause", "The Muppet Christmas Carol", "Home Alone 2", "Die Hard", "Love Actually", "The Holiday", "Klaus", "Arthur Christmas", "The Nightmare Before Christmas", "Jingle All the Way", "Scrooged", "The Christmas Chronicles", "Noelle", "Fred Claus", "Four Christmases"];
+var RANK_MOVIES = ["Elf", "Home Alone", "National Lampoon's Christmas Vacation", "A Christmas Story", "It's a Wonderful Life", "How the Grinch Stole Christmas (cartoon)", "How the Grinch Stole Christmas (Jim Carrey)", "The Polar Express", "Rudolph the Red-Nosed Reindeer", "A Charlie Brown Christmas", "Frosty the Snowman", "Miracle on 34th Street", "White Christmas", "The Santa Clause", "The Muppet Christmas Carol", "Home Alone 2", "Die Hard", "Love Actually", "The Holiday", "Klaus", "Arthur Christmas", "The Nightmare Before Christmas", "Jingle All the Way", "Scrooged", "The Christmas Chronicles", "Noelle", "Fred Claus", "Four Christmases", "The Family Stone", "Office Christmas Party"];
 var RANK_SONGS = ["White Christmas", "The Christmas Song", "All I Want for Christmas Is You", "Last Christmas", "Rockin' Around the Christmas Tree", "Jingle Bell Rock", "It's the Most Wonderful Time of the Year", "It's Beginning to Look a Lot Like Christmas", "Let It Snow", "Winter Wonderland", "Sleigh Ride", "Jingle Bells", "Rudolph the Red-Nosed Reindeer", "Frosty the Snowman", "Feliz Navidad", "O Holy Night", "Silent Night", "Carol of the Bells", "Mary, Did You Know?", "Have Yourself a Merry Little Christmas", "I'll Be Home for Christmas", "Blue Christmas", "Santa Baby", "Holly Jolly Christmas", "Santa Claus Is Comin' to Town", "Christmas (Baby Please Come Home)", "Baby, It's Cold Outside", "You're a Mean One, Mr. Grinch", "Linus and Lucy", "Christmas Tree Farm", "Underneath the Tree", "Mele Kalikimaka", "Little Saint Nick", "Run Rudolph Run", "Do You Hear What I Hear?", "Joy to the World"];
 
 /* ====================================================================
@@ -956,6 +1071,8 @@ function shuffle(a, seed) {
   return a;
 }
 function hash(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
+/* one drawn icon set (the symbols are at the top of shell.html) */
+function ico(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '" aria-hidden="true" focusable="false"><use href="#i-' + n + '"/></svg>'; }
 var toastT;
 function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, Math.min(6000, 2200 + String(t).length * 28)); }
 /* a message with one thing to tap, for taking back what was just done */
@@ -1010,16 +1127,22 @@ function ffGo() {
 }
 
 /* ---------- tabs ---------- */
-var TAB = 'home';
+var TAB = 'home', TITLES = { home: 'Monroe Holidays', lists: 'Lists', games: 'Games', photos: 'Photos', santa: 'Santa' };
 function showTab(t) {
+  if (!TITLES[t]) t = 'home';
   TAB = t;
-  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.className = b.getAttribute('data-tab') === t ? 'on' : ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { var on = b.getAttribute('data-tab') === t; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });
+  var top = $('top'), slim = t !== 'home';
+  if (top.classList.contains('slim') !== slim) { top.classList[slim ? 'add' : 'remove']('slim'); scFit(); }
+  $('ttl').textContent = TITLES[t];
+  if (t !== 'home') { var jk = $('joke'); if (jk) jk.className = 'joke'; }
   if (t === 'lists') renderLists();
   if (t === 'games') renderGames();
   if (t === 'photos') { renderPhotos(); albMaybeRefresh(); }
   if (t === 'santa') renderSanta();
   if (t === 'home') funHome();
+  fabShow();
   window.scrollTo(0, 0);
   set('tab', t);
   try { history.replaceState(null, '', '#' + t); } catch (e) {}   /* as the Vancouver app does */
@@ -1027,8 +1150,26 @@ function showTab(t) {
 
 /* ---------- sheets ---------- */
 function lockPage(on) { document.documentElement.classList[on ? 'add' : 'remove']('locked'); }
-function openSheet(h) { $('sheet-c').innerHTML = '<button class="shx" data-act="sheetclose" aria-label="Close">✕</button>' + h; $('sheet').className = 'sheet on'; $('sheet-c').scrollTop = 0; lockPage(true); }
-function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; if (!welOpen()) lockPage(false); }
+var FOC = [];
+function focIn(el, key) {   /* remember where focus was, and move it into what just opened (a keyboard or a screen reader starts there) */
+  if (FOC.length && FOC[FOC.length - 1].k === key) return;
+  FOC.push({ k: key, el: document.activeElement });
+  try { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } catch (e) {}
+}
+function focOut(key) {
+  for (var i = FOC.length - 1; i >= 0; i--) if (FOC[i].k === key) {
+    var was = FOC[i].el; FOC.splice(i, 1);
+    if (i === FOC.length && was && was.focus && document.contains(was) && was !== document.body) { try { was.focus({ preventScroll: true }); } catch (e) {} }
+    return;
+  }
+}
+function openSheet(h) {
+  var c = $('sheet-c');
+  c.innerHTML = '<button class="shx" data-act="sheetclose" aria-label="Close">' + ico('x') + '</button>' + h; $('sheet').className = 'sheet on'; c.scrollTop = 0; lockPage(true);
+  var t = c.querySelector('h2'); c.setAttribute('aria-label', t ? t.textContent : 'Details');
+  focIn(c, 'sheet'); fabShow();
+}
+function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; if (!welOpen()) lockPage(false); fabShow(); focOut('sheet'); }   /* the floating button first: focus may be going back to it */
 function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
 
 /* ====================================================================
@@ -1218,8 +1359,8 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 function renderWho() {
   var b = $('whobtn');
-  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : S.wsig ? '⏳ ' : '') + esc(me()); b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', not reaching the family’s store' : S.wsig ? ', changes waiting to be shared' : '')); }
-  else { b.className = 'who off'; b.innerHTML = '👪 Connect'; b.setAttribute('aria-label', 'Connect to family sharing'); }
+  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? ico('warn') : S.wsig ? ico('wait') : '') + '<span>' + esc(me()) + '</span>'; b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', can’t reach family sharing' : S.wsig ? ', changes waiting to be shared' : '')); }
+  else { b.className = 'who off'; b.innerHTML = ico('people') + '<span>Connect</span>'; b.setAttribute('aria-label', 'Connect to family sharing'); }
   if (sheetOpen() && $('fam-st')) famStatus();
 }
 var pickWho = '';
@@ -1231,11 +1372,11 @@ function famSheet() {
       '<div class="btns"><button class="btn dark" data-act="syncnow">Sync now</button><button class="btn" data-act="disconnect">Disconnect</button></div>';
   } else {
     h += '<p>Type the family code once. Then your Christmas list, the photos and the games show up on everyone’s phone.</p>' +
-      '<label class="field"><span>Family code</span><input id="fam-code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="The code from Nate"></label>' +
+      '<label class="field"><span>Family code <span class="small">(it came in the same text as the link to this app)</span></span><input id="fam-code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>' +
       '<div class="field"><span>Whose phone or iPad is this?</span><div class="chips" id="fam-who">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === pickWho ? ' on' : '') + '" data-who="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div></div>' +
       '<label class="field"><span>Someone else?</span><input id="fam-other" type="text" maxlength="20" placeholder="Type a first name"></label>' +
       '<div class="btns"><button class="btn pri big wide" data-act="connect">Connect</button></div>' +
-      '<p class="small" style="margin-top:10px">Nothing you add is on the public page. It lives in the family’s private store, behind the code.</p>';
+      '<p class="small" style="margin-top:10px">Nothing you add is on the public page. It is kept in the family’s own copy, behind the code.</p>';
   }
   openSheet(h); famStatus();
 }
@@ -1243,7 +1384,7 @@ function famStatus() {
   var e = $('fam-st'); if (!e) return;
   var w = waitingCount(), ws = w === 1 ? '1 change' : w + ' changes';
   e.textContent = S.err === 'code' ? 'The family code changed. Disconnect, then type the new one.'
-    : S.err === 'net' ? 'Can’t reach the family store right now. ' + (w ? ws + ' made on this phone ' + (w === 1 ? 'is' : 'are') + ' kept here and will be shared when it’s back.' : 'What you add is kept on this phone and shared when it’s back.')
+    : S.err === 'net' ? 'Can’t reach family sharing right now. ' + (w ? ws + ' made on this phone ' + (w === 1 ? 'is' : 'are') + ' kept here and will be shared when it’s back.' : 'What you add is kept on this phone and shared when it’s back.')
     : w ? 'Sharing ' + ws + '…'
     : S.last ? 'Everything is shared. Last checked ' + new Date(S.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : 'Checking…';
 }
@@ -1254,7 +1395,7 @@ function famConnect() {
   toast('Connecting…');
   connectAs(code, who, function (err) {
     if (!err) { closeSheet(); toast('Connected as ' + who); if (TAB !== 'home') showTab(TAB); return; }
-    toast(err === 'code' ? 'That code didn’t match' : 'Couldn’t reach it. Check the signal and try again');
+    toast(err === 'code' ? 'That code didn’t match' : 'Couldn’t connect. Check the signal and try again');
   });
 }
 function connectAs(code, who, done) {
@@ -1272,9 +1413,9 @@ function welOpen() { var w = $('welc'); return !!w && w.className.indexOf('on') 
 function welStart() {
   if (connected() || get('welc', 0)) return;
   WEL.step = isIOS() && !standalone() ? 'home' : 'who';
-  welDraw(); $('welc').className = 'welc on'; lockPage(true);
+  welDraw(); $('welc').className = 'welc on'; lockPage(true); focIn($('welc'), 'welc');
 }
-function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); showTab(TAB); }
+function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); focOut('welc'); showTab(TAB); }
 function welDraw() {
   var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><div class="welt">Monroe Holidays</div></div><div class="welb">';
   if (s === 'home') {
@@ -1314,7 +1455,7 @@ function welAct(a, v) {
     connectAs(code, WEL.who, function (err) {
       WEL.busy = false;
       if (!err) { WEL.step = 'done'; welDraw(); return; }
-      var x = $('wel-err'); if (x) x.textContent = err === 'code' ? 'That code didn’t match. Check the text it came in.' : 'Couldn’t reach the family’s store. Check your signal and tap Connect again.';
+      var x = $('wel-err'); if (x) x.textContent = err === 'code' ? 'That code didn’t match. Check the text it came in.' : 'Couldn’t connect. Check your signal and tap Connect again.';
     });
   }
 }
@@ -1331,8 +1472,9 @@ function famDisconnect() {
   del('sync'); del('pend'); del('since'); del('last');
   albWipe(); closeSheet(); renderWho(); showTab(TAB); toast('Disconnected. The family’s things are off this phone');
 }
+function scopeTag(mine, words) { return '<span class="scope' + (mine ? ' me' : '') + '">' + ico(mine ? 'lock' : 'people') + (words || (mine ? 'Just for you' : 'Shared with the family')) + '</span>'; }
 function lockCard(what) {
-  return '<div class="box lock"><div class="e">🔒</div><p><b>' + esc(what) + '</b></p><p class="note">Only phones with the family code can see this.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="family">Connect with the family code</button></div></div>';
+  return '<div class="box lock"><div class="e">' + ico('lock') + '</div><p><b>' + esc(what) + '</b></p><p class="note">Only phones with the family code can see this.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="family">Connect with the family code</button></div></div>';
 }
 
 /* ====================================================================
@@ -1359,7 +1501,6 @@ function cleanLink(u) {
   try { var x = new URL(u); if (/walmart\.com|homedepot\.com|target\.com|lowes\.com|costco\.com|bestbuy\.com/.test(x.hostname)) { x.search = ''; x.hash = ''; return x.toString(); } } catch (e) {}
   return u.slice(0, 600);
 }
-function storeEmoji(u) { var h = host(u); return /amazon/.test(h) ? '📦' : /walmart/.test(h) ? '🛒' : /homedepot|lowes/.test(h) ? '🔨' : /target/.test(h) ? '🎯' : '🎁'; }
 /* where a thing is ordered from, by its link; the ballpark price; and the sort and store filter above a list */
 var STORES = [[/amazon\.|(^|\.)a\.co$|amzn\./, 'Amazon'], [/walmart\./, 'Walmart'], [/target\./, 'Target'], [/homedepot\./, 'Home Depot'], [/lowes\./, 'Lowe’s'], [/etsy\./, 'Etsy'], [/bestbuy\./, 'Best Buy'], [/costco\./, 'Costco'], [/(^|\.)rei\.com$/, 'REI'], [/nike\./, 'Nike'], [/(^|\.)apple\.com$/, 'Apple'], [/kohls\./, 'Kohl’s'], [/dickssportinggoods\./, 'Dick’s'], [/ebay\./, 'eBay'], [/lego\./, 'LEGO']];
 function storeName(u) {
@@ -1369,7 +1510,7 @@ function storeName(u) {
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 function usd(p) { return '$' + (p >= 100 || p % 1 === 0 ? Math.round(p) : p.toFixed(2)); }
-var LF = 'all', LS = get('ls', 'added');
+var LF = 'all', LS = get('ls', 'added'), SORTS = [['added', 'When it was added', 'Sort'], ['lo', 'Price, low to high', 'Price, low'], ['hi', 'Price, high to low', 'Price, high'], ['store', 'Store', 'By store']];
 function listView(items) {
   var a = items.filter(function (x) { return LF === 'all' || storeName(x.u) === LF; });
   if (!a.length) a = items.slice();
@@ -1377,44 +1518,58 @@ function listView(items) {
   else if (LS === 'store') a.sort(function (p, q) { var s = storeName(p.u), r = storeName(q.u); if ((s === 'No link') !== (r === 'No link')) return s === 'No link' ? 1 : -1; return s < r ? -1 : s > r ? 1 : p.t - q.t; });
   return a;
 }
+/* one row above a list: the sort (a real menu under a small button), then a chip for each store */
 function listTools(items) {
   if (items.length < 2) return '';
   var n = {}, names = []; items.forEach(function (x) { var s = storeName(x.u); if (!n[s]) names.push(s); n[s] = (n[s] || 0) + 1; });
-  var cur = n[LF] ? LF : 'all', h = '';
-  if (names.length > 1) h += '<div class="scroller" style="margin-top:12px"><button class="chip sm' + (cur === 'all' ? ' on' : '') + '" data-lf="all">All stores</button>' + names.sort(function (a, b) { return (a === 'No link') - (b === 'No link') || (a < b ? -1 : 1); }).map(function (s) { return '<button class="chip sm' + (cur === s ? ' on' : '') + '" data-lf="' + esc(s) + '">' + esc(s) + '<small>' + n[s] + '</small></button>'; }).join('') + '</div>';
-  h += '<label class="lsort">Sort by <select id="lsort">' + [['added', 'When it was added'], ['lo', 'Price, low to high'], ['hi', 'Price, high to low'], ['store', 'Store']].map(function (o) { return '<option value="' + o[0] + '"' + (LS === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
-  return h;
+  var cur = n[LF] ? LF : 'all', so = SORTS.filter(function (o) { return o[0] === LS; })[0] || SORTS[0];
+  var h = '<div class="scroller ltools"><label class="chip sm lsortb' + (so[0] !== 'added' ? ' on' : '') + '"><span aria-hidden="true">' + so[2] + '</span>' + ico('chev') + '<select id="lsort" aria-label="Sort by">' + SORTS.map(function (o) { return '<option value="' + o[0] + '"' + (LS === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+  if (names.length > 1) h += '<button class="chip sm' + (cur === 'all' ? ' on' : '') + '" data-lf="all" aria-pressed="' + (cur === 'all') + '">All stores</button>' + names.sort(function (a, b) { return (a === 'No link') - (b === 'No link') || (a < b ? -1 : 1); }).map(function (s) { return '<button class="chip sm' + (cur === s ? ' on' : '') + '" data-lf="' + esc(s) + '" aria-pressed="' + (cur === s) + '">' + esc(s) + '<small>' + n[s] + '</small></button>'; }).join('');
+  return h + '</div>';
 }
+function myClaims() { var mine = me(); return listItems().filter(function (x) { var c = x.o !== mine && claim(x.id); return c && c.b === mine; }); }
+function addLabel(owner) { return owner === me() ? 'Add to my list' : 'Add to ' + owner + '’s list'; }
+/* The Lists tab, top down: everyone's lists or what I'm getting; whose list; one line on who sees what;
+   sort and stores; the things. Add floats above the tab bar (fabShow), so the first present sits high on the screen. */
 function renderLists() {
   var c = $('lists');
-  if (!connected()) { c.innerHTML = '<h2>Christmas lists</h2>' + lockCard('Everyone’s Christmas lists'); return; }
+  if (!connected()) { renderLists.h = ''; c.innerHTML = lockCard('Everyone’s Christmas lists'); fabShow(); return; }
   if (!LV) LV = me();
-  var all = listItems(), counts = {}, mine = me();
+  var all = listItems(), counts = {}, mine = me(), shop = LV === '#shop', nGet = myClaims().length;
   all.forEach(function (x) { counts[x.o] = (counts[x.o] || 0) + 1; });
-  var ppl = PEOPLE.slice(); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
-  var mineFirst = [mine].concat(ppl.filter(function (p) { return p !== mine; }));
-  var h = '<h2>Christmas lists</h2><div class="scroller">' + mineFirst.map(function (p) {
-    return '<button class="chip' + (p === LV ? ' on' : '') + '" data-lv="' + esc(p) + '">' + esc(p === mine ? 'My list' : p) + (counts[p] ? '<small>' + counts[p] + '</small>' : '') + '</button>';
-  }).join('') + '<button class="chip' + (LV === '#shop' ? ' on' : '') + '" data-lv="#shop">🛍️ I’m getting</button></div>';
-  if (LV === '#shop') h += renderShop();
+  var h = '<div class="lseg" role="group" aria-label="Which lists"><button class="' + (shop ? '' : 'on') + '" data-lv="#lists" aria-pressed="' + !shop + '">' + ico('gift') + '<span>Everyone’s lists</span></button>' +
+    '<button class="' + (shop ? 'on' : '') + '" data-lv="#shop" aria-pressed="' + shop + '">' + ico('bag') + '<span>I’m getting</span>' + (nGet ? '<small>' + nGet + '</small>' : '') + '</button></div>';
+  if (shop) h += renderShop();
   else {
+    var ppl = PEOPLE.slice(); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
+    if (ppl.indexOf(LV) < 0) ppl.push(LV);
+    var mineFirst = [mine].concat(ppl.filter(function (p) { return p !== mine; }));
     var own = LV === mine, items = listItems(LV);
-    h += own ? '<span class="scope">👪 Shared with the family</span><p class="note">Paste links from Amazon, Walmart, Home Depot or anywhere. You won’t see who’s getting what from your list.</p>'
-      : '<span class="scope">👪 Shared with the family</span><p class="note">Tap “I’m getting this” so nobody doubles up. ' + esc(LV) + ' won’t see it.</p>';
-    h += '<div class="btns"><button class="btn pri big" data-act="additem">＋ Add to ' + esc(own ? 'my list' : LV + '’s list') + '</button></div>';
+    h += '<div class="scroller" role="group" aria-label="Whose list">' + mineFirst.map(function (p) {
+      return '<button class="chip' + (p === LV ? ' on' : '') + '" data-lv="' + esc(p) + '" aria-pressed="' + (p === LV) + '">' + esc(p === mine ? 'My list' : p) + (counts[p] ? '<small>' + counts[p] + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+    h += '<p class="lhint">' + ico('people') + '<span>Family only. ' + (own ? 'You' : esc(LV)) + ' won’t see who’s getting what.</span></p>';
     h += listTools(items);
-    h += items.length ? '<ul class="items">' + listView(items).map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
-      : '<div class="box center"><p class="note">' + (own ? 'Nothing here yet. Add the first thing you’d love.' : esc(LV) + ' hasn’t added anything yet.') + '</p></div>';
+    h += items.length ? '<ul class="items fabroom">' + listView(items).map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
+      : '<div class="box center empty">' + ico('gift', 'big') + '<p><b>Nothing here yet</b></p><p class="note">' + (own ? 'Add the first thing you’d love. A link from any store works.' : esc(LV) + ' hasn’t added anything. You can add an idea for them.') + '</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="additem">' + ico('plus') + esc(addLabel(LV)) + '</button></div></div>';
   }
-  c.innerHTML = h;
+  if (renderLists.h !== h || !c.firstChild) { renderLists.h = h; c.innerHTML = h; }   /* drawn again only when something changed, so pictures do not blink each time the family's copy is checked */
+  fabShow();
+}
+/* the floating Add button: on a list that already has something on it (an empty list has its own button) */
+function fabShow() {
+  var f = $('fab'); if (!f) return;
+  var on = TAB === 'lists' && connected() && !!LV && LV !== '#shop' && !sheetOpen() && !welOpen() && listItems(LV).length > 0;
+  if (on) { var lb = addLabel(LV); if (f.getAttribute('data-l') !== lb) { f.setAttribute('data-l', lb); f.innerHTML = ico('plus') + '<span>' + esc(lb) + '</span>'; } }
+  f.hidden = !on;
 }
 function itemHtml(x, own) {
   var cl = own ? null : claim(x.id), mineClaim = cl && cl.b === me(), canEdit = own || x.a === me();
-  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="' + storeEmoji(x.u) + '">' : storeEmoji(x.u);
+  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="1">' : ico('gift');
   var late = waitingLong('w:' + x.id), lateC = mineClaim && waitingLong('c:' + x.id);
   var h = '<li class="item' + (cl && !mineClaim ? ' got' : '') + '"><div class="pic">' + pic + '</div><div class="tx"><div class="nm">' + esc(x.n || 'Something from ' + (host(x.u) || 'a store')) + '</div>' +
     '<div class="meta">' + esc(storeName(x.u)) + (x.p ? ' · <b>about ' + usd(x.p) + '</b>' : '') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
-  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' + (lateC ? ' <span class="tag wait">Not shared yet</span>' : '') : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
+  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">' + ico('check') + 'You’re getting this</span>' + (lateC ? ' <span class="tag wait">Not shared yet</span>' : '') : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
   if (late) h += '<div style="margin-top:6px"><span class="tag wait">Not shared yet</span></div>';
   h += '<div class="acts">' + (x.u ? '<a class="btn" href="' + esc(x.u) + '" target="_blank" rel="noopener">Open</a>' : '');
   if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + esc(x.id) + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + esc(x.id) + '">I’m getting this</button>';
@@ -1422,13 +1577,13 @@ function itemHtml(x, own) {
   return h + '</div></div></li>';
 }
 function renderShop() {
-  var mine = me(), got = listItems().filter(function (x) { var c = x.o !== mine && claim(x.id); return c && c.b === mine; });
-  if (!got.length) return '<div class="box center"><p class="note">Nothing yet. On someone’s list, tap “I’m getting this.”</p></div>';
+  var got = myClaims();
+  if (!got.length) return '<div class="box center empty">' + ico('bag', 'big') + '<p><b>Nothing yet</b></p><p class="note">On someone’s list, tap “I’m getting this.” It lands here, where only you can see it.</p></div>';
   var by = {}; got.forEach(function (x) { (by[x.o] = by[x.o] || []).push(x); });
-  var total = 0; got.forEach(function (x) { total += x.p || 0; });
-  return '<span class="scope me">🔒 Just for you</span>' + (total ? '<p class="note">About ' + usd(total) + ' so far, counting the things with a price.</p>' : '') + listTools(got) + Object.keys(by).map(function (p) {
+  var total = 0, bare = 0; got.forEach(function (x) { total += x.p || 0; if (!x.p) bare++; });
+  return '<p class="lhint me">' + ico('lock') + '<span>Just for you.' + (total ? ' About ' + usd(total) + ' so far' + (bare ? ', not counting ' + (bare === 1 ? 'one' : bare) + ' with no price.' : '.') : '') + '</span></p>' + listTools(got) + Object.keys(by).map(function (p) {
     var a = listView(by[p]).filter(function (x) { return LF === 'all' || !got.some(function (y) { return storeName(y.u) === LF; }) || storeName(x.u) === LF; });
-    return a.length ? '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + a.map(function (x) { return itemHtml(x, false); }).join('') + '</ul>' : '';
+    return a.length ? '<h3 class="forh">For ' + esc(p) + '</h3><ul class="items">' + a.map(function (x) { return itemHtml(x, false); }).join('') + '</ul>' : '';
   }).join('');
 }
 var peekSeq = 0, peekRes = null, peekAuto = { n: '', p: '' };   /* peekAuto: what the last look-up typed in, so a new link can take it back out */
@@ -1477,9 +1632,9 @@ function itemSave(id, owner) {
 function renderHomeLive() {
   var c = $('homelive'); if (!c) return;
   var r = bdCur();
-  c.innerHTML = r && r.st !== 'end' ? '<div class="live"><span style="font-size:28px">🃏</span><div class="grow"><b>Balderdash is on</b><span class="note">' + esc(r.h) + ' is reading. Jump in.</span></div><button class="btn pri" data-game="bd">Join</button></div>' : '';
+  c.innerHTML = r && r.st !== 'end' ? '<div class="live"><img class="lth" src="img/tiles/bd.webp" alt=""><div class="grow"><b>Balderdash is on</b><span class="note">' + esc(r.h) + ' is reading. Jump in.</span></div><button class="btn pri" data-game="bd">Join</button></div>' : '';
   var f = $('homefam');
-  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>👪 Connect this phone</h3><p class="note">Type the family code once to see everyone’s Christmas lists, add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
+  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>' + ico('people') + ' Connect this phone</h3><p class="note">Type the family code once to see everyone’s Christmas lists, add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
 }
 
 /* ====================================================================
@@ -1534,13 +1689,13 @@ function albSrc(k, id, cb) {
 function albDayLabel(t) { var d = new Date(t); return WDL[d.getDay()] + ', ' + MO[d.getMonth()] + ' ' + d.getDate(); }
 function renderPhotos() {
   var c = $('photos');
-  if (!connected()) { c.innerHTML = '<h2>Family photos</h2>' + lockCard('The family photo album'); return; }
-  var h = '<h2>Family photos</h2><span class="scope">👪 Only phones with the family code</span>' +
-    '<div class="btns"><button class="btn pri big" data-act="addphoto">📷 Add photos</button><button class="btn" data-act="albrefresh">Refresh</button></div>';
+  if (!connected()) { c.innerHTML = lockCard('The family photo album'); return; }
+  var h = '<div class="btns ptop"><button class="btn pri big" data-act="addphoto">' + ico('camera') + 'Add photos</button><button class="btn big" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button></div>' +
+    '<p class="lhint">' + ico('lock') + '<span>Only phones with the family code can see these.</span></p>';
   if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
   if (ALB.err === 'net' && !ALB.items.length) h += '<p class="note" style="margin-top:10px">Can’t reach the album right now. Check the signal.</p>';
   var day = '', list = ALB.items;
-  if (!list.length && !ALB.q.length) h += '<div class="box center" style="margin-top:14px"><p class="note">No photos yet. Add the first one.</p></div>';
+  if (!list.length && !ALB.q.length) h += '<div class="box center empty">' + ico('camera', 'big') + '<p><b>No photos yet</b></p><p class="note">Add the first one. Everyone with the family code will see it.</p></div>';
   list.forEach(function (x, i) {
     var d = albDayLabel(x.t); if (d !== day) { if (day) h += '</div>'; day = d; h += '<div class="aday">' + esc(d) + '</div><div class="agrid">'; }
     h += '<button data-albv="' + i + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + x.id + '" alt=""></button>';
@@ -1593,10 +1748,10 @@ function albView(i) {
   var L = ALB.items, x = L[i], v = $('viewer'); if (!x) return;
   ALB.view = i;
   var canDel = x.by === me() || me() === 'Nate' || me() === 'Courtenay';
-  v.innerHTML = '<div class="vt"><span>' + esc(x.by || '') + ' · ' + esc(albDayLabel(x.t)) + ' · ' + (i + 1) + ' of ' + L.length + '</span><button class="x" data-act="viewclose" aria-label="Close">✕</button></div>' +
+  v.innerHTML = '<div class="vt"><span>' + esc(x.by || '') + ' · ' + esc(albDayLabel(x.t)) + ' · ' + (i + 1) + ' of ' + L.length + '</span><button class="x" data-act="viewclose" aria-label="Close">' + ico('x') + '</button></div>' +
     '<div class="vi"><img id="vimg" alt=""><button class="nav l" data-albnav="-1" aria-label="Previous">‹</button><button class="nav r" data-albnav="1" aria-label="Next">›</button></div>' +
     '<div class="vb"><button class="btn" data-act="albshare">Save or share</button>' + (canDel ? '<button class="btn" data-act="albdel">Remove</button>' : '') + '</div>';
-  v.className = 'viewer on';
+  v.className = 'viewer on'; focIn(v, 'viewer');
   albSrc('t', x.id, function (u) { var im = $('vimg'); if (u && im && !im.getAttribute('src')) im.src = u; });
   albSrc('f', x.id, function (u) { var im = $('vimg'); if (u && im && ALB.view === i) im.src = u; });
 }
@@ -1618,7 +1773,7 @@ function albDelete() {
     if (s === 403 && j && j.error === 'not yours') { toast('Only ' + (j.by || 'the person who added it') + ' can take that one out'); return; }
     if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
     ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albTell();
-    $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; renderPhotos(); toast('Removed');
+    viewClose(); renderPhotos(); toast('Removed');
   });
 }
 
@@ -1627,8 +1782,8 @@ function albDelete() {
    Sketch-Off (iPad drawing for the TV), charades, emoji guess.
    ==================================================================== */
 var GAME = '';
-function openLayer(t, id) { GAME = id; $('layer-t').textContent = t; $('layer').className = 'layer on'; $('layer-b').scrollTop = 0; S.fast = id === 'bd'; }
-function closeLayer() { var was = GAME; GAME = ''; S.fast = false; $('layer').className = 'layer'; $('layer-b').innerHTML = ''; stopClock(); if (TAB === 'games') renderGames(); funLayerClose(was); }
+function openLayer(t, id) { GAME = id; $('layer-t').textContent = t; $('layer').className = 'layer on'; $('layer-b').scrollTop = 0; S.fast = id === 'bd'; focIn($('layer'), 'layer'); }
+function closeLayer() { var was = GAME; GAME = ''; S.fast = false; $('layer').className = 'layer'; $('layer-b').innerHTML = ''; stopClock(); if (TAB === 'games') renderGames(); funLayerClose(was); focOut('layer'); }
 function body(h) { $('layer-b').innerHTML = '<div class="wrap">' + h + '</div>'; }
 function bestOf(prefix) {
   var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && (v = S.map[k][0]) && v.b != null && isFinite(+v.b)) a.push([k.slice(prefix.length), +v.b]);
@@ -1640,30 +1795,55 @@ function saveBest(key, score) {
   put(k, { b: Math.max(v.b || 0, score), n: (v.n || 0) + 1, l: score }, true);
   return best;
 }
+/* The Games tab: two shelves of painted tiles (the first of each is the wide one), then one scoreboard card that opens on a tap.
+   A tile's picture is img/tiles/<id>.webp, 540 by 360. */
+var GAMES = [
+  ['bd', 'Holiday Balderdash', 'Real holiday words nobody knows. Bluff the family with a made-up meaning.', 't'],
+  ['ff', 'Forehead Frenzy', 'Phone on your forehead. The room gives clues.', 't'],
+  ['draw', 'Sketch-Off', 'One draws on the big screen. Teams guess.', 't'],
+  ['char', 'Charades', 'Secret cards and a timer.', 't'],
+  ['emoji', 'Emoji Guess', 'Name the movie or song.', 't'],
+  ['deck', 'Deck the Wall', 'A bare fireplace wall. Hang the stockings, the garland and the rest your way.', 's'],
+  ['triv', 'Christmas Trivia', 'Ten questions. Beat the family.', 's'],
+  ['rank', 'Family Favorites', 'Rank your top ten movies and songs.', 's'],
+  ['sb', 'Snowball Fight', 'Pick someone and let it fly.', 's'],
+  ['nn', 'Naughty or Nice', 'Thumb on Santa’s scanner.', 's']
+];
+function gameTile(id, big) {
+  var g = GAMES.filter(function (x) { return x[0] === id; })[0];
+  return '<button class="gt' + (big ? ' big' : '') + '" data-game="' + g[0] + '"><img src="img/tiles/' + g[0] + '.webp" alt="" width="540" height="360"><span class="gtx"><b>' + g[1] + '</b><span>' + g[2] + '</span></span></button>';
+}
+var SB_OPEN = false;
+function scoreCard() {
+  if (!connected()) return '<div class="box sbrd off">' + ico('trophy') + '<div class="grow"><b>Scoreboard</b><p class="note">Connect with the family code and everyone’s scores show up here.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div></div>';
+  var sbt = sbTally(), sba = Object.keys(sbt).filter(function (k) { return sbt[k].th; }).map(function (k) { return [k, sbt[k].th]; }).sort(function (p, q) { return q[1] - p[1]; });
+  var boards = [['Balderdash', 'this game', bdTotals(), ' pts'], ['Trivia', 'best of 10', bestOf('s:triv:'), ''], ['Forehead Frenzy', 'best round', bestOf('s:ff:'), ''], ['Peekers', 'caught', bestOf('s:pk:'), ''], ['Snowballs', 'thrown', sba, '']];
+  var has = boards.filter(function (b) { return b[2].length; }), none = boards.filter(function (b) { return !b[2].length; });
+  var lead = has.map(function (b) { return b[0] + ': ' + esc(b[2][0][0]) + ' ' + b[2][0][1]; }).join(' · ');
+  var h = '<details class="box sbrd" id="sbrd"><summary>' + ico('trophy') + '<span class="grow"><b>Scoreboard</b><span class="note">' + (lead || 'No scores yet. Somebody has to go first.') + '</span></span>' + ico('chev', 'cv') + '</summary>';
+  h += has.map(function (b) { return '<h3>' + b[0] + ' <small>' + b[1] + '</small></h3><ul class="board">' + b[2].map(function (x, i) { return '<li' + (x[1] === b[2][0][1] ? ' class="sb1"' : '') + '><span>' + esc(x[0]) + '</span><b>' + x[1] + b[3] + '</b></li>'; }).join('') + '</ul>'; }).join('');
+  if (none.length) h += '<p class="note" style="margin-top:12px">No scores yet for ' + none.map(function (b) { return b[0]; }).join(', ').replace(/, ([^,]*)$/, ' or $1') + '.</p>';
+  return h + '<p class="small" style="margin-top:10px">Shared with the family.</p></details>';
+}
 function renderGames() {
-  var c = $('games'), r = bdCur();
-  var h = '<h2>Games</h2>';
-  if (r && r.st !== 'end') h += '<div class="live"><span style="font-size:28px">🃏</span><div class="grow"><b>A Balderdash round is on</b><span class="note">' + esc(r.h) + ' is reading.</span></div><button class="btn pri" data-game="bd">Join</button></div>';
-  h += '<div class="gg">' +
-    '<button class="gcard g1 wide" data-game="bd"><i>🃏</i><div><b>Holiday Balderdash</b><span>Real holiday words nobody knows. Write a fake meaning on your phone, then vote for the real one.</span></div></button>' +
-    '<button class="gcard g2" data-game="ff"><i>🤳</i><div><b>Forehead Frenzy</b><span>Phone on your forehead. Everyone gives clues.</span></div></button>' +
-    '<button class="gcard g3" data-game="triv"><i>❓</i><div><b>Christmas Trivia</b><span>Ten questions. Beat the family.</span></div></button>' +
-    '<button class="gcard g4" data-game="draw"><i>✏️</i><div><b>Sketch-Off</b><span>Draw on the iPad, mirrored to the TV.</span></div></button>' +
-    '<button class="gcard g5" data-game="char"><i>🎭</i><div><b>Charades</b><span>Secret cards and a timer.</span></div></button>' +
-    '<button class="gcard g7 wide" data-game="deck"><i>🎄🧦🔥</i><div><b>Deck the Wall</b><span>A real-looking fireplace wall, bare. Drag on stockings, garland, a tree and more, then save it to the family album.</span></div></button>' +
-    '<button class="gcard g8 wide" data-game="rank"><i>🏆🎬🎵</i><div><b>Family Favorites</b><span>Rank your top ten Christmas movies and songs, then see the family’s list.</span></div></button>' +
-    funTiles() +
-    '<button class="gcard g6 wide" data-game="emoji"><i>🎄😱🏠</i><div><b>Emoji Guess</b><span>Name the movie or song from the emojis.</span></div></button></div>';
-  h += '<h2>Scoreboard</h2>';
-  if (!connected()) h += '<div class="box"><p class="note">Connect with the family code and scores show up here for everyone.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
-  else {
-    var bd = bdTotals(), tv = bestOf('s:triv:'), fh = bestOf('s:ff:');
-    function board(t, a, unit) { return '<div class="box"><h3>' + t + '</h3>' + (a.length ? '<ul class="board">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>' + x[1] + unit + '</b></li>'; }).join('') + '</ul>' : '<p class="note">No scores yet.</p>') + '</div>'; }
-    var sbt = sbTally(), sba = Object.keys(sbt).filter(function (k) { return sbt[k].th; }).map(function (k) { return [k, sbt[k].th]; }).sort(function (p, q) { return q[1] - p[1]; });
-    h += board('🃏 Balderdash, this game', bd, ' pts') + board('❓ Trivia, best of 10', tv, '') + board('🤳 Forehead Frenzy, best round', fh, '') + board('🦌 Peekers caught', bestOf('s:pk:'), '') + board('❄️ Snowballs thrown', sba, '');
-    h += '<p class="small">👪 Scores are shared with the family.</p>';
-  }
-  c.innerHTML = h;
+  var c = $('games'), r = bdCur(), h = '';
+  if (r && r.st !== 'end') h += '<div class="live"><img class="lth" src="img/tiles/bd.webp" alt=""><div class="grow"><b>A Balderdash round is on</b><span class="note">' + esc(r.h) + ' is reading.</span></div><button class="btn pri" data-game="bd">Join</button></div>';
+  [['t', 'Play together'], ['s', 'On your own']].forEach(function (sh) {
+    h += '<h2>' + sh[1] + '</h2><div class="gs">' + GAMES.filter(function (g) { return g[3] === sh[0]; }).map(function (g, i) { return gameTile(g[0], i === 0); }).join('') + '</div>';
+  });
+  h += scoreCard();
+  if (renderGames.h === h && c.firstChild) return;   /* nothing changed since it was last drawn: leave the pictures alone (this runs every time the family's copy is checked) */
+  renderGames.h = h; c.innerHTML = h;
+  var d = $('sbrd'); if (d && d.tagName === 'DETAILS') d.open = SB_OPEN;
+}
+/* how a game ends: where that leaves you in the family */
+function standing(prefix) {
+  if (!connected()) return '';
+  var a = bestOf(prefix); if (a.length < 2) return '';
+  var best = a[0][1], mine = a.filter(function (x) { return x[0] === me(); })[0];
+  var tops = a.filter(function (x) { return x[1] === best && x[0] !== me(); }).map(function (x) { return esc(x[0]); });
+  if (mine && mine[1] === best) return tops.length ? 'You’re tied with ' + tops.join(' and ') + ' for the family’s best: ' + best + '.' : 'You hold the family’s best: ' + best + '.';
+  return tops.join(' and ') + (tops.length > 1 ? ' hold' : ' holds') + ' the family’s best: ' + best + (mine ? '. Yours is ' + mine[1] + '.' : '.');
 }
 
 /* ---------- Holiday Balderdash ----------
@@ -1715,13 +1895,13 @@ function bdRender() {
   if (typing() && $('bd-fake')) { bdStatusOnly(); return; }
   var c = bdCur(), h = '', mine = me();
   if (!connected()) {
-    h = '<p class="gbig">Holiday Balderdash</p><p>One person reads a strange (but real) holiday word. Everyone else makes up a meaning that sounds real. Then everyone guesses which one is true.</p>' +
+    h = '<p class="lead">One person reads a strange (but real) holiday word. Everyone else makes up a meaning that sounds real. Then everyone guesses which one is true.</p>' +
       '<div class="box"><b>Play on everyone’s phone</b><p class="note">Connect with the family code and each person writes and votes on their own phone, with the scores kept for you.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>' +
       '<div class="box"><b>Or play with paper</b><p class="note">One phone, everybody else writes on slips of paper.</p><div class="btns"><button class="btn dark" data-act="bdpaper">Paper version</button></div></div>';
     body(h); return;
   }
   if (!c || c.st === 'end') {
-    h = '<p class="gbig">Holiday Balderdash</p><p>You read a strange (but real) holiday word out loud. Everyone else writes a meaning that sounds real on their own phone. Then everybody votes for the one they think is true.</p>' +
+    h = '<p class="lead">You read a strange (but real) holiday word out loud. Everyone else writes a meaning that sounds real on their own phone. Then everybody votes for the one they think is true.</p>' +
       '<div class="btns"><button class="btn pri big wide" data-act="bdstart">Start a round (I’ll read)</button></div>' + bdBoard() +
       '<div class="btns"><button class="btn" data-act="bdpaper">Paper version</button><button class="btn" data-act="bdnew">New game (scores to zero)</button></div>';
     body(h); return;
@@ -1738,7 +1918,7 @@ function bdRender() {
       var mineF = fakes[mine];
       h += '<label class="field"><span>Make up a meaning that sounds real</span><textarea id="bd-fake" maxlength="300" placeholder="It’s a…">' + esc(bdDraft || mineF || '') + '</textarea></label>' +
         '<div class="btns"><button class="btn pri big wide" data-act="bdsend">' + (mineF ? 'Update my meaning' : 'Send my meaning') + '</button></div>' +
-        '<p class="note center" id="bd-st" style="margin-top:10px">' + (mineF ? '✓ Sent. You can change it until voting starts.' : '') + ' ' + nf + ' in so far.</p>';
+        '<p class="note center" id="bd-st" style="margin-top:10px">' + (mineF ? ico('check') + ' Sent. You can change it until voting starts.' : '') + ' ' + nf + ' in so far.</p>';
     }
   } else if (c.st === 'vote') {
     if (host) {
@@ -1751,7 +1931,7 @@ function bdRender() {
       h += '<p class="center"><b>Which one is the real meaning?</b></p>' + bdOptions(c).map(function (o, n) {
         if (o.k === mine) return '<div class="opt" style="opacity:.5">' + (n + 1) + '. ' + esc(o.t) + '<small>Yours. You can’t vote for it.</small></div>';
         return '<button class="opt' + (my === o.k ? ' sel' : '') + '" data-bdv="' + esc(o.k) + '">' + (n + 1) + '. ' + esc(o.t) + '</button>';
-      }).join('') + '<p class="note center" id="bd-st">' + (my ? '✓ Voted. Tap another to change it.' : '') + '</p>';
+      }).join('') + '<p class="note center" id="bd-st">' + (my ? ico('check') + ' Voted. Tap another to change it.' : '') + '</p>';
     }
   } else if (c.st === 'reveal') {
     var pts = bdPoints(c.r, c.h), voters = {};
@@ -1810,28 +1990,28 @@ function stopClock() { clearInterval(CLK.t); CLK.t = 0; awake(false); }
 /* ---------- Forehead Frenzy ---------- */
 var FF = { on: false, deck: null, words: [], i: 0, got: [], pass: [], arm: true, phase: '', motion: false };
 function ffMenu() {
-  body('<p class="gbig">Forehead Frenzy</p><div class="box"><ol style="margin-left:20px"><li>Hold the phone sideways on your forehead, screen facing out.</li><li>Everyone shouts clues (no saying the word!).</li><li>Tip the screen <b>down</b> when you get it. Tip it <b>up</b> to pass.</li><li>Or tap the right side for “got it,” the left side to pass.</li></ol><p class="note">60 seconds a round.</p></div>' +
-    '<h3>Pick a deck</h3>' + DECKS.map(function (d) { return '<button class="opt" data-ffdeck="' + d.id + '">' + d.e + ' ' + esc(d.name) + '</button>'; }).join('') +
-    '<button class="opt" data-ffdeck="mix">🎲 Mix of everything</button>' +
+  body('<ul class="rules"><li>Phone sideways on your forehead, screen out.</li><li>The room shouts clues. Nobody says the word.</li><li>Tip it <b>down</b> when you get it, <b>up</b> to pass. Tapping the right or left side works too.</li></ul>' +
+    '<h3>Pick a deck <small>60 seconds a round</small></h3>' + DECKS.map(function (d) { return '<button class="opt" data-ffdeck="' + d.id + '"><i class="oe">' + d.e + '</i>' + esc(d.name) + '</button>'; }).join('') +
+    '<button class="opt" data-ffdeck="mix">' + ico('die') + 'Mix of everything</button>' +
     '<p class="small" style="margin-top:10px">On iPhone, tap Allow when it asks about motion. ' + (get('fflip', 0) ? 'Tilt is flipped. ' : '') + '<button class="lnk" data-act="fflip">Tilt working backwards? Flip it</button></p>');
 }
 function ffStart(deckId) {
   var words = deckId === 'mix' ? DECKS.reduce(function (a, d) { return a.concat(d.w); }, []) : DECKS.filter(function (d) { return d.id === deckId; })[0].w;
   FF.words = shuffle(words); FF.i = 0; FF.got = []; FF.pass = []; FF.arm = false; FF.on = true; FF.deck = deckId;
-  function go() { ffShow('wait'); var n = 3, el = $('fh'); el.innerHTML = '<button class="q" data-act="ffquit" aria-label="Stop">✕</button><div><div class="w">Get ready</div><div class="sub">Phone on your forehead, screen out</div></div>';
-    setTimeout(function tick() { if (!FF.on) return; if (n === 0) { ffRun(); return; } el.innerHTML = '<button class="q" data-act="ffquit" aria-label="Stop">✕</button><div class="w">' + n + '</div>'; n--; setTimeout(tick, 900); }, 1400); }
+  function go() { ffShow('wait'); var n = 3, el = $('fh'); el.innerHTML = '<button class="q" data-act="ffquit" aria-label="Stop">' + ico('x') + '</button><div><div class="w">Get ready</div><div class="sub">Phone on your forehead, screen out</div></div>';
+    setTimeout(function tick() { if (!FF.on) return; if (n === 0) { ffRun(); return; } el.innerHTML = '<button class="q" data-act="ffquit" aria-label="Stop">' + ico('x') + '</button><div class="w">' + n + '</div>'; n--; setTimeout(tick, 900); }, 1400); }
   if (window.DeviceMotionEvent && typeof DeviceMotionEvent.requestPermission === 'function') {
     DeviceMotionEvent.requestPermission().then(function (s) { FF.motion = s === 'granted'; go(); })['catch'](function () { FF.motion = false; go(); });
   } else { FF.motion = !!window.DeviceMotionEvent; go(); }
 }
-function ffShow(cls) { $('fh').className = 'fh on ' + cls; }
+function ffShow(cls) { $('fh').className = 'fh on ' + cls; focIn($('fh'), 'fh'); }
 function ffRun() {
   FF.phase = 'play'; FF.arm = true; ffWord();
   startClock(60, 'fh-t', ffDone);
 }
 function ffWord() {
   if (FF.i >= FF.words.length) { ffDone(); return; }
-  ffShow(''); $('fh').innerHTML = '<span class="s">' + FF.got.length + '</span><button class="q" data-act="ffquit" aria-label="Stop">✕</button><span class="t" id="fh-t"></span><div class="w">' + esc(FF.words[FF.i]) + '</div><div class="h">Down = got it · Up = pass · or tap right / left</div>';
+  ffShow(''); $('fh').innerHTML = '<span class="s">' + FF.got.length + '</span><button class="q" data-act="ffquit" aria-label="Stop">' + ico('x') + '</button><span class="t" id="fh-t"></span><div class="w">' + esc(FF.words[FF.i]) + '</div><div class="h">Down = got it · Up = pass · or tap right / left</div>';
   tickClock();
 }
 function ffMark(ok) {
@@ -1843,14 +2023,15 @@ function ffMark(ok) {
 }
 function ffDone() {
   if (!FF.on) return; stopClock(); FF.on = false; FF.phase = '';
-  $('fh').className = 'fh'; $('fh').innerHTML = '';
-  var best = saveBest('s:ff:', FF.got.length);
-  body('<p class="gbig">' + FF.got.length + ' right!</p>' + (best ? '<p class="center"><span class="pill">🏆 Your best yet</span></p>' : '') +
+  $('fh').className = 'fh'; $('fh').innerHTML = ''; focOut('fh');
+  var best = saveBest('s:ff:', FF.got.length), st = standing('s:ff:');
+  if (FF.got.length) cheer(best);
+  body('<p class="gbig">' + FF.got.length + ' right' + (FF.got.length ? '!' : '') + '</p>' + (best ? '<p class="center"><span class="pill">' + ico('trophy') + 'Your best yet</span></p>' : '') + (st ? '<p class="center note">' + st + '</p>' : '') +
     '<div class="box"><h3>Got them</h3><p>' + (FF.got.map(esc).join(', ') || '—') + '</p><h3 style="margin-top:10px">Passed</h3><p>' + (FF.pass.map(esc).join(', ') || '—') + '</p></div>' +
     '<div class="btns"><button class="btn pri big" data-ffdeck="' + FF.deck + '">Play again</button><button class="btn" data-act="ffmenu">Pick a deck</button></div>' +
-    (connected() ? '<p class="small">👪 Score shared with the family as ' + esc(me()) + '.</p>' : ''));
+    (connected() ? '<p class="small">Score shared with the family as ' + esc(me()) + '.</p>' : ''));
 }
-function ffQuit() { FF.on = false; FF.phase = ''; stopClock(); $('fh').className = 'fh'; $('fh').innerHTML = ''; ffMenu(); }
+function ffQuit() { FF.on = false; FF.phase = ''; stopClock(); $('fh').className = 'fh'; $('fh').innerHTML = ''; focOut('fh'); ffMenu(); }
 window.addEventListener('devicemotion', function (e) {
   if (!FF.on || FF.phase !== 'play' && FF.phase !== 'flash') return;
   var g = e.accelerationIncludingGravity; if (!g || g.z == null) return;
@@ -1869,9 +2050,9 @@ $('fh').addEventListener('click', function (e) {
 var TV = null;
 function tvMenu() {
   var who = connected() ? me() : (TV && TV.who) || '';
-  body('<p class="gbig">Christmas Trivia</p><p class="center">Ten questions. Pass the phone or each play your own.</p>' +
+  body('<p class="center lead">Ten questions. Pass the phone around, or each play on your own.</p>' +
     (connected() ? '<p class="center note">Playing as <b>' + esc(me()) + '</b></p>' : '<div class="field"><span>Who’s playing?</span><div class="chips">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === who ? ' on' : '') + '" data-tvwho="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div></div>') +
-    '<button class="opt" data-tvgo="all">🎄 Everybody questions</button><button class="opt" data-tvgo="kids">⭐ Kid questions</button>');
+    '<button class="opt" data-tvgo="all">' + ico('people') + 'Questions for everybody</button><button class="opt" data-tvgo="kids">' + ico('star') + 'Questions for kids</button>');
 }
 function tvStart(level) {
   var pool = TRIVIA.filter(function (q) { return level === 'kids' ? q.k : true; });
@@ -1892,25 +2073,26 @@ function tvShow() {
 function tvAnswer(o) { if (TV.picked >= 0) return; TV.picked = o; if (o === 0) TV.score++; if (navigator.vibrate) navigator.vibrate(o === 0 ? 50 : [40, 50, 40]); tvShow(); }
 function tvNext() { TV.n++; TV.picked = -1; tvShow(); }
 function tvDone() {
-  var best = connected() && saveBest('s:triv:', TV.score);
-  body('<p class="gbig">' + TV.score + ' out of ' + TV.qs.length + '</p><p class="center">' + (TV.score >= 9 ? 'Christmas genius! 🌟' : TV.score >= 6 ? 'Nicely done! 🎄' : 'The elves are proud of you. 🧝') + '</p>' + (best ? '<p class="center"><span class="pill">🏆 Your best yet</span></p>' : '') +
+  var best = connected() && saveBest('s:triv:', TV.score), st = standing('s:triv:');
+  if (TV.score >= 6 || best) cheer(TV.score >= 9 || best);
+  body('<p class="gbig">' + TV.score + ' out of ' + TV.qs.length + '</p><p class="center lead">' + (TV.score >= 9 ? 'Christmas genius! 🌟' : TV.score >= 6 ? 'Nicely done! 🎄' : 'The elves are proud of you. 🧝') + '</p>' + (best ? '<p class="center"><span class="pill">' + ico('trophy') + 'Your best yet</span></p>' : '') + (st ? '<p class="center note">' + st + '</p>' : '') +
     '<div class="btns"><button class="btn pri big" data-tvgo="' + TV.level + '">Play again</button><button class="btn" data-act="tvmenu">Change player</button></div>');
 }
 
 /* ---------- Sketch-Off: drawing screen for the iPad, secret words on a phone ---------- */
 var DRAW_WORDS = ['Snowman', 'Candy cane', 'Reindeer', 'Christmas tree', 'Santa', 'Elf', 'Present', 'Stocking', 'Gingerbread man', 'Sleigh', 'Snowflake', 'Ornament', 'Wreath', 'Fireplace', 'Igloo', 'Penguin', 'Polar bear', 'Hot cocoa', 'Mittens', 'Ice skates', 'Sled', 'Bell', 'Star', 'Angel', 'Chimney', 'Cookies and milk', 'North Pole', 'Nutcracker', 'Snow globe', 'Grinch', 'Rudolph', 'Frosty', 'Train', 'Teddy bear', 'Fondue', 'Ugly sweater', 'Snowball fight', 'Mistletoe', 'Lights', 'Scarf', 'Pine cone', 'Elf on the shelf', 'Gift bow', 'Candle', 'Owl', 'Cabin', 'Hat', 'Moose', 'Christmas lights', 'Sleeping in'];
 function drawMenu() {
-  body('<p class="gbig">Sketch-Off</p><div class="box"><b>How to play</b><ol style="margin:6px 0 0 20px"><li>Mirror the iPad to the TV: open Control Center, tap Screen Mirroring, pick the Apple TV.</li><li>On the iPad, open the drawing screen.</li><li>The person drawing gets a secret word on their own phone.</li><li>One minute to draw it. Teams shout guesses.</li></ol></div>' +
-    '<button class="opt" data-act="drawopen">🖍️ This is the drawing screen (iPad)</button><button class="opt" data-act="wordcard">🤫 Give me a secret word (drawer’s phone)</button>');
+  body('<ul class="rules"><li>Draw on the biggest screen in the room: a tablet propped up, or one mirrored to the TV.</li><li>Whoever is drawing gets a secret word on their own phone.</li><li>One minute to draw it. Two teams shout guesses.</li></ul>' +
+    '<button class="opt" data-act="drawopen">' + ico('pencil') + 'Open the drawing screen here</button><button class="opt" data-act="wordcard">' + ico('eyeoff') + 'Give me a secret word</button>');
 }
 var DW = { strokes: [], color: '#16241E', size: 6, cur: null, cv: null, ctx: null, red: 0, green: 0, words: null, n: 0 };
 var DCOL = ['#16241E', '#C4243A', '#1F8A4C', '#2F5D8C', '#E2B24A', '#7A4A9E', '#B5651D', '#F28DB2'];
 function drawOpen() {
   var d = $('draw');
-  d.innerHTML = '<canvas id="dcv"></canvas><div class="dtop"><button class="dclock" id="dclock" data-act="dclock">1:00</button><div class="dteams"><button data-act="dred">🔴 <span id="dred">' + DW.red + '</span></button><button data-act="dgreen">🟢 <span id="dgreen">' + DW.green + '</span></button><button data-act="drawclose" aria-label="Close" style="min-width:44px">✕</button></div></div>' +
+  d.innerHTML = '<canvas id="dcv"></canvas><div class="dtop"><button class="dclock" id="dclock" data-act="dclock">1:00</button><div class="dteams"><button data-act="dred" aria-label="A point for the red team"><i class="dot r"></i><span id="dred">' + DW.red + '</span></button><button data-act="dgreen" aria-label="A point for the green team"><i class="dot g"></i><span id="dgreen">' + DW.green + '</span></button><button data-act="dwin">Finish</button><button data-act="drawclose" aria-label="Close" style="min-width:44px">' + ico('x') + '</button></div></div>' +
     '<div class="dtools">' + DCOL.map(function (c) { return '<button class="c' + (c === DW.color ? ' on' : '') + '" style="background:' + c + '" data-dcol="' + c + '" aria-label="Color"></button>'; }).join('') +
-    '<button class="t' + (DW.color === '#ffffff' ? ' on' : '') + '" data-dcol="#ffffff">Eraser</button><button class="t" data-dsize="3">S</button><button class="t" data-dsize="8">M</button><button class="t" data-dsize="18">L</button><button class="t" data-act="dundo">Undo</button><button class="t" data-act="dclear">Clear</button></div>';
-  d.className = 'draw on';
+    '<button class="t' + (DW.color === '#ffffff' ? ' on' : '') + '" data-dcol="#ffffff" aria-pressed="' + (DW.color === '#ffffff') + '">Eraser</button>' + [[3, 'Thin line'], [6, 'Medium line'], [18, 'Thick line']].map(function (z) { var d = Math.min(18, z[0] + 3); return '<button class="t z' + (DW.size === z[0] ? ' on' : '') + '" data-dsize="' + z[0] + '" aria-label="' + z[1] + '" aria-pressed="' + (DW.size === z[0]) + '"><i style="width:' + d + 'px;height:' + d + 'px"></i></button>'; }).join('') + '<button class="t" data-act="dundo">Undo</button><button class="t" data-act="dclear">Clear</button></div>';
+  d.className = 'draw on'; focIn(d, 'draw');
   var cv = $('dcv'); DW.cv = cv; DW.ctx = cv.getContext('2d'); drawSize();
   cv.addEventListener('pointerdown', function (e) { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) {} DW.cur = { c: DW.color, s: DW.size, p: [[e.clientX, e.clientY]] }; DW.strokes.push(DW.cur); drawAll(); });
   cv.addEventListener('pointermove', function (e) { if (!DW.cur) return; e.preventDefault(); var ev = e.getCoalescedEvents ? e.getCoalescedEvents() : [e]; ev.forEach(function (q) { DW.cur.p.push([q.clientX, q.clientY]); }); drawSeg(DW.cur); });
@@ -1924,23 +2106,39 @@ function strokePath(s, from) {
 }
 function drawSeg(s) { strokePath(s, s.p.length - 4); }
 function drawAll() { var x = DW.ctx; x.fillStyle = '#fff'; x.fillRect(0, 0, innerWidth, innerHeight); DW.strokes.forEach(function (s) { strokePath(s, 0); }); }
-function drawClose() { stopClock(); $('draw').className = 'draw'; $('draw').innerHTML = ''; DW.cv = null; }
+function drawClose() { stopClock(); $('draw').className = 'draw'; $('draw').innerHTML = ''; DW.cv = null; focOut('draw'); }
+/* the tools show what is picked: one colour or the eraser, and one line width */
+function drawTools() {
+  Array.prototype.forEach.call(document.querySelectorAll('#draw [data-dcol]'), function (b) { var on = b.getAttribute('data-dcol') === DW.color; b.classList[on ? 'add' : 'remove']('on'); b.setAttribute('aria-pressed', on); });
+  Array.prototype.forEach.call(document.querySelectorAll('#draw [data-dsize]'), function (b) { var on = +b.getAttribute('data-dsize') === DW.size; b.classList[on ? 'add' : 'remove']('on'); b.setAttribute('aria-pressed', on); });
+}
+/* Finish: which team guessed more */
+function drawWin() {
+  var r = DW.red, g = DW.green;
+  if (!r && !g) { toast('Tap a team’s dot each time they guess one'); return; }
+  stopClock(); cheer(true);
+  var w = $('draw').querySelector('.dwin'); if (w) w.parentNode.removeChild(w);
+  w = document.createElement('div'); w.className = 'dwin ' + (r === g ? 'tie' : r > g ? 'r' : 'g');
+  w.innerHTML = '<div><p class="gbig">' + (r === g ? 'A tie!' : (r > g ? 'Red' : 'Green') + ' team wins!') + '</p><p class="lead">' + Math.max(r, g) + ' to ' + Math.min(r, g) + '</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="dagain">Play again</button><button class="btn big" data-act="drawclose">Done</button></div></div>';
+  $('draw').appendChild(w);
+}
 function wordCard() {
   if (!DW.words) DW.words = shuffle(DRAW_WORDS);
   var w = DW.words[DW.n % DW.words.length];
   body('<p class="center note">Only you look at this one.</p><div class="secret hid" data-hold="1" data-word="' + esc(w) + '">Press and hold to see your word</div>' +
-    '<div class="btns"><button class="btn pri big wide" data-act="wordnext">Next word</button></div><p class="small center" style="margin-top:8px">Start the clock on the iPad when you’re ready.</p>');
+    '<div class="btns"><button class="btn pri big wide" data-act="wordnext">Next word</button></div><p class="small center" style="margin-top:8px">Start the clock on the drawing screen when you’re ready.</p>');
 }
 
 /* ---------- Charades ---------- */
 var CH = { deck: 'act', words: null, n: 0 };
 function chMenu() {
-  body('<p class="gbig">Charades</p><p class="center">No talking! Act it out for your team.</p>' + DECKS.filter(function (d) { return d.id !== 'food'; }).map(function (d) {
-    return '<button class="opt" data-chdeck="' + d.id + '">' + d.e + ' ' + esc(d.name) + '</button>'; }).join(''));
+  body('<p class="center lead">No talking. Act it out for your team.</p><h3>Pick a deck <small>60 seconds a card</small></h3>' + DECKS.filter(function (d) { return d.id !== 'food'; }).map(function (d) {
+    return '<button class="opt" data-chdeck="' + d.id + '"><i class="oe">' + d.e + '</i>' + esc(d.name) + '</button>'; }).join(''));
 }
 function chCard() {
-  var w = CH.words[CH.n % CH.words.length];
-  body('<p class="center note">' + esc(DECKS.filter(function (d) { return d.id === CH.deck; })[0].name) + '</p><div class="secret hid" data-hold="1" data-word="' + esc(w) + '">Press and hold to see your card</div>' +
+  if (CH.n >= CH.words.length) { cheer(true); body('<p class="gbig">That’s the whole deck!</p><p class="center lead">All ' + CH.words.length + ' cards acted out. Take a bow.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="chmenu">Pick another deck</button></div>'); return; }
+  var w = CH.words[CH.n];
+  body('<p class="center note">' + esc(DECKS.filter(function (d) { return d.id === CH.deck; })[0].name) + ' · card ' + (CH.n + 1) + ' of ' + CH.words.length + '</p><div class="secret hid" data-hold="1" data-word="' + esc(w) + '">Press and hold to see your card</div>' +
     '<p class="gbig" id="chclock" style="font-size:46px">1:00</p><div class="btns"><button class="btn dark big" data-act="chgo">Start the clock</button><button class="btn pri big" data-act="chnext">Next card</button><button class="btn" data-act="chmenu">Decks</button></div>');
 }
 
@@ -1948,7 +2146,8 @@ function chCard() {
 var EM = { order: null, n: 0, show: false };
 function emShow() {
   if (!EM.order) EM.order = shuffle(EMOJI.map(function (x, i) { return i; }));
-  var e = EMOJI[EM.order[EM.n % EM.order.length]];
+  if (EM.n >= EM.order.length) { cheer(true); body('<p class="gbig">That’s all ' + EMOJI.length + '!</p><p class="center lead">Every movie and song, guessed.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="emagain">Shuffle and go again</button></div>'); return; }
+  var e = EMOJI[EM.order[EM.n]];
   body('<p class="center note">' + (EM.n + 1) + ' of ' + EMOJI.length + ' · a Christmas movie or song</p><p class="center" style="font-size:74px;line-height:1.2;margin:18px 0">' + e[0] + '</p>' +
     (EM.show ? '<p class="gbig">' + esc(e[1]) + '</p>' : '<div class="btns"><button class="btn dark big wide" data-act="emshow">Show the answer</button></div>') +
     '<div class="btns"><button class="btn pri big wide" data-act="emnext">Next one</button></div>');
@@ -1992,14 +2191,14 @@ function rkMine() { var v = val('rk:' + RK.kind + ':' + me()); return v && v.r ?
 function rkAll() { var out = [], p = 'rk:' + RK.kind + ':', k, v; for (k in S.map) if (k.indexOf(p) === 0 && (v = S.map[k][0]) && v.r && v.r.length) out.push([k.slice(p.length), v.r]); return out; }
 function rkRender() {
   var noun = RK.kind === 'm' ? 'movies' : 'songs';
-  var h = '<div class="seg"><button class="chip' + (RK.kind === 'm' ? ' on' : '') + '" data-rk="kind" data-v="m">🎬 Movies</button><button class="chip' + (RK.kind === 's' ? ' on' : '') + '" data-rk="kind" data-v="s">🎵 Songs</button></div>';
+  var h = '<div class="seg"><button class="chip' + (RK.kind === 'm' ? ' on' : '') + '" data-rk="kind" data-v="m">Movies</button><button class="chip' + (RK.kind === 's' ? ' on' : '') + '" data-rk="kind" data-v="s">Songs</button></div>';
   if (!connected()) { body(h + '<div class="box"><p class="note">Connect with the family code to rank your favorites and see the family’s list.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>'); return; }
   h += '<div class="seg"><button class="chip sm' + (RK.view === 'mine' ? ' on' : '') + '" data-rk="view" data-v="mine">My top ten</button><button class="chip sm' + (RK.view === 'all' ? ' on' : '') + '" data-rk="view" data-v="all">The family’s list</button></div>';
   if (RK.view === 'mine') {
     var mine = rkMine();
-    h += '<span class="scope">👪 Shared with the family</span>';
+    h += scopeTag();
     h += mine.length ? '<ol class="rk">' + mine.map(function (t, i) {
-      return '<li><b>' + (i + 1) + '</b><span>' + esc(t) + '</span><button class="rkb" data-rk="up" data-v="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>▲</button><button class="rkb" data-rk="dn" data-v="' + i + '" aria-label="Move down"' + (i < mine.length - 1 ? '' : ' disabled') + '>▼</button><button class="rkb" data-rk="rm" data-v="' + i + '" aria-label="Remove">✕</button></li>';
+      return '<li><b>' + (i + 1) + '</b><span>' + esc(t) + '</span><button class="rkb" data-rk="up" data-v="' + i + '" aria-label="Move up"' + (i ? '' : ' disabled') + '>' + ico('up') + '</button><button class="rkb" data-rk="dn" data-v="' + i + '" aria-label="Move down"' + (i < mine.length - 1 ? '' : ' disabled') + '>' + ico('down') + '</button><button class="rkb" data-rk="rm" data-v="' + i + '" aria-label="Remove">' + ico('x') + '</button></li>';
     }).join('') + '</ol>' : '<div class="box center"><p class="note">Tap your favorite ' + noun + ' below, best one first.</p></div>';
     if (mine.length < 10) {
       var left = rkList().filter(function (t) { return mine.indexOf(t) < 0; });
@@ -2061,16 +2260,16 @@ function dkWall() { for (var i = 0; i < DECK_WALLS.length; i++) if (DECK_WALLS[i
 function deckOpen() {
   dkLoad(); DK.open = true; DK.sel = -1;
   var d = $('deck');
-  d.innerHTML = '<div class="dkbar"><button class="dkx" data-act="deckclose" aria-label="Close">✕</button><b>Deck the Wall</b><span class="grow"></span>' +
-    '<button class="dkb" data-act="dkwall">🧱 Wall</button><button class="dkb' + (DK.cozy ? ' on' : '') + '" data-act="dkcozy">🕯️ Cozy lights</button><button class="dkb" data-act="dkclear">Start over</button><button class="dkb gold" data-act="dksave">📸 Save to album</button></div>' +
+  d.innerHTML = '<div class="dkbar"><button class="dkx" data-act="deckclose" aria-label="Close">' + ico('x') + '</button><b>Deck the Wall</b><span class="grow"></span>' +
+    '<button class="dkb" data-act="dkwall">' + ico('wall') + 'Wall</button><button class="dkb' + (DK.cozy ? ' on' : '') + '" data-act="dkcozy" aria-pressed="' + !!DK.cozy + '">' + ico('candle') + 'Cozy lights</button><button class="dkb" data-act="dkclear">Start over</button><button class="dkb gold" data-act="dksave">' + ico('camera') + 'Save to album</button></div>' +
     '<div class="dkstage" id="dkstage"><div class="dkroom" id="dkroom"><img class="dkbg" id="dkbg" alt="" draggable="false"><div class="dkdim"></div><img class="dklive" id="dklive" alt="" draggable="false"><div class="dkfire" id="dkfire"></div><div id="dkitems"></div></div><div class="dkhint" id="dkhint">Tap a decoration below to add it, then drag it into place. Pinch or use the size slider to resize.</div><div class="dkturn">Turn your phone sideways for a bigger wall</div></div>' +
     '<div class="dkedit" id="dkedit"></div>' +
     '<div class="dktray"><div class="dkgroups" id="dkgroups"></div><div class="dkpick" id="dkpick"></div></div>';
-  d.className = 'deck on';
+  d.className = 'deck on'; focIn(d, 'deck');
   $('dkbg').onload = dkLayout; $('dkbg').src = dkWall().src;
   dkGroups(); dkRender();
 }
-function deckClose() { DK.open = false; $('deck').className = 'deck'; $('deck').innerHTML = ''; }
+function deckClose() { DK.open = false; $('deck').className = 'deck'; $('deck').innerHTML = ''; focOut('deck'); }
 function dkGroups() {
   var gs = []; DECK_ITEMS.forEach(function (x) { if (gs.indexOf(x[2]) < 0) gs.push(x[2]); });
   $('dkgroups').innerHTML = gs.map(function (g) { return '<button class="dkg' + (g === DK.group ? ' on' : '') + '" data-dkg="' + esc(g) + '">' + esc(g) + '</button>'; }).join('');
@@ -2107,7 +2306,7 @@ function dkEditBar() {
   if (!x) { e.className = 'dkedit'; e.innerHTML = ''; return; }
   e.className = 'dkedit on';
   e.innerHTML = '<span class="dkn">' + esc(dkItem(x.id)[1]) + '</span><label class="dks">Size <input type="range" id="dksize" min="2" max="70" step=".5" value="' + (x.w * 100).toFixed(1) + '"></label>' +
-    '<button class="dkb" data-act="dkflip">↔️ Flip</button><button class="dkb" data-act="dkfront">⬆️ Front</button><button class="dkb" data-act="dkback">⬇️ Back</button><button class="dkb" data-act="dkcopy">➕ Copy</button><button class="dkb" data-act="dkdel">🗑️ Remove</button><button class="dkb" data-act="dkdone">Done</button>';
+    '<button class="dkb" data-act="dkflip">' + ico('flip') + 'Flip</button><button class="dkb" data-act="dkfront">' + ico('up') + 'Front</button><button class="dkb" data-act="dkback">' + ico('down') + 'Back</button><button class="dkb" data-act="dkcopy">' + ico('copy') + 'Copy</button><button class="dkb" data-act="dkdel">' + ico('trash') + 'Remove</button><button class="dkb" data-act="dkdone">Done</button>';
 }
 function dkAdd(id) {
   var it = dkItem(id); if (!it) return;
@@ -2260,7 +2459,7 @@ function renderSanta() {
   }
   if ($('sk-txt') && renderSanta.key === key) { $('sk-txt').innerHTML = h; return; }
   renderSanta.key = key;
-  h = '<h2>Santa tracker</h2><div class="sky"><div id="sk-txt">' + h + '</div>' + santaMap(st) + '</div>';
+  h = '<div class="sky"><div id="sk-txt">' + h + '</div>' + santaMap(st) + '</div>';
   h += '<h2>Track him live</h2><div class="box"><p class="note">The big trackers run all day on Christmas Eve, with Santa’s Village games before then.</p><div class="btns"><a class="btn dark" href="https://www.noradsanta.org/" target="_blank" rel="noopener">NORAD Tracks Santa</a><a class="btn dark" href="https://santatracker.google.com/" target="_blank" rel="noopener">Google Santa Tracker</a></div>' +
     '<p class="small" style="margin-top:10px">Kids can call NORAD’s Santa line on Christmas Eve: 1-877-HI-NORAD.</p></div>';
   c.innerHTML = h;
@@ -2621,7 +2820,7 @@ function pkShow(kind, side) {
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
-function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(180000, 300000); }   /* the first one comes 9 to 16 seconds after opening, then one every three to five minutes */
+function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(90000, 180000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute and a half to three minutes (Nate, 12/5: "a little more often" than three to five) */
 function pkTap() {
   var e = PK.el; if (!e || PK.busy) return; PK.busy = 1; clearTimeout(PK.hideT);
   var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i;
@@ -2672,8 +2871,8 @@ function sbWaiting() {
   return out.sort(function (p, q) { return p.t - q.t; });
 }
 function sbSheet() {
-  if (!connected()) { openSheet('<h2>Snowball fight</h2>' + lockCard('Snowball fights with the family')); return; }
-  var s = sbState(), t = sbTally(), names = sbNames(), h = '<h2>Snowball fight</h2><span class="scope">👪 Shared with the family</span>' +
+  if (!connected()) { openSheet('<h2>Snowball Fight</h2>' + lockCard('Snowball fights with the family')); return; }
+  var s = sbState(), t = sbTally(), names = sbNames(), h = '<h2>Snowball Fight</h2>' + scopeTag() +
     '<p class="note">Pick someone. The next time they open the app, it splats on their screen with your name on it.</p>' +
     '<div class="sbpile" id="sbpile" role="img" aria-label="' + s.n + ' of ' + SB_MAX + ' snowballs ready">' + [0, 1, 2, 3, 4].map(function (i) { return '<img src="img/fun/snowball.webp" alt="" class="' + (i < s.n ? '' : 'used') + '">'; }).join('') + '</div>' +
     '<p class="small" id="sbtime"></p>' +
@@ -2771,19 +2970,19 @@ function trBox(mini) {
 function treeCard() {
   var n = connected() ? trAll().length : 0, mine = trMine();
   return '<button class="ftcard" data-game="tree"><span class="ftart"><span class="ftroom mini">' + trBox(true) + '</span></span>' +
-    '<span class="fttx"><b>The family tree</b><span class="s">' + (!connected() ? 'One tree for all of us. Everybody hangs an ornament a day.' : n ? n + (n === 1 ? ' ornament' : ' ornaments') + ' so far. ' + (mine ? 'Yours is up for today.' : 'Yours isn’t up yet today.') : 'It’s bare. Hang the very first ornament.') + '</span>' +
+    '<span class="fttx"><b>The Family Tree</b><span class="s">' + (!connected() ? 'One tree for all of us. Everybody hangs an ornament a day.' : n ? n + (n === 1 ? ' ornament' : ' ornaments') + ' so far. ' + (mine ? 'Yours is up for today.' : 'Yours isn’t up yet today.') : 'It’s bare. Hang the very first ornament.') + '</span>' +
     '<span class="cta">' + (connected() && !mine ? 'Hang today’s ornament' : 'See the tree') + '</span></span></button>';
 }
-function treeOpen() { TR.pick = -1; TR.at = null; TR.tag = -1; TR.change = false; openLayer('The family tree', 'tree'); trRender(); if (connected()) syncNow(); }
+function treeOpen() { TR.pick = -1; TR.at = null; TR.tag = -1; TR.change = false; openLayer('The Family Tree', 'tree'); trRender(); if (connected()) syncNow(); }
 function trRender() {
   if (GAME !== 'tree') return;
   var mine = trMine(), all = connected() ? trAll() : [], h = '', by = {};
   h += '<div class="ftstage"><div class="ftroom" id="ftroom">' + trBox(false) + '<i class="rmfire"></i></div></div>';
   if (!connected()) h += lockCard('Hang ornaments with the family');
   else {
-    h += '<span class="scope">👪 Shared with the family</span>';
-    if (TR.pick >= 0 && TR.at) h += '<p class="ftsay">Like it there? Tap another branch to move it.</p><div class="btns"><button class="btn pri big" data-act="trsave">Hang it here</button><button class="btn" data-act="trpick">Pick a different one</button></div>';
-    else if (TR.pick >= 0) h += '<p class="ftsay">Now tap a branch on the tree.</p><div class="btns"><button class="btn" data-act="trpick">Pick a different one</button></div>';
+    h += scopeTag();
+    if (TR.pick >= 0 && TR.at) h += '<p class="ftsay">Like it there? Tap another branch to move it.</p><div class="btns"><button class="btn pri big" data-act="trsave">Hang it here</button><button class="btn" data-act="trauto">Try another spot</button><button class="btn" data-act="trpick">Pick a different one</button></div>';
+    else if (TR.pick >= 0) h += '<p class="ftsay">Now tap a branch on the tree.</p><div class="btns"><button class="btn" data-act="trauto">Pick a spot for me</button><button class="btn" data-act="trpick">Pick a different one</button></div>';
     else if (mine && !TR.change) h += '<p class="ftsay">Your ' + esc((ORNS[mine.k] || 'ornament').toLowerCase()) + ' is up for today. Come back tomorrow to hang another.</p><div class="btns"><button class="btn" data-act="trmove">Move it</button><button class="btn" data-act="trchange">Swap it for a different one</button></div>';
     else h += '<p class="ftsay">' + (mine ? 'Pick a different ornament for today.' : 'Pick today’s ornament, then tap where it goes.') + '</p><div class="scroller orntray">' + ORNS.map(function (nm, i) { return '<button class="ornb" data-orn="' + i + '" aria-label="' + esc(nm) + '"><i class="orn" style="background-position:' + ((i % 4) * 33.3333).toFixed(3) + '% ' + (Math.floor(i / 4) * 33.3333).toFixed(3) + '%"></i></button>'; }).join('') + '</div>';
     all.forEach(function (o) { by[o.who] = (by[o.who] || 0) + 1; });
@@ -2807,6 +3006,19 @@ function trTap(e) {
   TR.tag = best; sfx.chime(all[best].k); trRender();
   TR.tagT = setTimeout(function () { TR.tag = -1; trRender(); }, 2800);
 }
+/* a spot on a branch, well away from the ornaments already up: for a keyboard, a switch, or a small child */
+function trAuto() {
+  if (TR.pick < 0) return;
+  var all = trAll(), best = null, bd = -1, i, j, x, y, d, m;
+  for (i = 0; i < 80; i++) {
+    x = rnd(0.1, 0.9); y = rnd(0.08, 0.8);
+    if (!trOn(x, y)) continue;
+    m = 9; for (j = 0; j < all.length; j++) { d = Math.sqrt(Math.pow(all[j].x / 1000 - x, 2) + Math.pow(all[j].y / 1000 - y, 2)); if (d < m) m = d; }
+    if (m > bd) { bd = m; best = { x: Math.round(x * 1000), y: Math.round(y * 1000) }; }
+  }
+  if (!best) return;
+  TR.at = best; TR.tag = -1; sfx.pop(); trRender();
+}
 function trSave() {
   if (!connected() || TR.pick < 0 || !TR.at) return;
   put('tr:' + me() + ':' + trDay(), { k: TR.pick, x: TR.at.x, y: TR.at.y }, true);
@@ -2827,7 +3039,7 @@ var NN = { who: '', st: 'idle', t0: 0, raf: 0, res: null, lastN: -1, lastX: -1 }
 function nnPeople() { var a = PEOPLE.slice(); if (connected() && a.indexOf(me()) < 0) a.unshift(me()); a.push('Guest'); return a; }
 function nnOpen() {
   NN.who = NN.who || (connected() ? me() : 'Guest'); NN.st = 'idle'; NN.res = null;
-  openLayer('Naughty or nice?', 'nn'); $('layer').className = 'layer on nnl'; nnRender();
+  openLayer('Naughty or Nice', 'nn'); $('layer').className = 'layer on nnl'; nnRender();
 }
 function nnRender() {
   var fp = '';
@@ -2911,18 +3123,22 @@ function nnList() {
   if (!connected()) { e.innerHTML = '<p class="small nnnote">Connect with the family code and everyone’s results show up here.</p>'; return; }
   var a = [], k, v; for (k in S.map) if (k.indexOf('s:nn:') === 0 && (v = S.map[k][0]) && v.b != null && isFinite(+v.b)) a.push([k.slice(5), Math.max(0, Math.min(100, Math.round(+v.b))), v.v]);
   a.sort(function (p, q) { return q[1] - p[1]; });
-  e.innerHTML = '<div class="nnbox"><span class="scope">👪 Shared with the family</span><h3>Santa’s list so far</h3>' + (a.length ? '<ul class="board nnb">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><i class="meter"><i style="width:' + x[1] + '%;--w:' + x[1] + '"></i></i><b>' + x[1] + '%</b></li>'; }).join('') + '</ul>' : '<p class="note">Nobody’s been scanned yet.</p>') + '</div>';
+  e.innerHTML = '<div class="nnbox">' + scopeTag() + '<h3>Santa’s list so far</h3>' + (a.length ? '<ul class="board nnb">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><i class="meter"><i style="width:' + x[1] + '%;--w:' + x[1] + '"></i></i><b>' + x[1] + '%</b></li>'; }).join('') + '</ul>' : '<p class="note">Nobody’s been scanned yet.</p>') + '</div>';
 }
 
 /* ---------- Home: the tree card, the two tiles, and the little switches ---------- */
-function funTiles() {
-  return '<button class="gcard fsb" data-game="sb"><i><img src="img/fun/snowball.webp" alt=""></i><div><b>Snowball fight</b><span>Pick someone and let it fly.</span></div></button>' +
-    '<button class="gcard fnn" data-game="nn"><i></i><div><b>Naughty or nice?</b><span>Hold your thumb on Santa’s scanner.</span></div></button>';
+function funTiles() { return gameTile('sb') + gameTile('nn'); }
+/* a finish: a burst of gold and snow from the top of the screen, and bells */
+function cheer(big) {
+  var w = window.innerWidth, h = window.innerHeight, n = big ? 54 : 30, i, cols = ['#ffe9a8', '#E2B24A', '#ffffff', '#f7c6cf'];
+  if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for (i = 0; i < n; i++) part({ k: i % 3 === 2 ? 1 : 0, x: w * rnd(0.12, 0.88), y: h * rnd(0.08, 0.3), vx: rnd(-1.4, 1.4), vy: rnd(-1.6, 0.8), g: 0.045, life: rnd(50, 120), s: rnd(3, 7.5), c: cols[i % cols.length] });
+  sfx.jingle(); buzz([30, 60, 30]);
 }
 function funHome() {
   var c = $('ftcard'), th = treeCard(); if (c && funHome.h !== th) { funHome.h = th; c.innerHTML = th; }
-  var r = $('funrow'); if (r && !r.innerHTML) r.innerHTML = '<div class="gg">' + funTiles() + '</div>';
-  var s = $('setrow'); if (s) s.innerHTML = '<button class="chip sm' + (SND.on ? ' on' : '') + '" data-act="snd" aria-pressed="' + (SND.on ? 'true' : 'false') + '">🔔 Sounds ' + (SND.on ? 'on' : 'off') + '</button><button class="chip sm' + (PK.on ? ' on' : '') + '" data-act="pkon" aria-pressed="' + (PK.on ? 'true' : 'false') + '">🦌 Peekers ' + (PK.on ? 'on' : 'off') + '</button>';
+  var r = $('funrow'); if (r && !r.innerHTML) r.innerHTML = '<div class="gs">' + funTiles() + '</div>';
+  var s = $('setrow'); if (s) s.innerHTML = '<button class="chip sm' + (SND.on ? ' on' : '') + '" data-act="snd" aria-pressed="' + (SND.on ? 'true' : 'false') + '">' + ico('bell') + 'Sounds ' + (SND.on ? 'on' : 'off') + '</button><button class="chip sm' + (PK.on ? ' on' : '') + '" data-act="pkon" aria-pressed="' + (PK.on ? 'true' : 'false') + '">' + ico('eye') + 'Peekers ' + (PK.on ? 'on' : 'off') + '</button><button class="chip sm' + (get('big', 0) ? ' on' : '') + '" data-act="bigtext" aria-pressed="' + (get('big', 0) ? 'true' : 'false') + '">' + ico('text') + 'Large text ' + (get('big', 0) ? 'on' : 'off') + '</button>';
 }
 function funShared() {
   if (TAB === 'home') funHome();
@@ -2971,7 +3187,7 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-tab')) !== null) { showTab(v); return; }
   if ((v = at('data-game')) !== null) { openGame(v); return; }
   if ((v = at('data-who')) !== null) { pickWho = v; var o = $('fam-other'); if (o) o.value = ''; Array.prototype.forEach.call(document.querySelectorAll('#fam-who .chip'), function (b) { b.className = 'chip' + (b.getAttribute('data-who') === v ? ' on' : ''); }); return; }
-  if ((v = at('data-lv')) !== null) { LV = v; set('lv', v); renderLists(); return; }
+  if ((v = at('data-lv')) !== null) { if (v === '#lists') v = get('lvp', '') || me(); else if (v !== '#shop') set('lvp', v); LV = v; LF = 'all'; set('lv', v); renderLists(); return; }
   if ((v = at('data-lf')) !== null) { LF = v; renderLists(); return; }
   if ((v = at('data-rk')) !== null) { rkAct(v, el.getAttribute('data-v')); return; }
   if ((v = at('data-cot')) !== null) { cotTap(v); return; }
@@ -2997,8 +3213,8 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-tvgo')) !== null) { tvStart(v); return; }
   if ((v = at('data-tva')) !== null) { tvAnswer(+v); return; }
   if ((v = at('data-chdeck')) !== null) { CH.deck = v; CH.words = shuffle(DECKS.filter(function (d) { return d.id === v; })[0].w); CH.n = 0; chCard(); return; }
-  if ((v = at('data-dcol')) !== null) { DW.color = v; Array.prototype.forEach.call(document.querySelectorAll('[data-dcol]'), function (b) { b.className = b.className.replace(/ ?on/, '') + (b.getAttribute('data-dcol') === v ? ' on' : ''); }); return; }
-  if ((v = at('data-dsize')) !== null) { DW.size = +v; if (DW.color === '#ffffff') DW.color = '#16241E'; return; }
+  if ((v = at('data-dcol')) !== null) { DW.color = v; drawTools(); return; }
+  if ((v = at('data-dsize')) !== null) { DW.size = +v; drawTools(); return; }
   if ((v = at('data-act')) === null) {
     if (t === $('sheet')) closeSheet();
     return;
@@ -3011,16 +3227,18 @@ document.addEventListener('click', function (e) {
     case 'pk': pkTap(); break;
     case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
     case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
+    case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text on the lists, the schedule and the rest' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
     case 'trsave': trSave(); break;
+    case 'trauto': trAuto(); break;
     case 'trpick': TR.pick = -1; TR.at = null; TR.change = true; trRender(); break;
     case 'trchange': TR.change = true; TR.pick = -1; TR.at = null; trRender(); break;
     case 'trmove': var tmv = trMine(); if (tmv) { TR.pick = tmv.k; TR.at = { x: tmv.x, y: tmv.y }; trRender(); } break;
     case 'nnagain': $('nncard').innerHTML = ''; nnIdle(); break;
     case 'connect': famConnect(); break;
     case 'disconnect': famDisconnect(); break;
-    case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t reach it'); }); break;
+    case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t connect. Check the signal'); }); break;
     case 'sheetclose': closeSheet(); break;
     case 'welhere': case 'welback': case 'welskip': case 'weldone': case 'welnext': case 'welconnect': welAct(v); break;
     case 'instx': set('instx', 1); renderInstall(); break;
@@ -3028,7 +3246,7 @@ document.addEventListener('click', function (e) {
     case 'additem': itemSheet(''); break;
     case 'addphoto': $('pick').click(); break;
     case 'albrefresh': albRefresh(); toast('Checking for new photos'); break;
-    case 'viewclose': $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; ALB.view = -1; break;
+    case 'viewclose': viewClose(); break;
     case 'albshare': albShare(); break;
     case 'albdel': albDelete(); break;
     case 'albgo': ALB.paused = ''; renderPhotos(); albPump(); break;
@@ -3053,6 +3271,9 @@ document.addEventListener('click', function (e) {
     case 'dred': DW.red++; $('dred').textContent = DW.red; break;
     case 'dgreen': DW.green++; $('dgreen').textContent = DW.green; break;
     case 'dundo': DW.strokes.pop(); drawAll(); break;
+    case 'dwin': drawWin(); break;
+    case 'dagain': DW.red = DW.green = 0; DW.strokes = []; drawOpen(); break;
+    case 'emagain': EM.order = null; EM.n = 0; EM.show = false; emShow(); break;
     case 'dclear': if (drawClear.arm) { DW.strokes = []; drawAll(); drawClear.arm = 0; } else { drawClear.arm = 1; toast('Tap Clear again to wipe the drawing'); setTimeout(function () { drawClear.arm = 0; }, 3000); } break;
     case 'wordcard': DW.n = 0; wordCard(); break;
     case 'wordnext': DW.n++; wordCard(); break;
@@ -3064,13 +3285,16 @@ document.addEventListener('click', function (e) {
   }
 });
 function drawClear() {}
+function viewClose() { $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; ALB.view = -1; focOut('viewer'); }
+/* the scoreboard card remembers whether it was left open (the Games tab is redrawn whenever scores arrive) */
+document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'sbrd') SB_OPEN = e.target.open; }, true);
 $('pick').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
 document.addEventListener('input', function (e) { if (e.target.id === 'bd-fake') bdDraft = e.target.value; });
 document.addEventListener('change', function (e) { if (e.target.id === 'it-u') itemPeek(); if (e.target.id === 'lsort') { LS = e.target.value; set('ls', LS); renderLists(); } });
 document.addEventListener('paste', function (e) { if (e.target.id === 'it-u') setTimeout(itemPeek, 60); });
 document.addEventListener('focusout', function () { setTimeout(function () { if (onShared.wait && !typing()) onShared(); }, 300); });
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') { if ($('splat')) sbWipe(); else if ($('viewer').className.indexOf('on') > 0) { $('viewer').className = 'viewer'; } else if (sheetOpen()) closeSheet(); else if (GAME) closeLayer(); }
+  if (e.key === 'Escape') { if ($('splat')) sbWipe(); else if ($('viewer').className.indexOf('on') > 0) viewClose(); else if (sheetOpen()) closeSheet(); else if (isOn('draw')) drawClose(); else if (isOn('deck')) deckClose(); else if (isOn('fh')) ffQuit(); else if (GAME) closeLayer(); }
   if (FF.on && FF.phase === 'play') { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') ffMark(true); if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ffMark(false); }
 });
 
@@ -3117,7 +3341,7 @@ function picAgain(img) {
 }
 document.addEventListener('error', function (e) {
   var t = e.target;
-  if (t && t.tagName === 'IMG' && !picOurs(t) && t.getAttribute('data-fb') && t.parentNode) { t.parentNode.textContent = t.getAttribute('data-fb'); return; }   /* a store's picture that would not load */
+  if (t && t.tagName === 'IMG' && !picOurs(t) && t.getAttribute('data-fb') && t.parentNode) { t.parentNode.innerHTML = ico('gift'); return; }   /* a store's picture that would not load */
   picAgain(t);
 }, true);
 /* "I'm getting this". The first one to reach the family's copy has it; this phone says so only once it knows. */

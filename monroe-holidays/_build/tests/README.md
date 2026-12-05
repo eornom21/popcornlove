@@ -35,6 +35,9 @@ Run the build first (`python3 ../build.py`): the tests load `index.html`, not th
 | `t08`, `t14`, `t16` | Speed, memory, drawing cost |
 | `t09a`–`t09d`, `t15` | Snow button, cottage hot spots, splat, photos, lists, scanner |
 | `t10`, `t11`, `t17` | Screen readers, keyboard, reduced motion, axe-core rules |
+| `t23`, `t24` | A phone on an old version receiving the current one; pictures whose first try is cut off |
+| `t25` | The sharing rules of v21 against the real `worker.js`: claims, the owner's device, clocks, a refused save, Disconnect |
+| `t26` | Round 3 (v23): the slim header, Lists and its floating Add button, the Games shelves and scoreboard, drawn icons, focus and Escape, the tree without touch, large text. Prints `RESULT: ok` |
 | `rebuild_check.py` | That `build.py` output matches the committed `index.html` |
 | `design/` | The designer's measuring scripts: tap-target sizes (`audit_targets.py`), type sizes, corner radii and colours in use (`audit_css.py`), contrast (`contrast.py`), and screenshots of every screen at phone and iPad sizes (`cap_*.py`) |
 

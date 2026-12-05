@@ -352,7 +352,7 @@ function pkShow(kind, side) {
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
-function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(180000, 300000); }   /* the first one comes 9 to 16 seconds after opening, then one every three to five minutes */
+function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(90000, 180000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute and a half to three minutes (Nate, 12/5: "a little more often" than three to five) */
 function pkTap() {
   var e = PK.el; if (!e || PK.busy) return; PK.busy = 1; clearTimeout(PK.hideT);
   var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i;
@@ -403,8 +403,8 @@ function sbWaiting() {
   return out.sort(function (p, q) { return p.t - q.t; });
 }
 function sbSheet() {
-  if (!connected()) { openSheet('<h2>Snowball fight</h2>' + lockCard('Snowball fights with the family')); return; }
-  var s = sbState(), t = sbTally(), names = sbNames(), h = '<h2>Snowball fight</h2><span class="scope">👪 Shared with the family</span>' +
+  if (!connected()) { openSheet('<h2>Snowball Fight</h2>' + lockCard('Snowball fights with the family')); return; }
+  var s = sbState(), t = sbTally(), names = sbNames(), h = '<h2>Snowball Fight</h2>' + scopeTag() +
     '<p class="note">Pick someone. The next time they open the app, it splats on their screen with your name on it.</p>' +
     '<div class="sbpile" id="sbpile" role="img" aria-label="' + s.n + ' of ' + SB_MAX + ' snowballs ready">' + [0, 1, 2, 3, 4].map(function (i) { return '<img src="img/fun/snowball.webp" alt="" class="' + (i < s.n ? '' : 'used') + '">'; }).join('') + '</div>' +
     '<p class="small" id="sbtime"></p>' +
@@ -502,19 +502,19 @@ function trBox(mini) {
 function treeCard() {
   var n = connected() ? trAll().length : 0, mine = trMine();
   return '<button class="ftcard" data-game="tree"><span class="ftart"><span class="ftroom mini">' + trBox(true) + '</span></span>' +
-    '<span class="fttx"><b>The family tree</b><span class="s">' + (!connected() ? 'One tree for all of us. Everybody hangs an ornament a day.' : n ? n + (n === 1 ? ' ornament' : ' ornaments') + ' so far. ' + (mine ? 'Yours is up for today.' : 'Yours isn’t up yet today.') : 'It’s bare. Hang the very first ornament.') + '</span>' +
+    '<span class="fttx"><b>The Family Tree</b><span class="s">' + (!connected() ? 'One tree for all of us. Everybody hangs an ornament a day.' : n ? n + (n === 1 ? ' ornament' : ' ornaments') + ' so far. ' + (mine ? 'Yours is up for today.' : 'Yours isn’t up yet today.') : 'It’s bare. Hang the very first ornament.') + '</span>' +
     '<span class="cta">' + (connected() && !mine ? 'Hang today’s ornament' : 'See the tree') + '</span></span></button>';
 }
-function treeOpen() { TR.pick = -1; TR.at = null; TR.tag = -1; TR.change = false; openLayer('The family tree', 'tree'); trRender(); if (connected()) syncNow(); }
+function treeOpen() { TR.pick = -1; TR.at = null; TR.tag = -1; TR.change = false; openLayer('The Family Tree', 'tree'); trRender(); if (connected()) syncNow(); }
 function trRender() {
   if (GAME !== 'tree') return;
   var mine = trMine(), all = connected() ? trAll() : [], h = '', by = {};
   h += '<div class="ftstage"><div class="ftroom" id="ftroom">' + trBox(false) + '<i class="rmfire"></i></div></div>';
   if (!connected()) h += lockCard('Hang ornaments with the family');
   else {
-    h += '<span class="scope">👪 Shared with the family</span>';
-    if (TR.pick >= 0 && TR.at) h += '<p class="ftsay">Like it there? Tap another branch to move it.</p><div class="btns"><button class="btn pri big" data-act="trsave">Hang it here</button><button class="btn" data-act="trpick">Pick a different one</button></div>';
-    else if (TR.pick >= 0) h += '<p class="ftsay">Now tap a branch on the tree.</p><div class="btns"><button class="btn" data-act="trpick">Pick a different one</button></div>';
+    h += scopeTag();
+    if (TR.pick >= 0 && TR.at) h += '<p class="ftsay">Like it there? Tap another branch to move it.</p><div class="btns"><button class="btn pri big" data-act="trsave">Hang it here</button><button class="btn" data-act="trauto">Try another spot</button><button class="btn" data-act="trpick">Pick a different one</button></div>';
+    else if (TR.pick >= 0) h += '<p class="ftsay">Now tap a branch on the tree.</p><div class="btns"><button class="btn" data-act="trauto">Pick a spot for me</button><button class="btn" data-act="trpick">Pick a different one</button></div>';
     else if (mine && !TR.change) h += '<p class="ftsay">Your ' + esc((ORNS[mine.k] || 'ornament').toLowerCase()) + ' is up for today. Come back tomorrow to hang another.</p><div class="btns"><button class="btn" data-act="trmove">Move it</button><button class="btn" data-act="trchange">Swap it for a different one</button></div>';
     else h += '<p class="ftsay">' + (mine ? 'Pick a different ornament for today.' : 'Pick today’s ornament, then tap where it goes.') + '</p><div class="scroller orntray">' + ORNS.map(function (nm, i) { return '<button class="ornb" data-orn="' + i + '" aria-label="' + esc(nm) + '"><i class="orn" style="background-position:' + ((i % 4) * 33.3333).toFixed(3) + '% ' + (Math.floor(i / 4) * 33.3333).toFixed(3) + '%"></i></button>'; }).join('') + '</div>';
     all.forEach(function (o) { by[o.who] = (by[o.who] || 0) + 1; });
@@ -538,6 +538,19 @@ function trTap(e) {
   TR.tag = best; sfx.chime(all[best].k); trRender();
   TR.tagT = setTimeout(function () { TR.tag = -1; trRender(); }, 2800);
 }
+/* a spot on a branch, well away from the ornaments already up: for a keyboard, a switch, or a small child */
+function trAuto() {
+  if (TR.pick < 0) return;
+  var all = trAll(), best = null, bd = -1, i, j, x, y, d, m;
+  for (i = 0; i < 80; i++) {
+    x = rnd(0.1, 0.9); y = rnd(0.08, 0.8);
+    if (!trOn(x, y)) continue;
+    m = 9; for (j = 0; j < all.length; j++) { d = Math.sqrt(Math.pow(all[j].x / 1000 - x, 2) + Math.pow(all[j].y / 1000 - y, 2)); if (d < m) m = d; }
+    if (m > bd) { bd = m; best = { x: Math.round(x * 1000), y: Math.round(y * 1000) }; }
+  }
+  if (!best) return;
+  TR.at = best; TR.tag = -1; sfx.pop(); trRender();
+}
 function trSave() {
   if (!connected() || TR.pick < 0 || !TR.at) return;
   put('tr:' + me() + ':' + trDay(), { k: TR.pick, x: TR.at.x, y: TR.at.y }, true);
@@ -558,7 +571,7 @@ var NN = { who: '', st: 'idle', t0: 0, raf: 0, res: null, lastN: -1, lastX: -1 }
 function nnPeople() { var a = PEOPLE.slice(); if (connected() && a.indexOf(me()) < 0) a.unshift(me()); a.push('Guest'); return a; }
 function nnOpen() {
   NN.who = NN.who || (connected() ? me() : 'Guest'); NN.st = 'idle'; NN.res = null;
-  openLayer('Naughty or nice?', 'nn'); $('layer').className = 'layer on nnl'; nnRender();
+  openLayer('Naughty or Nice', 'nn'); $('layer').className = 'layer on nnl'; nnRender();
 }
 function nnRender() {
   var fp = '';
@@ -642,18 +655,22 @@ function nnList() {
   if (!connected()) { e.innerHTML = '<p class="small nnnote">Connect with the family code and everyone’s results show up here.</p>'; return; }
   var a = [], k, v; for (k in S.map) if (k.indexOf('s:nn:') === 0 && (v = S.map[k][0]) && v.b != null && isFinite(+v.b)) a.push([k.slice(5), Math.max(0, Math.min(100, Math.round(+v.b))), v.v]);
   a.sort(function (p, q) { return q[1] - p[1]; });
-  e.innerHTML = '<div class="nnbox"><span class="scope">👪 Shared with the family</span><h3>Santa’s list so far</h3>' + (a.length ? '<ul class="board nnb">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><i class="meter"><i style="width:' + x[1] + '%;--w:' + x[1] + '"></i></i><b>' + x[1] + '%</b></li>'; }).join('') + '</ul>' : '<p class="note">Nobody’s been scanned yet.</p>') + '</div>';
+  e.innerHTML = '<div class="nnbox">' + scopeTag() + '<h3>Santa’s list so far</h3>' + (a.length ? '<ul class="board nnb">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><i class="meter"><i style="width:' + x[1] + '%;--w:' + x[1] + '"></i></i><b>' + x[1] + '%</b></li>'; }).join('') + '</ul>' : '<p class="note">Nobody’s been scanned yet.</p>') + '</div>';
 }
 
 /* ---------- Home: the tree card, the two tiles, and the little switches ---------- */
-function funTiles() {
-  return '<button class="gcard fsb" data-game="sb"><i><img src="img/fun/snowball.webp" alt=""></i><div><b>Snowball fight</b><span>Pick someone and let it fly.</span></div></button>' +
-    '<button class="gcard fnn" data-game="nn"><i></i><div><b>Naughty or nice?</b><span>Hold your thumb on Santa’s scanner.</span></div></button>';
+function funTiles() { return gameTile('sb') + gameTile('nn'); }
+/* a finish: a burst of gold and snow from the top of the screen, and bells */
+function cheer(big) {
+  var w = window.innerWidth, h = window.innerHeight, n = big ? 54 : 30, i, cols = ['#ffe9a8', '#E2B24A', '#ffffff', '#f7c6cf'];
+  if (!window.matchMedia || !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    for (i = 0; i < n; i++) part({ k: i % 3 === 2 ? 1 : 0, x: w * rnd(0.12, 0.88), y: h * rnd(0.08, 0.3), vx: rnd(-1.4, 1.4), vy: rnd(-1.6, 0.8), g: 0.045, life: rnd(50, 120), s: rnd(3, 7.5), c: cols[i % cols.length] });
+  sfx.jingle(); buzz([30, 60, 30]);
 }
 function funHome() {
   var c = $('ftcard'), th = treeCard(); if (c && funHome.h !== th) { funHome.h = th; c.innerHTML = th; }
-  var r = $('funrow'); if (r && !r.innerHTML) r.innerHTML = '<div class="gg">' + funTiles() + '</div>';
-  var s = $('setrow'); if (s) s.innerHTML = '<button class="chip sm' + (SND.on ? ' on' : '') + '" data-act="snd" aria-pressed="' + (SND.on ? 'true' : 'false') + '">🔔 Sounds ' + (SND.on ? 'on' : 'off') + '</button><button class="chip sm' + (PK.on ? ' on' : '') + '" data-act="pkon" aria-pressed="' + (PK.on ? 'true' : 'false') + '">🦌 Peekers ' + (PK.on ? 'on' : 'off') + '</button>';
+  var r = $('funrow'); if (r && !r.innerHTML) r.innerHTML = '<div class="gs">' + funTiles() + '</div>';
+  var s = $('setrow'); if (s) s.innerHTML = '<button class="chip sm' + (SND.on ? ' on' : '') + '" data-act="snd" aria-pressed="' + (SND.on ? 'true' : 'false') + '">' + ico('bell') + 'Sounds ' + (SND.on ? 'on' : 'off') + '</button><button class="chip sm' + (PK.on ? ' on' : '') + '" data-act="pkon" aria-pressed="' + (PK.on ? 'true' : 'false') + '">' + ico('eye') + 'Peekers ' + (PK.on ? 'on' : 'off') + '</button><button class="chip sm' + (get('big', 0) ? ' on' : '') + '" data-act="bigtext" aria-pressed="' + (get('big', 0) ? 'true' : 'false') + '">' + ico('text') + 'Large text ' + (get('big', 0) ? 'on' : 'off') + '</button>';
 }
 function funShared() {
   if (TAB === 'home') funHome();

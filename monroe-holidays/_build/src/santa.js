@@ -45,7 +45,7 @@ function renderSanta() {
   }
   if ($('sk-txt') && renderSanta.key === key) { $('sk-txt').innerHTML = h; return; }
   renderSanta.key = key;
-  h = '<h2>Santa tracker</h2><div class="sky"><div id="sk-txt">' + h + '</div>' + santaMap(st) + '</div>';
+  h = '<div class="sky"><div id="sk-txt">' + h + '</div>' + santaMap(st) + '</div>';
   h += '<h2>Track him live</h2><div class="box"><p class="note">The big trackers run all day on Christmas Eve, with Santa’s Village games before then.</p><div class="btns"><a class="btn dark" href="https://www.noradsanta.org/" target="_blank" rel="noopener">NORAD Tracks Santa</a><a class="btn dark" href="https://santatracker.google.com/" target="_blank" rel="noopener">Google Santa Tracker</a></div>' +
     '<p class="small" style="margin-top:10px">Kids can call NORAD’s Santa line on Christmas Eve: 1-877-HI-NORAD.</p></div>';
   c.innerHTML = h;

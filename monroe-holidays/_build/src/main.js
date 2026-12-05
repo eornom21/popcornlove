@@ -8,7 +8,7 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-tab')) !== null) { showTab(v); return; }
   if ((v = at('data-game')) !== null) { openGame(v); return; }
   if ((v = at('data-who')) !== null) { pickWho = v; var o = $('fam-other'); if (o) o.value = ''; Array.prototype.forEach.call(document.querySelectorAll('#fam-who .chip'), function (b) { b.className = 'chip' + (b.getAttribute('data-who') === v ? ' on' : ''); }); return; }
-  if ((v = at('data-lv')) !== null) { LV = v; set('lv', v); renderLists(); return; }
+  if ((v = at('data-lv')) !== null) { if (v === '#lists') v = get('lvp', '') || me(); else if (v !== '#shop') set('lvp', v); LV = v; LF = 'all'; set('lv', v); renderLists(); return; }
   if ((v = at('data-lf')) !== null) { LF = v; renderLists(); return; }
   if ((v = at('data-rk')) !== null) { rkAct(v, el.getAttribute('data-v')); return; }
   if ((v = at('data-cot')) !== null) { cotTap(v); return; }
@@ -34,8 +34,8 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-tvgo')) !== null) { tvStart(v); return; }
   if ((v = at('data-tva')) !== null) { tvAnswer(+v); return; }
   if ((v = at('data-chdeck')) !== null) { CH.deck = v; CH.words = shuffle(DECKS.filter(function (d) { return d.id === v; })[0].w); CH.n = 0; chCard(); return; }
-  if ((v = at('data-dcol')) !== null) { DW.color = v; Array.prototype.forEach.call(document.querySelectorAll('[data-dcol]'), function (b) { b.className = b.className.replace(/ ?on/, '') + (b.getAttribute('data-dcol') === v ? ' on' : ''); }); return; }
-  if ((v = at('data-dsize')) !== null) { DW.size = +v; if (DW.color === '#ffffff') DW.color = '#16241E'; return; }
+  if ((v = at('data-dcol')) !== null) { DW.color = v; drawTools(); return; }
+  if ((v = at('data-dsize')) !== null) { DW.size = +v; drawTools(); return; }
   if ((v = at('data-act')) === null) {
     if (t === $('sheet')) closeSheet();
     return;
@@ -48,16 +48,18 @@ document.addEventListener('click', function (e) {
     case 'pk': pkTap(); break;
     case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
     case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
+    case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text on the lists, the schedule and the rest' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
     case 'trsave': trSave(); break;
+    case 'trauto': trAuto(); break;
     case 'trpick': TR.pick = -1; TR.at = null; TR.change = true; trRender(); break;
     case 'trchange': TR.change = true; TR.pick = -1; TR.at = null; trRender(); break;
     case 'trmove': var tmv = trMine(); if (tmv) { TR.pick = tmv.k; TR.at = { x: tmv.x, y: tmv.y }; trRender(); } break;
     case 'nnagain': $('nncard').innerHTML = ''; nnIdle(); break;
     case 'connect': famConnect(); break;
     case 'disconnect': famDisconnect(); break;
-    case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t reach it'); }); break;
+    case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t connect. Check the signal'); }); break;
     case 'sheetclose': closeSheet(); break;
     case 'welhere': case 'welback': case 'welskip': case 'weldone': case 'welnext': case 'welconnect': welAct(v); break;
     case 'instx': set('instx', 1); renderInstall(); break;
@@ -65,7 +67,7 @@ document.addEventListener('click', function (e) {
     case 'additem': itemSheet(''); break;
     case 'addphoto': $('pick').click(); break;
     case 'albrefresh': albRefresh(); toast('Checking for new photos'); break;
-    case 'viewclose': $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; ALB.view = -1; break;
+    case 'viewclose': viewClose(); break;
     case 'albshare': albShare(); break;
     case 'albdel': albDelete(); break;
     case 'albgo': ALB.paused = ''; renderPhotos(); albPump(); break;
@@ -90,6 +92,9 @@ document.addEventListener('click', function (e) {
     case 'dred': DW.red++; $('dred').textContent = DW.red; break;
     case 'dgreen': DW.green++; $('dgreen').textContent = DW.green; break;
     case 'dundo': DW.strokes.pop(); drawAll(); break;
+    case 'dwin': drawWin(); break;
+    case 'dagain': DW.red = DW.green = 0; DW.strokes = []; drawOpen(); break;
+    case 'emagain': EM.order = null; EM.n = 0; EM.show = false; emShow(); break;
     case 'dclear': if (drawClear.arm) { DW.strokes = []; drawAll(); drawClear.arm = 0; } else { drawClear.arm = 1; toast('Tap Clear again to wipe the drawing'); setTimeout(function () { drawClear.arm = 0; }, 3000); } break;
     case 'wordcard': DW.n = 0; wordCard(); break;
     case 'wordnext': DW.n++; wordCard(); break;
@@ -101,13 +106,16 @@ document.addEventListener('click', function (e) {
   }
 });
 function drawClear() {}
+function viewClose() { $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; ALB.view = -1; focOut('viewer'); }
+/* the scoreboard card remembers whether it was left open (the Games tab is redrawn whenever scores arrive) */
+document.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'sbrd') SB_OPEN = e.target.open; }, true);
 $('pick').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
 document.addEventListener('input', function (e) { if (e.target.id === 'bd-fake') bdDraft = e.target.value; });
 document.addEventListener('change', function (e) { if (e.target.id === 'it-u') itemPeek(); if (e.target.id === 'lsort') { LS = e.target.value; set('ls', LS); renderLists(); } });
 document.addEventListener('paste', function (e) { if (e.target.id === 'it-u') setTimeout(itemPeek, 60); });
 document.addEventListener('focusout', function () { setTimeout(function () { if (onShared.wait && !typing()) onShared(); }, 300); });
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') { if ($('splat')) sbWipe(); else if ($('viewer').className.indexOf('on') > 0) { $('viewer').className = 'viewer'; } else if (sheetOpen()) closeSheet(); else if (GAME) closeLayer(); }
+  if (e.key === 'Escape') { if ($('splat')) sbWipe(); else if ($('viewer').className.indexOf('on') > 0) viewClose(); else if (sheetOpen()) closeSheet(); else if (isOn('draw')) drawClose(); else if (isOn('deck')) deckClose(); else if (isOn('fh')) ffQuit(); else if (GAME) closeLayer(); }
   if (FF.on && FF.phase === 'play') { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') ffMark(true); if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ffMark(false); }
 });
 
@@ -154,7 +162,7 @@ function picAgain(img) {
 }
 document.addEventListener('error', function (e) {
   var t = e.target;
-  if (t && t.tagName === 'IMG' && !picOurs(t) && t.getAttribute('data-fb') && t.parentNode) { t.parentNode.textContent = t.getAttribute('data-fb'); return; }   /* a store's picture that would not load */
+  if (t && t.tagName === 'IMG' && !picOurs(t) && t.getAttribute('data-fb') && t.parentNode) { t.parentNode.innerHTML = ico('gift'); return; }   /* a store's picture that would not load */
   picAgain(t);
 }, true);
 /* "I'm getting this". The first one to reach the family's copy has it; this phone says so only once it knows. */

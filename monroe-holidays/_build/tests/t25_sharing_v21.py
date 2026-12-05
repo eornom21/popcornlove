@@ -24,7 +24,7 @@ async def main():
                 amy.off['on'] = True
                 await amy.evaluate("LV = 'Nate'; showTab('lists'); claimIt('itemaaaa01')"); await amy.wait_for_timeout(3400)
                 t1 = await amy.evaluate(TOAST); await amy.wait_for_timeout(1800)
-                ok('Marked on this phone' in t1 and 'Not shared yet' in await amy.evaluate("document.getElementById('lists').innerText") and (await amy.evaluate("document.getElementById('whobtn').textContent")).startswith('⚠️'), 'Amy, with no signal, taps “I’m getting this”: she is told it is only on her phone, and the item says “Not shared yet” (%r)' % t1)
+                ok('Marked on this phone' in t1 and 'Not shared yet' in await amy.evaluate("document.getElementById('lists').innerText") and await amy.evaluate("!!document.querySelector('#whobtn use[href=\"#i-warn\"]')"), 'Amy, with no signal, taps “I’m getting this”: she is told it is only on her phone, and the item says “Not shared yet” (%r)' % t1)
                 await will.evaluate("LV = 'Nate'; showTab('lists'); claimIt('itemaaaa01')"); await will.wait_for_timeout(1200)
                 ok('Nobody else will double up' in await will.evaluate(TOAST), 'Will, online, taps it a moment later and is told it is his')
                 amy.off['on'] = False; await amy.evaluate(SYNC); await amy.wait_for_timeout(300)
@@ -59,9 +59,9 @@ async def main():
                 await will.wait_for_timeout(5600)
                 who = await will.evaluate("document.getElementById('whobtn').textContent"); txt = await will.evaluate("document.getElementById('lists').innerText")
                 await will.evaluate("famSheet()"); stt = await will.evaluate("document.getElementById('fam-st').textContent"); await will.evaluate("closeSheet()")
-                ok(who.startswith('⏳') and 'Not shared yet' in txt and 'Sharing 1 change' in stt and 'w:itemwwww01' not in w.state(), 'the store refuses a save: Will’s phone shows an hourglass, the item says “Not shared yet”, and the status says a change is waiting (%r, %r)' % (who, stt))
+                ok(await will.evaluate("!!document.querySelector('#whobtn use[href=\"#i-wait\"]')") and 'Not shared yet' in txt and 'Sharing 1 change' in stt and 'w:itemwwww01' not in w.state(), 'the store refuses a save: Will’s phone shows an hourglass, the item says “Not shared yet”, and the status says a change is waiting (%r, %r)' % (who, stt))
                 w.ctl(failPut=False); await will.evaluate(SYNC); await will.wait_for_timeout(1300)
-                ok('w:itemwwww01' in w.state() and 'Not shared yet' not in await will.evaluate("document.getElementById('lists').innerText") and not (await will.evaluate("document.getElementById('whobtn').textContent")).startswith('⏳'), 'when the store takes it, the mark goes')
+                ok('w:itemwwww01' in w.state() and 'Not shared yet' not in await will.evaluate("document.getElementById('lists').innerText") and not await will.evaluate("!!document.querySelector('#whobtn use[href=\"#i-wait\"]')"), 'when the store takes it, the mark goes')
                 # --- an idle phone ---
                 await amy.evaluate(SYNC); await will.evaluate(SYNC); await nate.evaluate(SYNC)
                 await amy.wait_for_timeout(1500); w.log(); before = w.stats()['ops']['putState']

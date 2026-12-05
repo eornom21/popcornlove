@@ -15,6 +15,8 @@ function shuffle(a, seed) {
   return a;
 }
 function hash(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
+/* one drawn icon set (the symbols are at the top of shell.html) */
+function ico(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '" aria-hidden="true" focusable="false"><use href="#i-' + n + '"/></svg>'; }
 var toastT;
 function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, Math.min(6000, 2200 + String(t).length * 28)); }
 /* a message with one thing to tap, for taking back what was just done */
@@ -69,16 +71,22 @@ function ffGo() {
 }
 
 /* ---------- tabs ---------- */
-var TAB = 'home';
+var TAB = 'home', TITLES = { home: 'Monroe Holidays', lists: 'Lists', games: 'Games', photos: 'Photos', santa: 'Santa' };
 function showTab(t) {
+  if (!TITLES[t]) t = 'home';
   TAB = t;
-  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { b.className = b.getAttribute('data-tab') === t ? 'on' : ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { var on = b.getAttribute('data-tab') === t; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });
+  var top = $('top'), slim = t !== 'home';
+  if (top.classList.contains('slim') !== slim) { top.classList[slim ? 'add' : 'remove']('slim'); scFit(); }
+  $('ttl').textContent = TITLES[t];
+  if (t !== 'home') { var jk = $('joke'); if (jk) jk.className = 'joke'; }
   if (t === 'lists') renderLists();
   if (t === 'games') renderGames();
   if (t === 'photos') { renderPhotos(); albMaybeRefresh(); }
   if (t === 'santa') renderSanta();
   if (t === 'home') funHome();
+  fabShow();
   window.scrollTo(0, 0);
   set('tab', t);
   try { history.replaceState(null, '', '#' + t); } catch (e) {}   /* as the Vancouver app does */
@@ -86,8 +94,26 @@ function showTab(t) {
 
 /* ---------- sheets ---------- */
 function lockPage(on) { document.documentElement.classList[on ? 'add' : 'remove']('locked'); }
-function openSheet(h) { $('sheet-c').innerHTML = '<button class="shx" data-act="sheetclose" aria-label="Close">✕</button>' + h; $('sheet').className = 'sheet on'; $('sheet-c').scrollTop = 0; lockPage(true); }
-function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; if (!welOpen()) lockPage(false); }
+var FOC = [];
+function focIn(el, key) {   /* remember where focus was, and move it into what just opened (a keyboard or a screen reader starts there) */
+  if (FOC.length && FOC[FOC.length - 1].k === key) return;
+  FOC.push({ k: key, el: document.activeElement });
+  try { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); } catch (e) {}
+}
+function focOut(key) {
+  for (var i = FOC.length - 1; i >= 0; i--) if (FOC[i].k === key) {
+    var was = FOC[i].el; FOC.splice(i, 1);
+    if (i === FOC.length && was && was.focus && document.contains(was) && was !== document.body) { try { was.focus({ preventScroll: true }); } catch (e) {} }
+    return;
+  }
+}
+function openSheet(h) {
+  var c = $('sheet-c');
+  c.innerHTML = '<button class="shx" data-act="sheetclose" aria-label="Close">' + ico('x') + '</button>' + h; $('sheet').className = 'sheet on'; c.scrollTop = 0; lockPage(true);
+  var t = c.querySelector('h2'); c.setAttribute('aria-label', t ? t.textContent : 'Details');
+  focIn(c, 'sheet'); fabShow();
+}
+function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; if (!welOpen()) lockPage(false); fabShow(); focOut('sheet'); }   /* the floating button first: focus may be going back to it */
 function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
 
 /* ====================================================================
@@ -277,8 +303,8 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 function renderWho() {
   var b = $('whobtn');
-  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : S.wsig ? '⏳ ' : '') + esc(me()); b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', not reaching the family’s store' : S.wsig ? ', changes waiting to be shared' : '')); }
-  else { b.className = 'who off'; b.innerHTML = '👪 Connect'; b.setAttribute('aria-label', 'Connect to family sharing'); }
+  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? ico('warn') : S.wsig ? ico('wait') : '') + '<span>' + esc(me()) + '</span>'; b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', can’t reach family sharing' : S.wsig ? ', changes waiting to be shared' : '')); }
+  else { b.className = 'who off'; b.innerHTML = ico('people') + '<span>Connect</span>'; b.setAttribute('aria-label', 'Connect to family sharing'); }
   if (sheetOpen() && $('fam-st')) famStatus();
 }
 var pickWho = '';
@@ -290,11 +316,11 @@ function famSheet() {
       '<div class="btns"><button class="btn dark" data-act="syncnow">Sync now</button><button class="btn" data-act="disconnect">Disconnect</button></div>';
   } else {
     h += '<p>Type the family code once. Then your Christmas list, the photos and the games show up on everyone’s phone.</p>' +
-      '<label class="field"><span>Family code</span><input id="fam-code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="The code from Nate"></label>' +
+      '<label class="field"><span>Family code <span class="small">(it came in the same text as the link to this app)</span></span><input id="fam-code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label>' +
       '<div class="field"><span>Whose phone or iPad is this?</span><div class="chips" id="fam-who">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === pickWho ? ' on' : '') + '" data-who="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div></div>' +
       '<label class="field"><span>Someone else?</span><input id="fam-other" type="text" maxlength="20" placeholder="Type a first name"></label>' +
       '<div class="btns"><button class="btn pri big wide" data-act="connect">Connect</button></div>' +
-      '<p class="small" style="margin-top:10px">Nothing you add is on the public page. It lives in the family’s private store, behind the code.</p>';
+      '<p class="small" style="margin-top:10px">Nothing you add is on the public page. It is kept in the family’s own copy, behind the code.</p>';
   }
   openSheet(h); famStatus();
 }
@@ -302,7 +328,7 @@ function famStatus() {
   var e = $('fam-st'); if (!e) return;
   var w = waitingCount(), ws = w === 1 ? '1 change' : w + ' changes';
   e.textContent = S.err === 'code' ? 'The family code changed. Disconnect, then type the new one.'
-    : S.err === 'net' ? 'Can’t reach the family store right now. ' + (w ? ws + ' made on this phone ' + (w === 1 ? 'is' : 'are') + ' kept here and will be shared when it’s back.' : 'What you add is kept on this phone and shared when it’s back.')
+    : S.err === 'net' ? 'Can’t reach family sharing right now. ' + (w ? ws + ' made on this phone ' + (w === 1 ? 'is' : 'are') + ' kept here and will be shared when it’s back.' : 'What you add is kept on this phone and shared when it’s back.')
     : w ? 'Sharing ' + ws + '…'
     : S.last ? 'Everything is shared. Last checked ' + new Date(S.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : 'Checking…';
 }
@@ -313,7 +339,7 @@ function famConnect() {
   toast('Connecting…');
   connectAs(code, who, function (err) {
     if (!err) { closeSheet(); toast('Connected as ' + who); if (TAB !== 'home') showTab(TAB); return; }
-    toast(err === 'code' ? 'That code didn’t match' : 'Couldn’t reach it. Check the signal and try again');
+    toast(err === 'code' ? 'That code didn’t match' : 'Couldn’t connect. Check the signal and try again');
   });
 }
 function connectAs(code, who, done) {
@@ -331,9 +357,9 @@ function welOpen() { var w = $('welc'); return !!w && w.className.indexOf('on') 
 function welStart() {
   if (connected() || get('welc', 0)) return;
   WEL.step = isIOS() && !standalone() ? 'home' : 'who';
-  welDraw(); $('welc').className = 'welc on'; lockPage(true);
+  welDraw(); $('welc').className = 'welc on'; lockPage(true); focIn($('welc'), 'welc');
 }
-function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); showTab(TAB); }
+function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); focOut('welc'); showTab(TAB); }
 function welDraw() {
   var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><div class="welt">Monroe Holidays</div></div><div class="welb">';
   if (s === 'home') {
@@ -373,7 +399,7 @@ function welAct(a, v) {
     connectAs(code, WEL.who, function (err) {
       WEL.busy = false;
       if (!err) { WEL.step = 'done'; welDraw(); return; }
-      var x = $('wel-err'); if (x) x.textContent = err === 'code' ? 'That code didn’t match. Check the text it came in.' : 'Couldn’t reach the family’s store. Check your signal and tap Connect again.';
+      var x = $('wel-err'); if (x) x.textContent = err === 'code' ? 'That code didn’t match. Check the text it came in.' : 'Couldn’t connect. Check your signal and tap Connect again.';
     });
   }
 }
@@ -390,8 +416,9 @@ function famDisconnect() {
   del('sync'); del('pend'); del('since'); del('last');
   albWipe(); closeSheet(); renderWho(); showTab(TAB); toast('Disconnected. The family’s things are off this phone');
 }
+function scopeTag(mine, words) { return '<span class="scope' + (mine ? ' me' : '') + '">' + ico(mine ? 'lock' : 'people') + (words || (mine ? 'Just for you' : 'Shared with the family')) + '</span>'; }
 function lockCard(what) {
-  return '<div class="box lock"><div class="e">🔒</div><p><b>' + esc(what) + '</b></p><p class="note">Only phones with the family code can see this.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="family">Connect with the family code</button></div></div>';
+  return '<div class="box lock"><div class="e">' + ico('lock') + '</div><p><b>' + esc(what) + '</b></p><p class="note">Only phones with the family code can see this.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="family">Connect with the family code</button></div></div>';
 }
 
 /* ====================================================================
@@ -418,7 +445,6 @@ function cleanLink(u) {
   try { var x = new URL(u); if (/walmart\.com|homedepot\.com|target\.com|lowes\.com|costco\.com|bestbuy\.com/.test(x.hostname)) { x.search = ''; x.hash = ''; return x.toString(); } } catch (e) {}
   return u.slice(0, 600);
 }
-function storeEmoji(u) { var h = host(u); return /amazon/.test(h) ? '📦' : /walmart/.test(h) ? '🛒' : /homedepot|lowes/.test(h) ? '🔨' : /target/.test(h) ? '🎯' : '🎁'; }
 /* where a thing is ordered from, by its link; the ballpark price; and the sort and store filter above a list */
 var STORES = [[/amazon\.|(^|\.)a\.co$|amzn\./, 'Amazon'], [/walmart\./, 'Walmart'], [/target\./, 'Target'], [/homedepot\./, 'Home Depot'], [/lowes\./, 'Lowe’s'], [/etsy\./, 'Etsy'], [/bestbuy\./, 'Best Buy'], [/costco\./, 'Costco'], [/(^|\.)rei\.com$/, 'REI'], [/nike\./, 'Nike'], [/(^|\.)apple\.com$/, 'Apple'], [/kohls\./, 'Kohl’s'], [/dickssportinggoods\./, 'Dick’s'], [/ebay\./, 'eBay'], [/lego\./, 'LEGO']];
 function storeName(u) {
@@ -428,7 +454,7 @@ function storeName(u) {
   return n.charAt(0).toUpperCase() + n.slice(1);
 }
 function usd(p) { return '$' + (p >= 100 || p % 1 === 0 ? Math.round(p) : p.toFixed(2)); }
-var LF = 'all', LS = get('ls', 'added');
+var LF = 'all', LS = get('ls', 'added'), SORTS = [['added', 'When it was added', 'Sort'], ['lo', 'Price, low to high', 'Price, low'], ['hi', 'Price, high to low', 'Price, high'], ['store', 'Store', 'By store']];
 function listView(items) {
   var a = items.filter(function (x) { return LF === 'all' || storeName(x.u) === LF; });
   if (!a.length) a = items.slice();
@@ -436,44 +462,58 @@ function listView(items) {
   else if (LS === 'store') a.sort(function (p, q) { var s = storeName(p.u), r = storeName(q.u); if ((s === 'No link') !== (r === 'No link')) return s === 'No link' ? 1 : -1; return s < r ? -1 : s > r ? 1 : p.t - q.t; });
   return a;
 }
+/* one row above a list: the sort (a real menu under a small button), then a chip for each store */
 function listTools(items) {
   if (items.length < 2) return '';
   var n = {}, names = []; items.forEach(function (x) { var s = storeName(x.u); if (!n[s]) names.push(s); n[s] = (n[s] || 0) + 1; });
-  var cur = n[LF] ? LF : 'all', h = '';
-  if (names.length > 1) h += '<div class="scroller" style="margin-top:12px"><button class="chip sm' + (cur === 'all' ? ' on' : '') + '" data-lf="all">All stores</button>' + names.sort(function (a, b) { return (a === 'No link') - (b === 'No link') || (a < b ? -1 : 1); }).map(function (s) { return '<button class="chip sm' + (cur === s ? ' on' : '') + '" data-lf="' + esc(s) + '">' + esc(s) + '<small>' + n[s] + '</small></button>'; }).join('') + '</div>';
-  h += '<label class="lsort">Sort by <select id="lsort">' + [['added', 'When it was added'], ['lo', 'Price, low to high'], ['hi', 'Price, high to low'], ['store', 'Store']].map(function (o) { return '<option value="' + o[0] + '"' + (LS === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
-  return h;
+  var cur = n[LF] ? LF : 'all', so = SORTS.filter(function (o) { return o[0] === LS; })[0] || SORTS[0];
+  var h = '<div class="scroller ltools"><label class="chip sm lsortb' + (so[0] !== 'added' ? ' on' : '') + '"><span aria-hidden="true">' + so[2] + '</span>' + ico('chev') + '<select id="lsort" aria-label="Sort by">' + SORTS.map(function (o) { return '<option value="' + o[0] + '"' + (LS === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>';
+  if (names.length > 1) h += '<button class="chip sm' + (cur === 'all' ? ' on' : '') + '" data-lf="all" aria-pressed="' + (cur === 'all') + '">All stores</button>' + names.sort(function (a, b) { return (a === 'No link') - (b === 'No link') || (a < b ? -1 : 1); }).map(function (s) { return '<button class="chip sm' + (cur === s ? ' on' : '') + '" data-lf="' + esc(s) + '" aria-pressed="' + (cur === s) + '">' + esc(s) + '<small>' + n[s] + '</small></button>'; }).join('');
+  return h + '</div>';
 }
+function myClaims() { var mine = me(); return listItems().filter(function (x) { var c = x.o !== mine && claim(x.id); return c && c.b === mine; }); }
+function addLabel(owner) { return owner === me() ? 'Add to my list' : 'Add to ' + owner + '’s list'; }
+/* The Lists tab, top down: everyone's lists or what I'm getting; whose list; one line on who sees what;
+   sort and stores; the things. Add floats above the tab bar (fabShow), so the first present sits high on the screen. */
 function renderLists() {
   var c = $('lists');
-  if (!connected()) { c.innerHTML = '<h2>Christmas lists</h2>' + lockCard('Everyone’s Christmas lists'); return; }
+  if (!connected()) { renderLists.h = ''; c.innerHTML = lockCard('Everyone’s Christmas lists'); fabShow(); return; }
   if (!LV) LV = me();
-  var all = listItems(), counts = {}, mine = me();
+  var all = listItems(), counts = {}, mine = me(), shop = LV === '#shop', nGet = myClaims().length;
   all.forEach(function (x) { counts[x.o] = (counts[x.o] || 0) + 1; });
-  var ppl = PEOPLE.slice(); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
-  var mineFirst = [mine].concat(ppl.filter(function (p) { return p !== mine; }));
-  var h = '<h2>Christmas lists</h2><div class="scroller">' + mineFirst.map(function (p) {
-    return '<button class="chip' + (p === LV ? ' on' : '') + '" data-lv="' + esc(p) + '">' + esc(p === mine ? 'My list' : p) + (counts[p] ? '<small>' + counts[p] + '</small>' : '') + '</button>';
-  }).join('') + '<button class="chip' + (LV === '#shop' ? ' on' : '') + '" data-lv="#shop">🛍️ I’m getting</button></div>';
-  if (LV === '#shop') h += renderShop();
+  var h = '<div class="lseg" role="group" aria-label="Which lists"><button class="' + (shop ? '' : 'on') + '" data-lv="#lists" aria-pressed="' + !shop + '">' + ico('gift') + '<span>Everyone’s lists</span></button>' +
+    '<button class="' + (shop ? 'on' : '') + '" data-lv="#shop" aria-pressed="' + shop + '">' + ico('bag') + '<span>I’m getting</span>' + (nGet ? '<small>' + nGet + '</small>' : '') + '</button></div>';
+  if (shop) h += renderShop();
   else {
+    var ppl = PEOPLE.slice(); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
+    if (ppl.indexOf(LV) < 0) ppl.push(LV);
+    var mineFirst = [mine].concat(ppl.filter(function (p) { return p !== mine; }));
     var own = LV === mine, items = listItems(LV);
-    h += own ? '<span class="scope">👪 Shared with the family</span><p class="note">Paste links from Amazon, Walmart, Home Depot or anywhere. You won’t see who’s getting what from your list.</p>'
-      : '<span class="scope">👪 Shared with the family</span><p class="note">Tap “I’m getting this” so nobody doubles up. ' + esc(LV) + ' won’t see it.</p>';
-    h += '<div class="btns"><button class="btn pri big" data-act="additem">＋ Add to ' + esc(own ? 'my list' : LV + '’s list') + '</button></div>';
+    h += '<div class="scroller" role="group" aria-label="Whose list">' + mineFirst.map(function (p) {
+      return '<button class="chip' + (p === LV ? ' on' : '') + '" data-lv="' + esc(p) + '" aria-pressed="' + (p === LV) + '">' + esc(p === mine ? 'My list' : p) + (counts[p] ? '<small>' + counts[p] + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+    h += '<p class="lhint">' + ico('people') + '<span>Family only. ' + (own ? 'You' : esc(LV)) + ' won’t see who’s getting what.</span></p>';
     h += listTools(items);
-    h += items.length ? '<ul class="items">' + listView(items).map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
-      : '<div class="box center"><p class="note">' + (own ? 'Nothing here yet. Add the first thing you’d love.' : esc(LV) + ' hasn’t added anything yet.') + '</p></div>';
+    h += items.length ? '<ul class="items fabroom">' + listView(items).map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
+      : '<div class="box center empty">' + ico('gift', 'big') + '<p><b>Nothing here yet</b></p><p class="note">' + (own ? 'Add the first thing you’d love. A link from any store works.' : esc(LV) + ' hasn’t added anything. You can add an idea for them.') + '</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="additem">' + ico('plus') + esc(addLabel(LV)) + '</button></div></div>';
   }
-  c.innerHTML = h;
+  if (renderLists.h !== h || !c.firstChild) { renderLists.h = h; c.innerHTML = h; }   /* drawn again only when something changed, so pictures do not blink each time the family's copy is checked */
+  fabShow();
+}
+/* the floating Add button: on a list that already has something on it (an empty list has its own button) */
+function fabShow() {
+  var f = $('fab'); if (!f) return;
+  var on = TAB === 'lists' && connected() && !!LV && LV !== '#shop' && !sheetOpen() && !welOpen() && listItems(LV).length > 0;
+  if (on) { var lb = addLabel(LV); if (f.getAttribute('data-l') !== lb) { f.setAttribute('data-l', lb); f.innerHTML = ico('plus') + '<span>' + esc(lb) + '</span>'; } }
+  f.hidden = !on;
 }
 function itemHtml(x, own) {
   var cl = own ? null : claim(x.id), mineClaim = cl && cl.b === me(), canEdit = own || x.a === me();
-  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="' + storeEmoji(x.u) + '">' : storeEmoji(x.u);
+  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="1">' : ico('gift');
   var late = waitingLong('w:' + x.id), lateC = mineClaim && waitingLong('c:' + x.id);
   var h = '<li class="item' + (cl && !mineClaim ? ' got' : '') + '"><div class="pic">' + pic + '</div><div class="tx"><div class="nm">' + esc(x.n || 'Something from ' + (host(x.u) || 'a store')) + '</div>' +
     '<div class="meta">' + esc(storeName(x.u)) + (x.p ? ' · <b>about ' + usd(x.p) + '</b>' : '') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
-  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' + (lateC ? ' <span class="tag wait">Not shared yet</span>' : '') : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
+  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">' + ico('check') + 'You’re getting this</span>' + (lateC ? ' <span class="tag wait">Not shared yet</span>' : '') : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
   if (late) h += '<div style="margin-top:6px"><span class="tag wait">Not shared yet</span></div>';
   h += '<div class="acts">' + (x.u ? '<a class="btn" href="' + esc(x.u) + '" target="_blank" rel="noopener">Open</a>' : '');
   if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + esc(x.id) + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + esc(x.id) + '">I’m getting this</button>';
@@ -481,13 +521,13 @@ function itemHtml(x, own) {
   return h + '</div></div></li>';
 }
 function renderShop() {
-  var mine = me(), got = listItems().filter(function (x) { var c = x.o !== mine && claim(x.id); return c && c.b === mine; });
-  if (!got.length) return '<div class="box center"><p class="note">Nothing yet. On someone’s list, tap “I’m getting this.”</p></div>';
+  var got = myClaims();
+  if (!got.length) return '<div class="box center empty">' + ico('bag', 'big') + '<p><b>Nothing yet</b></p><p class="note">On someone’s list, tap “I’m getting this.” It lands here, where only you can see it.</p></div>';
   var by = {}; got.forEach(function (x) { (by[x.o] = by[x.o] || []).push(x); });
-  var total = 0; got.forEach(function (x) { total += x.p || 0; });
-  return '<span class="scope me">🔒 Just for you</span>' + (total ? '<p class="note">About ' + usd(total) + ' so far, counting the things with a price.</p>' : '') + listTools(got) + Object.keys(by).map(function (p) {
+  var total = 0, bare = 0; got.forEach(function (x) { total += x.p || 0; if (!x.p) bare++; });
+  return '<p class="lhint me">' + ico('lock') + '<span>Just for you.' + (total ? ' About ' + usd(total) + ' so far' + (bare ? ', not counting ' + (bare === 1 ? 'one' : bare) + ' with no price.' : '.') : '') + '</span></p>' + listTools(got) + Object.keys(by).map(function (p) {
     var a = listView(by[p]).filter(function (x) { return LF === 'all' || !got.some(function (y) { return storeName(y.u) === LF; }) || storeName(x.u) === LF; });
-    return a.length ? '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + a.map(function (x) { return itemHtml(x, false); }).join('') + '</ul>' : '';
+    return a.length ? '<h3 class="forh">For ' + esc(p) + '</h3><ul class="items">' + a.map(function (x) { return itemHtml(x, false); }).join('') + '</ul>' : '';
   }).join('');
 }
 var peekSeq = 0, peekRes = null, peekAuto = { n: '', p: '' };   /* peekAuto: what the last look-up typed in, so a new link can take it back out */
@@ -536,7 +576,7 @@ function itemSave(id, owner) {
 function renderHomeLive() {
   var c = $('homelive'); if (!c) return;
   var r = bdCur();
-  c.innerHTML = r && r.st !== 'end' ? '<div class="live"><span style="font-size:28px">🃏</span><div class="grow"><b>Balderdash is on</b><span class="note">' + esc(r.h) + ' is reading. Jump in.</span></div><button class="btn pri" data-game="bd">Join</button></div>' : '';
+  c.innerHTML = r && r.st !== 'end' ? '<div class="live"><img class="lth" src="img/tiles/bd.webp" alt=""><div class="grow"><b>Balderdash is on</b><span class="note">' + esc(r.h) + ' is reading. Jump in.</span></div><button class="btn pri" data-game="bd">Join</button></div>' : '';
   var f = $('homefam');
-  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>👪 Connect this phone</h3><p class="note">Type the family code once to see everyone’s Christmas lists, add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
+  if (f) f.innerHTML = connected() ? '' : '<div class="box"><h3>' + ico('people') + ' Connect this phone</h3><p class="note">Type the family code once to see everyone’s Christmas lists, add photos and play the games together.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
 }
