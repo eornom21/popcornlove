@@ -7,7 +7,7 @@ function openLayer(t, id) { GAME = id; $('layer-t').textContent = t; $('layer').
 function closeLayer() { var was = GAME; GAME = ''; S.fast = false; $('layer').className = 'layer'; $('layer-b').innerHTML = ''; stopClock(); if (TAB === 'games') renderGames(); funLayerClose(was); }
 function body(h) { $('layer-b').innerHTML = '<div class="wrap">' + h + '</div>'; }
 function bestOf(prefix) {
-  var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && (v = S.map[k][0]) && v.b != null) a.push([k.slice(prefix.length), v.b]);
+  var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && (v = S.map[k][0]) && v.b != null && isFinite(+v.b)) a.push([k.slice(prefix.length), +v.b]);
   return a.sort(function (p, q) { return q[1] - p[1]; });
 }
 function saveBest(key, score) {

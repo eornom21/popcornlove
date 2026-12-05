@@ -42,7 +42,7 @@ document.addEventListener('click', function (e) {
     case 'pk': pkTap(); break;
     case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
     case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
-    case 'sbback': sbThrow(el.getAttribute('data-v'), el); sbWipe(); break;
+    case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
     case 'trsave': trSave(); break;
     case 'trpick': TR.pick = -1; TR.at = null; TR.change = true; trRender(); break;
@@ -114,12 +114,12 @@ if (connected()) { syncNow(); albRefresh(); }
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }); }
 var lastCheck = 0;
 function checkUpdate(manual) {
-  if (!manual && (Date.now() - lastCheck < 30000 || GAME || sheetOpen() || ALB.q.length || typing())) return;
+  if (!manual && (Date.now() - lastCheck < 30000 || overlayUp() || ALB.q.length || typing())) return;
   lastCheck = Date.now();
   if (manual) toast('Checking…');
   fetch('index.html?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
     var m = /var BUILD = '(mh-v\d+)'/.exec(t);
-    if (m && m[1] !== BUILD && (manual || (!GAME && !sheetOpen()))) { if (manual) toast('Updating…'); location.reload(); return; }
+    if (m && m[1] !== BUILD && (manual || !overlayUp())) { if (manual) toast('Updating…'); location.reload(); return; }
     if (manual) toast(m ? 'You have the newest version' : 'Couldn’t check. Try again with a signal');
   })['catch'](function () { if (manual) toast('Couldn’t check. Try again with a signal'); });
 }

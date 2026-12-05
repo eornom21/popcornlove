@@ -19,7 +19,11 @@ function ac() {
   if (!SND.on) return null;
   try {
     if (!SND.ctx) { var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; SND.ctx = new C(); SND.out = SND.ctx.createGain(); SND.out.gain.value = 0.55; SND.out.connect(SND.ctx.destination); }
-    if (SND.ctx.state === 'suspended') SND.ctx.resume();
+    if (SND.ctx.state !== 'running') {
+      var act = navigator.userActivation ? navigator.userActivation.isActive : true;
+      if (!act) return null;            /* not inside a tap: stay quiet rather than queue it up */
+      SND.ctx.resume();
+    }
     return SND.ctx;
   } catch (e) { return null; }
 }
@@ -142,7 +146,10 @@ function part(o) { o.max = o.life; FX.parts.push(o); fxKick(); }
 /* kinds of particle: 0 a glint, 1 a snowflake, 2 a puff of smoke, 3 a lump of snow */
 function fxFrame(t) {
   FX.raf = 0;
+  if (!FX.parts.length && FX.last && t - FX.last < 30) { FX.raf = requestAnimationFrame(fxFrame); return; }   /* snow alone: about 30 frames a second is plenty */
   var dt = FX.last ? Math.min(3, (t - FX.last) / 16.67) : 1; FX.last = t; FX.n++;
+  var gone = FX.on ? 1 : Math.max(0, 1 - (t - (FX.off || 0)) / 1400);   /* switched off: what is in the air fades away */
+  if (!FX.on && gone <= 0 && FX.flakes.length) FX.flakes.length = 0;
   var x = FX.x, quiet = overlayUp(), bl = Date.now() < FX.bliz, i, f, p, busy = false;
   x.setTransform(FX.r, 0, 0, FX.r, 0, 0); x.clearRect(0, 0, FX.w, FX.h);
   FX.wind += ((bl ? FX.gust : 0) - FX.wind) * 0.03 * dt;
@@ -159,10 +166,10 @@ function fxFrame(t) {
         if (FX.flakes.length > want) { FX.flakes.splice(i, 1); continue; }
         FX.flakes[i] = flake(true); continue;
       }
-      x.globalAlpha = f.a * fade; x.drawImage(FX.spr, f.x - f.s, f.y - f.s, f.s * 2, f.s * 2);
+      x.globalAlpha = f.a * fade * gone; x.drawImage(FX.spr, f.x - f.s, f.y - f.s, f.s * 2, f.s * 2);
     }
     if (FX.flakes.length) busy = true;
-    if (!FX.on) for (i = 0; i < FX.pile.length; i++) FX.pile[i] *= Math.pow(0.975, dt);
+    if (!FX.on) for (i = 0; i < FX.pile.length; i++) FX.pile[i] *= Math.pow(0.93, dt);
     else if (FX.n % 8 === 0) { var pl = FX.pile, prev = pl[0]; for (i = 1; i < pl.length - 1; i++) { var cur = pl[i]; pl[i] = cur * 0.9 + (prev + pl[i + 1]) * 0.05; prev = cur; } }
     if (pileDraw(x)) {
       busy = true;
@@ -192,7 +199,7 @@ function fxFrame(t) {
   x.globalAlpha = 1;
   if (FX.parts.length) busy = true;
   if (FX.on && quiet) busy = false;   /* a game or a form is up: rest until it closes (funTick starts it again) */
-  if (busy || FX.parts.length) FX.raf = requestAnimationFrame(fxFrame); else if (!FX.on || quiet) { x.clearRect(0, 0, FX.w, FX.h); if (!FX.on) FX.cv.style.display = 'none'; }
+  if (busy || FX.parts.length) FX.raf = requestAnimationFrame(fxFrame); else { x.clearRect(0, 0, FX.w, FX.h); FX.cv.style.display = 'none'; }
 }
 function glints(x, y, n, spread, col) { for (var i = 0; i < n; i++) part({ k: 0, x: x + rnd(-spread, spread), y: y + rnd(-spread, spread), vx: rnd(-0.5, 0.5), vy: rnd(-0.9, 0.2), life: rnd(26, 58), s: rnd(2.5, 6), c: col }); }
 
@@ -205,7 +212,7 @@ function snowToggle() {
     sfx.twinkle(); motionAsk(); fxKick();
     var b = $('snowb').getBoundingClientRect(); glints(b.left + b.width / 2, b.top + b.height / 2, 9, 22, '#ffffff');
     if (!get('snowtip', 0)) { set('snowtip', 1); setTimeout(function () { toast('Shake your phone, or hold the snowflake, for a blizzard'); }, 500); }
-  } else { sfx.down(); FX.bliz = 0; fxKick(); }
+  } else { sfx.down(); FX.bliz = 0; FX.off = performance.now(); fxKick(); }
 }
 function blizzard() {
   if (!FX.on || overlayUp()) return;
@@ -233,7 +240,7 @@ function motionAsk() { try { if (window.DeviceMotionEvent && typeof DeviceMotion
 var COT = get('cot', null) || { win: 0, lamp: 0, tree: 0, chim: 0 };
 /* where each cut-out sits on the painting, in percent: left, top, width, height */
 var COT_AT = { win: [34.8125, 18.0791, 59.8125, 81.6384], lamp: [24.875, 24.3879, 29.25, 75.6121], tree: [72.375, 14.1243, 27.625, 85.8757] };
-var COT_HS = { chim: [73, 0, 14, 30, 'The chimney'], win: [43, 31, 42, 33, 'The cottage windows'], lamp: [34, 42, 10, 35, 'The lamppost'], tree: [85, 24, 15, 52, 'The Christmas tree'] };
+var COT_HS = { chim: [73, 0, 14, 30, 'The chimney'], win: [43, 31, 42, 33, 'The cottage windows'], lamp: [32.5, 42, 12.5, 35, 'The lamppost'], tree: [85, 24, 15, 52, 'The Christmas tree'] };
 var COT_GLOW = [[50.1, 54.4, 7], [80.9, 54.1, 9], [51.4, 40.6, 4], [67.3, 37.2, 4.4], [61.3, 45.9, 4.4]];
 function cotAll() { return COT.win && COT.lamp && COT.tree && COT.chim; }
 function cotAny() { return COT.win || COT.lamp || COT.tree || COT.chim; }
@@ -338,7 +345,7 @@ function pkShow(kind, side) {
   document.body.appendChild(e); PK.el = e; PK.kind = kind; PK.busy = 0;
   var img = e.querySelector('img.c'), gone = false;
   function go() { if (gone || PK.el !== e) return; gone = true; requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('in'); }); }); PK.hideT = setTimeout(pkHide, 7000); }
-  if (img.complete && img.naturalWidth) go(); else { img.onload = go; img.onerror = pkGone; }
+  if (img.complete && img.naturalWidth) go(); else { img.onload = go; img.onerror = pkGone; setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); } }, 6000); }
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
 function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 150000); }
@@ -361,11 +368,16 @@ function pkTap() {
 function pkCan() { return PK.on && !PK.el && !document.hidden && !overlayUp() && !typing(); }
 
 /* ====================================================================
-   Snowball fight. sb:<from>|<to> = {n: how many <from> has ever thrown at <to>}
-   (only the thrower writes it); sbs:<to> = {<from>: how many <to> has seen}.
+   Snowball fight. sb:<from>|<to> = {<device>: how many that device has thrown}, so the
+   total is the sum (only the thrower's devices write it); sbs:<to> = {<from>: how many
+   <to> has seen}. Both only ever go up: core.js keeps the larger number from either side.
    A phone holds five snowballs; a new one packs every three minutes.
    ==================================================================== */
 var SB_MAX = 5, SB_EVERY = 180000;
+function sbNum(n) { n = Math.floor(+n); return n > 0 && isFinite(n) ? n : 0; }
+function sbTot(v) { var t = 0, k; if (v && typeof v === 'object') for (k in v) t += sbNum(v[k]); return t; }   /* a count is {<device>: n, ...}; the total is the sum */
+function sbDev() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } return d; }
+function sbName(n) { return String(n || '').replace(/\|/g, '/'); }   /* the bar is the divider in sb:<from>|<to> */
 function sbState() {
   var s = get('sbp', null) || { n: SB_MAX, t: Date.now() }, now = Date.now();
   if (s.n < SB_MAX) { var add = Math.floor((now - s.t) / SB_EVERY); if (add > 0) { s.n = Math.min(SB_MAX, s.n + add); s.t = s.n >= SB_MAX ? now : s.t + add * SB_EVERY; set('sbp', s); } } else s.t = now;
@@ -374,16 +386,16 @@ function sbState() {
 function sbNames() {
   var a = PEOPLE.slice(), k, m;
   for (k in S.map) { if ((m = /^sb:([^|]+)\|(.+)$/.exec(k))) { if (a.indexOf(m[1]) < 0) a.push(m[1]); } else if ((m = /^(?:s:[a-z]+|rk:[ms]):(.+)$/.exec(k)) && S.map[k][0] && a.indexOf(m[1]) < 0) a.push(m[1]); }
-  return a.filter(function (p) { return p !== me() && p !== 'Guest'; });
+  return a.filter(function (p) { return p !== me() && sbName(p) !== sbName(me()) && p !== 'Guest'; });
 }
 function sbTally() {
   var t = {}, k, m, v;
-  for (k in S.map) if ((m = /^sb:([^|]+)\|(.+)$/.exec(k)) && (v = S.map[k][0]) && v.n) { (t[m[1]] = t[m[1]] || { th: 0, hit: 0 }).th += v.n; (t[m[2]] = t[m[2]] || { th: 0, hit: 0 }).hit += v.n; }
+  for (k in S.map) if ((m = /^sb:([^|]+)\|(.+)$/.exec(k)) && (v = S.map[k][0]) && sbTot(v)) { (t[m[1]] = t[m[1]] || { th: 0, hit: 0 }).th += sbTot(v); (t[m[2]] = t[m[2]] || { th: 0, hit: 0 }).hit += sbTot(v); }
   return t;
 }
 function sbWaiting() {
-  var seen = val('sbs:' + me()) || {}, out = [], k, m, v;
-  for (k in S.map) if ((m = /^sb:([^|]+)\|(.+)$/.exec(k)) && m[2] === me() && (v = S.map[k][0]) && v.n > (seen[m[1]] || 0)) out.push({ from: m[1], n: v.n - (seen[m[1]] || 0), all: v.n, t: S.map[k][1] });
+  var seen = val('sbs:' + sbName(me())) || {}, out = [], k, m, v;
+  for (k in S.map) if ((m = /^sb:([^|]+)\|(.+)$/.exec(k)) && m[2] === sbName(me()) && (v = S.map[k][0]) && sbTot(v) > sbNum(seen[m[1]])) out.push({ from: m[1], n: sbTot(v) - sbNum(seen[m[1]]), all: sbTot(v), t: S.map[k][1] });
   return out.sort(function (p, q) { return p.t - q.t; });
 }
 function sbSheet() {
@@ -410,8 +422,8 @@ function sbThrow(to, from) {
   if (s.n < 1) { var left = Math.max(0, SB_EVERY - (Date.now() - s.t)); toast('Out of snowballs. A new one packs in ' + Math.floor(left / 60000) + ':' + ('0' + Math.floor(left % 60000 / 1000)).slice(-2)); return false; }
   if (s.n >= SB_MAX) s.t = Date.now();
   s.n--; set('sbp', s);
-  var k = 'sb:' + me() + '|' + to, v = val(k);
-  put(k, { n: ((v && v.n) || 0) + 1 }); S.hot = Date.now() + 120000;
+  var k = 'sb:' + sbName(me()) + '|' + sbName(to), v = Object.assign({}, val(k) || {}), d = sbDev();
+  v[d] = sbNum(v[d]) + 1; put(k, v); S.hot = Date.now() + 120000;
   sfx.whoosh(); buzz(20);
   /* the snowball flies up and away from where it was thrown */
   var r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : { left: innerWidth / 2 - 20, top: innerHeight * 0.7, width: 40, height: 40 };
@@ -429,11 +441,12 @@ function sbThrow(to, from) {
 }
 function sbCheck() {
   if (!connected() || $('splat') || overlayUp() || typing() || document.hidden) return;
+  if (Date.now() - S.last > 90000) return;   /* not synced lately: this phone may be behind on what has been seen */
   var w = sbWaiting(); if (!w.length) return;
   sbSplat(w[0]);
 }
 function sbSplat(hit) {
-  var seen = Object.assign({}, val('sbs:' + me()) || {}); seen[hit.from] = hit.all; putSlow('sbs:' + me(), seen); S.hot = Date.now() + 120000;
+  var seen = Object.assign({}, val('sbs:' + sbName(me())) || {}); seen[hit.from] = Math.max(sbNum(seen[hit.from]), hit.all); putSlow('sbs:' + sbName(me()), seen); S.hot = Date.now() + 120000;
   var e = document.createElement('div'); e.className = 'splat'; e.id = 'splat'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'A snowball from ' + hit.from);
   e.innerHTML = '<img class="sbin" src="img/fun/snowball.webp" alt=""><div class="splw"><img class="spl" src="img/fun/splat.webp" alt=""></div>' +
     '<div class="spt"><b>Snowball from ' + esc(hit.from) + '!</b>' + (hit.n > 1 ? '<span>' + (hit.n === 2 ? 'And one more right behind it.' : 'And ' + (hit.n - 1) + ' more right behind it.') + '</span>' : '') +
@@ -445,10 +458,10 @@ function sbSplat(hit) {
     sfx.whoosh(); e.classList.add('go');
     setTimeout(function () { if (!e.parentNode) return; e.classList.add('hit'); sfx.splat(); buzz([60, 40, 140]); }, RM ? 10 : 430);
   }
-  if (img.complete && img.naturalWidth) go(); else { img.onload = go; setTimeout(go, 2500); }
+  if (img.complete && img.naturalWidth) go(); else { img.onload = go; setTimeout(go, 1500); }
 }
 function sbWipe(cb) {
-  var e = $('splat'); if (!e) { if (cb) cb(); return; }
+  var e = $('splat'); if (!e || /(^| )wipe( |$)/.test(e.className)) { if (cb && !e) cb(); return; }
   e.classList.add('wipe'); sfx.down();
   setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); if (cb) cb(); fxKick(); setTimeout(sbCheck, 700); }, 420);
 }
@@ -622,7 +635,7 @@ function nnCard(v) {
 function nnList() {
   var e = $('nnlist'); if (!e) return;
   if (!connected()) { e.innerHTML = '<p class="small nnnote">Connect with the family code and everyone’s results show up here.</p>'; return; }
-  var a = [], k, v; for (k in S.map) if (k.indexOf('s:nn:') === 0 && (v = S.map[k][0]) && v.b != null) a.push([k.slice(5), v.b, v.v]);
+  var a = [], k, v; for (k in S.map) if (k.indexOf('s:nn:') === 0 && (v = S.map[k][0]) && v.b != null && isFinite(+v.b)) a.push([k.slice(5), Math.max(0, Math.min(100, Math.round(+v.b))), v.v]);
   a.sort(function (p, q) { return q[1] - p[1]; });
   e.innerHTML = '<div class="nnbox"><span class="scope">👪 Shared with the family</span><h3>Santa’s list so far</h3>' + (a.length ? '<ul class="board nnb">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><i class="meter"><i style="width:' + x[1] + '%;--w:' + x[1] + '"></i></i><b>' + x[1] + '%</b></li>'; }).join('') + '</ul>' : '<p class="note">Nobody’s been scanned yet.</p>') + '</div>';
 }
@@ -652,6 +665,7 @@ function funLayerClose(id) {
 function funTick() {
   if (document.hidden) return;
   funTick.n = funTick.n || 0;
+  var td = trDay(); if (funTick.day && funTick.day !== td) { funHome(); if (GAME === 'tree' && TR.pick < 0) trRender(); } funTick.day = td;
   if (FX.on && !FX.raf && !overlayUp()) fxKick();
   if (Date.now() > PK.next) { if (pkCan()) pkShow(); else PK.next = Date.now() + 6000; }
   if ($('sbtime')) sbClock();
@@ -663,7 +677,7 @@ function funInit() {
   fxInit(); cotInit(); snowBtn(); funHome();
   if (FX.on) fxKick();
   setInterval(funTick, 1500);
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (FX.on) fxKick(); setTimeout(sbCheck, 1200); } });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (FX.on) fxKick(); funHome(); setTimeout(sbCheck, 1200); } });
   document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('#ftroom') && !e.target.closest('.mini')) trTap(e); });
   ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function () { if (NN.st === 'scan') nnUp(); }); });
   /* hold the snowflake for a blizzard (the same as a shake) */
