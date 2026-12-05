@@ -243,8 +243,8 @@ function cotInit() {
   for (k in COT_AT) { a = COT_AT[k]; under += '<img class="ml ' + k + '" id="lit-' + k + '" alt="" style="left:' + a[0] + '%;top:' + a[1] + '%;width:' + a[2] + '%;height:' + a[3] + '%">'; }
   over += '<img class="smoke" id="sc-smoke" alt="" style="left:74.095%;top:0;width:16.9683%;height:18.0579%">' +
     '<img class="twk" id="sc-twk" alt="" style="left:79.1855%;top:23.8501%;width:20.8145%;height:48.552%">';
-  COT_GLOW.forEach(function (g, i) { over += '<i class="glow gw" style="left:' + g[0] + '%;top:' + g[1] + '%;width:' + g[2] + '%;animation-delay:-' + (i * 0.53).toFixed(2) + 's"></i>'; });
-  over += '<i class="glow gl" style="left:39.7%;top:50.8%;width:7%"></i><i class="bloom"></i><img class="sleigh" id="sc-sleigh" alt="">';
+  COT_GLOW.forEach(function (g, i) { over += '<i class="cglow gw" style="left:' + g[0] + '%;top:' + g[1] + '%;width:' + g[2] + '%;animation-delay:-' + (i * 0.53).toFixed(2) + 's"></i>'; });
+  over += '<i class="cglow gl" style="left:39.7%;top:50.8%;width:7%"></i><i class="bloom"></i><img class="sleigh" id="sc-sleigh" alt="">';
   for (k in COT_HS) { a = COT_HS[k]; over += '<button class="hs" data-cot="' + k + '" aria-label="' + a[4] + '" style="left:' + a[0] + '%;top:' + a[1] + '%;width:' + a[2] + '%;height:' + a[3] + '%"><i class="hint"></i></button>'; }
   o.insertAdjacentHTML('afterbegin', under); o.insertAdjacentHTML('beforeend', over);
   $('sc-sleigh').addEventListener('animationend', function () { this.className = 'sleigh'; sleighFly.busy = 0; clearInterval(sleighFly.t); });
