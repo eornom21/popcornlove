@@ -96,6 +96,8 @@ ok(r.status === 404, 'missing file is a 404');
 r = await post('/sync', { code: TEST, state: {} });
 ok(r.status === 200, 'sync still works beside the files');
 
+r = await W.default.fetch(new Request('http://x.dev/?a=1'), env);
+ok(r.status === 301 && r.headers.get('Location') === 'https://x.dev/?a=1', 'plain http is sent to https');
 r = await post('/diag', { b: 'mh-v5', sa: true, ih: 660 });
 ok(r.status === 200, 'a phone can report how it is shown');
 r = await post('/diaglist', { code: 'nope' });

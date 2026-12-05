@@ -315,6 +315,9 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
     if (req.method === 'GET' || req.method === 'HEAD') {
+      // Never hand the app out over plain http: an iPhone that adds it from an http address
+      // opens it with its browser bar (Dec 4).
+      if (url.protocol === 'http:') return Response.redirect('https://' + url.host + url.pathname + url.search, 301);
       try { return await site(req, url); } catch (e) { return new Response('Busy', { status: 503 }); }
     }
     if (req.method !== 'POST') return reply(req, { error: 'not found' }, 404);
