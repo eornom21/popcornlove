@@ -6,6 +6,7 @@ document.addEventListener('click', function (e) {
   function at(a) { return (el = t.closest && t.closest('[' + a + ']')) ? el.getAttribute(a) : null; }
   var v;
   if ((v = at('data-tab')) !== null) { showTab(v); return; }
+  if ((v = at('data-say')) !== null) { kzSay(v, el.getAttribute('data-sayt')); return; }
   if ((v = at('data-game')) !== null) { openGame(v); return; }
   if ((v = at('data-who')) !== null) { pickWho = v; var o = $('fam-other'); if (o) o.value = ''; Array.prototype.forEach.call(document.querySelectorAll('#fam-who .chip'), function (b) { b.className = 'chip' + (b.getAttribute('data-who') === v ? ' on' : ''); }); return; }
   if ((v = at('data-lv')) !== null) { if (v === '#lists') v = get('lvp', '') || me(); else if (v !== '#shop') set('lvp', v); LV = v; LF = 'all'; set('lv', v); renderLists(); return; }
@@ -48,6 +49,7 @@ document.addEventListener('click', function (e) {
     case 'pk': pkTap(); break;
     case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
     case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
+    case 'kzans': case 'kznext': kzAct(v); break;
     case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text everywhere but inside the games' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;

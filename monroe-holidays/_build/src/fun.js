@@ -671,7 +671,96 @@ function cheer(big) {
     for (i = 0; i < n; i++) part({ k: i % 3 === 2 ? 1 : 0, x: w * rnd(0.12, 0.88), y: h * rnd(0.08, 0.3), vx: rnd(-1.4, 1.4), vy: rnd(-1.6, 0.8), g: 0.045, life: rnd(50, 120), s: rnd(3, 7.5), c: cols[i % cols.length] });
   sfx.jingle(); buzz([30, 60, 30]);
 }
+/* ---------- Charlie's and Vivi's own Home (v27) ----------
+   A phone connected as Charlie or Vivi (KIDS) gets this in place of the grown-ups' schedule and music: sleeps left,
+   what's coming in their own words, a joke and the tree, each with Read it to me. The reading is a recording
+   (audio/k/, one British voice) fetched as a whole file and played from memory, so it also works offline once heard;
+   a line with no matching recording is read by the phone's own voice (a British one where the phone has one). */
+var KZ = { au: null, cur: '', ji: -1, open: false, urls: {}, h: '' };
+function kzNorm(s) { return String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ''); }
+function kzClip(id, text) { return KID_SAY[id] && kzNorm(KID_SAY[id]) === kzNorm(text) ? 'audio/k/' + id + '.mp3' : ''; }
+function kzBtn(id, text, wide) {
+  return '<button class="kz-say' + (wide ? ' kz-wide' : '') + (KZ.cur === id ? ' kz-on' : '') + '" data-say="' + id + '" data-sayt="' + esc(text) + '" aria-pressed="' + (KZ.cur === id) + '"' + (wide ? '' : ' aria-label="Read it to me"') + '>' + ico('say', 'kz-i1') + ico('stop', 'kz-i2') + (wide ? '<span>Read it to me</span>' : '') + '</button>';
+}
+function kzWhen(ev) { var n = daysUntil(ev.d), dt = dateOf(ev.d); return n === 0 ? 'Today!' : n === 1 ? 'Tomorrow!' : WDL[dt.getDay()] + ' · ' + n + ' sleeps'; }
+function kzJoke() { var n = KID_JOKES.length; if (KZ.ji < 0) { var d = new Date(); KZ.ji = Math.floor((day0(d) - new Date(d.getFullYear(), 0, 1)) / 86400000) % n; } return KZ.ji % n; }
+function kidHomeHtml() {
+  var who = me(), k = who === 'Vivi' ? 'v' : 'c', x = xmasInfo(), day = new Date().getDate(), n = x.merry ? 0 : x.sleeps;
+  var line = x.merry && day !== 25 ? 'Merry Christmas!' : kidSleepLine(n);
+  var h = '<div class="kz' + (k === 'v' ? ' kz-v' : '') + '"><div class="kz-hi"><h2>' + esc(who) + '’s Christmas</h2><div class="kz-ct">' +
+    (x.merry ? '<b aria-hidden="true">🎄</b><span>Merry Christmas!</span>' : '<b>' + x.sleeps + '</b><span>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' until Christmas</span>') + '</div>' + kzBtn('s' + n, line, true) + '</div>';
+  var evs = EVENTS.filter(function (ev) { return daysUntil(ev.d) >= 0; });
+  if (evs.length) h += '<h2>What’s coming</h2>' + evs.map(function (ev) {
+    var t = (KID_EV[ev.id] || {})[k] || ev.title;
+    return '<div class="kz-ev' + (daysUntil(ev.d) === 0 ? ' kz-now' : '') + '"><div class="kz-em" aria-hidden="true">' + ev.e + '</div><div class="kz-tx"><b>' + esc(ev.title) + '</b><small>' + kzWhen(ev) + '</small><p>' + esc(t) + '</p></div>' + kzBtn('e-' + ev.id + '-' + k, t) + '</div>';
+  }).join('');
+  var ji = kzJoke(), j = KID_JOKES[ji];
+  h += '<h2>Joke of the day</h2><div class="box kz-jk"><p class="kz-q">' + esc(j[0]) + '</p>' + (KZ.open ? '<p class="kz-a">' + esc(j[1]) + '</p>' : '') +
+    '<div class="btns">' + (KZ.open ? '' : '<button class="btn pri big" data-act="kzans">Tell me!</button>') + kzBtn('j' + ji, j[0] + ' ' + j[1], true) + '<button class="btn big" data-act="kznext">Another one</button></div></div>';
+  h += '<h2>Our tree</h2><div class="kz-ev"><div class="kz-em" aria-hidden="true">🎄</div><div class="kz-tx"><p>' + esc(KID_TREE) + '</p></div>' + kzBtn('tree', KID_TREE) + '</div>';
+  return h + '</div>';
+}
+function kidHome() {
+  var c = $('kidhome'), p = $('p-home'); if (!c || !p) return;
+  var kid = isKid(); p.classList[kid ? 'add' : 'remove']('kidz');
+  var h = kid ? kidHomeHtml() : '';
+  if (KZ.h === h) return;
+  KZ.h = h; c.innerHTML = h;
+  if (kid) kzWarm(); else kzStop();
+}
+/* fetch the recordings for what is on the page now, so a tap plays at once and they are kept for offline */
+function kzWarm() {
+  Array.prototype.forEach.call(document.querySelectorAll('#kidhome [data-say]'), function (b) {
+    var id = b.getAttribute('data-say'), src = kzClip(id, b.getAttribute('data-sayt'));
+    if (src && !KZ.urls[id]) { KZ.urls[id] = 'wait'; kzFetch(id, src)['catch'](function () {}); }
+  });
+}
+function kzFetch(id, src) {
+  return fetch(src).then(function (r) { if (!r.ok) throw new Error('no clip'); return r.blob(); }).then(function (bl) { if (!bl.size) throw new Error('empty'); return (KZ.urls[id] = URL.createObjectURL(new Blob([bl], { type: 'audio/mpeg' }))); })['catch'](function (e) { delete KZ.urls[id]; throw e; });
+}
+function kzMark(id) {
+  KZ.cur = id;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-say]'), function (b) { var on = !!id && b.getAttribute('data-say') === id; b.classList[on ? 'add' : 'remove']('kz-on'); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+}
+function kzStop() {
+  if (KZ.au) { try { KZ.au.onended = KZ.au.onerror = null; KZ.au.pause(); } catch (e) {} }
+  if (window.speechSynthesis) { try { speechSynthesis.cancel(); } catch (e) {} }
+  if (KZ.cur) kzMark('');
+}
+function kzDone(id) { if (KZ.cur !== id) return; kzMark(''); if (id.charAt(0) === 'j' && !KZ.open) { KZ.open = true; kidHome(); } }
+function kzSay(id, text) {
+  if (KZ.cur === id) { kzStop(); return; }   /* a second tap stops it */
+  kzStop(); kzMark(id);
+  var src = kzClip(id, text);
+  if (!src) { kzSpeak(id, text); return; }
+  var a = KZ.au || (KZ.au = new Audio()), url = KZ.urls[id];
+  function go(u) {
+    if (KZ.cur !== id) return;
+    a.onended = function () { kzDone(id); }; a.onerror = function () { if (KZ.cur === id) kzSpeak(id, text); };
+    a.src = u; var p = a.play(); if (p && p['catch']) p['catch'](function () { if (KZ.cur === id) kzSpeak(id, text); });
+  }
+  if (url && url !== 'wait') { go(url); return; }
+  /* not here yet: start the player inside this tap (an iPhone lets only a tap start sound), then hand it the recording */
+  a.onended = a.onerror = null; a.src = KID_SIL; var p0 = a.play(); if (p0 && p0['catch']) p0['catch'](function () {});
+  kzFetch(id, src).then(go, function () { if (KZ.cur === id) kzSpeak(id, text); });
+}
+function kzSpeak(id, text) {
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) { kzDone(id); return; }
+  try {
+    var u = new SpeechSynthesisUtterance(text), gb = (speechSynthesis.getVoices() || []).filter(function (v) { return /^en[-_]GB/i.test(v.lang); })[0];
+    if (gb) u.voice = gb; u.lang = gb ? gb.lang : 'en-GB'; u.rate = 0.92;
+    u.onend = u.onerror = function () { kzDone(id); };
+    speechSynthesis.speak(u);
+  } catch (e) { kzDone(id); }
+}
+function kzAct(a) {
+  if (a === 'kzans') { KZ.open = true; kidHome(); return true; }
+  if (a === 'kznext') { kzStop(); KZ.ji = (kzJoke() + 1) % KID_JOKES.length; KZ.open = false; kidHome(); return true; }
+  return false;
+}
+
 function funHome() {
+  kidHome();
   var c = $('ftcard'), th = treeCard(); if (c && funHome.h !== th) { funHome.h = th; c.innerHTML = th; }
   var r = $('funrow'); if (r && !r.innerHTML) r.innerHTML = '<div class="gs">' + funTiles() + '</div>';
   var s = $('setrow'); if (s) s.innerHTML = '<button class="chip sm' + (SND.on ? ' on' : '') + '" data-act="snd" aria-pressed="' + (SND.on ? 'true' : 'false') + '">' + ico('bell') + 'Sounds ' + (SND.on ? 'on' : 'off') + '</button><button class="chip sm' + (PK.on ? ' on' : '') + '" data-act="pkon" aria-pressed="' + (PK.on ? 'true' : 'false') + '">' + ico('eye') + 'Peekers ' + (PK.on ? 'on' : 'off') + '</button><button class="chip sm' + (get('big', 0) ? ' on' : '') + '" data-act="bigtext" aria-pressed="' + (get('big', 0) ? 'true' : 'false') + '">' + ico('text') + 'Large text ' + (get('big', 0) ? 'on' : 'off') + '</button>';

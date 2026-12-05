@@ -77,6 +77,7 @@ function isKid(n) { return !!KIDS[n === undefined ? me() : n]; }
 function kidApply() { var b = document.querySelector('nav.tabs button[data-tab="lists"]'); if (b) b.hidden = isKid(); if (isKid() && TAB === 'lists') showTab('home'); }
 function showTab(t) {
   if (!TITLES[t] || (t === 'lists' && isKid())) t = 'home';
+  if (t !== 'home' && typeof kzStop === 'function') kzStop();
   TAB = t;
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { var on = b.getAttribute('data-tab') === t; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });

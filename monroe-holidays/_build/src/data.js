@@ -1,7 +1,7 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v26';
+var BUILD = 'mh-v27';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -203,6 +203,51 @@ var JOKES = [
    TREE_MASK says where an ornament may hang: 40 x 55 cells over the tree picture, 1 = branch, as hex. */
 var ORNS = ['Red ball', 'Gold ball', 'Green ball', 'Snowflake ball', 'Silver ball', 'Peppermint ball', 'Gold star', 'Bell', 'Gingerbread man', 'Candy cane', 'Snowflake', 'Cardinal', 'Pine cone', 'Present', 'Rocking horse', 'Icicle'];
 var TREE_MASK = '00000000000000000000000000000000000000000000000000000000000000001000000000380000000038000000007e000000007e00000000fe00000001ff80000000ff80000001ff80000007ffc0000007ffe0000007fff0000007ffe000001fff8000001ffff800000ffff800001ffff000003ffff800017fffff00007ffffc00001ffff800001ffff80000ffffff0001ffffff0003ffffffe001ffffff8000fffffe0001fffffe0007ffffffc007ffffffe003ffffffe003ffffffc003ffffffe007ffffffe00fffffffe01ffffffffc0ffffffff003ffffffe003ffffffc001bffff800000ffff0000007ffe0000007ffc0000007ffc0000007ffc0000007ffc0000003ff80000003ff80000000000000';
+
+/* Charlie's and Vivi's own Home (v27; `kidHome` in fun.js). KID_EV: what each schedule item says on their page
+   (v = Vivi's early-reader words, c = Charlie's). KID_JOKES: the jokes on their page (none about not believing in Santa).
+   KID_SAY: the lines recorded in one British voice, audio/k/<id>.mp3, with the words each recording says. A recording
+   is played only while the words on the page still match it; anything else is read by the phone's own voice, so after
+   changing a line here, record it again (CLAUDE.md says how) or it falls back to that voice. */
+var KID_EV = {
+  dave: { v: 'Christmas with Uncle Dave! Hooray!', c: 'It’s Uncle Dave’s Christmas. Bring your best Christmas cheer.' },
+  skate: { v: 'We go ice skating! Bend your knees. Glide like a penguin.', c: 'Ice skating on Christmas Eve! Bend your knees, look ahead, and if you fall, get up laughing.' },
+  fondue: { v: 'Fondue for dinner! Dip your food. Yum!', c: 'Fondue dinner. Everything gets dipped. If your food falls in the pot, you have to tell a joke.' },
+  gifts: { v: 'It is Christmas morning. Time for presents!', c: 'Christmas morning. Presents! Take turns, say thank you, and save the paper for a wrapping paper snowball fight.' }
+};
+var KID_JOKES = [
+  ['What do you call an elf who sings?', 'A wrapper!'],
+  ['What do snowmen eat for breakfast?', 'Ice Krispies!'],
+  ['Why was the snowman digging through the bag of carrots?', 'He was picking his nose!'],
+  ['What do reindeer hang on their Christmas trees?', 'Horn-aments!'],
+  ['How does a snowman get around?', 'He rides an icicle!'],
+  ['What falls at the North Pole and never gets hurt?', 'Snow!'],
+  ['Where does a snowman keep his money?', 'In a snow bank!'],
+  ['What did one snowman say to the other?', 'Do you smell carrots?'],
+  ['Why did the gingerbread man go to the doctor?', 'He was feeling crumby!'],
+  ['What kind of photos do elves take?', 'Elfies!'],
+  ['What do you call an old snowman?', 'Water!'],
+  ['What does a gingerbread man put on his bed?', 'Cookie sheets!'],
+  ['What do elves learn in school?', 'The elf-abet!'],
+  ['What do snowmen call their kids?', 'Chill-dren!'],
+  ['What do you call a snowman in July?', 'A puddle!'],
+  ['Who brings presents to baby sharks?', 'Santa Jaws!'],
+  ['Why does Santa have three gardens?', 'So he can ho, ho, ho!'],
+  ['What is a Christmas tree’s favorite candy?', 'Orna-mints!'],
+  ['Why did the ornament get in trouble at school?', 'It kept hanging around!'],
+  ['How do sheep say Merry Christmas?', 'Fleece Navidad!']
+];
+var NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
+var KID_TREE = 'Hang one ornament on the family tree today.';
+function kidSleepLine(n) { return n === 0 ? 'Merry Christmas! Today is the day!' : n === 1 ? 'Only one sleep until Christmas! Santa comes tonight!' : 'Only ' + (NUMW[n] || n) + ' sleeps until Christmas!'; }
+var KID_SAY = (function () {
+  var o = { tree: KID_TREE }, i;
+  for (i = 0; i <= 20; i++) o['s' + i] = kidSleepLine(i);
+  for (i = 0; i < 20; i++) o['j' + i] = KID_JOKES[i][0] + ' ' + KID_JOKES[i][1];
+  ['dave', 'skate', 'fondue', 'gifts'].forEach(function (e) { o['e-' + e + '-v'] = KID_EV[e].v; o['e-' + e + '-c'] = KID_EV[e].c; });
+  return o;
+})();
+var KID_SIL = 'data:audio/mpeg;base64,SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA//OEwAAAAAAAAAAAAEluZm8AAAAPAAAABwAAAhAAdHR0dHR0dHR0dHR0dHSLi4uLi4uLi4uLi4uLi6KioqKioqKioqKioqKiurq6urq6urq6urq6urq60dHR0dHR0dHR0dHR0dHo6Ojo6Ojo6Ojo6Ojo6P//////////////////AAAAAExhdmM2MC4zMQAAAAAAAAAAAAAAACQEIAAAAAAAAAIQM80nqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA//MkxAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MkxCMAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MkxEYAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MkxGkAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MkxIwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MkxK8AAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//MkxNIAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
 
 /* The naughty-or-nice scanner. Charlie and Vivi (KIDS) always come out nice; grown-ups sometimes get
    "naughty-ish" with a way back. Keep every line gentle and silly: no real behavior, nobody singled out. */
