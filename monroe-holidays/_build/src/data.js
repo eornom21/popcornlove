@@ -1,7 +1,7 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v7';
+var BUILD = 'mh-v8';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 var PLAYLIST = { name: 'Classic Christmas Originals', url: 'https://open.spotify.com/playlist/799r19InzPgPaoEYVfee9e' };
 var PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave'];

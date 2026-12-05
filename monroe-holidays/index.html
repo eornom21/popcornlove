@@ -384,7 +384,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v7';
+var BUILD = 'mh-v8';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 var PLAYLIST = { name: 'Classic Christmas Originals', url: 'https://open.spotify.com/playlist/799r19InzPgPaoEYVfee9e' };
 var PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave'];
@@ -1659,27 +1659,6 @@ function checkUpdate() {
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
 setInterval(checkUpdate, 5 * 60000);
-
-/* Temporary (Dec 4): report how this device is showing the app (full screen, or with the iPhone's
-   browser bar), to find why the bar appears. Device readings only; no names. Remove once solved. */
-function diagSend(tag) {
-  try {
-    var mm = function (q) { return !!(window.matchMedia && matchMedia('(display-mode: ' + q + ')').matches); };
-    var pr = document.createElement('div');
-    pr.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0';
-    document.body.appendChild(pr);
-    var cs = getComputedStyle(pr), sat = cs.paddingTop, sab = cs.paddingBottom;
-    document.body.removeChild(pr);
-    var id = get('dgid', ''); if (!id) { id = Math.random().toString(36).slice(2, 8); set('dgid', id); }
-    var o = { app: 'mh', id: id, tag: tag, b: BUILD, sa: navigator.standalone, dm: ['standalone', 'fullscreen', 'minimal-ui', 'browser'].filter(mm).join(','),
-      href: location.href, ref: document.referrer, hl: history.length, sw: screen.width, sh: screen.height, iw: innerWidth, ih: innerHeight,
-      vv: window.visualViewport ? Math.round(visualViewport.height) : null, sat: sat, sab: sab,
-      ctl: !!(navigator.serviceWorker && navigator.serviceWorker.controller), con: connected() ? 1 : 0, ua: navigator.userAgent };
-    fetch(SYNC_URL + '/diag', { method: 'POST', body: JSON.stringify(o) })['catch'](function () {});
-  } catch (e) {}
-}
-setTimeout(function () { diagSend('start'); }, 2500);
-setTimeout(function () { diagSend('later'); }, 9000);
 
 </script>
 </body>

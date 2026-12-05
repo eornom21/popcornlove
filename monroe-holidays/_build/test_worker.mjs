@@ -98,13 +98,5 @@ ok(r.status === 200, 'sync still works beside the files');
 
 r = await W.default.fetch(new Request('http://x.dev/?a=1'), env);
 ok(r.status === 301 && r.headers.get('Location') === 'https://x.dev/?a=1', 'plain http is sent to https');
-r = await post('/diag', { b: 'mh-v5', sa: true, ih: 660 });
-ok(r.status === 200, 'a phone can report how it is shown');
-r = await post('/diaglist', { code: 'nope' });
-ok(r.status === 403, 'reading the reports needs the code');
-r = await post('/diaglist', { code: TEST });
-j = await r.json();
-ok(j.items.length === 1 && j.items[0].d.ih === 660, 'reports come back');
-
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);

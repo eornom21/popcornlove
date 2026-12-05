@@ -105,24 +105,3 @@ function checkUpdate() {
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
 setInterval(checkUpdate, 5 * 60000);
-
-/* Temporary (Dec 4): report how this device is showing the app (full screen, or with the iPhone's
-   browser bar), to find why the bar appears. Device readings only; no names. Remove once solved. */
-function diagSend(tag) {
-  try {
-    var mm = function (q) { return !!(window.matchMedia && matchMedia('(display-mode: ' + q + ')').matches); };
-    var pr = document.createElement('div');
-    pr.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0';
-    document.body.appendChild(pr);
-    var cs = getComputedStyle(pr), sat = cs.paddingTop, sab = cs.paddingBottom;
-    document.body.removeChild(pr);
-    var id = get('dgid', ''); if (!id) { id = Math.random().toString(36).slice(2, 8); set('dgid', id); }
-    var o = { app: 'mh', id: id, tag: tag, b: BUILD, sa: navigator.standalone, dm: ['standalone', 'fullscreen', 'minimal-ui', 'browser'].filter(mm).join(','),
-      href: location.href, ref: document.referrer, hl: history.length, sw: screen.width, sh: screen.height, iw: innerWidth, ih: innerHeight,
-      vv: window.visualViewport ? Math.round(visualViewport.height) : null, sat: sat, sab: sab,
-      ctl: !!(navigator.serviceWorker && navigator.serviceWorker.controller), con: connected() ? 1 : 0, ua: navigator.userAgent };
-    fetch(SYNC_URL + '/diag', { method: 'POST', body: JSON.stringify(o) })['catch'](function () {});
-  } catch (e) {}
-}
-setTimeout(function () { diagSend('start'); }, 2500);
-setTimeout(function () { diagSend('later'); }, 9000);
