@@ -383,7 +383,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v5';
+var BUILD = 'mh-v6';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 var PLAYLIST = { name: 'Classic Christmas Originals', url: 'https://open.spotify.com/playlist/799r19InzPgPaoEYVfee9e' };
 var PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave'];
@@ -1669,7 +1669,8 @@ function diagSend(tag) {
     document.body.appendChild(pr);
     var cs = getComputedStyle(pr), sat = cs.paddingTop, sab = cs.paddingBottom;
     document.body.removeChild(pr);
-    var o = { tag: tag, b: BUILD, sa: navigator.standalone, dm: ['standalone', 'fullscreen', 'minimal-ui', 'browser'].filter(mm).join(','),
+    var id = get('dgid', ''); if (!id) { id = Math.random().toString(36).slice(2, 8); set('dgid', id); }
+    var o = { app: 'mh', id: id, tag: tag, b: BUILD, sa: navigator.standalone, dm: ['standalone', 'fullscreen', 'minimal-ui', 'browser'].filter(mm).join(','),
       href: location.href, ref: document.referrer, hl: history.length, sw: screen.width, sh: screen.height, iw: innerWidth, ih: innerHeight,
       vv: window.visualViewport ? Math.round(visualViewport.height) : null, sat: sat, sab: sab,
       ctl: !!(navigator.serviceWorker && navigator.serviceWorker.controller), con: connected() ? 1 : 0, ua: navigator.userAgent };

@@ -116,7 +116,8 @@ function diagSend(tag) {
     document.body.appendChild(pr);
     var cs = getComputedStyle(pr), sat = cs.paddingTop, sab = cs.paddingBottom;
     document.body.removeChild(pr);
-    var o = { tag: tag, b: BUILD, sa: navigator.standalone, dm: ['standalone', 'fullscreen', 'minimal-ui', 'browser'].filter(mm).join(','),
+    var id = get('dgid', ''); if (!id) { id = Math.random().toString(36).slice(2, 8); set('dgid', id); }
+    var o = { app: 'mh', id: id, tag: tag, b: BUILD, sa: navigator.standalone, dm: ['standalone', 'fullscreen', 'minimal-ui', 'browser'].filter(mm).join(','),
       href: location.href, ref: document.referrer, hl: history.length, sw: screen.width, sh: screen.height, iw: innerWidth, ih: innerHeight,
       vv: window.visualViewport ? Math.round(visualViewport.height) : null, sat: sat, sab: sab,
       ctl: !!(navigator.serviceWorker && navigator.serviceWorker.controller), con: connected() ? 1 : 0, ua: navigator.userAgent };

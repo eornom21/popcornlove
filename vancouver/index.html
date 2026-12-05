@@ -1150,7 +1150,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v59';
+var BUILD='van-v60';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */
@@ -3188,6 +3188,20 @@ setInterval(function(){if(!document.hidden)checkUpdate()},300000);
 setInterval(function(){renderToday();renderDoors();applyNight();if(planNow()!==planNowKey)planItems()},60000);
 setInterval(function(){renderTimers();syncFlush()},1000);
 setInterval(function(){if(syncCfg&&!document.hidden)syncNow()},25000);
+/* Temporary (Dec 4): report how this device shows the app (full screen or with the iPhone's browser bar), to compare with the
+   Monroe Holidays app, which gets the bar on the same phone. Device readings only; no names. Remove once that is solved. */
+function diagSend(tag){try{
+  var mm=function(q){return !!(window.matchMedia&&matchMedia('(display-mode: '+q+')').matches)};
+  var id='';try{id=localStorage.getItem('dgid')||'';if(!id){id=Math.random().toString(36).slice(2,8);localStorage.setItem('dgid',id)}}catch(e){}
+  var pr=document.createElement('div');pr.style.cssText='position:fixed;top:0;left:0;visibility:hidden;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom) 0';
+  document.body.appendChild(pr);var cs=getComputedStyle(pr),sat=cs.paddingTop,sab=cs.paddingBottom;document.body.removeChild(pr);
+  var o={app:'van',id:id,tag:tag,b:BUILD,sa:navigator.standalone,dm:['standalone','fullscreen','minimal-ui','browser'].filter(mm).join(','),
+    href:location.href,ref:document.referrer,hl:history.length,sw:screen.width,sh:screen.height,iw:innerWidth,ih:innerHeight,
+    vv:window.visualViewport?Math.round(visualViewport.height):null,sat:sat,sab:sab,
+    ctl:!!(navigator.serviceWorker&&navigator.serviceWorker.controller),ua:navigator.userAgent};
+  fetch('https://monroe-holidays.natemonroe21.workers.dev/diag',{method:'POST',body:JSON.stringify(o)}).catch(function(){});
+}catch(e){}}
+setTimeout(function(){diagSend('start')},3000);
 if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})})}
 })();
 </script>
