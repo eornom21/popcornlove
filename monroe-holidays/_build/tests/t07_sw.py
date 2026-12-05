@@ -14,11 +14,23 @@ def bump(v):
     for f, pat in (('index.html', r"var BUILD = 'mh-v\d+'"), ('sw.js', r"var VERSION = 'mh-v\d+'")):
         s = open(os.path.join(SITE, f), encoding='utf-8').read()
         s = re.sub(pat, lambda m: m.group(0).split("'")[0] + "'mh-v%d'" % v, s); open(os.path.join(SITE, f), 'w', encoding='utf-8').write(s)
+def rehash():
+    """What build.py does for sw.js: a short hash of every file, so the offline copy can tell a redrawn picture from the old one."""
+    assets = {}
+    for base, dirs, files in os.walk(SITE):
+        dirs[:] = [d for d in dirs if not d.startswith('_') and not d.startswith('.')]
+        for f in files:
+            p = os.path.relpath(os.path.join(base, f), SITE).replace(os.sep, '/')
+            if p in ('index.html', 'sw.js') or p.endswith('.ics'): continue
+            assets[p] = hashlib.sha1(open(os.path.join(base, f), 'rb').read()).hexdigest()[:10]
+    s = open(os.path.join(SITE, 'sw.js'), encoding='utf-8').read()
+    s = re.sub(r'/\*ASSETS\*/.*?/\*END\*/', lambda m: '/*ASSETS*/' + json.dumps(assets, sort_keys=True, separators=(',', ':')) + '/*END*/', s, count=1, flags=re.S)
+    open(os.path.join(SITE, 'sw.js'), 'w', encoding='utf-8').write(s)
 def cur_version():
     return int(re.search(r"var VERSION = 'mh-v(\d+)'", open(os.path.join(SITE, 'sw.js'), encoding='utf-8').read()).group(1))
 def ctl(port, **q): urllib.request.urlopen('http://127.0.0.1:%d/__ctl?%s' % (port, '&'.join('%s=%s' % kv for kv in q.items())), timeout=5).read()
 SIZE = "fetch('img/fun/snowball.webp').then(r => r.arrayBuffer()).then(b => b.byteLength)"
-CACHED = "(async () => { const out = {}; for (const k of await caches.keys()) { const c = await caches.open(k); const r = await c.match('img/fun/snowball.webp'); out[k] = r ? (await r.arrayBuffer()).byteLength : null; } return out; })()"
+CACHED = "(async () => { const out = {}; for (const k of await caches.keys()) { const c = await caches.open(k); const r = await c.match('img/fun/snowball.webp', { ignoreSearch: true }); out[k] = r ? (await r.arrayBuffer()).byteLength : null; } return out; })()"
 SWV = "navigator.serviceWorker.getRegistration().then(r => r && r.active ? fetch(r.active.scriptURL, {cache: 'no-store'}).then(x => x.text()).then(t => (/VERSION = '(mh-v\\d+)'/.exec(t) || [])[1]) : null)"
 async def main():
     fresh_copy(); port = free_port()
@@ -36,7 +48,7 @@ async def main():
             old = os.path.getsize(SITE + '/img/fun/snowball.webp')
             print('A. Running build=%s, controlled by SW=%s, snowball.webp = %d bytes, in SW caches: %s' % (await page.evaluate('BUILD'), await page.evaluate('!!navigator.serviceWorker.controller'), await page.evaluate(SIZE), await page.evaluate(CACHED)))
             # ---- deploy v15: the same file name, a new picture ----
-            V = cur_version(); shutil.copyfile(SITE + '/img/fun/pk-hat.webp', SITE + '/img/fun/snowball.webp'); bump(V + 1)
+            V = cur_version(); shutil.copyfile(SITE + '/img/fun/pk-hat.webp', SITE + '/img/fun/snowball.webp'); bump(V + 1); rehash()      # a real deploy runs build.py, which rewrites the hashes in sw.js
             new = os.path.getsize(SITE + '/img/fun/snowball.webp')
             print('   deploy the next version (v%d): snowball.webp redrawn under the same name: %d -> %d bytes on the server' % (V + 1, old, new))
             async with page.expect_navigation(timeout=15000): await page.evaluate('checkUpdate(true)')

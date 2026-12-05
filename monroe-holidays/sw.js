@@ -6,9 +6,13 @@
       arriving, and the iPhone showed a "?" box for them for as long as the app stayed open.
    2. Nothing is handed to the page, or kept, until the whole file has arrived. A half-arrived picture is
       thrown away and the page asks again.
-   3. Everything is fetched fresh from the host (never from the browser's own 10-minute copy), so a picture
-      that was redrawn under the same name is picked up by the next version. */
-var VERSION = 'mh-v21';
+   3. Everything is fetched fresh from the host (never from the browser's own 10-minute copy).
+   4. ASSETS (written by _build/build.py, never by hand) gives each picture and font a short hash of its
+      bytes. A file is kept under its name plus that hash, so a new version copies what has not changed
+      from the old version's shelf instead of downloading it again, and a picture that was redrawn under
+      the same name can never be mistaken for the old one. */
+var VERSION = 'mh-v22';
+var ASSETS = /*ASSETS*/{"fonts/figtree.woff2":"57fd1acf8d","fonts/shrikhand.woff2":"ff902d88f0","icon-180.png":"0d70fe35d4","icon-192.png":"4b678839be","icon-512.png":"f7fdd34e5c","img/deck/bells.webp":"e847f09e21","img/deck/bg-stone.jpg":"976d55a90f","img/deck/bg-white.jpg":"493a4cdfb7","img/deck/birch.webp":"4925bdecc2","img/deck/blanket.webp":"49c486a0a6","img/deck/bow-gold.webp":"1d8e023412","img/deck/bow-red.webp":"89cf63c1a6","img/deck/candlesticks.webp":"dd5cc2dc0a","img/deck/candycanes.webp":"5a41d30cd6","img/deck/cardinal.webp":"f1e388692c","img/deck/cocoa.webp":"d7b8e83521","img/deck/cookies.webp":"9828fdd764","img/deck/doughbowl.webp":"d61d17082a","img/deck/fire-stone.webp":"f7a24132c1","img/deck/fire-white.webp":"7492241fbb","img/deck/garland.webp":"a1bac56d2d","img/deck/gingerbread.webp":"b210e962f5","img/deck/holly.webp":"9ca3b0bc27","img/deck/lantern.webp":"89930e1507","img/deck/lights.webp":"bac69dec73","img/deck/mistletoe.webp":"0165b14dec","img/deck/nutcracker.webp":"484973402f","img/deck/ornaments.webp":"e3c0ef26e7","img/deck/poinsettia.webp":"df592d808d","img/deck/presents.webp":"c6c53cf9d1","img/deck/reindeer.webp":"98daae6716","img/deck/santa.webp":"431f72bea3","img/deck/sled.webp":"8584e0d075","img/deck/snowglobe.webp":"39f93b3b0c","img/deck/star.webp":"b9d5d0a8e8","img/deck/stocking-green.webp":"0287a20fa8","img/deck/stocking-knit.webp":"f00ab163d0","img/deck/stocking-plaid.webp":"c52aa4793f","img/deck/stocking-red.webp":"52474e4cef","img/deck/swag.webp":"7c4f6e9741","img/deck/t/bells.webp":"e5201cfaec","img/deck/t/birch.webp":"070ac17a98","img/deck/t/blanket.webp":"26b8d3670e","img/deck/t/bow-gold.webp":"91e0a3e4d0","img/deck/t/bow-red.webp":"35943f28c0","img/deck/t/candlesticks.webp":"dbbfd71a73","img/deck/t/candycanes.webp":"678807ee01","img/deck/t/cardinal.webp":"41bb8648b8","img/deck/t/cocoa.webp":"b991ff9276","img/deck/t/cookies.webp":"ac414396f8","img/deck/t/doughbowl.webp":"3c1717f32d","img/deck/t/garland.webp":"859db60d13","img/deck/t/gingerbread.webp":"7390e153bf","img/deck/t/holly.webp":"9046877f6a","img/deck/t/lantern.webp":"758f49aef0","img/deck/t/lights.webp":"1bd2fc18b0","img/deck/t/mistletoe.webp":"be89ed37cd","img/deck/t/nutcracker.webp":"c9401ed066","img/deck/t/ornaments.webp":"5c59d3a80b","img/deck/t/poinsettia.webp":"b7113a865f","img/deck/t/presents.webp":"210015ca09","img/deck/t/reindeer.webp":"5c3a7e60c8","img/deck/t/santa.webp":"a956a6a1bd","img/deck/t/sled.webp":"a9edaef462","img/deck/t/snowglobe.webp":"4cf9022cdf","img/deck/t/star.webp":"edcd48d467","img/deck/t/stocking-green.webp":"6e353f83ed","img/deck/t/stocking-knit.webp":"24c6cabd21","img/deck/t/stocking-plaid.webp":"e78a9d5e2e","img/deck/t/stocking-red.webp":"d50ec5190b","img/deck/t/swag.webp":"75fd3ed8a3","img/deck/t/tabletree.webp":"29067e2f7b","img/deck/t/teddy.webp":"e1f06eb405","img/deck/t/tree.webp":"19391a9c72","img/deck/t/village.webp":"ac8df8384f","img/deck/t/wreath.webp":"75644eacf2","img/deck/tabletree.webp":"23597b452d","img/deck/teddy.webp":"d8d8f336ce","img/deck/tree.webp":"99625016e1","img/deck/village.webp":"98ce21e4e2","img/deck/wreath.webp":"88c2c51d16","img/ff-fist-up.webp":"d2f14f3236","img/fun/ftree-s.webp":"d60e14eca4","img/fun/ftree.webp":"07b9e871b4","img/fun/lit-lamp.webp":"f61be7a699","img/fun/lit-tree.webp":"071d93b50d","img/fun/lit-win.webp":"d374ecb167","img/fun/orns.webp":"bb789794cb","img/fun/pk-deer.webp":"85041f88ac","img/fun/pk-hat.webp":"966c63d532","img/fun/pk-snowman.webp":"d580feec84","img/fun/room-s.jpg":"b371076654","img/fun/room.jpg":"ccc6103140","img/fun/scanner-s.jpg":"6d0141a119","img/fun/scanner.jpg":"9a29068477","img/fun/sleigh.webp":"8acc2aedab","img/fun/smoke-s.webp":"ec594d9f87","img/fun/smoke.webp":"0020c7903a","img/fun/snowball.webp":"f5537ee843","img/fun/splat.webp":"15f38fcb7a","img/fun/twinkle.webp":"98a94956c0","img/hero-lit.jpg":"548ae52a5a","img/hero-off.jpg":"cf4a7e5cc1","manifest.webmanifest":"b970d2e88f"}/*END*/;
 /* must all arrive, or this version is not installed */
 var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img/ff-fist-up.webp', 'img/hero-off.jpg', 'fonts/shrikhand.woff2', 'fonts/figtree.woff2'];
 /* nice to have on the phone before anyone taps: fetched one at a time when the page asks ("warm"); a miss is fine */
@@ -26,15 +30,30 @@ function whole(res, isPage) {   /* the complete file as two copies (one to hand 
   });
 }
 function fresh(url) { return fetch(new Request(url, { cache: 'reload', credentials: 'same-origin' })); }
-function keep(key, url) {   /* fetch one file fresh and keep it; rejects if it did not arrive whole */
-  return fresh(url || key).then(function (res) {
-    if (!res || res.status !== 200) throw new Error('status ' + (res && res.status));
-    return whole(res, /(\/|\.html)$/.test(key)).then(function (two) { return caches.open(VERSION).then(function (c) { return c.put(key, two[1]); }).then(function () { return two[0]; }); });
+var BASE = self.registration.scope;                    /* https://host/ */
+function rel(u) { return u.indexOf(BASE) === 0 ? u.slice(BASE.length).replace(/[?#].*$/, '') : null; }
+/* the name a file is kept under: with its hash when build.py knows the file, plain otherwise */
+function shelf(path) { path = path.replace(/^\.\//, ''); return BASE + path + (ASSETS[path] ? '?h=' + ASSETS[path] : ''); }
+function have(path) {     /* this version's copy; else an older version's copy of the very same bytes, moved over */
+  var key = shelf(path);
+  return caches.open(VERSION).then(function (c) {
+    return c.match(key).then(function (hit) {
+      if (hit || !ASSETS[path.replace(/^\.\//, '')]) return hit;
+      return caches.match(key).then(function (old) { if (!old) return old; return c.put(key, old.clone()).then(function () { return old; }); });
+    });
   });
 }
+function keep(path) {   /* fetch one file fresh and keep it; rejects if it did not arrive whole */
+  return fresh(BASE + path.replace(/^\.\//, '')).then(function (res) {
+    if (!res || res.status !== 200) throw new Error('status ' + (res && res.status));
+    return whole(res, /(^\.\/$|\.html$)/.test(path)).then(function (two) { return caches.open(VERSION).then(function (c) { return c.put(shelf(path), two[1]); }).then(function () { return two[0]; }); });
+  });
+}
+function get1(path) { return have(path).then(function (hit) { return hit || keep(path); }); }
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(Promise.all(CORE.map(function (f) { return keep(f); })).then(function () {
+  /* the page itself is always fetched; pictures and fonts that have not changed are moved over from the older version */
+  e.waitUntil(Promise.all(CORE.map(function (f) { return ASSETS[f] ? get1(f) : keep(f); })).then(function () {
     /* the very first install has no older version to wait for; an update waits for the page's "go" */
     if (!self.registration.active) return self.skipWaiting();
   }));
@@ -44,18 +63,27 @@ self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim(
 self.addEventListener('message', function (e) {
   var t = e.data && e.data.t;
   if (t === 'go') { e.waitUntil(self.skipWaiting()); return; }
-  if (t === 'tidy') {   /* older versions' copies go once this one has settled in */
+  if (t === 'tidy') {   /* older versions' shelves go once this one has settled in; what they hold that is still current comes along first */
+    var want = {}, p; for (p in ASSETS) want[shelf(p)] = 1;
     e.waitUntil(caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k.indexOf('mh-') === 0 && k !== VERSION; }).map(function (k) { return caches.delete(k); }));
+      keys = keys.filter(function (k) { return k.indexOf('mh-') === 0 && k !== VERSION; });
+      return caches.open(VERSION).then(function (cur) {
+        return keys.reduce(function (chain, name) {
+          return chain.then(function () { return caches.open(name); }).then(function (old) {
+            return old.keys().then(function (reqs) {
+              return reqs.reduce(function (c2, rq) {
+                if (!want[rq.url]) return c2;
+                return c2.then(function () { return cur.match(rq.url); }).then(function (hit) { if (hit) return; return old.match(rq).then(function (r) { if (r) return cur.put(rq.url, r); }); });
+              }, Promise.resolve());
+            });
+          })['catch'](function () {}).then(function () { return caches.delete(name); });
+        }, Promise.resolve());
+      });
     }));
     return;
   }
   if (t === 'warm') {
-    e.waitUntil(caches.open(VERSION).then(function (c) {
-      return EXTRA.reduce(function (p, f) {
-        return p.then(function () { return c.match(f); }).then(function (hit) { return hit || keep(f)['catch'](function () {}); });
-      }, Promise.resolve());
-    }));
+    e.waitUntil(EXTRA.reduce(function (p, f) { return p.then(function () { return get1(f); })['catch'](function () {}); }, Promise.resolve()));
     return;
   }
   if (t === 'ver' && e.ports && e.ports[0]) e.ports[0].postMessage(VERSION);
@@ -75,13 +103,13 @@ self.addEventListener('fetch', function (e) {
        host's copy kept for next time (the app notices a newer build by itself and reloads when idle). */
     e.respondWith(new Promise(function (done) {
       var settled = false, timer = 0;
-      function saved() { return caches.open(VERSION).then(function (c) { return c.match('./'); }).then(function (r) { return r || caches.match('./'); }); }
+      function saved() { return caches.open(VERSION).then(function (c) { return c.match(BASE); }).then(function (r) { return r || caches.match(BASE); }); }
       function give(r) { if (!settled && r) { settled = true; clearTimeout(timer); done(r); return true; } return false; }
       var net = fetch(req).then(function (res) {
         if (!res || !res.ok) return saved().then(function (r) { give(r || res); });   /* the host hiccuped: show the saved copy */
         return whole(res, true).then(function (two) {
           give(two[0]);
-          return caches.open(VERSION).then(function (c) { return c.put('./', two[1]); });
+          return caches.open(VERSION).then(function (c) { return c.put(BASE, two[1]); });
         });
       })['catch'](function () { return saved().then(function (r) { if (!give(r)) { settled = true; done(Response.error()); } }); });
       e.waitUntil(net);
@@ -92,16 +120,16 @@ self.addEventListener('fetch', function (e) {
 
   /* Everything else (pictures, fonts): this version's saved copy, else fetch it whole and keep it.
      "?r=" on the address means the page is asking again for a picture that failed: skip the saved copy. */
-  var key = url.origin + url.pathname, again = url.searchParams.has('r');
-  e.respondWith((again ? Promise.resolve(null) : caches.open(VERSION).then(function (c) { return c.match(key); })).then(function (hit) {
+  var path = rel(url.origin + url.pathname), again = url.searchParams.has('r');
+  if (path === null) return;
+  e.respondWith((again ? Promise.resolve(null) : have(path)).then(function (hit) {
     if (hit) return hit;
-    var p = fresh(req.url).then(function (res) {
+    return fresh(req.url).then(function (res) {
       if (!res || res.status !== 200) return res;
       return whole(res).then(function (two) {
-        e.waitUntil(caches.open(VERSION).then(function (c) { return c.put(key, two[1]); })['catch'](function () {}));
+        e.waitUntil(caches.open(VERSION).then(function (c) { return c.put(shelf(path), two[1]); })['catch'](function () {}));
         return two[0];
       });
     });
-    return p;
   }));
 });

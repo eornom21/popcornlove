@@ -24,7 +24,7 @@ async def main():
         page = await ctx.new_page()
         page.on('pageerror', lambda e: errs.append(str(e)))
         await page.goto(URL)
-        await page.evaluate("localStorage.clear(); localStorage.setItem('mh.instx', '1')")
+        await page.evaluate("localStorage.clear(); localStorage.setItem('mh.instx', '1'); localStorage.setItem('mh.welc', '1')")
         await page.goto(URL); await page.wait_for_timeout(2500)
         st = await page.evaluate("JSON.stringify(['win','lamp','tree'].map(function (k) { var e = document.getElementById('lit-' + k); return [k, e.naturalWidth, e.className, getComputedStyle(e).visibility]; }))")
         print('2.5 s after start:', st)

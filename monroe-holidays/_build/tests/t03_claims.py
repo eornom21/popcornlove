@@ -36,7 +36,7 @@ async def main():
                     await owner.evaluate("/getting this/.test(document.getElementById('lists').textContent.replace(/I’m getting/g,''))"),
                     await owner.evaluate("(JSON.parse(localStorage.getItem('mh.sync'))['c:gift00000001'] || ['(not on this phone at all)'])[0]")))
                 # anyone can connect under any name: Courtenay's own phone, reconnected as 'Nate', shows who is buying her scarf
-                await owner.evaluate("famDisconnect(); S.cfg={code:'test code',who:'Nate'}; set('cfg',S.cfg)"); await owner.evaluate("new Promise(r => syncNow(r))"); await owner.evaluate("LV='Courtenay'; showTab('lists')"); await owner.wait_for_timeout(300)
+                await owner.evaluate("famDisconnect(); famDisconnect(); S.cfg={code:'test code',who:'Nate'}; set('cfg',S.cfg)"); await owner.evaluate("new Promise(r => syncNow(r))"); await owner.evaluate("LV='Courtenay'; showTab('lists')"); await owner.wait_for_timeout(300)
                 print('Same phone after choosing the name "Nate" in the connect sheet shows: %r' % await owner.evaluate("(document.querySelector('#lists .tag')||{}).textContent"))
             await b.close()
     finally: site.stop(); w.stop()

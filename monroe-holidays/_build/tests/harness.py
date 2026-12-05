@@ -61,7 +61,7 @@ async def phone(p, site, store=None, who='Nate', connected=True, extra=None, vie
     page.errs = []
     page.on('pageerror', lambda e: page.errs.append('PAGEERROR ' + str(e)))
     page.on('console', lambda m: page.errs.append('CONSOLE ' + m.text) if m.type == 'error' else None)
-    ls = {'mh.instx': '1', 'mh.pkon': '0'}
+    ls = {'mh.instx': '1', 'mh.pkon': '0', 'mh.welc': '1'}      # welc: this phone has been through the welcome (pass extra={'mh.welc': '0'} to see it)
     if connected:
         if seed: store.state.update(seed)
         ls['mh.cfg'] = json.dumps({'code': 'test code', 'who': who}); ls['mh.sync'] = json.dumps(store.state)
@@ -121,7 +121,7 @@ async def real_phone(browser, site, worker, who='Nate', extra=None, viewport=(39
     page = await ctx.new_page(); page.errs = []; page.off = off
     page.on('pageerror', lambda e: page.errs.append('PAGEERROR ' + str(e)))
     page.on('console', lambda m: page.errs.append('CONSOLE ' + m.text) if m.type == 'error' else None)
-    ls = {'mh.instx': '1', 'mh.pkon': '0'}
+    ls = {'mh.instx': '1', 'mh.pkon': '0', 'mh.welc': '1'}      # welc: this phone has been through the welcome (pass extra={'mh.welc': '0'} to see it)
     if connected: ls['mh.cfg'] = json.dumps({'code': 'test code', 'who': who}); ls['mh.sync'] = json.dumps(local or {})
     if extra: ls.update(extra)
     if init: await page.add_init_script(init)

@@ -15,11 +15,17 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-sb')) !== null) { if (sbThrow(v, el)) setTimeout(function () { if ($('sbpile')) sbSheet(); }, 700); return; }
   if ((v = at('data-orn')) !== null) { var tm = trMine(); TR.pick = +v; TR.at = tm ? { x: tm.x, y: tm.y } : null; TR.tag = -1; sfx.pop(); trRender(); return; }
   if ((v = at('data-nnwho')) !== null) { if (NN.st === 'scan') return; NN.who = v; $('nncard').innerHTML = ''; nnRender(); return; }
+  if ((v = at('data-welwho')) !== null) { welAct('who', v); return; }
   if ((v = at('data-claim')) !== null) { claimIt(v); return; }
   if ((v = at('data-unclaim')) !== null) { put('c:' + v, null, true); renderLists(); return; }
   if ((v = at('data-edititem')) !== null) { itemSheet(v); return; }
   if ((v = at('data-saveitem')) !== null) { itemSave(v, el.getAttribute('data-owner')); return; }
-  if ((v = at('data-delitem')) !== null) { put('w:' + v, null, true); closeSheet(); renderLists(); toast('Removed'); return; }
+  if ((v = at('data-delitem')) !== null) {
+    var was = val('w:' + v), wk = 'w:' + v;
+    put(wk, null, true); closeSheet(); renderLists();
+    toastDo('Removed', 'Undo', function () { if (was) { put(wk, was, true); renderLists(); toast('Back on the list'); } });
+    return;
+  }
   if ((v = at('data-albv')) !== null) { albView(+v); return; }
   if ((v = at('data-albnav')) !== null) { var n = ALB.view + (+v); if (n >= 0 && n < ALB.items.length) albView(n); return; }
   if ((v = at('data-bdv')) !== null) { bdVote(v); return; }
@@ -53,6 +59,7 @@ document.addEventListener('click', function (e) {
     case 'disconnect': famDisconnect(); break;
     case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t reach it'); }); break;
     case 'sheetclose': closeSheet(); break;
+    case 'welhere': case 'welback': case 'welskip': case 'weldone': case 'welnext': case 'welconnect': welAct(v); break;
     case 'instx': set('instx', 1); renderInstall(); break;
     case 'ff': ffGo(); break;
     case 'additem': itemSheet(''); break;
@@ -104,9 +111,24 @@ document.addEventListener('keydown', function (e) {
   if (FF.on && FF.phase === 'play') { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') ffMark(true); if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ffMark(false); }
 });
 
+/* a tap on the dimmed page behind a sheet closes it, unless the sheet is a form someone may be filling in */
+$('sheet').addEventListener('click', function (e) { if (e.target === this && !$('sheet-c').querySelector('input,textarea')) closeSheet(); });
+/* Enter in the welcome's boxes */
+document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && (e.target.id === 'wel-code' || e.target.id === 'wel-other')) { e.preventDefault(); welAct(e.target.id === 'wel-code' ? 'welconnect' : 'welnext'); } });
+/* swipe between photos */
+(function () {
+  var v = $('viewer'), x0 = 0, y0 = 0, on = false;
+  v.addEventListener('touchstart', function (e) { if (e.touches.length === 1) { on = true; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; } else on = false; }, { passive: true });
+  v.addEventListener('touchend', function (e) {
+    if (!on) return; on = false;
+    var t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5) { var n = ALB.view + (dx < 0 ? 1 : -1); if (n >= 0 && n < ALB.items.length) albView(n); }
+  }, { passive: true });
+})();
+
 /* ---------- start ---------- */
 $('musics').innerHTML = PLAYLISTS.map(function (p) { return '<a class="music" target="_blank" rel="noopener" href="' + esc(p.url) + '"><div class="disc"></div><div><b>' + esc(p.name) + '</b><span>' + esc(p.sub) + '</span></div><span class="go">Open</span></a>'; }).join('');
-renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit();
+renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit(); welStart();
 showTab(get('tab', 'home') || 'home');
 setInterval(function () { renderTop(); }, 60000);
 if (connected()) { syncNow(); albRefresh(); }
@@ -165,7 +187,7 @@ function swTick() {
   if (!SWR || document.hidden) return;
   var age = Date.now() - T0;
   /* a newer offline copy is waiting: let it take over once nothing is still arriving (or after 45 s regardless) */
-  if (SWR.waiting && (age > 45000 || (age > 6000 && !picsPending() && !overlayUp()))) swSay(SWR.waiting, 'go');
+  if (SWR.waiting && (age > 45000 || (age > 6000 && !picsPending() && (!overlayUp() || welOpen())))) swSay(SWR.waiting, 'go');   /* the welcome is not something to wait for */
   if (!SWR.waiting && !swTick.warm && age > 9000 && navigator.serviceWorker.controller && !picsPending()) { swTick.warm = 1; swSay(navigator.serviceWorker.controller, 'warm'); }
   if (!SWR.waiting && !swTick.tidy && age > 30000 && navigator.serviceWorker.controller) { swTick.tidy = 1; swSay(navigator.serviceWorker.controller, 'tidy'); }
 }

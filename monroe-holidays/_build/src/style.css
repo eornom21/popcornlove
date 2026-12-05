@@ -142,7 +142,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .sched .ev span{font-size:14.5px;color:var(--sub)}
 .sched .ev .tba{color:#8a6a1c}
 .sched .em{font-size:26px}
-.sched li.past{opacity:.45}
+.sched li.past{opacity:.62}
 .sched li.today{background:#FFF7E3}
 
 /* ---------- fist bump ---------- */
@@ -194,7 +194,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .gcard span{display:block;font-size:13.5px;line-height:1.3;opacity:.92;margin-top:6px}
 .gcard i{font-style:normal;font-size:34px;line-height:1}
 .gcard.wide{grid-column:1/-1;min-height:118px}
-.g7{background:linear-gradient(135deg,#5a2a12,#8c3b14 55%,#c4721e)}.g1{background:var(--berry)}.g2{background:var(--spruce)}.g3{background:#2F5D8C}.g4{background:#7A4A9E}.g5{background:#B5651D}.g6{background:#3C6E47}
+.g7{background:linear-gradient(135deg,#5a2a12,#8c3b14 55%,#a85c16)}.g1{background:var(--berry)}.g2{background:var(--spruce)}.g3{background:#2F5D8C}.g4{background:#7A4A9E}.g5{background:#9C5216}.g6{background:#3C6E47}
 .live{display:flex;align-items:center;gap:12px;background:#FFF4D6;border:1.5px solid var(--gilt);border-radius:18px;padding:12px 14px;margin:10px 0}
 .live b{display:block}
 .board{list-style:none}
@@ -231,7 +231,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .fh .s{position:absolute;top:calc(12px + var(--sat));left:18px;font:800 26px var(--body)}
 .fh .h{position:absolute;bottom:calc(14px + var(--sab));left:0;right:0;font-size:15px;opacity:.85}
 .fh .q{position:absolute;top:calc(12px + var(--sat));left:50%;transform:translateX(-50%);width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.2);font-size:20px;color:#fff}
-.fh.ok{background:#1F8A4C}.fh.pass{background:#C27C0E}.fh.wait{background:var(--spruce)}
+.fh.ok{background:#1F8A4C}.fh.pass{background:#9A5F08}.fh.wait{background:var(--spruce)}
 .fh .sub{font:700 20px/1.3 var(--body);margin-top:10px;opacity:.9}
 
 /* drawing */
@@ -511,7 +511,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .nn.card .nncard{opacity:1;pointer-events:auto;background:rgba(30,4,10,.55)}
 .tk{width:100%;max-width:330px;background:#fffdf5;color:#2a2118;border-radius:6px;padding:16px 18px 14px;text-align:center;transform:translateY(70%) scale(.3) rotate(-5deg);transform-origin:50% 100%;transition:transform .5s cubic-bezier(.2,1.35,.4,1);box-shadow:0 14px 34px rgba(0,0,0,.5);position:relative;--b:radial-gradient(circle at 6px 0,transparent 4.5px,#fffdf5 5px);-webkit-mask:radial-gradient(circle at 6px 0,transparent 4.5px,#000 5px) 0 0/12px 51% repeat-x,radial-gradient(circle at 6px 100%,transparent 4.5px,#000 5px) 0 100%/12px 51% repeat-x;mask:radial-gradient(circle at 6px 0,transparent 4.5px,#000 5px) 0 0/12px 51% repeat-x,radial-gradient(circle at 6px 100%,transparent 4.5px,#000 5px) 0 100%/12px 51% repeat-x}
 .nn.card .tk{transform:rotate(-1.4deg)}
-.tkh{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#8a7a62;border-bottom:1.5px dashed #d9cfbb;padding-bottom:7px;margin-top:4px}
+.tkh{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#75664f;border-bottom:1.5px dashed #d9cfbb;padding-bottom:7px;margin-top:4px}
 .tk h4{font:400 28px/1.1 var(--disp);margin:10px 0 6px;color:#2a2118;overflow-wrap:anywhere}
 .stamp{display:inline-block;font:400 30px/1 var(--disp);letter-spacing:.5px;padding:7px 16px 9px;border:3.5px solid;border-radius:10px;transform:rotate(-7deg) scale(2.6);opacity:0;margin:6px 0 20px}
 .nn.card .stamp{animation:stamp .34s cubic-bezier(.4,0,.2,1.4) .42s forwards}
@@ -520,8 +520,8 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .meter{display:block;height:10px;border-radius:5px;background:#e6dfd0;overflow:hidden}
 .meter i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#C4243A,#E2B24A 55%,#1F8A4C) 0 0/calc(10000% / var(--w,100)) 100% no-repeat}
 .pct{font-size:14.5px;margin-top:5px;color:#4a3f30}.pct b{font-size:18px;color:#2a2118}
-.why{font-size:14.5px;line-height:1.35;margin-top:9px;text-align:left}.why span{font-weight:800;color:#8a7a62}
-.sig{font-size:12.5px;color:#8a7a62;margin-top:11px;border-top:1.5px dashed #d9cfbb;padding-top:8px}.sig i{font:400 17px var(--disp);color:var(--berry2);margin-left:6px;font-style:normal}
+.why{font-size:14.5px;line-height:1.35;margin-top:9px;text-align:left}.why span{font-weight:800;color:#75664f}
+.sig{font-size:12.5px;color:#75664f;margin-top:11px;border-top:1.5px dashed #d9cfbb;padding-top:8px}.sig i{font:400 17px var(--disp);color:var(--berry2);margin-left:6px;font-style:normal}
 .nncard .btns{justify-content:center;margin-top:0;opacity:0;transition:opacity .3s .7s}
 .nn.card .nncard .btns{opacity:1}
 .nnnote{color:#d9c3b0;text-align:center;margin-top:14px}
@@ -532,3 +532,77 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .nnb li .meter{flex:1;background:rgba(255,255,255,.14)}
 .nnb li b{flex:0 0 46px;text-align:right}
 @media (prefers-reduced-motion:reduce){.pkw,.rmfire,.nnpad::after,.orn.pend{animation:none}.splat.hit{animation:none}}
+
+/* ====================================================================
+   Round 2 (v22): how it feels.
+   ==================================================================== */
+/* nothing a finger has to hit is smaller than 44 points */
+.chip,.chip.sm{min-height:44px}
+.chip.sm{padding:8px 13px}
+.item .acts .btn{min-height:44px;padding:8px 14px;font-size:15px;border-radius:13px}
+.rkb{flex:0 0 44px;width:44px;height:44px}
+.viewer .x{width:44px;height:44px}
+.dkx{flex:0 0 44px;height:44px}
+.dkb,.dkg{min-height:44px}
+.dkg{padding:8px 14px}
+.who,.snowb{height:44px;min-width:44px;border-radius:22px}
+.lsort select{min-height:44px;font-size:16px}
+.dtools .c{width:44px;height:44px;border-width:6px}       /* the same dot, with a wider white ring to hit */
+.dtools .t{height:44px}
+.lnk{display:inline-flex;align-items:center;min-height:44px}
+input[type=range]{min-height:44px}
+/* pressed: whatever can be tapped answers the finger */
+.btn,.chip,.rkb,.dkb,.dkg,.who,.snowb,nav.tabs button,.gcard,.music,.fsb,.fnn{transition:transform .09s ease,filter .09s ease}
+.btn:active,.chip:active,.rkb:active,.dkb:active,.dkg:active,.who:active,.snowb:active,nav.tabs button:active,.gcard:active,.music:active,.fsb:active,.fnn:active{transform:scale(.96);filter:brightness(.93)}
+/* messages: as wide as their words, centred, clear of the tab bar, never in the way of a tap */
+.toast{left:16px;right:16px;margin:0 auto;width:fit-content;max-width:min(440px,calc(100vw - 32px));transform:translateY(8px);bottom:calc(var(--navh,64px) + 14px);transition:opacity .2s,transform .2s;line-height:1.3}
+.toast.on{opacity:1;transform:none}
+.toast.act{pointer-events:auto;display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;text-align:left}
+.toast button{flex:0 0 auto;min-height:40px;padding:4px 14px;border-radius:10px;background:var(--gilt);color:var(--night);font-weight:800;font-size:15px}
+/* sheets slide up, have a way out, and hold the page behind them still */
+.sheet{display:flex;visibility:hidden;opacity:0;transition:opacity .18s,visibility 0s .18s}
+.sheet.on{visibility:visible;opacity:1;transition:opacity .18s}
+.sheet .card{position:relative;transform:translateY(28px);transition:transform .24s cubic-bezier(.2,.8,.3,1);overscroll-behavior:contain}
+.sheet.on .card{transform:none}
+.sheet .shx{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff;border:1.5px solid var(--line);font-size:17px;font-weight:800;color:var(--sub);z-index:2}
+.sheet .card>h2:first-of-type{padding-right:52px}
+html.locked,html.locked body{overflow:hidden}
+/* the welcome */
+.welc{position:fixed;inset:0;z-index:88;background:var(--frost);display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.welc.on{display:flex}
+.welp{position:relative;flex:0 0 auto;height:min(32vh,280px);overflow:hidden;overflow:clip;background:#16223f}
+.welp img{width:100%;height:100%;object-fit:cover;object-position:62% 58%;display:block}
+.welt{position:absolute;left:18px;right:18px;bottom:14px;color:#fff;font:400 32px/1.05 var(--disp);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.welb{flex:1 0 auto;width:100%;max-width:620px;margin:0 auto;padding:20px 18px calc(28px + var(--sab))}
+.welb h2{margin-top:0}
+.wels,.weld{margin:12px 0 6px 22px;font-size:17px}
+.wels li,.weld li{margin:9px 0;padding-left:2px}
+.welerr{color:#a3182b;font-weight:700;min-height:1.4em;margin-top:6px;font-size:15px}
+.btns.center{justify-content:center}
+.shr{display:inline-block;width:17px;height:22px;vertical-align:-5px;margin:0 1px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 17 22' fill='none' stroke='%231d6fd6' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8.5 14V1.5M4.8 5 8.5 1.3 12.2 5M5 8.5H2.3v12h12.4v-12H12'/%3E%3C/svg%3E")}
+/* peekers: smaller, so they peek instead of filling a third of the screen */
+.pk{width:min(31vw,128px)}
+.pk.snow{width:min(29vw,118px)}
+/* Santa's map */
+.map .pole{font:700 4.6px var(--body);fill:#9fc2dc;letter-spacing:.1px}
+/* trivia and Balderdash: right and wrong are marked, not only coloured */
+.opt.right::before{content:'✓ ';font-weight:800;color:#1f6b41}
+.opt.wrong::before{content:'✗ ';font-weight:800;color:#a3182b}
+/* Deck the Wall on a phone held upright: every button of the bar is on the screen */
+@media (orientation:portrait) and (max-width:700px){.dkbar{flex-wrap:wrap;overflow:visible;row-gap:6px}.dkbar b{flex:1 0 55%}}
+@media (prefers-reduced-motion:reduce){.btn,.chip,.rkb,.dkb,.dkg,.who,.snowb,nav.tabs button,.gcard,.music,.fsb,.fnn,.sheet,.sheet .card,.toast{transition:none}}
+.map .sleighpic{filter:drop-shadow(0 0 1.6px rgba(255,226,160,.9))}
+/* the tree room never taller than the screen, so the ornaments to choose from are in view (small phones, iPads) */
+.ftroom:not(.mini){width:min(100%,calc((100vh - 270px) * 1050 / 1406));width:min(100%,calc((100dvh - 270px) * 1050 / 1406));margin-left:auto;margin-right:auto}
+/* iPads: a wider column, and rows of tiles with no holes in them */
+@media (min-width:700px){
+  .wrap,nav.tabs .in{max-width:720px}
+  .gg{grid-template-columns:repeat(4,1fr)}
+  .gcard.wide{grid-column:1/-1}
+  .gg .fsb,.gg .fnn{grid-column:span 2}
+  .sheet{align-items:center}
+  .sheet .card{border-radius:24px;max-height:86vh}
+  .welp{height:min(36vh,420px)}
+}
+.layer .x{flex:0 0 44px;height:44px}
+.dtools button{min-height:44px}

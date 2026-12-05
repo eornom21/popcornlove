@@ -9,7 +9,7 @@ function rnd(a, b) { return a + Math.random() * (b - a); }
 function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function buzz(p) { try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(p); } catch (e) {} }   /* a phone nobody has touched yet cannot buzz, and asking only fills the log */
 function isOn(id) { var e = $(id); return !!e && /(^| )on( |$)/.test(e.className); }
-function overlayUp() { return !!GAME || sheetOpen() || isOn('deck') || isOn('draw') || isOn('fh') || isOn('viewer') || !!$('splat'); }
+function overlayUp() { return !!GAME || sheetOpen() || isOn('deck') || isOn('draw') || isOn('fh') || isOn('viewer') || !!$('splat') || welOpen(); }
 /* a shared entry that is play, not lists: it waits for the next regular sync instead of asking for one now */
 function putSlow(k, v) { putLocal(k, v); }
 
@@ -97,11 +97,9 @@ function fxInit() {
   var c = document.createElement('canvas'); c.id = 'fx'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
   FX.cv = c; FX.x = c.getContext('2d');
   var s = document.createElement('canvas'); s.width = s.height = 32;
-  var g = s.getContext('2d'), gr = g.createRadialGradient(16.5, 19, 0, 16.5, 19, 12.5);
-  gr.addColorStop(0, 'rgba(52,92,150,.8)'); gr.addColorStop(0.55, 'rgba(66,108,166,.5)'); gr.addColorStop(1, 'rgba(80,120,176,0)');
-  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
-  gr = g.createRadialGradient(15.5, 14, 0, 15.5, 14, 10.5);
-  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.62, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+  /* white in the middle, paling to a soft blue at the edge with no rim: a ring reads as a bubble, a grey shadow as a speck */
+  var g = s.getContext('2d'), gr = g.createRadialGradient(15, 14.5, 0, 16, 16, 13.5);
+  gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(246,250,255,1)'); gr.addColorStop(0.68, 'rgba(188,212,244,.96)'); gr.addColorStop(0.86, 'rgba(160,192,236,.5)'); gr.addColorStop(1, 'rgba(160,192,236,0)');
   g.fillStyle = gr; g.fillRect(0, 0, 32, 32); FX.spr = s;
   /* smoke and soft glows use a plain white one */
   var s2 = document.createElement('canvas'); s2.width = s2.height = 32; var g2 = s2.getContext('2d'), gr2 = g2.createRadialGradient(16, 16, 0, 16, 16, 16);
@@ -110,7 +108,7 @@ function fxInit() {
 }
 function fxSize() {
   var c = FX.cv; if (!c) return;
-  FX.r = Math.min(2, window.devicePixelRatio || 1); FX.w = window.innerWidth; FX.h = window.innerHeight;
+  FX.r = Math.min(1.5, window.devicePixelRatio || 1); FX.w = window.innerWidth; FX.h = window.innerHeight;   /* soft dots do not need a full-resolution canvas: 1.5 is 44% fewer pixels to fill each frame than 2 */
   c.width = Math.round(FX.w * FX.r); c.height = Math.round(FX.h * FX.r);
   var n = document.querySelector('nav.tabs'), nh = n ? n.offsetHeight : 64; FX.navY = FX.h - nh;
   document.documentElement.style.setProperty('--navh', nh + 'px');
@@ -262,6 +260,8 @@ function cotInit() {
   setTimeout(cotLoad, 900);
 }
 function cotLoad() {
+  /* With all three lights on, the whole lit painting covers these: fetch them only once one can show. */
+  if (COT.win && COT.lamp && COT.tree && $('sc-lit').getAttribute('src')) return;
   ['win', 'lamp', 'tree'].forEach(function (k) { var e = $('lit-' + k); if (e && !e.getAttribute('src')) e.src = 'img/fun/lit-' + k + '.webp'; });
   var b = $('sc-base'); if (b && !b.getAttribute('src')) b.src = 'img/hero-off.jpg';
 }
@@ -352,7 +352,7 @@ function pkShow(kind, side) {
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
-function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 150000); }
+function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(180000, 300000); }   /* the first one comes 9 to 16 seconds after opening, then one every three to five minutes */
 function pkTap() {
   var e = PK.el; if (!e || PK.busy) return; PK.busy = 1; clearTimeout(PK.hideT);
   var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i;
@@ -369,7 +369,7 @@ function pkTap() {
   toast(s.n === 1 ? 'Caught one! They peek in now and then. Tap them when you can.' : s.n % 10 === 0 ? s.n + ' catches! Sharp eyes.' : what + ' That’s ' + s.n + '.');
   PK.hideT = setTimeout(pkHide, 1900);
 }
-function pkCan() { return PK.on && !PK.el && !document.hidden && !overlayUp() && !typing(); }
+function pkCan() { return PK.on && TAB === 'home' && !PK.el && !document.hidden && !overlayUp() && !typing(); }   /* Home only: on the other tabs people are in the middle of something */
 
 /* ====================================================================
    Snowball fight. sb:<from>|<to> = {<device>: how many that device has thrown}, so the

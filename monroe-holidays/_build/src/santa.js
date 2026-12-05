@@ -21,7 +21,10 @@ function santaMap(st) {
   }
   st.stops.forEach(function (x) { var p = px(x.s[1], x.s[2]), on = x.t <= st.t; h += '<circle class="stop" cx="' + p[0] + '" cy="' + p[1] + '" r="' + (on ? 1.6 : 0.9) + '" opacity="' + (on ? 1 : .35) + '"/>'; });
   var at = st.phase === 'flying' && st.done.length ? st.done[st.done.length - 1].s : null, sp = at ? px(at[1], at[2]) : px(-20, 80);
-  h += '<text class="sleigh" x="' + (+sp[0] - 7) + '" y="' + (+sp[1] - 3) + '">🎅</text>';
+  /* the painted sleigh (the same one that crosses the header), kept inside the map: before takeoff it waits at the North Pole */
+  var sx = Math.max(1, Math.min(303, +sp[0] - 28)), sy = Math.max(1, Math.min(145, +sp[1] - 25));
+  if (!at) h += '<text class="pole" x="' + (sx + 28) + '" y="' + (sy + 29) + '" text-anchor="middle">waiting at the North Pole</text>';
+  h += '<image class="sleighpic" href="img/fun/sleigh.webp" x="' + sx + '" y="' + sy + '" width="56" height="23.6" preserveAspectRatio="xMidYMid meet"/>';
   return h + '</svg>';
 }
 function two(n) { return ('0' + n).slice(-2); }

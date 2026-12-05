@@ -16,7 +16,13 @@ function shuffle(a, seed) {
 }
 function hash(s) { var h = 7; s = String(s); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 1000003; return h; }
 var toastT;
-function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, 2400); }
+function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, Math.min(6000, 2200 + String(t).length * 28)); }
+/* a message with one thing to tap, for taking back what was just done */
+function toastDo(t, label, fn) {
+  var el = $('toast'), b = document.createElement('button');
+  el.textContent = t; b.textContent = label; b.onclick = function () { el.className = 'toast'; clearTimeout(toastT); fn(); }; el.appendChild(b);
+  el.className = 'toast on act'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, 7000);
+}
 function standalone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
 function isIOS() { var u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && 'ontouchend' in document); }
 function day0(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
@@ -44,7 +50,7 @@ function renderTop() {
 function renderSched() {
   $('sched').innerHTML = EVENTS.map(function (ev) {
     var dt = dateOf(ev.d), n = daysUntil(ev.d);
-    return '<li class="' + (n < 0 ? 'past' : n === 0 ? 'today' : '') + '"><div class="dt"><b>' + dt.getDate() + '</b><small>' + WD[dt.getDay()] + '</small></div><div class="ev"><b>' + esc(ev.title) + '</b><span>' +
+    return '<li class="' + (n < 0 ? 'past' : n === 0 ? 'today' : '') + '"><div class="dt"><b>' + dt.getDate() + '</b><small>' + (n === 0 ? 'Today' : WD[dt.getDay()]) + '</small></div><div class="ev"><b>' + esc(ev.title) + '</b><span>' +
       (ev.t ? esc(ev.t) : '<span class="tba">' + esc(ev.part ? ev.part + ' · time to come' : 'Time to come') + '</span>') + '</span></div><div class="em">' + ev.e + '</div></li>';
   }).join('');
 }
@@ -79,8 +85,9 @@ function showTab(t) {
 }
 
 /* ---------- sheets ---------- */
-function openSheet(h) { $('sheet-c').innerHTML = '<div class="grab"></div>' + h; $('sheet').className = 'sheet on'; $('sheet-c').scrollTop = 0; }
-function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; }
+function lockPage(on) { document.documentElement.classList[on ? 'add' : 'remove']('locked'); }
+function openSheet(h) { $('sheet-c').innerHTML = '<button class="shx" data-act="sheetclose" aria-label="Close">✕</button>' + h; $('sheet').className = 'sheet on'; $('sheet-c').scrollTop = 0; lockPage(true); }
+function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; if (!welOpen()) lockPage(false); }
 function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
 
 /* ====================================================================
@@ -270,8 +277,8 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 function renderWho() {
   var b = $('whobtn');
-  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : S.wsig ? '⏳ ' : '') + esc(me()); }
-  else { b.className = 'who off'; b.innerHTML = '👪 Connect'; }
+  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : S.wsig ? '⏳ ' : '') + esc(me()); b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', not reaching the family’s store' : S.wsig ? ', changes waiting to be shared' : '')); }
+  else { b.className = 'who off'; b.innerHTML = '👪 Connect'; b.setAttribute('aria-label', 'Connect to family sharing'); }
   if (sheetOpen() && $('fam-st')) famStatus();
 }
 var pickWho = '';
@@ -303,16 +310,81 @@ function famConnect() {
   var code = ($('fam-code').value || '').trim(), other = ($('fam-other').value || '').trim().replace(/[<>]/g, '').slice(0, 20), who = other || pickWho;
   if (code.replace(/[^a-z0-9]/gi, '').length < 6) { toast('Type the family code'); return; }
   if (!who) { toast('Pick whose phone this is'); return; }
-  S.cfg = { code: code, who: who }; S.err = ''; toast('Connecting…');
-  syncNow(function (ok) {
-    if (ok) { set('cfg', S.cfg); closeSheet(); toast('Connected as ' + who); renderWho(); onShared(); albRefresh(); if (TAB !== 'home') showTab(TAB); return; }
-    var e = S.err; S.cfg = null; S.err = ''; renderWho();
-    toast(e === 'code' ? 'That code didn’t match' : 'Couldn’t reach it. Check the signal and try again');
+  toast('Connecting…');
+  connectAs(code, who, function (err) {
+    if (!err) { closeSheet(); toast('Connected as ' + who); if (TAB !== 'home') showTab(TAB); return; }
+    toast(err === 'code' ? 'That code didn’t match' : 'Couldn’t reach it. Check the signal and try again');
   });
+}
+function connectAs(code, who, done) {
+  S.cfg = { code: code, who: who }; S.err = '';
+  syncNow(function (ok) {
+    if (ok) { set('cfg', S.cfg); set('welc', 1); renderWho(); onShared(); albRefresh(); done(''); return; }
+    var e = S.err; S.cfg = null; S.err = ''; renderWho(); done(e === 'code' ? 'code' : 'net');
+  });
+}
+/* ---------- the welcome: what a phone that has never connected sees first ----------
+   One thing at a time. On an iPhone in Safari the first thing is the home screen, because the
+   home-screen app keeps its own storage: a code typed in Safari would have to be typed again there. */
+var WEL = { step: '', who: '', busy: false };
+function welOpen() { var w = $('welc'); return !!w && w.className.indexOf('on') > 0; }
+function welStart() {
+  if (connected() || get('welc', 0)) return;
+  WEL.step = isIOS() && !standalone() ? 'home' : 'who';
+  welDraw(); $('welc').className = 'welc on'; lockPage(true);
+}
+function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); showTab(TAB); }
+function welDraw() {
+  var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><div class="welt">Monroe Holidays</div></div><div class="welb">';
+  if (s === 'home') {
+    h += '<h2>First, put it on your home screen</h2><p class="note">It opens full screen from there, like any other app.</p>' +
+      '<ol class="wels"><li>Tap <b>Share</b> <span class="shr" aria-hidden="true"></span> in Safari’s bar.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Holidays</b> from your home screen.</li></ol>' +
+      '<p class="note">It will ask who you are, and for the family code, there.</p>' +
+      '<div class="btns"><button class="btn" data-act="welhere">Use it here in the browser instead</button></div>';
+  } else if (s === 'who') {
+    h += '<h2>Who’s this?</h2><p class="note">So your Christmas list and your scores have your name on them.</p>' +
+      '<div class="chips" id="wel-who">' + PEOPLE.map(function (p) { return '<button class="chip' + (p === WEL.who ? ' on' : '') + '" data-welwho="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
+      '<label class="field"><span>Someone else?</span><input id="wel-other" type="text" maxlength="20" autocomplete="off" placeholder="Type a first name"></label><p class="welerr" id="wel-err" role="alert"></p>' +
+      '<div class="btns"><button class="btn pri big wide" data-act="welnext">Next</button></div><div class="btns center"><button class="lnk" data-act="welskip">Just look around</button></div>';
+  } else if (s === 'code') {
+    h += '<h2>Hi, ' + esc(WEL.who) + '. What’s the family code?</h2><p class="note">It came in the same text as the link to this app. Capitals and spaces don’t matter.</p>' +
+      '<label class="field"><span>Family code</span><input id="wel-code" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off"></label><p class="welerr" id="wel-err" role="alert"></p>' +
+      '<div class="btns"><button class="btn pri big wide" data-act="welconnect">Connect</button></div><div class="btns center"><button class="lnk" data-act="welback">Not ' + esc(WEL.who) + '?</button></div>';
+  } else {
+    h += '<h2>You’re in, ' + esc(me()) + '.</h2><ul class="weld"><li><b>Lists:</b> add what you’d love, and tap “I’m getting this” on other people’s.</li><li><b>Home:</b> tap the cottage in the picture and see what wakes up.</li><li><b>Games and Photos</b> are for everyone, any time.</li></ul>' +
+      '<div class="btns"><button class="btn pri big wide" data-act="weldone">Let’s go</button></div>';
+  }
+  $('welc').innerHTML = h + '</div>'; $('welc').scrollTop = 0;
+}
+function welAct(a, v) {
+  var e = $('wel-err');
+  if (a === 'who') { WEL.who = v; var o = $('wel-other'); if (o) o.value = ''; Array.prototype.forEach.call(document.querySelectorAll('#wel-who .chip'), function (b) { b.className = 'chip' + (b.getAttribute('data-welwho') === v ? ' on' : ''); }); if (e) e.textContent = ''; return; }
+  if (a === 'welhere' || a === 'welback') { WEL.step = 'who'; welDraw(); return; }
+  if (a === 'welskip' || a === 'weldone') { welClose(); return; }
+  if (a === 'welnext') {
+    var other = ($('wel-other').value || '').trim().replace(/[<>]/g, '').slice(0, 20), who = other || WEL.who;
+    if (!who) { e.textContent = 'Tap your name, or type it.'; return; }
+    WEL.who = who; WEL.step = 'code'; welDraw(); setTimeout(function () { var c = $('wel-code'); if (c) c.focus(); }, 60); return;
+  }
+  if (a === 'welconnect') {
+    var code = ($('wel-code').value || '').trim();
+    if (code.replace(/[^a-z0-9]/gi, '').length < 6) { e.textContent = 'Type the family code from the text.'; return; }
+    if (WEL.busy) return; WEL.busy = true; e.textContent = 'Connecting…';
+    connectAs(code, WEL.who, function (err) {
+      WEL.busy = false;
+      if (!err) { WEL.step = 'done'; welDraw(); return; }
+      var x = $('wel-err'); if (x) x.textContent = err === 'code' ? 'That code didn’t match. Check the text it came in.' : 'Couldn’t reach the family’s store. Check your signal and tap Connect again.';
+    });
+  }
 }
 function famDisconnect() {
   var w = waitingCount();
-  if (w && famDisconnect.arm !== w) { famDisconnect.arm = w; toast((w === 1 ? '1 change hasn’t' : w + ' changes haven’t') + ' been shared yet. Tap Disconnect again to drop ' + (w === 1 ? 'it' : 'them')); setTimeout(function () { famDisconnect.arm = 0; }, 5000); return; }
+  if (famDisconnect.arm !== w + 1) {
+    famDisconnect.arm = w + 1; setTimeout(function () { famDisconnect.arm = 0; }, 6000);
+    toast(w ? (w === 1 ? '1 change hasn’t' : w + ' changes haven’t') + ' been shared yet. Tap Disconnect again to drop ' + (w === 1 ? 'it' : 'them') : 'Tap Disconnect again to take the family’s things off this phone');
+    return;
+  }
+  famDisconnect.arm = 0;
   /* everything the family shared leaves this phone with the code: lists, who is getting what, scores, photos */
   S.cfg = null; del('cfg'); S.err = ''; S.map = {}; S.pend = {}; S.since = 0; S.last = 0; S.needFull = false; S.onRes = {}; S.wsig = '';
   del('sync'); del('pend'); del('since'); del('last');

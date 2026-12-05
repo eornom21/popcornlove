@@ -38,7 +38,7 @@ async def main():
                 await nate.evaluate(SYNC)
                 ok(await nate.evaluate("val('c:itemcccc01') && val('c:itemcccc01').b") == 'Will', 'Nate can see who is getting Charlie’s skates')
                 # the only way to change a phone's name is Disconnect, then connect again (the device keeps its own id)
-                await nate.evaluate("famDisconnect(); S.cfg = {code: 'test code', who: 'Charlie'}; set('cfg', S.cfg); renderWho()")
+                await nate.evaluate("famDisconnect(); famDisconnect(); S.cfg = {code: 'test code', who: 'Charlie'}; set('cfg', S.cfg); renderWho()")
                 await nate.evaluate(SYNC)
                 ok(await nate.evaluate("!!val('w:itemcccc01') && val('c:itemcccc01') === undefined && val('c:itemaaaa01') === undefined") and 'c:itemcccc01' not in await nate.evaluate("localStorage.getItem('mh.sync')"), 'someone disconnects that phone and connects it as Charlie: it is sent neither the claim on her list nor the one on Nate’s')
                 # --- clocks ---
@@ -72,7 +72,7 @@ async def main():
                 ok(w.stats()['ops']['putState'] == before and up < 400 and len(lg) == 12, 'twelve routine checks with nothing changed: no saves; the most a phone sent was %d bytes and the most it got back was %d (the whole copy is %d)' % (up, down, w.stats()['stateBytes']))
                 ok(down < 1800, 'a routine check brings back only the last few seconds’ changes, not the whole copy (%d bytes)' % down)
                 # --- disconnect ---
-                await will.evaluate("famDisconnect()")
+                await will.evaluate("famDisconnect(); famDisconnect()")
                 ls = await will.evaluate("JSON.stringify(Object.keys(localStorage))")
                 ok(all(k not in ls for k in ('mh.sync', 'mh.pend', 'mh.cfg', 'mh.since')), 'Disconnect takes the family’s lists and claims off the phone')
                 # --- a phone coming from the older way, with something it had not sent yet ---
