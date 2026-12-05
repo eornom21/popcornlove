@@ -828,3 +828,6 @@ main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var
 .fdu-x .ic{width:18px;height:18px;stroke-width:2.4;vertical-align:middle}
 .fdu-q{font-weight:700;font-size:14.5px;margin:0 0 6px}
 #fd-pots{margin-bottom:14px}
+
+/* v35: the add-to-list form asks for the name first; the look-up line takes no room until there is something in it */
+.sheet .peek:empty{display:none}

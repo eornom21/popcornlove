@@ -558,10 +558,11 @@ function itemSheet(id) {
   if (id && !x) return;
   peekRes = x ? { t: x.n, i: x.i, p: x.p, 'for': x.u } : null; peekAuto = { n: '', p: '' };
   openSheet('<h2>' + (x ? 'Edit' : esc(addLabel(owner))) + '</h2>' +
-    '<label class="field"><span>Link</span><input id="it-u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste a link from the store" value="' + esc(x ? x.u : '') + '"></label>' +
+    /* the name comes first (Uncle Dave, 12/5: the link on top "threw me off"); a link is extra, and can fill in the rest */
+    '<label class="field"><span>What is it?</span><input id="it-n" type="text" maxlength="140" placeholder="A cozy blanket, a book, a tool…" value="' + esc(x ? x.n : '') + '"></label>' +
+    '<label class="field"><span>Link <span class="small">(if you have one; it can fill in the name and price)</span></span><input id="it-u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste a link from the store" value="' + esc(x ? x.u : '') + '"></label>' +
     '<div class="peek" id="it-peek">' + (x && x.i ? '<img src="' + esc(x.i) + '" alt="">' : '') + '</div>' +
-    '<label class="field"><span>What is it?</span><input id="it-n" type="text" maxlength="140" placeholder="Fills in from the link when it can" value="' + esc(x ? x.n : '') + '"></label>' +
-    '<label class="field"><span>About how much? <span class="small">(fills in from the link when the store shows it)</span></span><input id="it-p" type="text" inputmode="decimal" maxlength="9" placeholder="25" value="' + (x && x.p ? x.p : '') + '"></label>' +
+    '<label class="field"><span>About how much? <span class="small">(optional)</span></span><input id="it-p" type="text" inputmode="decimal" maxlength="9" placeholder="25" value="' + (x && x.p ? x.p : '') + '"></label>' +
     '<label class="field"><span>Note <span class="small">(size, color, “any brand is fine”)</span></span><input id="it-x" type="text" maxlength="160" value="' + esc(x ? x.x || '' : '') + '"></label>' +
     '<p class="small">Shared with the family.</p>' +
     '<div class="btns"><button class="btn pri big" data-saveitem="' + (x ? esc(x.id) : '') + '" data-owner="' + esc(owner) + '">' + (x ? 'Save' : 'Add it') + '</button>' + (x ? '<button class="btn" data-delitem="' + esc(x.id) + '">Remove</button>' : '') + '<button class="btn" data-act="sheetclose">Cancel</button></div>');
@@ -580,13 +581,13 @@ function itemPeek() {
     if (j.u && /amazon\./.test(j.u) && !/amazon\./.test(u)) { var cu = cleanLink(j.u); if (/\/dp\//.test(cu)) { $('it-u').value = cu; peekRes['for'] = cu; } }
     var n = $('it-n'); if (j.t && n && !n.value) { n.value = j.t; peekAuto.n = n.value; }
     var pe = $('it-p'); if (j.p && pe && !pe.value) { pe.value = j.p; peekAuto.p = pe.value; }
-    $('it-peek').innerHTML = (j.i ? '<img src="' + esc(j.i) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + (j.t ? 'Found it.' : 'The store wouldn’t say what it is. Type a short name.') + '</span>';
-  })['catch'](function () { if (seq === peekSeq && $('it-peek')) $('it-peek').innerHTML = '<span>Couldn’t look it up. Type a short name.</span>'; });
+    $('it-peek').innerHTML = (j.i ? '<img src="' + esc(j.i) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + (j.t ? 'Found it.' : n && n.value ? 'Got the link.' : 'The store wouldn’t say what it is. Type a short name above.') + '</span>';
+  })['catch'](function () { if (seq === peekSeq && $('it-peek')) $('it-peek').innerHTML = '<span>' + ($('it-n') && $('it-n').value ? 'Got the link.' : 'Couldn’t look it up. Type a short name above.') + '</span>'; });
 }
 function itemSave(id, owner) {
   var u = cleanLink($('it-u').value), n = ($('it-n').value || '').trim().slice(0, 140), x = ($('it-x').value || '').trim().slice(0, 160);
   var pr = parseFloat(String($('it-p').value || '').replace(/[^0-9.]/g, '')); pr = pr > 0 && pr < 100000 ? Math.round(pr * 100) / 100 : 0;
-  if (!u && !n) { toast('Paste a link or type what it is'); return; }
+  if (!u && !n) { toast('Type what it is, or paste a link'); return; }
   /* the picture goes with the link it was looked up for, never with one typed over it since */
   var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u && peekRes['for'] === u ? safeUrl(peekRes.i) : '';
   if (old && safeUrl(old.u) === u && !pic) pic = safeUrl(old.i);
