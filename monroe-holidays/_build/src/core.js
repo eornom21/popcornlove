@@ -38,8 +38,8 @@ function eventWhen(ev) {
 }
 function renderTop() {
   var x = xmasInfo(), b = $('bnum');
-  if (x.merry) b.innerHTML = '<b>🎄</b>Merry Christmas!';
-  else b.innerHTML = '<b>' + x.sleeps + '</b>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till Christmas';
+  var h = x.merry ? '<b>🎄</b><span>Merry<br>Christmas!</span>' : '<b>' + x.sleeps + '</b><span>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till<br>Christmas</span>';
+  if (b.innerHTML !== h) b.innerHTML = h;
 }
 function renderSched() {
   $('sched').innerHTML = EVENTS.map(function (ev) {
@@ -72,6 +72,7 @@ function showTab(t) {
   if (t === 'games') renderGames();
   if (t === 'photos') { renderPhotos(); albMaybeRefresh(); }
   if (t === 'santa') renderSanta();
+  if (t === 'home') funHome();
   window.scrollTo(0, 0);
   set('tab', t);
   try { history.replaceState(null, '', '#' + t); } catch (e) {}   /* as the Vancouver app does */
@@ -87,7 +88,7 @@ function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
    scores and games. Each entry is [value, time]; the newest wins.
    The service is monroe-holidays/_build/worker.js.
    ==================================================================== */
-var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', fast: false, lastTry: 0, ls: 0 };
+var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', fast: false, lastTry: 0, ls: 0, hot: 0, rest: false };
 function connected() { return !!(S.cfg && S.cfg.code); }
 function me() { return S.cfg ? S.cfg.who : ''; }
 function stamp() { S.ls = Math.max(Date.now(), S.ls + 1); return S.ls; }
@@ -105,7 +106,7 @@ function syncNow(cb) {
       clearTimeout(to); S.busy = false;
       if (x.s === 403) S.err = 'code';
       else if (x.s !== 200) S.err = 'net';
-      else { S.err = ''; S.last = Date.now(); set('last', S.last); syncApply(x.j.state || {}); }
+      else { S.err = ''; S.last = Date.now(); set('last', S.last); S.rest = !!x.j.rest; syncApply(x.j.state || {}); }
       renderWho(); if (cb) cb(x.s === 200);
       if (S.dirty) syncSoon();
     })['catch'](function () { clearTimeout(to); S.busy = false; S.err = 'net'; renderWho(); if (cb) cb(false); });
@@ -132,13 +133,13 @@ function onShared() {
   if (TAB === 'lists' && !sheetOpen()) renderLists();
   if (TAB === 'games') renderGames();
   if (GAME === 'rank') rkRender();
-  renderHomeLive();
+  renderHomeLive(); funShared();
   window.scrollTo(0, y);
 }
 setInterval(function () {
   if (!connected() || document.hidden) return;
   if (onShared.wait && !typing()) onShared();
-  var iv = S.fast ? 2500 : 40000;
+  var iv = S.fast ? 2500 : Date.now() < (S.hot || 0) ? 6000 : 40000;   /* S.hot: a snowball fight is on */
   if (Date.now() - S.lastTry > iv) syncNow();
 }, 1000);
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderTop(); renderSched(); if (connected()) syncNow(); } });

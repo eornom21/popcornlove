@@ -11,6 +11,10 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-lv')) !== null) { LV = v; set('lv', v); renderLists(); return; }
   if ((v = at('data-lf')) !== null) { LF = v; renderLists(); return; }
   if ((v = at('data-rk')) !== null) { rkAct(v, el.getAttribute('data-v')); return; }
+  if ((v = at('data-cot')) !== null) { cotTap(v); return; }
+  if ((v = at('data-sb')) !== null) { if (sbThrow(v, el)) setTimeout(function () { if ($('sbpile')) sbSheet(); }, 700); return; }
+  if ((v = at('data-orn')) !== null) { var tm = trMine(); TR.pick = +v; TR.at = tm ? { x: tm.x, y: tm.y } : null; TR.tag = -1; sfx.pop(); trRender(); return; }
+  if ((v = at('data-nnwho')) !== null) { if (NN.st === 'scan') return; NN.who = v; $('nncard').innerHTML = ''; nnRender(); return; }
   if ((v = at('data-claim')) !== null) { put('c:' + v, { b: me() }, true); renderLists(); toast('Marked. Nobody else will double up'); return; }
   if ((v = at('data-unclaim')) !== null) { put('c:' + v, null, true); renderLists(); return; }
   if ((v = at('data-edititem')) !== null) { itemSheet(v); return; }
@@ -33,6 +37,18 @@ document.addEventListener('click', function (e) {
   switch (v) {
     case 'family': famSheet(); break;
     case 'update': checkUpdate(true); break;
+    case 'snow': snowToggle(); break;
+    case 'joke': jokeGo(); break;
+    case 'pk': pkTap(); break;
+    case 'snd': SND.on = SND.on ? 0 : 1; set('snd', SND.on); if (!SND.on) humStop(); else sfx.chime(4); funHome(); toast(SND.on ? 'Sounds on' : 'Sounds off'); break;
+    case 'pkon': PK.on = PK.on ? 0 : 1; set('pkon', PK.on); if (!PK.on) pkHide(); else PK.next = Date.now() + 4000; funHome(); toast(PK.on ? 'The peekers are back' : 'The peekers will stay away'); break;
+    case 'sbback': sbThrow(el.getAttribute('data-v'), el); sbWipe(); break;
+    case 'sbwipe': sbWipe(); break;
+    case 'trsave': trSave(); break;
+    case 'trpick': TR.pick = -1; TR.at = null; TR.change = true; trRender(); break;
+    case 'trchange': TR.change = true; TR.pick = -1; TR.at = null; trRender(); break;
+    case 'trmove': var tmv = trMine(); if (tmv) { TR.pick = tmv.k; TR.at = { x: tmv.x, y: tmv.y }; trRender(); } break;
+    case 'nnagain': $('nncard').innerHTML = ''; nnIdle(); break;
     case 'connect': famConnect(); break;
     case 'disconnect': famDisconnect(); break;
     case 'syncnow': syncNow(function (ok) { famStatus(); toast(ok ? 'Up to date' : 'Couldn’t reach it'); }); break;
@@ -83,13 +99,13 @@ document.addEventListener('change', function (e) { if (e.target.id === 'it-u') i
 document.addEventListener('paste', function (e) { if (e.target.id === 'it-u') setTimeout(itemPeek, 60); });
 document.addEventListener('focusout', function () { setTimeout(function () { if (onShared.wait && !typing()) onShared(); }, 300); });
 document.addEventListener('keydown', function (e) {
-  if (e.key === 'Escape') { if ($('viewer').className.indexOf('on') > 0) { $('viewer').className = 'viewer'; } else if (sheetOpen()) closeSheet(); else if (GAME) closeLayer(); }
+  if (e.key === 'Escape') { if ($('splat')) sbWipe(); else if ($('viewer').className.indexOf('on') > 0) { $('viewer').className = 'viewer'; } else if (sheetOpen()) closeSheet(); else if (GAME) closeLayer(); }
   if (FF.on && FF.phase === 'play') { if (e.key === 'ArrowRight' || e.key === 'ArrowDown') ffMark(true); if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') ffMark(false); }
 });
 
 /* ---------- start ---------- */
 $('musics').innerHTML = PLAYLISTS.map(function (p) { return '<a class="music" target="_blank" rel="noopener" href="' + esc(p.url) + '"><div class="disc"></div><div><b>' + esc(p.name) + '</b><span>' + esc(p.sub) + '</span></div><span class="go">Open</span></a>'; }).join('');
-renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive();
+renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit();
 showTab(get('tab', 'home') || 'home');
 setInterval(function () { renderTop(); }, 60000);
 if (connected()) { syncNow(); albRefresh(); }

@@ -22,18 +22,26 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
 </style>
 </head>
 <body>
-<header class="top">
-  <img class="scene" src="img/hero.jpg" alt="" width="1600" height="1063" decoding="async">
-  <div class="mast"><h1>Monroe Holidays</h1><button class="who" id="whobtn" data-act="family" aria-label="Family sharing">👪 Connect</button></div>
-  <p class="count" id="bnum"></p>
+<header class="top" id="top">
+  <div class="scn"><img class="scene" id="sc-base" alt="" width="1600" height="1062" decoding="async"><div class="sco" id="sco"><img class="full" id="sc-lit" alt="" decoding="async"></div></div>
+  <script>/* The painting: unlit until its lights have been tapped on (fun.js), lit at once for a phone that has already done that. */
+  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*.62)+'px';o.style.width=w+'px';o.style.height=h+'px'}
+  (function(){var c=null;try{c=JSON.parse(localStorage.getItem('mh.cot'))}catch(e){}scFit();if(c&&c.win&&c.lamp&&c.tree){var l=document.getElementById('sc-lit');l.src='img/hero-lit.jpg';l.className='full on'}else document.getElementById('sc-base').src='img/hero-off.jpg'})();</script>
+  <div class="mast"><h1>Monroe Holidays</h1><p class="cothint">✨ Tap the cottage to wake it up</p></div>
+  <div class="joke" id="joke" data-act="joke" role="status" aria-live="polite"></div>
+  <div class="foot"><button class="count" id="bnum" data-act="joke" aria-label="Sleeps till Christmas. Tap for a joke"></button>
+    <div class="hbtns"><button class="snowb" id="snowb" data-act="snow" aria-pressed="false" aria-label="Let it snow"><i>❄</i><span>Snow</span></button><button class="who" id="whobtn" data-act="family" aria-label="Family sharing">👪 Connect</button></div></div>
 </header>
 
 <main class="wrap">
   <section class="pane on" id="p-home">
     <div id="install"></div>
+    <div id="ftcard"></div>
     <h2>The schedule</h2>
     <ul class="sched" id="sched"></ul>
     <p class="note" style="margin-top:8px">Times get filled in as they’re set.</p>
+
+    <div id="funrow"></div>
 
     <h2>Music</h2>
     <div id="musics"></div>
@@ -43,7 +51,7 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
 
     <div id="homelive"></div>
     <div id="homefam"></div>
-    <div class="verbox"><button class="btn" data-act="update">Check for the latest version</button><p class="small" id="verline"></p></div>
+    <div class="verbox"><div class="setrow" id="setrow"></div><button class="btn" data-act="update">Check for the latest version</button><p class="small" id="verline"></p></div>
   </section>
 
   <section class="pane" id="p-lists"><div id="lists"></div></section>

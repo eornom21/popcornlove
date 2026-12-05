@@ -42,6 +42,25 @@ j = await r.json();
 ok(!('x' in j.state), 'oversized value dropped');
 ok(r.headers.get('Access-Control-Allow-Origin') === 'https://popcornlove.net', 'CORS header');
 
+// play (snowballs, catches, scanner) may not use up the day's saves
+ok(!('~day' in j.state), 'the count of the day\'s saves is not sent to phones');
+let kept = JSON.parse(store.get('state').v);
+ok(kept['~day'] && kept['~day'][0].n === 2, 'the shared copy counts only the syncs that changed something (' + (kept['~day'] && kept['~day'][0].n) + ')');
+r = await post('/sync', { code: TEST, state: { '~day': [{ d: 'x', n: 0 }, 9e15], 'sb:Vivi|Nate': [{ n: 1 }, 4000] } });
+j = await r.json(); kept = JSON.parse(store.get('state').v);
+ok(j.state['sb:Vivi|Nate'][0].n === 1 && kept['sb:Vivi|Nate'] && kept['~day'][0].d !== 'x', 'a snowball is saved; a phone cannot reset the count');
+kept['~day'] = [{ d: new Date().toISOString().slice(0, 10), n: 500 }, 0]; store.set('state', { v: JSON.stringify(kept) });
+r = await post('/sync', { code: TEST, state: { 'sb:Vivi|Nate': [{ n: 2 }, 5000], 's:pk:Nate': [{ b: 3 }, 5000] } });
+j = await r.json(); kept = JSON.parse(store.get('state').v);
+ok(j.rest === true && j.saved === false && j.state['sb:Vivi|Nate'][0].n === 2 && kept['sb:Vivi|Nate'][0].n === 1, 'past the day\'s limit, play is answered but not saved');
+r = await post('/sync', { code: TEST, state: { 'sb:Vivi|Nate': [{ n: 2 }, 5000], 'w:zzz99999': [{ o: 'Amy', n: 'Mittens' }, 6000] } });
+j = await r.json(); kept = JSON.parse(store.get('state').v);
+ok(!j.rest && kept['w:zzz99999'] && kept['sb:Vivi|Nate'][0].n === 2 && kept['~day'][0].n === 501, 'a list change still saves, and carries the waiting snowball with it');
+kept['~day'] = [{ d: '2020-01-01', n: 900 }, 0]; store.set('state', { v: JSON.stringify(kept) });
+r = await post('/sync', { code: TEST, state: { 's:nn:Nate': [{ b: 88, v: 1, r: 2 }, 7000] } });
+j = await r.json(); kept = JSON.parse(store.get('state').v);
+ok(!j.rest && kept['s:nn:Nate'] && kept['~day'][0].n === 1, 'the count starts over on a new day');
+
 // album
 const jpeg = n => { const a = new Uint8Array(n); a[0] = 0xff; a[1] = 0xd8; a[2] = 0xff; return a; };
 function pack(meta, th, full) {

@@ -4,7 +4,7 @@
    ==================================================================== */
 var GAME = '';
 function openLayer(t, id) { GAME = id; $('layer-t').textContent = t; $('layer').className = 'layer on'; $('layer-b').scrollTop = 0; S.fast = id === 'bd'; }
-function closeLayer() { GAME = ''; S.fast = false; $('layer').className = 'layer'; $('layer-b').innerHTML = ''; stopClock(); if (TAB === 'games') renderGames(); }
+function closeLayer() { var was = GAME; GAME = ''; S.fast = false; $('layer').className = 'layer'; $('layer-b').innerHTML = ''; stopClock(); if (TAB === 'games') renderGames(); funLayerClose(was); }
 function body(h) { $('layer-b').innerHTML = '<div class="wrap">' + h + '</div>'; }
 function bestOf(prefix) {
   var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && (v = S.map[k][0]) && v.b != null) a.push([k.slice(prefix.length), v.b]);
@@ -28,13 +28,15 @@ function renderGames() {
     '<button class="gcard g5" data-game="char"><i>🎭</i><div><b>Charades</b><span>Secret cards and a timer.</span></div></button>' +
     '<button class="gcard g7 wide" data-game="deck"><i>🎄🧦🔥</i><div><b>Deck the Wall</b><span>A real-looking fireplace wall, bare. Drag on stockings, garland, a tree and more, then save it to the family album.</span></div></button>' +
     '<button class="gcard g8 wide" data-game="rank"><i>🏆🎬🎵</i><div><b>Family Favorites</b><span>Rank your top ten Christmas movies and songs, then see the family’s list.</span></div></button>' +
+    funTiles() +
     '<button class="gcard g6 wide" data-game="emoji"><i>🎄😱🏠</i><div><b>Emoji Guess</b><span>Name the movie or song from the emojis.</span></div></button></div>';
   h += '<h2>Scoreboard</h2>';
   if (!connected()) h += '<div class="box"><p class="note">Connect with the family code and scores show up here for everyone.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div>';
   else {
     var bd = bdTotals(), tv = bestOf('s:triv:'), fh = bestOf('s:ff:');
     function board(t, a, unit) { return '<div class="box"><h3>' + t + '</h3>' + (a.length ? '<ul class="board">' + a.map(function (x) { return '<li><span>' + esc(x[0]) + '</span><b>' + x[1] + unit + '</b></li>'; }).join('') + '</ul>' : '<p class="note">No scores yet.</p>') + '</div>'; }
-    h += board('🃏 Balderdash, this game', bd, ' pts') + board('❓ Trivia, best of 10', tv, '') + board('🤳 Forehead Frenzy, best round', fh, '');
+    var sbt = sbTally(), sba = Object.keys(sbt).filter(function (k) { return sbt[k].th; }).map(function (k) { return [k, sbt[k].th]; }).sort(function (p, q) { return q[1] - p[1]; });
+    h += board('🃏 Balderdash, this game', bd, ' pts') + board('❓ Trivia, best of 10', tv, '') + board('🤳 Forehead Frenzy, best round', fh, '') + board('🦌 Peekers caught', bestOf('s:pk:'), '') + board('❄️ Snowballs thrown', sba, '');
     h += '<p class="small">👪 Scores are shared with the family.</p>';
   }
   c.innerHTML = h;
@@ -344,6 +346,9 @@ function openGame(id) {
   else if (id === 'deck') { deckOpen(); }
   else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
+  else if (id === 'tree') treeOpen();
+  else if (id === 'nn') nnOpen();
+  else if (id === 'sb') sbSheet();
 }
 
 /* ---------- Family Favorites: everyone ranks their top ten Christmas movies and songs ----------

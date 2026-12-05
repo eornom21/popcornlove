@@ -1,7 +1,7 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v13';
+var BUILD = 'mh-v14';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -143,3 +143,109 @@ var SANTA_STOPS = [
 /* Family Favorites (Games): the starting lists people rank from. They can add their own. */
 var RANK_MOVIES = ["Elf", "Home Alone", "National Lampoon's Christmas Vacation", "A Christmas Story", "It's a Wonderful Life", "How the Grinch Stole Christmas (cartoon)", "How the Grinch Stole Christmas (Jim Carrey)", "The Polar Express", "Rudolph the Red-Nosed Reindeer", "A Charlie Brown Christmas", "Frosty the Snowman", "Miracle on 34th Street", "White Christmas", "The Santa Clause", "The Muppet Christmas Carol", "Home Alone 2", "Die Hard", "Love Actually", "The Holiday", "Klaus", "Arthur Christmas", "The Nightmare Before Christmas", "Jingle All the Way", "Scrooged", "The Christmas Chronicles", "Noelle", "Fred Claus", "Four Christmases"];
 var RANK_SONGS = ["White Christmas", "The Christmas Song", "All I Want for Christmas Is You", "Last Christmas", "Rockin' Around the Christmas Tree", "Jingle Bell Rock", "It's the Most Wonderful Time of the Year", "It's Beginning to Look a Lot Like Christmas", "Let It Snow", "Winter Wonderland", "Sleigh Ride", "Jingle Bells", "Rudolph the Red-Nosed Reindeer", "Frosty the Snowman", "Feliz Navidad", "O Holy Night", "Silent Night", "Carol of the Bells", "Mary, Did You Know?", "Have Yourself a Merry Little Christmas", "I'll Be Home for Christmas", "Blue Christmas", "Santa Baby", "Holly Jolly Christmas", "Santa Claus Is Comin' to Town", "Christmas (Baby Please Come Home)", "Baby, It's Cold Outside", "You're a Mean One, Mr. Grinch", "Linus and Lucy", "Christmas Tree Farm", "Underneath the Tree", "Mele Kalikimaka", "Little Saint Nick", "Run Rudolph Run", "Do You Hear What I Hear?", "Joy to the World"];
+
+/* ====================================================================
+   The playful layer (v14). The code is in fun.js.
+   ==================================================================== */
+/* Dad jokes for the countdown: tap the number of sleeps for the next one. [setup, punchline] */
+var JOKES = [
+  ['What do you call an elf who sings?', 'A wrapper.'],
+  ['Why did the Christmas tree go to the barber?', 'It needed a trim.'],
+  ['What do snowmen eat for breakfast?', 'Ice Krispies.'],
+  ['What do you get when you cross a snowman and a vampire?', 'Frostbite.'],
+  ['Why was the snowman digging through the bag of carrots?', 'He was picking his nose.'],
+  ['What’s every elf’s favorite kind of music?', 'Wrap.'],
+  ['What do you call a broke Santa?', 'Saint Nickel-less.'],
+  ['Why does Santa have three gardens?', 'So he can ho, ho, ho.'],
+  ['What do reindeer hang on their Christmas trees?', 'Horn-aments.'],
+  ['How does a snowman get around?', 'He rides an icicle.'],
+  ['What falls at the North Pole and never gets hurt?', 'Snow.'],
+  ['What do you call a snowman with a six-pack?', 'An abdominal snowman.'],
+  ['Why don’t you ever see Santa in the hospital?', 'He has private elf care.'],
+  ['What’s a Christmas tree’s favorite candy?', 'Orna-mints.'],
+  ['Where does a snowman keep his money?', 'In a snow bank.'],
+  ['What did one snowman say to the other?', '“Do you smell carrots?”'],
+  ['Why did the gingerbread man go to the doctor?', 'He was feeling crumby.'],
+  ['What do you call a cat on the beach at Christmas?', 'Sandy Claws.'],
+  ['What kind of photos do elves take?', 'Elfies.'],
+  ['How do sheep say Merry Christmas?', 'Fleece Navidad.'],
+  ['What do you call an old snowman?', 'Water.'],
+  ['Why did the ornament get in trouble at school?', 'It kept hanging around.'],
+  ['What does Santa get if he’s stuck in a chimney?', 'Claus-trophobia.'],
+  ['What do you call Santa when he stops moving?', 'Santa Pause.'],
+  ['Why are Christmas trees so bad at knitting?', 'They keep dropping their needles.'],
+  ['What does a gingerbread man put on his bed?', 'Cookie sheets.'],
+  ['What do you get if you eat the Christmas decorations?', 'Tinsel-itis.'],
+  ['How much did Santa pay for his sleigh?', 'Nothing. It was on the house.'],
+  ['What’s the best Christmas present ever?', 'A broken drum. You can’t beat it.'],
+  ['Why did the turkey join the band?', 'It had the drumsticks.'],
+  ['What do elves learn in school?', 'The elf-abet.'],
+  ['What did the stamp say to the Christmas card?', '“Stick with me and we’ll go places.”'],
+  ['What do snowmen call their kids?', 'Chill-dren.'],
+  ['Why did Santa go to music school?', 'To work on his wrapping.'],
+  ['What do you call a kid who doesn’t believe in Santa?', 'A rebel without a Claus.'],
+  ['Why is it always so cold at Christmas?', 'Because it’s Decembrrr.'],
+  ['What did the peanut butter say to the grape at Christmas?', '“’Tis the season to be jelly.”'],
+  ['What do you call a snowman in July?', 'A puddle.'],
+  ['Who brings presents to baby sharks?', 'Santa Jaws.'],
+  ['What do monkeys sing at Christmas?', '“Jungle Bells.”'],
+  ['Why did the elf put his bed in the fireplace?', 'He wanted to sleep like a log.'],
+  ['What’s red, white and blue at Christmas?', 'A sad candy cane.'],
+  ['What do you call an elf wearing earmuffs?', 'Anything you want. He can’t hear you.'],
+  ['What’s a parent’s favorite Christmas carol?', '“Silent Night.”'],
+  ['Why does Scrooge love reindeer?', 'Every buck is dear to him.'],
+  ['What do you get when Santa plays detective?', 'Santa Clues.'],
+  ['What’s a snowman’s favorite drink?', 'Iced tea.'],
+  ['Why do mummies like Christmas so much?', 'All the wrapping.']
+];
+
+/* The family tree: the 16 ornaments, in the order they sit on img/fun/orns.webp (4 across, 4 down).
+   TREE_MASK says where an ornament may hang: 40 x 55 cells over the tree picture, 1 = branch, as hex. */
+var ORNS = ['Red ball', 'Gold ball', 'Green ball', 'Snowflake ball', 'Silver ball', 'Peppermint ball', 'Gold star', 'Bell', 'Gingerbread man', 'Candy cane', 'Snowflake', 'Cardinal', 'Pine cone', 'Present', 'Rocking horse', 'Icicle'];
+var TREE_MASK = '00000000000000000000000000000000000000000000000000000000000000001000000000380000000038000000007e000000007e00000000fe00000001ff80000000ff80000001ff80000007ffc0000007ffe0000007fff0000007ffe000001fff8000001ffff800000ffff800001ffff000003ffff800017fffff00007ffffc00001ffff800001ffff80000ffffff0001ffffff0003ffffffe001ffffff8000fffffe0001fffffe0007ffffffc007ffffffe003ffffffe003ffffffc003ffffffe007ffffffe00fffffffe01ffffffffc0ffffffff003ffffffe003ffffffc001bffff800000ffff0000007ffe0000007ffc0000007ffc0000007ffc0000007ffc0000003ff80000003ff80000000000000';
+
+/* The naughty-or-nice scanner. Charlie and Vivi (KIDS) always come out nice; grown-ups sometimes get
+   "naughty-ish" with a way back. Keep every line gentle and silly: no real behavior, nobody singled out. */
+var NN_NICE = [
+  'Shared the last cookie. After one bite, but still.',
+  'Said thank you to the mail carrier.',
+  'Hung up a coat without being asked. Once. It counts.',
+  'Let someone else pick the movie.',
+  'Fed the dog on time. The dog confirms.',
+  'Sang carols loudly and only a little off key.',
+  'Carried the groceries in one trip.',
+  'Gave a hug that lasted at least four seconds.',
+  'Left the last candy cane for someone else.',
+  'Only shook two presents.',
+  'Laughed at a dad joke on purpose.',
+  'Brushed for the whole two minutes.',
+  'Did not peek. Probably.',
+  'Was kind when nobody was looking. Santa was looking.',
+  'Put the cap back on the toothpaste.',
+  'Shared the good blanket.',
+  'Said “good game” and meant it.',
+  'Helped find the tape. Twice.'
+];
+var NN_NAUGHTY = [
+  'Ate the cookies that were left out for Santa.',
+  'Said “five more minutes” eleven times.',
+  'Hid the good chocolate behind the vegetables.',
+  'Re-gifted a candle. Santa knows which one.',
+  'Pretended not to hear “whose turn is it to do the dishes?”',
+  'Peeked at a present, then rewrapped it badly.',
+  'Turned up the heat and blamed someone else.',
+  'Skipped ahead in the Christmas playlist.',
+  'Put the empty eggnog carton back in the fridge.',
+  'Snored through the Christmas movie.',
+  'Took the comfy chair and called it “saving it.”',
+  'Told a dad joke at the dinner table. Again.'
+];
+var NN_FIX = [
+  'One chore, one hug, zero complaints.',
+  'Let a kid win the next game.',
+  'Do the dishes before anyone asks.',
+  'Share the good chocolate. All of it.',
+  'Wear the ugly sweater with pride.',
+  'Read one extra bedtime story.',
+  'Make the cocoa for everybody.'
+];

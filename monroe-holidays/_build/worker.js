@@ -21,6 +21,13 @@ const MAX_KEYS = 4000;       // entries in the shared copy
 const MAX_KEY = 90;          // characters in one entry's name
 const MAX_VAL = 1500;        // characters in one entry's value, as JSON
 const SKEW = 5 * 60 * 1000;  // a phone's clock may run this far ahead
+// Play (snowballs, peeker catches, scanner findings) must never use up the day's saves, because the
+// Christmas lists share them: the free plan allows 1,000 KV writes a day. The shared copy carries its own
+// count of today's saves under '~day' (never sent to phones). Once it reaches PLAY_STOP, a sync that
+// changes nothing but play is answered without saving; each phone keeps its entries and sends them again,
+// so they are saved with the next change to a list, or tomorrow.
+const PLAY = /^(sb:|sbs:|s:pk:|s:nn:)/;
+const PLAY_STOP = 500;
 
 // The album. A photo is two KV entries: `af:<id>` (the picture) and `at:<id>` (a small preview,
 // whose metadata says who added it and when). The album's list is simply the `at:` entries.
@@ -62,7 +69,7 @@ function beats(a, b) {
   return JSON.stringify(a[0]) > JSON.stringify(b[0]);
 }
 function okEntry(k, e) {
-  if (typeof k !== 'string' || !k || k.length > MAX_KEY || /[\u0000-\u001f]/.test(k)) return false;
+  if (typeof k !== 'string' || !k || k[0] === '~' || k.length > MAX_KEY || /[\u0000-\u001f]/.test(k)) return false;
   if (!Array.isArray(e) || e.length !== 2 || typeof e[1] !== 'number' || !isFinite(e[1]) || e[1] < 0) return false;
   const v = e[0], t = typeof v;
   if (!(v === null || t === 'boolean' || t === 'number' || t === 'string' || (t === 'object' && !Array.isArray(v)))) return false;
@@ -71,16 +78,16 @@ function okEntry(k, e) {
 }
 export function merge(stored, incoming, now) {
   const out = Object.assign({}, stored);
-  let changed = false;
+  let changed = false, other = false;
   let n = Object.keys(out).length;
   for (const k in incoming) {
     const e = incoming[k];
     if (!okEntry(k, e)) continue;
     const entry = [e[0], e[1] > now + SKEW ? now : Math.floor(e[1])];
     if (!(k in out)) { if (n >= MAX_KEYS) continue; n++; }
-    if (beats(entry, out[k])) { out[k] = entry; changed = true; }
+    if (beats(entry, out[k])) { out[k] = entry; changed = true; if (!PLAY.test(k)) other = true; }
   }
-  return { state: out, changed };
+  return { state: out, changed, play: changed && !other };
 }
 
 async function sync(req, env) {
@@ -94,11 +101,17 @@ async function sync(req, env) {
   const now = Date.now();
   const stored = (await env.KV.get('state', 'json')) || {};
   const m = merge(stored, incoming, now);
-  let saved = true;
+  const day = new Date(now).toISOString().slice(0, 10);
+  const c = stored['~day'] && stored['~day'][0] && stored['~day'][0].d === day ? (stored['~day'][0].n | 0) : 0;
+  let saved = true, rest = false;
   // If the day's writes are used up, still hand back the merged copy. Each phone keeps its own
   // entries and sends them again, so nothing is lost; it is saved on the next sync that can write.
-  if (m.changed) { try { await env.KV.put('state', JSON.stringify(m.state)); } catch (e) { saved = false; } }
-  return reply(req, saved ? { state: m.state, now } : { state: m.state, now, saved: false });
+  if (m.changed) {
+    if (m.play && c >= PLAY_STOP) { saved = false; rest = true; }
+    else { m.state['~day'] = [{ d: day, n: c + 1 }, 0]; try { await env.KV.put('state', JSON.stringify(m.state)); } catch (e) { saved = false; } }
+  }
+  const out = Object.assign({}, m.state); delete out['~day'];
+  return reply(req, saved ? { state: out, now } : rest ? { state: out, now, saved: false, rest: true } : { state: out, now, saved: false });
 }
 
 /* ---------- a store page's name and picture, for a pasted Christmas-list link ---------- */
