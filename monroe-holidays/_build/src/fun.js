@@ -686,6 +686,6 @@ function funInit() {
   /* hold the snowflake for a blizzard (the same as a shake) */
   var sb = $('snowb'), ht = 0;
   if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }
-  setTimeout(function () { ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
+  setTimeout(function () { if (PK.on) ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
   setTimeout(sbCheck, 2500);
 }

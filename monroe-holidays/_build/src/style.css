@@ -437,7 +437,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 #funrow{margin-top:14px}
 .fsb{background:linear-gradient(160deg,#2c5488,#16294d)}
 .fsb i img{width:46px;height:46px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
-.fnn{background:#6f1220 url(img/fun/scanner.jpg) 50% 43%/190% auto}
+.fnn{background:#6f1220 url(img/fun/scanner-s.jpg) 50% 46%/190% auto}
 .fnn::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(60,8,16,.1),rgba(50,6,14,.86) 62%)}
 .fnn>*{position:relative}
 .setrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}

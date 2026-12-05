@@ -38,7 +38,7 @@ function eventWhen(ev) {
 }
 function renderTop() {
   var x = xmasInfo(), b = $('bnum');
-  var h = x.merry ? '<b>🎄</b><span>Merry<br>Christmas!</span>' : '<b>' + x.sleeps + '</b><span>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till<br>Christmas</span>';
+  var h = x.merry ? '<b>🎄</b> <span>Merry<br> Christmas!</span>' : '<b>' + x.sleeps + '</b> <span>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till<br> Christmas</span>';
   if (b.innerHTML !== h) { b.innerHTML = h; b.setAttribute('aria-label', (x.merry ? 'Merry Christmas' : x.sleeps + (x.sleeps === 1 ? ' sleep' : ' sleeps') + ' till Christmas') + '. Tap for a joke'); }
 }
 function renderSched() {
@@ -111,6 +111,7 @@ function syncNow(cb) {
       if (S.dirty) syncSoon();
     })['catch'](function () { clearTimeout(to); S.busy = false; S.err = 'net'; renderWho(); if (cb) cb(false); });
 }
+function after(t) { S.ls = Math.max(Date.now(), S.ls + 1, t + 1); return S.ls; }   /* a time stamp later than this phone's last one and than t */
 function growOnly(k) { return k.slice(0, 3) === 'sb:' || k.slice(0, 4) === 'sbs:' || k.slice(0, 5) === 's:pk:'; }
 function larger(a, b) {
   if (!a || typeof a !== 'object') return b; if (!b || typeof b !== 'object') return a;
@@ -128,11 +129,11 @@ function syncApply(remote) {
       if (sameL && sameR) { if (r[1] > l[1]) S.map[k] = r; continue; }
       if (sameR) {                                 /* the family's copy has the larger count: take it, and send it again if ours was stamped later */
         ch = true;
-        if (r[1] > l[1]) S.map[k] = r; else { S.map[k] = [mg, stamp()]; push = true; }
+        if (r[1] > l[1]) S.map[k] = r; else { S.map[k] = [mg, after(r[1])]; push = true; }
         continue;
       }
       if (!sameL) ch = true;                       /* this phone knows a larger count: keep it and send it back */
-      if (!sameL || r[1] >= l[1]) { S.map[k] = [mg, stamp()]; push = true; }
+      if (!sameL || r[1] >= l[1]) { S.map[k] = [mg, after(r[1])]; push = true; }
       continue;
     }
     if (!l || r[1] > l[1] || (r[1] === l[1] && JSON.stringify(r[0]) > JSON.stringify(l[0]))) { S.map[k] = r; ch = true; if (k.slice(0, 3) === 'al:') alb = true; }

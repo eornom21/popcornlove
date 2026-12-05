@@ -457,7 +457,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 #funrow{margin-top:14px}
 .fsb{background:linear-gradient(160deg,#2c5488,#16294d)}
 .fsb i img{width:46px;height:46px;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
-.fnn{background:#6f1220 url(img/fun/scanner.jpg) 50% 43%/190% auto}
+.fnn{background:#6f1220 url(img/fun/scanner-s.jpg) 50% 46%/190% auto}
 .fnn::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(60,8,16,.1),rgba(50,6,14,.86) 62%)}
 .fnn>*{position:relative}
 .setrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
@@ -613,7 +613,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v17';
+var BUILD = 'mh-v18';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -902,7 +902,7 @@ function eventWhen(ev) {
 }
 function renderTop() {
   var x = xmasInfo(), b = $('bnum');
-  var h = x.merry ? '<b>🎄</b><span>Merry<br>Christmas!</span>' : '<b>' + x.sleeps + '</b><span>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till<br>Christmas</span>';
+  var h = x.merry ? '<b>🎄</b> <span>Merry<br> Christmas!</span>' : '<b>' + x.sleeps + '</b> <span>' + (x.sleeps === 1 ? 'sleep' : 'sleeps') + ' till<br> Christmas</span>';
   if (b.innerHTML !== h) { b.innerHTML = h; b.setAttribute('aria-label', (x.merry ? 'Merry Christmas' : x.sleeps + (x.sleeps === 1 ? ' sleep' : ' sleeps') + ' till Christmas') + '. Tap for a joke'); }
 }
 function renderSched() {
@@ -975,6 +975,7 @@ function syncNow(cb) {
       if (S.dirty) syncSoon();
     })['catch'](function () { clearTimeout(to); S.busy = false; S.err = 'net'; renderWho(); if (cb) cb(false); });
 }
+function after(t) { S.ls = Math.max(Date.now(), S.ls + 1, t + 1); return S.ls; }   /* a time stamp later than this phone's last one and than t */
 function growOnly(k) { return k.slice(0, 3) === 'sb:' || k.slice(0, 4) === 'sbs:' || k.slice(0, 5) === 's:pk:'; }
 function larger(a, b) {
   if (!a || typeof a !== 'object') return b; if (!b || typeof b !== 'object') return a;
@@ -992,11 +993,11 @@ function syncApply(remote) {
       if (sameL && sameR) { if (r[1] > l[1]) S.map[k] = r; continue; }
       if (sameR) {                                 /* the family's copy has the larger count: take it, and send it again if ours was stamped later */
         ch = true;
-        if (r[1] > l[1]) S.map[k] = r; else { S.map[k] = [mg, stamp()]; push = true; }
+        if (r[1] > l[1]) S.map[k] = r; else { S.map[k] = [mg, after(r[1])]; push = true; }
         continue;
       }
       if (!sameL) ch = true;                       /* this phone knows a larger count: keep it and send it back */
-      if (!sameL || r[1] >= l[1]) { S.map[k] = [mg, stamp()]; push = true; }
+      if (!sameL || r[1] >= l[1]) { S.map[k] = [mg, after(r[1])]; push = true; }
       continue;
     }
     if (!l || r[1] > l[1] || (r[1] === l[1] && JSON.stringify(r[0]) > JSON.stringify(l[0]))) { S.map[k] = r; ch = true; if (k.slice(0, 3) === 'al:') alb = true; }
@@ -2663,7 +2664,7 @@ function funInit() {
   /* hold the snowflake for a blizzard (the same as a shake) */
   var sb = $('snowb'), ht = 0;
   if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }
-  setTimeout(function () { ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
+  setTimeout(function () { if (PK.on) ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
   setTimeout(sbCheck, 2500);
 }
 
