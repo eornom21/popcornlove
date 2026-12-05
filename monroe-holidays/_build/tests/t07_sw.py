@@ -5,7 +5,7 @@ file serving that sends the same Cache-Control headers. Works on a COPY of the a
  C. No timeout on the network-first page load: with a stalled connection the app waits although it has a good copy."""
 import asyncio, json, os, re, shutil, subprocess, sys, time, hashlib, urllib.request
 from playwright.async_api import async_playwright
-from harness import free_port, OUT
+from harness import free_port, OUT, ROOT, HERE
 SRC = ROOT; SITE = OUT + '/site'
 def fresh_copy():
     shutil.rmtree(SITE, ignore_errors=True)
@@ -22,7 +22,7 @@ CACHED = "(async () => { const out = {}; for (const k of await caches.keys()) { 
 SWV = "navigator.serviceWorker.getRegistration().then(r => r && r.active ? fetch(r.active.scriptURL, {cache: 'no-store'}).then(x => x.text()).then(t => (/VERSION = '(mh-v\\d+)'/.exec(t) || [])[1]) : null)"
 async def main():
     fresh_copy(); port = free_port()
-    srv = subprocess.Popen([sys.executable, OUT + '/sw_server.py', str(port), SITE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+    srv = subprocess.Popen([sys.executable, HERE + '/sw_server.py', str(port), SITE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
     url = 'http://127.0.0.1:%d/' % port
     try:
         async with async_playwright() as p:

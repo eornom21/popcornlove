@@ -1,11 +1,11 @@
 """T13b. A file listed in sw.js FILES that is no longer on the host. What happens to the new service worker?"""
 import asyncio, os, re, shutil, subprocess, sys, time
 from playwright.async_api import async_playwright
-from harness import free_port, OUT
+from harness import free_port, OUT, ROOT, HERE
 async def main():
     SRC = ROOT; SITE = OUT + '/site2'
     shutil.rmtree(SITE, ignore_errors=True); shutil.copytree(SRC, SITE, ignore=shutil.ignore_patterns('_build'))
-    port = free_port(); srv = subprocess.Popen([sys.executable, OUT + '/sw_server.py', str(port), SITE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
+    port = free_port(); srv = subprocess.Popen([sys.executable, HERE + '/sw_server.py', str(port), SITE], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(0.8)
     url = 'http://127.0.0.1:%d/' % port
     Q = """(async () => { const r = await navigator.serviceWorker.getRegistration(); const one = async (w) => w ? (/VERSION = '(mh-v\\d+)'/.exec(await (await fetch(w.scriptURL, {cache:'no-store'})).text())||[])[1] + ':' + w.state : null;
       const out = { build: BUILD, caches: await caches.keys(), active: r && r.active ? r.active.state : null, installing: r && r.installing ? r.installing.state : null, waiting: !!(r && r.waiting), missing: (await fetch('img/ff-fist-up.webp', {cache:'no-store'})).status };

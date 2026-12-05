@@ -111,7 +111,62 @@ setInterval(function () { renderTop(); }, 60000);
 if (connected()) { syncNow(); albRefresh(); }
 
 /* updates: open copies check for a newer build and reload when nothing is in progress */
-if ('serviceWorker' in navigator) { window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} }); }
+/* ---------- pictures that fail, and the offline copy ----------
+   Nate's iPhone, 12/5: tapping the cottage lit nothing, a "?" box sat on the front door, and no reindeer
+   or snowman ever peeked in. Those are the five largest pictures the app fetches in its first seconds.
+   A new version of the offline copy used to take over the moment it was ready, which on an iPhone cut
+   off whatever was still arriving; the iPhone then keeps the failed picture (its "?" box) for as long as
+   the app stays open, and nothing here ever asked again. Now: (1) any picture that fails is hidden and
+   asked for again under a fresh address, (2) the new offline copy waits until this page has settled. */
+var T0 = Date.now(), PICS = { ok: 0, again: 0, bad: {} }, SWR = null;
+function picName(img) { return (img.getAttribute('src') || '').replace(/\?.*$/, '').replace(/^.*\/img\//, 'img/'); }
+function picOurs(img) { var s = img && img.tagName === 'IMG' ? img.getAttribute('src') || '' : ''; return /(^|\/)(img|fonts)\//.test(s) && !/^https?:\/\//.test(s.replace(location.origin, '')) ? s : ''; }
+function picAgain(img) {
+  var s = picOurs(img); if (!s) return;
+  var n = (+img.getAttribute('data-try') || 0) + 1, base = s.replace(/\?.*$/, '');
+  img.classList.add('picbad');
+  if (n > 4) { PICS.bad[picName(img)] = 1; return; }      /* left hidden; tried again when the app is next opened or back online */
+  img.setAttribute('data-try', n); PICS.again++;
+  setTimeout(function () { if (img.isConnected === false && n > 2) return; img.src = base + '?r=' + n + (Date.now() % 46656).toString(36); }, n === 1 ? 250 : n * 1200);
+}
+document.addEventListener('error', function (e) { picAgain(e.target); }, true);
+document.addEventListener('load', function (e) {
+  var img = e.target; if (!img || img.tagName !== 'IMG' || !picOurs(img)) return;
+  if (!img.naturalWidth) { picAgain(img); return; }
+  if (img.classList.contains('picbad')) img.classList.remove('picbad');
+  PICS.ok++; delete PICS.bad[picName(img)];
+}, true);
+function picRetryAll() {   /* back from the background, or back online: give every missing picture a new set of tries */
+  Array.prototype.forEach.call(document.querySelectorAll('img.picbad'), function (img) { img.removeAttribute('data-try'); picAgain(img); });
+}
+window.addEventListener('online', picRetryAll);
+/* pictures that had already failed before this script was running (the header painting is asked for while the page is still being read) */
+Array.prototype.forEach.call(document.images, function (i) { if (i.getAttribute('src') && i.complete && !i.naturalWidth) picAgain(i); });
+function picsPending() { return Array.prototype.some.call(document.images, function (i) { return i.getAttribute('src') && !i.complete; }); }
+function swSay(w, t) { try { if (w) w.postMessage({ t: t }); } catch (e) {} }
+function swTick() {
+  if (!SWR || document.hidden) return;
+  var age = Date.now() - T0;
+  /* a newer offline copy is waiting: let it take over once nothing is still arriving (or after 45 s regardless) */
+  if (SWR.waiting && (age > 45000 || (age > 6000 && !picsPending() && !overlayUp()))) swSay(SWR.waiting, 'go');
+  if (!SWR.waiting && !swTick.warm && age > 9000 && navigator.serviceWorker.controller && !picsPending()) { swTick.warm = 1; swSay(navigator.serviceWorker.controller, 'warm'); }
+  if (!SWR.waiting && !swTick.tidy && age > 30000 && navigator.serviceWorker.controller) { swTick.tidy = 1; swSay(navigator.serviceWorker.controller, 'tidy'); }
+}
+function swVersion(cb) {   /* which offline copy is in charge of this page: 'mh-v20', or '' */
+  var c = navigator.serviceWorker && navigator.serviceWorker.controller, done = false;
+  function fin(v) { if (!done) { done = true; cb(v || ''); } }
+  if (!c || !window.MessageChannel) return fin('');
+  try { var ch = new MessageChannel(); ch.port1.onmessage = function (e) { fin(e.data); }; c.postMessage({ t: 'ver' }, [ch.port2]); } catch (e) { fin(''); }
+  setTimeout(fin, 1500);
+}
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    try {
+      navigator.serviceWorker.register('sw.js').then(function (reg) { SWR = reg; setInterval(swTick, 2500); })['catch'](function () {});
+      navigator.serviceWorker.addEventListener('controllerchange', function () { swTick.warm = 0; swTick.tidy = 0; });
+    } catch (e) {}
+  });
+}
 var lastCheck = 0;
 function checkUpdate(manual) {
   if (!manual && (Date.now() - lastCheck < 30000 || overlayUp() || ALB.q.length || typing())) return;
@@ -123,6 +178,10 @@ function checkUpdate(manual) {
     if (manual) toast(m ? 'You have the newest version' : 'Couldn’t check. Try again with a signal');
   })['catch'](function () { if (manual) toast('Couldn’t check. Try again with a signal'); });
 }
-document.addEventListener('visibilitychange', function () { if (!document.hidden) checkUpdate(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden) { checkUpdate(); picRetryAll(); } });
 setInterval(function () { checkUpdate(); }, 5 * 60000);
-$('verline').textContent = 'Version ' + BUILD.replace('mh-v', '');
+function verShow() {
+  var el = $('verline'), miss = Object.keys(PICS.bad).length; if (!el) return;
+  el.textContent = 'Version ' + BUILD.replace('mh-v', '') + (miss ? ' · ' + miss + (miss === 1 ? ' picture hasn’t' : ' pictures haven’t') + ' arrived yet. The app keeps trying.' : '');
+}
+verShow(); setInterval(verShow, 10000);

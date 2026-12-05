@@ -348,7 +348,8 @@ function pkShow(kind, side) {
   document.body.appendChild(e); PK.el = e; PK.kind = kind; PK.busy = 0;
   var img = e.querySelector('img.c'), gone = false;
   function go() { if (gone || PK.el !== e) return; gone = true; requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('in'); }); }); PK.hideT = setTimeout(pkHide, 7000); }
-  if (img.complete && img.naturalWidth) go(); else { img.onload = go; img.onerror = pkGone; setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); } }, 6000); }
+  /* a picture that fails is asked for again by main.js; give it nine seconds, and if it still has not come, try again soon, not in two minutes */
+  if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
 function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 150000); }
