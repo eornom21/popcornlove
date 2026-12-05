@@ -831,3 +831,8 @@ main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var
 
 /* v35: the add-to-list form asks for the name first; the look-up line takes no room until there is something in it */
 .sheet .peek:empty{display:none}
+
+/* v36 (Uncle Dave on his PC, 12/5): in a wide browser window the header was a thin slice of the painting with the
+   cottage cut off. From 760 px the header is as wide as the page's column and no wider, so the painting shows nearly
+   whole, centred on the night sky. Everything inside it is placed from the header's own size (scFit), so it follows. */
+@media (min-width:760px){.top{max-width:720px;margin-left:auto;margin-right:auto;border-radius:0 0 28px 28px}.top.slim #ttl img{max-width:514px}}
