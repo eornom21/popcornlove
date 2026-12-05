@@ -12,6 +12,7 @@ async def main():
             async with phone(p, site, who='Nate', seed=seed, extra=LIT, browser=b) as page:
                 await page.evaluate("LV='Amy'; showTab('lists')"); await page.wait_for_timeout(400)
                 pages_before = len(page.context.pages)
+                if not await page.query_selector('#lists a.btn'): print('there is no Open link at all for a javascript: address (since v21 only https links are shown)'); await b.close(); return
                 await page.tap('#lists a.btn'); await page.wait_for_timeout(1200)
                 print('pages before/after tap:', pages_before, len(page.context.pages))
                 for pg in page.context.pages:

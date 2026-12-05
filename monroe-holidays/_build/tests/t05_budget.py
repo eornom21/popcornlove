@@ -72,9 +72,9 @@ async def main():
                 print('photos: 2 photos added by one phone, 3 other phones open ->', d(s0, st['ops']))
                 print('totals so far: state writes %d, album writes %d, list ops %d; the Worker’s own count of the day’s saves (~day) = %r  <- album writes are not in it' % (st['ops']['putState'], st['ops']['putAlbum'], st['ops']['list'], st['day'][0]))
                 # ---- past PLAY_STOP: what the phone is told ----
-                kept = w.state(); kept['~day'] = [{'d': kept['~day'][0]['d'], 'n': 500}, 0]; w.ctl(setState=kept)
+                kept = w.state(); kept['~m']['n'] = 5000; w.ctl(setState=kept)      # the runaway guard (PLAY_STOP) is 5,000 saves a day since v21
                 await a.evaluate("set('sbp', {n:5,t:Date.now()}); sbThrow('Will')"); await a.wait_for_timeout(1400)
-                print('past 500 saves: Amy throws. Server kept it: %s. Her phone: S.rest=%r, S.err=%r, header shows %r, status line %r' % (
+                print('past 5,000 saves in a day (something has gone wrong): Amy throws. Server kept it: %s. Her phone: S.rest=%r, S.err=%r, header shows %r, status line %r' % (
                     w.state().get('sb:Amy|Will', [None])[0], await a.evaluate("S.rest"), await a.evaluate("S.err"), await a.evaluate("document.getElementById('whobtn').textContent"),
                     await a.evaluate("(famSheet(), document.getElementById('fam-st').textContent)")))
                 await a.evaluate("closeSheet()")

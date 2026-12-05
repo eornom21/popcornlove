@@ -58,7 +58,8 @@ async def main():
                 after = await page.evaluate("[].map.call(document.querySelectorAll('#lists .nm'), function(e){return e.textContent})")
                 print('5. order before: %s\n   after adding a note to the first one: %s' % (before, after))
                 # ---- 6. Disconnect leaves the whole shared copy (with the claims) on the phone ----
-                await page.evaluate("put('c:aaaaaaaaaaa2', {b:'Amy'})"); await page.evaluate("famDisconnect()"); await page.wait_for_timeout(300)
+                await page.evaluate("put('c:aaaaaaaaaaa2', {b:'Amy'})"); await page.evaluate("famDisconnect()"); first = await page.evaluate("document.getElementById('toast').textContent"); await page.evaluate("famDisconnect()"); await page.wait_for_timeout(300)   # since v21 a change that has not been shared yet makes Disconnect ask for a second tap
+                print('   (first tap said: %r)' % first)
                 print('6. after Disconnect: mh.cfg present: %s; mh.sync still holds %s entries, including the claim on Nate’s own list: %s' % (await page.evaluate("!!localStorage.getItem('mh.cfg')"), await page.evaluate("Object.keys(JSON.parse(localStorage.getItem('mh.sync')||'{}')).length"), await page.evaluate("JSON.stringify(JSON.parse(localStorage.getItem('mh.sync'))['c:aaaaaaaaaaa2'][0])")))
             # ---- 7. the count of sleeps is hidden from a screen reader; the active tab is not marked ----
             async with phone(p, site, who='Nate', extra=LIT, browser=b) as page:

@@ -19,6 +19,7 @@ async def main():
             if name == 'fun/lit-tree.webp' and len(seen[name]) < 4: await route.abort(); return      # fails three times, arrives on the fourth
             await route.continue_()
         await ctx.route('**/img/**', flaky)
+        await ctx.route('**/diag', lambda r: r.fulfill(status=200, content_type='application/json', body='{"ok":true}'))
         await ctx.route('**/sync', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({'state': {}, 'now': int(time.time() * 1000)})))
         page = await ctx.new_page()
         page.on('pageerror', lambda e: errs.append(str(e)))

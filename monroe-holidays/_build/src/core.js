@@ -88,28 +88,122 @@ function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
    scores and games. Each entry is [value, time]; the newest wins.
    The service is monroe-holidays/_build/worker.js.
    ==================================================================== */
-var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', fast: false, lastTry: 0, ls: 0, hot: 0, rest: false };
+var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', fast: false, lastTry: 0, ls: 0, hot: 0, rest: false,
+  pend: get('pend', {}), since: get('since', 0), v1: false, v1At: 0, needFull: false, fullAt: 0, onRes: {}, mig: false };
+var ERRS = { last: '', n: 0 };
+function safely(f) { try { f(); } catch (e) { ERRS.n++; ERRS.last = String(e && e.message || e).slice(0, 160); try { console.error(e); } catch (x) {} } }
 function connected() { return !!(S.cfg && S.cfg.code); }
 function me() { return S.cfg ? S.cfg.who : ''; }
+function devId() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } return d; }
 function stamp() { S.ls = Math.max(Date.now(), S.ls + 1); return S.ls; }
 function val(k) { var e = S.map[k]; return e ? e[0] : undefined; }
-function put(k, v, quick) { S.map[k] = [v, stamp()]; set('sync', S.map); if (quick) syncNow(); else syncSoon(); }
+/* Something this phone changed. It shows here at once, and it waits in S.pend until the family's copy has
+   taken it, and is sent along for 90 seconds more, in case that save crossed with someone else's.
+   An entry here is [value, time, the service's own stamp for it]. */
+function putLocal(k, v) {
+  var old = S.map[k];
+  S.map[k] = [v, stamp(), old ? old[2] || 0 : 0];
+  S.pend[k] = { v: v, at: Date.now(), nw: old ? 0 : 1 };
+  set('sync', S.map); set('pend', S.pend);
+}
+function put(k, v, quick) { putLocal(k, v); if (quick) syncNow(); else syncSoon(); }
+function waiting(k) { var p = S.pend[k]; return !!(p && !p.ok); }                        /* changed here, not yet in the family's copy */
+function waitingLong(k) { var p = S.pend[k]; return !!(p && !p.ok && (S.err || Date.now() - p.at > 4000)); }
+function waitingCount() { var n = 0, k; for (k in S.pend) if (!S.pend[k].ok) n++; return n; }
 function syncSoon() { if (!connected()) return; S.dirty = true; clearTimeout(syncSoon.t); syncSoon.t = setTimeout(function () { syncNow(); }, 900); }
+/* What to send. The service from Dec 5 on takes only what this phone changed, with how long ago each change
+   was made (it keeps time by its own clock, so a phone's wrong clock cannot matter). An older service
+   takes the whole copy with this phone's times; this page asks again every ten minutes whether it has been updated. */
+function syncBody() {
+  var v2 = !S.v1 || Date.now() - S.v1At > 600000, k, now = Date.now();
+  if (!v2) { var st = {}; for (k in S.map) st[k] = [S.map[k][0], S.map[k][1]]; return { v2: false, body: { code: S.cfg.code, state: st } }; }
+  if (!S.since && !S.mig) {   /* first time with the newer service: anything changed here since the last good sync still has to go */
+    S.mig = true;
+    for (k in S.map) if (!S.pend[k] && S.map[k][1] > (S.last || 0)) S.pend[k] = { v: S.map[k][0], at: Math.min(now, S.map[k][1]), nw: 1 };
+  }
+  /* At most 200 changes a request. What has not been taken yet goes first, oldest first; what has been taken
+     rides along for its 90 seconds only if there is room. If more is waiting, another request follows this one. */
+  var ks = Object.keys(S.pend).sort(function (a, b) { var p = S.pend[a], q = S.pend[b]; return (p.ok ? 1 : 0) - (q.ok ? 1 : 0) || p.at - q.at; });
+  var ch = [], sent = {}, i, more = false;
+  for (i = 0; i < ks.length; i++) {
+    k = ks[i];
+    if (ch.length >= 200) { if (!S.pend[k].ok) more = true; break; }
+    ch.push([k, S.pend[k].v, Math.max(0, now - S.pend[k].at)]); sent[k] = canon(S.pend[k].v);
+  }
+  if (more) S.dirty = true;
+  return { v2: true, sent: sent, body: { v: 2, code: S.cfg.code, dev: devId(), who: me(), since: S.needFull ? 0 : S.since || 0, ch: ch } };
+}
 function syncNow(cb) {
   if (!connected() || !window.fetch) { if (cb) cb(false); return; }
   if (S.busy) { S.dirty = true; if (cb) cb(false); return; }
   S.busy = true; S.dirty = false; S.lastTry = Date.now();
+  var q = syncBody();                                /* may set S.dirty again: more is waiting than one request carries */
   var to = setTimeout(function () { if (S.busy) { S.busy = false; S.err = 'net'; renderWho(); } }, 20000);
-  fetch(SYNC_URL + '/sync', { method: 'POST', body: JSON.stringify({ code: S.cfg.code, state: S.map }) })
+  fetch(SYNC_URL + '/sync', { method: 'POST', body: JSON.stringify(q.body) })
     .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
     .then(function (x) {
       clearTimeout(to); S.busy = false;
+      var again = false;
       if (x.s === 403) S.err = 'code';
       else if (x.s !== 200) S.err = 'net';
-      else { S.err = ''; S.last = Date.now(); set('last', S.last); S.rest = !!x.j.rest; syncApply(x.j.state || {}); }
-      renderWho(); if (cb) cb(x.s === 200);
-      if (S.dirty) syncSoon();
+      else {
+        S.err = ''; S.last = Date.now(); set('last', S.last); S.rest = !!x.j.rest;
+        /* A slip in drawing the screen must never be reported as "can't reach the family store". */
+        if (x.j.v === 2) { S.v1 = false; safely(function () { syncApply2(x.j, q.sent || {}); }); }
+        else if (q.v2) { S.v1 = true; S.v1At = Date.now(); again = true; }     /* an older service: it took nothing from what was sent, so say it again its way */
+        else {
+          var cbs = S.onRes, k; S.onRes = {}; S.pend = {}; set('pend', S.pend);
+          safely(function () { syncApply(x.j.state || {}); });
+          for (k in cbs) (function (f) { safely(function () { f('ok'); }); })(cbs[k]);
+        }
+      }
+      renderWho();
+      if (again) { syncNow(cb); return; }
+      if (cb) cb(x.s === 200);
+      if (S.dirty || S.needFull) syncSoon();
     })['catch'](function () { clearTimeout(to); S.busy = false; S.err = 'net'; renderWho(); if (cb) cb(false); });
+}
+/* The newer service's answer: res says what became of each change this phone sent; ents is what is new to
+   this phone (or everything, when full); n and sum are a count and a check-sum of what this phone should now hold. */
+function syncApply2(j, sent) {
+  var now = Date.now(), res = j.res || {}, ents = j.ents || {}, k, e, l, p, r, ch = false, alb = false, f;
+  for (k in res) {
+    r = res[k]; p = S.pend[k];
+    if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
+    else if (r !== 'retry') {                     /* the family's copy would not take it */
+      if (p && sent[k] === canon(p.v)) delete S.pend[k];
+      if (r === 'hid') { delete S.map[k]; ch = true; }
+      else if (r === 'bad' || r === 'full') { S.needFull = true; if (!syncApply2.said || now - syncApply2.said > 8000) { syncApply2.said = now; toast(r === 'full' ? 'The family’s copy is full. That wasn’t shared' : 'That couldn’t be shared'); } }
+      else if (r === 'older' && !S.onRes[k]) toast('Someone changed that more recently. Showing theirs');
+    }
+  }
+  if (j.full) {                                   /* the whole copy: it replaces what this phone held, except what is still waiting to go */
+    var keep = {};
+    for (k in S.pend) if (!S.pend[k].ok && S.map[k]) keep[k] = S.map[k];
+    S.map = {};
+    for (k in keep) S.map[k] = [keep[k][0], keep[k][1], 0];
+    S.needFull = false; S.fullAt = now; ch = true;
+  }
+  for (k in ents) {
+    e = ents[k]; if (!e || e.length < 2) continue;
+    l = S.map[k]; p = S.pend[k];
+    if (p && !p.ok) { S.map[k] = [l ? l[0] : p.v, l ? l[1] : now, e[2] || 0]; p.nw = 0; continue; }   /* changed here since it was sent: keep what is on the screen; it goes next */
+    if (l && growOnly(k)) {
+      var mg = larger(l[0], e[0]);
+      if (canon(mg) !== canon(e[0])) { S.map[k] = [mg, now, e[2] || 0]; S.pend[k] = { v: mg, at: now, nw: 0 }; S.dirty = true; ch = true; continue; }   /* this phone knows a larger count: keep it and send it */
+    }
+    if (!l || canon(l[0]) !== canon(e[0])) { ch = true; if (k.slice(0, 3) === 'al:') alb = true; }
+    S.map[k] = [e[0], e[1], e[2] || 0];
+  }
+  for (k in S.pend) if (S.pend[k].ok && now - S.pend[k].ok > 90000) delete S.pend[k];
+  if (j.a) { S.since = j.a; set('since', S.since); }
+  var n = 0, sum = 0;
+  for (k in S.map) { p = S.pend[k]; if (p && !p.ok && p.nw) continue; n++; sum = (sum + (S.map[k][2] || 0) % 1000000007) % 1000000007; }
+  if ((n !== j.n || sum !== j.sum) && now - S.fullAt > 30000) S.needFull = true;   /* not what it should hold: ask for the lot next time */
+  set('sync', S.map); set('pend', S.pend);
+  for (k in res) if ((f = S.onRes[k]) && res[k] !== 'retry') { delete S.onRes[k]; (function (f, r, e) { safely(function () { f(r, e); }); })(f, res[k], ents[k]); }
+  if (alb) albRefresh();
+  if (ch) onShared();
 }
 function after(t) { S.ls = Math.max(Date.now(), S.ls + 1, t + 1); return S.ls; }   /* a time stamp later than this phone's last one and than t */
 function growOnly(k) { return k.slice(0, 3) === 'sb:' || k.slice(0, 4) === 'sbs:' || k.slice(0, 5) === 's:pk:'; }
@@ -166,6 +260,9 @@ function onShared() {
 setInterval(function () {
   if (!connected() || document.hidden) return;
   if (onShared.wait && !typing()) onShared();
+  /* a change that has been waiting a while gets its "Not shared yet" mark (and loses it when it has gone) */
+  var sig = '', wk; for (wk in S.pend) if (waitingLong(wk)) sig += wk + ' ';
+  if (sig !== (S.wsig || '')) { S.wsig = sig; renderWho(); if (!typing()) onShared(); }
   var iv = S.fast ? 2500 : Date.now() < (S.hot || 0) ? 6000 : 40000;   /* S.hot: a snowball fight is on */
   if (Date.now() - S.lastTry > iv) syncNow();
 }, 1000);
@@ -173,7 +270,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 function renderWho() {
   var b = $('whobtn');
-  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : '') + esc(me()); }
+  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : S.wsig ? '⏳ ' : '') + esc(me()); }
   else { b.className = 'who off'; b.innerHTML = '👪 Connect'; }
   if (sheetOpen() && $('fam-st')) famStatus();
 }
@@ -196,7 +293,11 @@ function famSheet() {
 }
 function famStatus() {
   var e = $('fam-st'); if (!e) return;
-  e.textContent = S.err === 'code' ? 'The family code changed. Disconnect, then type the new one.' : S.err === 'net' ? 'Can’t reach the family store right now. What you add is saved on this phone and catches up later.' : S.last ? 'Last synced ' + new Date(S.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : 'Syncing…';
+  var w = waitingCount(), ws = w === 1 ? '1 change' : w + ' changes';
+  e.textContent = S.err === 'code' ? 'The family code changed. Disconnect, then type the new one.'
+    : S.err === 'net' ? 'Can’t reach the family store right now. ' + (w ? ws + ' made on this phone ' + (w === 1 ? 'is' : 'are') + ' kept here and will be shared when it’s back.' : 'What you add is kept on this phone and shared when it’s back.')
+    : w ? 'Sharing ' + ws + '…'
+    : S.last ? 'Everything is shared. Last checked ' + new Date(S.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : 'Checking…';
 }
 function famConnect() {
   var code = ($('fam-code').value || '').trim(), other = ($('fam-other').value || '').trim().replace(/[<>]/g, '').slice(0, 20), who = other || pickWho;
@@ -209,7 +310,14 @@ function famConnect() {
     toast(e === 'code' ? 'That code didn’t match' : 'Couldn’t reach it. Check the signal and try again');
   });
 }
-function famDisconnect() { S.cfg = null; del('cfg'); S.err = ''; albWipe(); closeSheet(); renderWho(); showTab(TAB); toast('Disconnected'); }
+function famDisconnect() {
+  var w = waitingCount();
+  if (w && famDisconnect.arm !== w) { famDisconnect.arm = w; toast((w === 1 ? '1 change hasn’t' : w + ' changes haven’t') + ' been shared yet. Tap Disconnect again to drop ' + (w === 1 ? 'it' : 'them')); setTimeout(function () { famDisconnect.arm = 0; }, 5000); return; }
+  /* everything the family shared leaves this phone with the code: lists, who is getting what, scores, photos */
+  S.cfg = null; del('cfg'); S.err = ''; S.map = {}; S.pend = {}; S.since = 0; S.last = 0; S.needFull = false; S.onRes = {}; S.wsig = '';
+  del('sync'); del('pend'); del('since'); del('last');
+  albWipe(); closeSheet(); renderWho(); showTab(TAB); toast('Disconnected. The family’s things are off this phone');
+}
 function lockCard(what) {
   return '<div class="box lock"><div class="e">🔒</div><p><b>' + esc(what) + '</b></p><p class="note">Only phones with the family code can see this.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="family">Connect with the family code</button></div></div>';
 }
@@ -222,15 +330,17 @@ function lockCard(what) {
 var LV = get('lv', '');
 function listItems(owner) {
   var a = [], k, v;
-  for (k in S.map) if (k.slice(0, 2) === 'w:' && (v = S.map[k][0]) && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: v.o, n: v.n, u: v.u, i: v.i, x: v.x, a: v.a, p: +v.p || 0, t: S.map[k][1] });
+  for (k in S.map) if (/^w:[a-z0-9]{4,24}$/.test(k) && (v = S.map[k][0]) && typeof v === 'object' && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: String(v.o || ''), n: String(v.n || ''), u: safeUrl(v.u), i: safeUrl(v.i), x: String(v.x || ''), a: String(v.a || ''), p: +v.p || 0, t: +v.c || S.map[k][1] });
   a.sort(function (p, q) { return p.t - q.t; });
   return a;
 }
 function claim(id) { var v = val('c:' + id); return v && v.b ? v : null; }
 function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+/* A link or picture address from the family's copy goes on the page only if it is a plain https address. */
+function safeUrl(u) { u = String(u || '').replace(/^http:\/\//i, 'https://'); return /^https:\/\/[^\s<>"'`]+$/.test(u) && u.length <= 700 ? u : ''; }
 function cleanLink(u) {
-  u = String(u || '').trim(); var m = /https?:\/\/[^\s<>"']+/.exec(u); if (!m) return '';
-  u = m[0];
+  u = String(u || '').trim(); var m = /https?:\/\/[^\s<>"'`]+/.exec(u); if (!m) return '';
+  u = m[0].replace(/^http:\/\//i, 'https://');
   var a = /amazon\.[a-z.]+\/(?:[^\/]+\/)?(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i.exec(u);
   if (a) return 'https://www.amazon.com/dp/' + a[1].toUpperCase();
   try { var x = new URL(u); if (/walmart\.com|homedepot\.com|target\.com|lowes\.com|costco\.com|bestbuy\.com/.test(x.hostname)) { x.search = ''; x.hash = ''; return x.toString(); } } catch (e) {}
@@ -287,13 +397,15 @@ function renderLists() {
 }
 function itemHtml(x, own) {
   var cl = own ? null : claim(x.id), mineClaim = cl && cl.b === me(), canEdit = own || x.a === me();
-  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + storeEmoji(x.u) + '\'">' : storeEmoji(x.u);
+  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="' + storeEmoji(x.u) + '">' : storeEmoji(x.u);
+  var late = waitingLong('w:' + x.id), lateC = mineClaim && waitingLong('c:' + x.id);
   var h = '<li class="item' + (cl && !mineClaim ? ' got' : '') + '"><div class="pic">' + pic + '</div><div class="tx"><div class="nm">' + esc(x.n || 'Something from ' + (host(x.u) || 'a store')) + '</div>' +
     '<div class="meta">' + esc(storeName(x.u)) + (x.p ? ' · <b>about ' + usd(x.p) + '</b>' : '') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
-  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
+  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' + (lateC ? ' <span class="tag wait">Not shared yet</span>' : '') : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
+  if (late) h += '<div style="margin-top:6px"><span class="tag wait">Not shared yet</span></div>';
   h += '<div class="acts">' + (x.u ? '<a class="btn" href="' + esc(x.u) + '" target="_blank" rel="noopener">Open</a>' : '');
-  if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + x.id + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + x.id + '">I’m getting this</button>';
-  if (canEdit) h += '<button class="btn" data-edititem="' + x.id + '">Edit</button>';
+  if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + esc(x.id) + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + esc(x.id) + '">I’m getting this</button>';
+  if (canEdit) h += '<button class="btn" data-edititem="' + esc(x.id) + '">Edit</button>';
   return h + '</div></div></li>';
 }
 function renderShop() {
@@ -306,11 +418,11 @@ function renderShop() {
     return a.length ? '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + a.map(function (x) { return itemHtml(x, false); }).join('') + '</ul>' : '';
   }).join('');
 }
-var peekSeq = 0, peekRes = null;
+var peekSeq = 0, peekRes = null, peekAuto = { n: '', p: '' };   /* peekAuto: what the last look-up typed in, so a new link can take it back out */
 function itemSheet(id) {
   var x = id ? listItems().filter(function (y) { return y.id === id; })[0] : null, owner = x ? x.o : LV;
   if (id && !x) return;
-  peekRes = x ? { t: x.n, i: x.i, p: x.p } : null;
+  peekRes = x ? { t: x.n, i: x.i, p: x.p, 'for': x.u } : null; peekAuto = { n: '', p: '' };
   openSheet('<h2>' + (x ? 'Edit' : 'Add to ' + esc(owner === me() ? 'my list' : owner + '’s list')) + '</h2>' +
     '<label class="field"><span>Link</span><input id="it-u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste a link from the store" value="' + esc(x ? x.u : '') + '"></label>' +
     '<div class="peek" id="it-peek">' + (x && x.i ? '<img src="' + esc(x.i) + '" alt="">' : '') + '</div>' +
@@ -318,19 +430,22 @@ function itemSheet(id) {
     '<label class="field"><span>About how much? <span class="small">(fills in from the link when the store shows it)</span></span><input id="it-p" type="text" inputmode="decimal" maxlength="9" placeholder="25" value="' + (x && x.p ? x.p : '') + '"></label>' +
     '<label class="field"><span>Note <span class="small">(size, color, “any brand is fine”)</span></span><input id="it-x" type="text" maxlength="160" value="' + esc(x ? x.x || '' : '') + '"></label>' +
     '<p class="small">Shared with the family.</p>' +
-    '<div class="btns"><button class="btn pri big" data-saveitem="' + (x ? x.id : '') + '" data-owner="' + esc(owner) + '">' + (x ? 'Save' : 'Add it') + '</button>' + (x ? '<button class="btn" data-delitem="' + x.id + '">Remove</button>' : '') + '<button class="btn" data-act="sheetclose">Cancel</button></div>');
+    '<div class="btns"><button class="btn pri big" data-saveitem="' + (x ? esc(x.id) : '') + '" data-owner="' + esc(owner) + '">' + (x ? 'Save' : 'Add it') + '</button>' + (x ? '<button class="btn" data-delitem="' + esc(x.id) + '">Remove</button>' : '') + '<button class="btn" data-act="sheetclose">Cancel</button></div>');
 }
 function itemPeek() {
   var el = $('it-u'); if (!el) return;
   var u = cleanLink(el.value), p = $('it-peek'); if (!u) { p.innerHTML = ''; return; }
   if (u !== el.value) el.value = u;
+  /* a different link: what the last look-up typed in belongs to the old one */
+  var n0 = $('it-n'), p0 = $('it-p');
+  if (peekRes && peekRes['for'] !== u) { if (n0 && peekAuto.n && n0.value === peekAuto.n) n0.value = ''; if (p0 && peekAuto.p && p0.value === peekAuto.p) p0.value = ''; peekRes = null; peekAuto = { n: '', p: '' }; }
   var seq = ++peekSeq; p.innerHTML = '<span>Looking it up…</span>';
   fetch(SYNC_URL + '/peek', { method: 'POST', body: JSON.stringify({ code: S.cfg.code, url: u }) }).then(function (r) { return r.json(); }).then(function (j) {
     if (seq !== peekSeq || !$('it-peek')) return;
-    peekRes = j;
-    if (j.u && /amazon\./.test(j.u) && !/amazon\./.test(u)) { var cu = cleanLink(j.u); if (/\/dp\//.test(cu)) $('it-u').value = cu; }
-    var n = $('it-n'); if (j.t && n && !n.value) n.value = j.t;
-    var pe = $('it-p'); if (j.p && pe && !pe.value) pe.value = j.p;
+    peekRes = j; peekRes['for'] = u; j.i = safeUrl(j.i);
+    if (j.u && /amazon\./.test(j.u) && !/amazon\./.test(u)) { var cu = cleanLink(j.u); if (/\/dp\//.test(cu)) { $('it-u').value = cu; peekRes['for'] = cu; } }
+    var n = $('it-n'); if (j.t && n && !n.value) { n.value = j.t; peekAuto.n = n.value; }
+    var pe = $('it-p'); if (j.p && pe && !pe.value) { pe.value = j.p; peekAuto.p = pe.value; }
     $('it-peek').innerHTML = (j.i ? '<img src="' + esc(j.i) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + (j.t ? 'Found it.' : 'The store wouldn’t say what it is. Type a short name.') + '</span>';
   })['catch'](function () { if (seq === peekSeq && $('it-peek')) $('it-peek').innerHTML = '<span>Couldn’t look it up. Type a short name.</span>'; });
 }
@@ -338,9 +453,10 @@ function itemSave(id, owner) {
   var u = cleanLink($('it-u').value), n = ($('it-n').value || '').trim().slice(0, 140), x = ($('it-x').value || '').trim().slice(0, 160);
   var pr = parseFloat(String($('it-p').value || '').replace(/[^0-9.]/g, '')); pr = pr > 0 && pr < 100000 ? Math.round(pr * 100) / 100 : 0;
   if (!u && !n) { toast('Paste a link or type what it is'); return; }
-  var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u ? peekRes.i : '';
-  if (old && old.u === u && !pic) pic = old.i || '';
-  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, p: pr, a: old ? old.a : me() }, true);
+  /* the picture goes with the link it was looked up for, never with one typed over it since */
+  var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u && peekRes['for'] === u ? safeUrl(peekRes.i) : '';
+  if (old && safeUrl(old.u) === u && !pic) pic = safeUrl(old.i);
+  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, p: pr, a: old ? old.a : me(), c: old ? +old.c || (S.map['w:' + id] ? S.map['w:' + id][1] : Date.now()) : Date.now() }, true);
   closeSheet(); renderLists(); toast(id ? 'Saved' : 'Added to ' + (owner === me() ? 'your list' : owner + '’s list'));
 }
 

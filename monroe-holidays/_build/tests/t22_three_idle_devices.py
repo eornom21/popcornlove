@@ -19,6 +19,7 @@ async def dev(b, who, seed):
             cur = SERVER.get(k)
             if not cur or v[1] > cur[1] or (v[1] == cur[1] and json.dumps(v[0]) > json.dumps(cur[0])): SERVER[k] = v; N['wr'] += 1; LOG.append((round(time.time() - T0, 1), k, json.dumps(v[0])))
         await route.fulfill(status=200, content_type='application/json', body=json.dumps({'state': SERVER, 'now': now()}))
+    await ctx.route('**/diag', lambda r: r.fulfill(status=200, content_type='application/json', body='{"ok":true}'))
     await ctx.route('**/sync', sync)
     await ctx.route('**/album/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"items":[]}'))
     page = await ctx.new_page(); await page.goto(URL)

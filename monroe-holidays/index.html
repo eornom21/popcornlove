@@ -40,6 +40,7 @@ a{color:var(--berry)}
 .scn{position:absolute;inset:0;z-index:0;overflow:hidden;overflow:clip}   /* clip, not hidden: a hidden box can still be scrolled when a hot spot inside it takes focus, which slid the painting up on iPads */
 .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .scene:not([src]),.sco img:not([src]){visibility:hidden}
+.tag.wait{background:#fff3d6;color:#7a5200;border:1px solid #f0d38a}
 img.picbad{visibility:hidden!important}   /* a picture that has not arrived: never an iPhone's "?" box; main.js asks for it again */
 .sco{position:absolute;isolation:isolate}
 .sco img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}
@@ -614,7 +615,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v20';
+var BUILD = 'mh-v21';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -953,28 +954,122 @@ function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
    scores and games. Each entry is [value, time]; the newest wins.
    The service is monroe-holidays/_build/worker.js.
    ==================================================================== */
-var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', fast: false, lastTry: 0, ls: 0, hot: 0, rest: false };
+var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', fast: false, lastTry: 0, ls: 0, hot: 0, rest: false,
+  pend: get('pend', {}), since: get('since', 0), v1: false, v1At: 0, needFull: false, fullAt: 0, onRes: {}, mig: false };
+var ERRS = { last: '', n: 0 };
+function safely(f) { try { f(); } catch (e) { ERRS.n++; ERRS.last = String(e && e.message || e).slice(0, 160); try { console.error(e); } catch (x) {} } }
 function connected() { return !!(S.cfg && S.cfg.code); }
 function me() { return S.cfg ? S.cfg.who : ''; }
+function devId() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } return d; }
 function stamp() { S.ls = Math.max(Date.now(), S.ls + 1); return S.ls; }
 function val(k) { var e = S.map[k]; return e ? e[0] : undefined; }
-function put(k, v, quick) { S.map[k] = [v, stamp()]; set('sync', S.map); if (quick) syncNow(); else syncSoon(); }
+/* Something this phone changed. It shows here at once, and it waits in S.pend until the family's copy has
+   taken it, and is sent along for 90 seconds more, in case that save crossed with someone else's.
+   An entry here is [value, time, the service's own stamp for it]. */
+function putLocal(k, v) {
+  var old = S.map[k];
+  S.map[k] = [v, stamp(), old ? old[2] || 0 : 0];
+  S.pend[k] = { v: v, at: Date.now(), nw: old ? 0 : 1 };
+  set('sync', S.map); set('pend', S.pend);
+}
+function put(k, v, quick) { putLocal(k, v); if (quick) syncNow(); else syncSoon(); }
+function waiting(k) { var p = S.pend[k]; return !!(p && !p.ok); }                        /* changed here, not yet in the family's copy */
+function waitingLong(k) { var p = S.pend[k]; return !!(p && !p.ok && (S.err || Date.now() - p.at > 4000)); }
+function waitingCount() { var n = 0, k; for (k in S.pend) if (!S.pend[k].ok) n++; return n; }
 function syncSoon() { if (!connected()) return; S.dirty = true; clearTimeout(syncSoon.t); syncSoon.t = setTimeout(function () { syncNow(); }, 900); }
+/* What to send. The service from Dec 5 on takes only what this phone changed, with how long ago each change
+   was made (it keeps time by its own clock, so a phone's wrong clock cannot matter). An older service
+   takes the whole copy with this phone's times; this page asks again every ten minutes whether it has been updated. */
+function syncBody() {
+  var v2 = !S.v1 || Date.now() - S.v1At > 600000, k, now = Date.now();
+  if (!v2) { var st = {}; for (k in S.map) st[k] = [S.map[k][0], S.map[k][1]]; return { v2: false, body: { code: S.cfg.code, state: st } }; }
+  if (!S.since && !S.mig) {   /* first time with the newer service: anything changed here since the last good sync still has to go */
+    S.mig = true;
+    for (k in S.map) if (!S.pend[k] && S.map[k][1] > (S.last || 0)) S.pend[k] = { v: S.map[k][0], at: Math.min(now, S.map[k][1]), nw: 1 };
+  }
+  /* At most 200 changes a request. What has not been taken yet goes first, oldest first; what has been taken
+     rides along for its 90 seconds only if there is room. If more is waiting, another request follows this one. */
+  var ks = Object.keys(S.pend).sort(function (a, b) { var p = S.pend[a], q = S.pend[b]; return (p.ok ? 1 : 0) - (q.ok ? 1 : 0) || p.at - q.at; });
+  var ch = [], sent = {}, i, more = false;
+  for (i = 0; i < ks.length; i++) {
+    k = ks[i];
+    if (ch.length >= 200) { if (!S.pend[k].ok) more = true; break; }
+    ch.push([k, S.pend[k].v, Math.max(0, now - S.pend[k].at)]); sent[k] = canon(S.pend[k].v);
+  }
+  if (more) S.dirty = true;
+  return { v2: true, sent: sent, body: { v: 2, code: S.cfg.code, dev: devId(), who: me(), since: S.needFull ? 0 : S.since || 0, ch: ch } };
+}
 function syncNow(cb) {
   if (!connected() || !window.fetch) { if (cb) cb(false); return; }
   if (S.busy) { S.dirty = true; if (cb) cb(false); return; }
   S.busy = true; S.dirty = false; S.lastTry = Date.now();
+  var q = syncBody();                                /* may set S.dirty again: more is waiting than one request carries */
   var to = setTimeout(function () { if (S.busy) { S.busy = false; S.err = 'net'; renderWho(); } }, 20000);
-  fetch(SYNC_URL + '/sync', { method: 'POST', body: JSON.stringify({ code: S.cfg.code, state: S.map }) })
+  fetch(SYNC_URL + '/sync', { method: 'POST', body: JSON.stringify(q.body) })
     .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
     .then(function (x) {
       clearTimeout(to); S.busy = false;
+      var again = false;
       if (x.s === 403) S.err = 'code';
       else if (x.s !== 200) S.err = 'net';
-      else { S.err = ''; S.last = Date.now(); set('last', S.last); S.rest = !!x.j.rest; syncApply(x.j.state || {}); }
-      renderWho(); if (cb) cb(x.s === 200);
-      if (S.dirty) syncSoon();
+      else {
+        S.err = ''; S.last = Date.now(); set('last', S.last); S.rest = !!x.j.rest;
+        /* A slip in drawing the screen must never be reported as "can't reach the family store". */
+        if (x.j.v === 2) { S.v1 = false; safely(function () { syncApply2(x.j, q.sent || {}); }); }
+        else if (q.v2) { S.v1 = true; S.v1At = Date.now(); again = true; }     /* an older service: it took nothing from what was sent, so say it again its way */
+        else {
+          var cbs = S.onRes, k; S.onRes = {}; S.pend = {}; set('pend', S.pend);
+          safely(function () { syncApply(x.j.state || {}); });
+          for (k in cbs) (function (f) { safely(function () { f('ok'); }); })(cbs[k]);
+        }
+      }
+      renderWho();
+      if (again) { syncNow(cb); return; }
+      if (cb) cb(x.s === 200);
+      if (S.dirty || S.needFull) syncSoon();
     })['catch'](function () { clearTimeout(to); S.busy = false; S.err = 'net'; renderWho(); if (cb) cb(false); });
+}
+/* The newer service's answer: res says what became of each change this phone sent; ents is what is new to
+   this phone (or everything, when full); n and sum are a count and a check-sum of what this phone should now hold. */
+function syncApply2(j, sent) {
+  var now = Date.now(), res = j.res || {}, ents = j.ents || {}, k, e, l, p, r, ch = false, alb = false, f;
+  for (k in res) {
+    r = res[k]; p = S.pend[k];
+    if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
+    else if (r !== 'retry') {                     /* the family's copy would not take it */
+      if (p && sent[k] === canon(p.v)) delete S.pend[k];
+      if (r === 'hid') { delete S.map[k]; ch = true; }
+      else if (r === 'bad' || r === 'full') { S.needFull = true; if (!syncApply2.said || now - syncApply2.said > 8000) { syncApply2.said = now; toast(r === 'full' ? 'The family’s copy is full. That wasn’t shared' : 'That couldn’t be shared'); } }
+      else if (r === 'older' && !S.onRes[k]) toast('Someone changed that more recently. Showing theirs');
+    }
+  }
+  if (j.full) {                                   /* the whole copy: it replaces what this phone held, except what is still waiting to go */
+    var keep = {};
+    for (k in S.pend) if (!S.pend[k].ok && S.map[k]) keep[k] = S.map[k];
+    S.map = {};
+    for (k in keep) S.map[k] = [keep[k][0], keep[k][1], 0];
+    S.needFull = false; S.fullAt = now; ch = true;
+  }
+  for (k in ents) {
+    e = ents[k]; if (!e || e.length < 2) continue;
+    l = S.map[k]; p = S.pend[k];
+    if (p && !p.ok) { S.map[k] = [l ? l[0] : p.v, l ? l[1] : now, e[2] || 0]; p.nw = 0; continue; }   /* changed here since it was sent: keep what is on the screen; it goes next */
+    if (l && growOnly(k)) {
+      var mg = larger(l[0], e[0]);
+      if (canon(mg) !== canon(e[0])) { S.map[k] = [mg, now, e[2] || 0]; S.pend[k] = { v: mg, at: now, nw: 0 }; S.dirty = true; ch = true; continue; }   /* this phone knows a larger count: keep it and send it */
+    }
+    if (!l || canon(l[0]) !== canon(e[0])) { ch = true; if (k.slice(0, 3) === 'al:') alb = true; }
+    S.map[k] = [e[0], e[1], e[2] || 0];
+  }
+  for (k in S.pend) if (S.pend[k].ok && now - S.pend[k].ok > 90000) delete S.pend[k];
+  if (j.a) { S.since = j.a; set('since', S.since); }
+  var n = 0, sum = 0;
+  for (k in S.map) { p = S.pend[k]; if (p && !p.ok && p.nw) continue; n++; sum = (sum + (S.map[k][2] || 0) % 1000000007) % 1000000007; }
+  if ((n !== j.n || sum !== j.sum) && now - S.fullAt > 30000) S.needFull = true;   /* not what it should hold: ask for the lot next time */
+  set('sync', S.map); set('pend', S.pend);
+  for (k in res) if ((f = S.onRes[k]) && res[k] !== 'retry') { delete S.onRes[k]; (function (f, r, e) { safely(function () { f(r, e); }); })(f, res[k], ents[k]); }
+  if (alb) albRefresh();
+  if (ch) onShared();
 }
 function after(t) { S.ls = Math.max(Date.now(), S.ls + 1, t + 1); return S.ls; }   /* a time stamp later than this phone's last one and than t */
 function growOnly(k) { return k.slice(0, 3) === 'sb:' || k.slice(0, 4) === 'sbs:' || k.slice(0, 5) === 's:pk:'; }
@@ -1031,6 +1126,9 @@ function onShared() {
 setInterval(function () {
   if (!connected() || document.hidden) return;
   if (onShared.wait && !typing()) onShared();
+  /* a change that has been waiting a while gets its "Not shared yet" mark (and loses it when it has gone) */
+  var sig = '', wk; for (wk in S.pend) if (waitingLong(wk)) sig += wk + ' ';
+  if (sig !== (S.wsig || '')) { S.wsig = sig; renderWho(); if (!typing()) onShared(); }
   var iv = S.fast ? 2500 : Date.now() < (S.hot || 0) ? 6000 : 40000;   /* S.hot: a snowball fight is on */
   if (Date.now() - S.lastTry > iv) syncNow();
 }, 1000);
@@ -1038,7 +1136,7 @@ document.addEventListener('visibilitychange', function () { if (!document.hidden
 
 function renderWho() {
   var b = $('whobtn');
-  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : '') + esc(me()); }
+  if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? '⚠️ ' : S.wsig ? '⏳ ' : '') + esc(me()); }
   else { b.className = 'who off'; b.innerHTML = '👪 Connect'; }
   if (sheetOpen() && $('fam-st')) famStatus();
 }
@@ -1061,7 +1159,11 @@ function famSheet() {
 }
 function famStatus() {
   var e = $('fam-st'); if (!e) return;
-  e.textContent = S.err === 'code' ? 'The family code changed. Disconnect, then type the new one.' : S.err === 'net' ? 'Can’t reach the family store right now. What you add is saved on this phone and catches up later.' : S.last ? 'Last synced ' + new Date(S.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : 'Syncing…';
+  var w = waitingCount(), ws = w === 1 ? '1 change' : w + ' changes';
+  e.textContent = S.err === 'code' ? 'The family code changed. Disconnect, then type the new one.'
+    : S.err === 'net' ? 'Can’t reach the family store right now. ' + (w ? ws + ' made on this phone ' + (w === 1 ? 'is' : 'are') + ' kept here and will be shared when it’s back.' : 'What you add is kept on this phone and shared when it’s back.')
+    : w ? 'Sharing ' + ws + '…'
+    : S.last ? 'Everything is shared. Last checked ' + new Date(S.last).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) + '.' : 'Checking…';
 }
 function famConnect() {
   var code = ($('fam-code').value || '').trim(), other = ($('fam-other').value || '').trim().replace(/[<>]/g, '').slice(0, 20), who = other || pickWho;
@@ -1074,7 +1176,14 @@ function famConnect() {
     toast(e === 'code' ? 'That code didn’t match' : 'Couldn’t reach it. Check the signal and try again');
   });
 }
-function famDisconnect() { S.cfg = null; del('cfg'); S.err = ''; albWipe(); closeSheet(); renderWho(); showTab(TAB); toast('Disconnected'); }
+function famDisconnect() {
+  var w = waitingCount();
+  if (w && famDisconnect.arm !== w) { famDisconnect.arm = w; toast((w === 1 ? '1 change hasn’t' : w + ' changes haven’t') + ' been shared yet. Tap Disconnect again to drop ' + (w === 1 ? 'it' : 'them')); setTimeout(function () { famDisconnect.arm = 0; }, 5000); return; }
+  /* everything the family shared leaves this phone with the code: lists, who is getting what, scores, photos */
+  S.cfg = null; del('cfg'); S.err = ''; S.map = {}; S.pend = {}; S.since = 0; S.last = 0; S.needFull = false; S.onRes = {}; S.wsig = '';
+  del('sync'); del('pend'); del('since'); del('last');
+  albWipe(); closeSheet(); renderWho(); showTab(TAB); toast('Disconnected. The family’s things are off this phone');
+}
 function lockCard(what) {
   return '<div class="box lock"><div class="e">🔒</div><p><b>' + esc(what) + '</b></p><p class="note">Only phones with the family code can see this.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="family">Connect with the family code</button></div></div>';
 }
@@ -1087,15 +1196,17 @@ function lockCard(what) {
 var LV = get('lv', '');
 function listItems(owner) {
   var a = [], k, v;
-  for (k in S.map) if (k.slice(0, 2) === 'w:' && (v = S.map[k][0]) && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: v.o, n: v.n, u: v.u, i: v.i, x: v.x, a: v.a, p: +v.p || 0, t: S.map[k][1] });
+  for (k in S.map) if (/^w:[a-z0-9]{4,24}$/.test(k) && (v = S.map[k][0]) && typeof v === 'object' && (!owner || v.o === owner)) a.push({ id: k.slice(2), o: String(v.o || ''), n: String(v.n || ''), u: safeUrl(v.u), i: safeUrl(v.i), x: String(v.x || ''), a: String(v.a || ''), p: +v.p || 0, t: +v.c || S.map[k][1] });
   a.sort(function (p, q) { return p.t - q.t; });
   return a;
 }
 function claim(id) { var v = val('c:' + id); return v && v.b ? v : null; }
 function host(u) { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } }
+/* A link or picture address from the family's copy goes on the page only if it is a plain https address. */
+function safeUrl(u) { u = String(u || '').replace(/^http:\/\//i, 'https://'); return /^https:\/\/[^\s<>"'`]+$/.test(u) && u.length <= 700 ? u : ''; }
 function cleanLink(u) {
-  u = String(u || '').trim(); var m = /https?:\/\/[^\s<>"']+/.exec(u); if (!m) return '';
-  u = m[0];
+  u = String(u || '').trim(); var m = /https?:\/\/[^\s<>"'`]+/.exec(u); if (!m) return '';
+  u = m[0].replace(/^http:\/\//i, 'https://');
   var a = /amazon\.[a-z.]+\/(?:[^\/]+\/)?(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})/i.exec(u);
   if (a) return 'https://www.amazon.com/dp/' + a[1].toUpperCase();
   try { var x = new URL(u); if (/walmart\.com|homedepot\.com|target\.com|lowes\.com|costco\.com|bestbuy\.com/.test(x.hostname)) { x.search = ''; x.hash = ''; return x.toString(); } } catch (e) {}
@@ -1152,13 +1263,15 @@ function renderLists() {
 }
 function itemHtml(x, own) {
   var cl = own ? null : claim(x.id), mineClaim = cl && cl.b === me(), canEdit = own || x.a === me();
-  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.textContent=\'' + storeEmoji(x.u) + '\'">' : storeEmoji(x.u);
+  var pic = x.i ? '<img src="' + esc(x.i) + '" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="' + storeEmoji(x.u) + '">' : storeEmoji(x.u);
+  var late = waitingLong('w:' + x.id), lateC = mineClaim && waitingLong('c:' + x.id);
   var h = '<li class="item' + (cl && !mineClaim ? ' got' : '') + '"><div class="pic">' + pic + '</div><div class="tx"><div class="nm">' + esc(x.n || 'Something from ' + (host(x.u) || 'a store')) + '</div>' +
     '<div class="meta">' + esc(storeName(x.u)) + (x.p ? ' · <b>about ' + usd(x.p) + '</b>' : '') + (x.a && x.a !== x.o ? ' · added by ' + esc(x.a) : '') + '</div>' + (x.x ? '<div class="xn">' + esc(x.x) + '</div>' : '');
-  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
+  if (cl) h += '<div style="margin-top:6px">' + (mineClaim ? '<span class="tag mine">You’re getting this</span>' + (lateC ? ' <span class="tag wait">Not shared yet</span>' : '') : '<span class="tag taken">' + esc(cl.b) + ' is getting this</span>') + '</div>';
+  if (late) h += '<div style="margin-top:6px"><span class="tag wait">Not shared yet</span></div>';
   h += '<div class="acts">' + (x.u ? '<a class="btn" href="' + esc(x.u) + '" target="_blank" rel="noopener">Open</a>' : '');
-  if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + x.id + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + x.id + '">I’m getting this</button>';
-  if (canEdit) h += '<button class="btn" data-edititem="' + x.id + '">Edit</button>';
+  if (!own) h += mineClaim ? '<button class="btn" data-unclaim="' + esc(x.id) + '">Undo</button>' : cl ? '' : '<button class="btn dark" data-claim="' + esc(x.id) + '">I’m getting this</button>';
+  if (canEdit) h += '<button class="btn" data-edititem="' + esc(x.id) + '">Edit</button>';
   return h + '</div></div></li>';
 }
 function renderShop() {
@@ -1171,11 +1284,11 @@ function renderShop() {
     return a.length ? '<h3 style="margin-top:16px">For ' + esc(p) + '</h3><ul class="items">' + a.map(function (x) { return itemHtml(x, false); }).join('') + '</ul>' : '';
   }).join('');
 }
-var peekSeq = 0, peekRes = null;
+var peekSeq = 0, peekRes = null, peekAuto = { n: '', p: '' };   /* peekAuto: what the last look-up typed in, so a new link can take it back out */
 function itemSheet(id) {
   var x = id ? listItems().filter(function (y) { return y.id === id; })[0] : null, owner = x ? x.o : LV;
   if (id && !x) return;
-  peekRes = x ? { t: x.n, i: x.i, p: x.p } : null;
+  peekRes = x ? { t: x.n, i: x.i, p: x.p, 'for': x.u } : null; peekAuto = { n: '', p: '' };
   openSheet('<h2>' + (x ? 'Edit' : 'Add to ' + esc(owner === me() ? 'my list' : owner + '’s list')) + '</h2>' +
     '<label class="field"><span>Link</span><input id="it-u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste a link from the store" value="' + esc(x ? x.u : '') + '"></label>' +
     '<div class="peek" id="it-peek">' + (x && x.i ? '<img src="' + esc(x.i) + '" alt="">' : '') + '</div>' +
@@ -1183,19 +1296,22 @@ function itemSheet(id) {
     '<label class="field"><span>About how much? <span class="small">(fills in from the link when the store shows it)</span></span><input id="it-p" type="text" inputmode="decimal" maxlength="9" placeholder="25" value="' + (x && x.p ? x.p : '') + '"></label>' +
     '<label class="field"><span>Note <span class="small">(size, color, “any brand is fine”)</span></span><input id="it-x" type="text" maxlength="160" value="' + esc(x ? x.x || '' : '') + '"></label>' +
     '<p class="small">Shared with the family.</p>' +
-    '<div class="btns"><button class="btn pri big" data-saveitem="' + (x ? x.id : '') + '" data-owner="' + esc(owner) + '">' + (x ? 'Save' : 'Add it') + '</button>' + (x ? '<button class="btn" data-delitem="' + x.id + '">Remove</button>' : '') + '<button class="btn" data-act="sheetclose">Cancel</button></div>');
+    '<div class="btns"><button class="btn pri big" data-saveitem="' + (x ? esc(x.id) : '') + '" data-owner="' + esc(owner) + '">' + (x ? 'Save' : 'Add it') + '</button>' + (x ? '<button class="btn" data-delitem="' + esc(x.id) + '">Remove</button>' : '') + '<button class="btn" data-act="sheetclose">Cancel</button></div>');
 }
 function itemPeek() {
   var el = $('it-u'); if (!el) return;
   var u = cleanLink(el.value), p = $('it-peek'); if (!u) { p.innerHTML = ''; return; }
   if (u !== el.value) el.value = u;
+  /* a different link: what the last look-up typed in belongs to the old one */
+  var n0 = $('it-n'), p0 = $('it-p');
+  if (peekRes && peekRes['for'] !== u) { if (n0 && peekAuto.n && n0.value === peekAuto.n) n0.value = ''; if (p0 && peekAuto.p && p0.value === peekAuto.p) p0.value = ''; peekRes = null; peekAuto = { n: '', p: '' }; }
   var seq = ++peekSeq; p.innerHTML = '<span>Looking it up…</span>';
   fetch(SYNC_URL + '/peek', { method: 'POST', body: JSON.stringify({ code: S.cfg.code, url: u }) }).then(function (r) { return r.json(); }).then(function (j) {
     if (seq !== peekSeq || !$('it-peek')) return;
-    peekRes = j;
-    if (j.u && /amazon\./.test(j.u) && !/amazon\./.test(u)) { var cu = cleanLink(j.u); if (/\/dp\//.test(cu)) $('it-u').value = cu; }
-    var n = $('it-n'); if (j.t && n && !n.value) n.value = j.t;
-    var pe = $('it-p'); if (j.p && pe && !pe.value) pe.value = j.p;
+    peekRes = j; peekRes['for'] = u; j.i = safeUrl(j.i);
+    if (j.u && /amazon\./.test(j.u) && !/amazon\./.test(u)) { var cu = cleanLink(j.u); if (/\/dp\//.test(cu)) { $('it-u').value = cu; peekRes['for'] = cu; } }
+    var n = $('it-n'); if (j.t && n && !n.value) { n.value = j.t; peekAuto.n = n.value; }
+    var pe = $('it-p'); if (j.p && pe && !pe.value) { pe.value = j.p; peekAuto.p = pe.value; }
     $('it-peek').innerHTML = (j.i ? '<img src="' + esc(j.i) + '" alt="" referrerpolicy="no-referrer">' : '') + '<span>' + (j.t ? 'Found it.' : 'The store wouldn’t say what it is. Type a short name.') + '</span>';
   })['catch'](function () { if (seq === peekSeq && $('it-peek')) $('it-peek').innerHTML = '<span>Couldn’t look it up. Type a short name.</span>'; });
 }
@@ -1203,9 +1319,10 @@ function itemSave(id, owner) {
   var u = cleanLink($('it-u').value), n = ($('it-n').value || '').trim().slice(0, 140), x = ($('it-x').value || '').trim().slice(0, 160);
   var pr = parseFloat(String($('it-p').value || '').replace(/[^0-9.]/g, '')); pr = pr > 0 && pr < 100000 ? Math.round(pr * 100) / 100 : 0;
   if (!u && !n) { toast('Paste a link or type what it is'); return; }
-  var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u ? peekRes.i : '';
-  if (old && old.u === u && !pic) pic = old.i || '';
-  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, p: pr, a: old ? old.a : me() }, true);
+  /* the picture goes with the link it was looked up for, never with one typed over it since */
+  var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u && peekRes['for'] === u ? safeUrl(peekRes.i) : '';
+  if (old && safeUrl(old.u) === u && !pic) pic = safeUrl(old.i);
+  put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, p: pr, a: old ? old.a : me(), c: old ? +old.c || (S.map['w:' + id] ? S.map['w:' + id][1] : Date.now()) : Date.now() }, true);
   closeSheet(); renderLists(); toast(id ? 'Saved' : 'Added to ' + (owner === me() ? 'your list' : owner + '’s list'));
 }
 
@@ -1256,7 +1373,7 @@ function albRefresh(cb) {
   });
 }
 function albMaybeRefresh() { if (connected() && Date.now() - ALB.at > 15000) albRefresh(); }
-function albTell() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } put('al:' + d, { n: ALB.items.length }, true); }
+function albTell() { put('al:' + devId(), { n: ALB.items.length }, true); }
 function albSrc(k, id, cb) {
   var key = k + id; if (ALB.urls[key]) { cb(ALB.urls[key]); return; }
   albDbGet(k, id, function (buf) {
@@ -1273,7 +1390,7 @@ function renderPhotos() {
   if (!connected()) { c.innerHTML = '<h2>Family photos</h2>' + lockCard('The family photo album'); return; }
   var h = '<h2>Family photos</h2><span class="scope">👪 Only phones with the family code</span>' +
     '<div class="btns"><button class="btn pri big" data-act="addphoto">📷 Add photos</button><button class="btn" data-act="albrefresh">Refresh</button></div>';
-  if (ALB.q.length) h += '<p class="note" style="margin-top:10px">Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…</p>';
+  if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
   if (ALB.err === 'net' && !ALB.items.length) h += '<p class="note" style="margin-top:10px">Can’t reach the album right now. Check the signal.</p>';
   var day = '', list = ALB.items;
   if (!list.length && !ALB.q.length) h += '<div class="box center" style="margin-top:14px"><p class="note">No photos yet. Add the first one.</p></div>';
@@ -1297,24 +1414,31 @@ function shrinkPhoto(file, cb) {
   im.src = u;
 }
 function dataBuf(d) { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-function albAdd(files) {
-  files = Array.prototype.slice.call(files || [], 0, 20); if (!files.length) return;
-  ALB.q = ALB.q.concat(files); renderPhotos(); albPump();
+/* The queue of photos on their way to the album. Each keeps one id for all its tries, so a photo that
+   arrived but whose answer was lost is not added twice; a failure pauses the queue, it never empties it. */
+function albAdd(files, done) {
+  var all = Array.prototype.slice.call(files || []), room = Math.max(0, 20 - ALB.q.length), take = all.slice(0, room);
+  if (!all.length) return;
+  if (all.length > take.length) toast(take.length ? 'Adding the first ' + take.length + '. Pick the other ' + (all.length - take.length) + ' again when these are in' : 'Twenty photos are already on their way. Add more when they’re in');
+  ALB.q = ALB.q.concat(take.map(function (f) { return { f: f, id: uid(), n: 0, done: done }; })); ALB.paused = ''; renderPhotos(); albPump();
 }
 function albPump() {
   if (albPump.busy || !ALB.q.length) return;
   albPump.busy = true;
-  var f = ALB.q[0];
+  var it = ALB.q[0], f = it.f;
+  function fin(ok) { if (it.done) { var d = it.done; it.done = null; safely(function () { d(ok); }); } }
   shrinkPhoto(f, function (r) {
-    if (!r) { ALB.q.shift(); albPump.busy = false; toast('One photo couldn’t be read'); renderPhotos(); albPump(); return; }
-    var id = uid(), meta = new TextEncoder().encode(JSON.stringify({ code: S.cfg.code, id: id, by: me(), w: r.w, h: r.h })), head = new Uint8Array(8 + meta.length), dv = new DataView(head.buffer);
+    if (!r) { ALB.q.shift(); albPump.busy = false; fin(false); toast('One photo couldn’t be read'); renderPhotos(); albPump(); return; }
+    var id = it.id, meta = new TextEncoder().encode(JSON.stringify({ code: S.cfg.code, id: id, by: me(), w: r.w, h: r.h })), head = new Uint8Array(8 + meta.length), dv = new DataView(head.buffer);
     dv.setUint32(0, meta.length); head.set(meta, 4); dv.setUint32(4 + meta.length, r.thumb.length);
     albPost('add', new Blob([head, r.thumb, r.full]), 'up', function (s, j) {
       albPump.busy = false;
-      if (s === 200) { ALB.q.shift(); albDbPut('t', id, r.thumb.buffer); albDbPut('f', id, r.full.buffer); if (j && j.item) ALB.items.unshift(j.item); set('alb', ALB.items); albTell(); renderPhotos(); albPump(); }
-      else if (s === 429) { ALB.q = []; toast(j && j.error === 'full' ? 'The album is full' : 'The album has taken all it can today'); renderPhotos(); }
-      else if (s === 403) { ALB.q = []; toast('The family code changed'); renderPhotos(); }
-      else { toast('No signal. Try adding them again in a bit'); ALB.q = []; renderPhotos(); }
+      if (s === 200) { ALB.q.shift(); albDbPut('t', id, r.thumb.buffer); albDbPut('f', id, r.full.buffer); if (j && j.item) { ALB.items = ALB.items.filter(function (y) { return y.id !== id; }); ALB.items.unshift(j.item); } set('alb', ALB.items); albTell(); fin(true); renderPhotos(); albPump(); }
+      else if (s === 429) { ALB.q.forEach(function (q) { if (q.done) safely(function () { q.done(false); }); }); ALB.q = []; toast(j && j.error === 'full' ? 'The album is full' : 'The album has taken all it can today'); renderPhotos(); }
+      else if (s === 403) { ALB.q.forEach(function (q) { if (q.done) safely(function () { q.done(false); }); }); ALB.q = []; toast('The family code changed'); renderPhotos(); }
+      else if (s === 413 || s === 415) { ALB.q.shift(); fin(false); toast('That one is too big for the album'); renderPhotos(); albPump(); }
+      else if (++it.n < 3) { setTimeout(albPump, it.n * 2500); }          /* no answer: the same photo, the same id, a little later */
+      else { it.n = 0; ALB.paused = 'No signal. ' + (ALB.q.length === 1 ? 'Your photo is' : 'Your ' + ALB.q.length + ' photos are') + ' waiting and will go when it’s back'; fin(false); toast('No signal. Your photos are waiting'); renderPhotos(); }
     });
   });
 }
@@ -1343,7 +1467,8 @@ function albShare() {
 function albDelete() {
   var x = ALB.items[ALB.view]; if (!x) return;
   if (albDelete.arm !== x.id) { albDelete.arm = x.id; toast('Tap Remove again to take it out of the album'); setTimeout(function () { albDelete.arm = ''; }, 4000); return; }
-  albPost('del', JSON.stringify({ code: S.cfg.code, id: x.id }), '', function (s) {
+  albPost('del', JSON.stringify({ code: S.cfg.code, id: x.id, who: me() }), '', function (s, j) {
+    if (s === 403 && j && j.error === 'not yours') { toast('Only ' + (j.by || 'the person who added it') + ' can take that one out'); return; }
     if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
     ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albTell();
     $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; renderPhotos(); toast('Removed');
@@ -1409,12 +1534,13 @@ function bdPoints(r, host) {
   if (n && !anyReal) pts[host] = (pts[host] || 0) + 3;
   return pts;
 }
+function bdCard(i) { return BALDER[i] || { w: 'A word from a newer version', m: 'Update the app to play this round: Home, at the bottom, “Check for the latest version.”' }; }
 function bdTotals() {
   var t = {}; bdRounds().forEach(function (o) { if (!o.x.done) return; var p = bdPoints(o.r, o.x.h), k; for (k in p) t[k] = (t[k] || 0) + p[k]; });
   return Object.keys(t).map(function (k) { return [k, t[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
 }
 function bdOptions(cur) {
-  var f = bdPart(cur.r, 'f'), o = [{ k: 'real', t: BALDER[cur.i].m }], k;
+  var f = bdPart(cur.r, 'f'), o = [{ k: 'real', t: bdCard(cur.i).m }], k;
   for (k in f) o.push({ k: k, t: String(f[k]) });
   return shuffle(o.sort(function (a, b) { return a.k < b.k ? -1 : 1; }), hash(cur.r));
 }
@@ -1453,7 +1579,7 @@ function bdRender() {
       '<div class="btns"><button class="btn" data-act="bdpaper">Paper version</button><button class="btn" data-act="bdnew">New game (scores to zero)</button></div>';
     body(h); return;
   }
-  var card = BALDER[c.i], host = c.h === mine, fakes = bdPart(c.r, 'f'), votes = bdPart(c.r, 'v'), nf = Object.keys(fakes).length, nv = Object.keys(votes).length;
+  var card = bdCard(c.i), host = c.h === mine, fakes = bdPart(c.r, 'f'), votes = bdPart(c.r, 'v'), nf = Object.keys(fakes).length, nv = Object.keys(votes).length;
   h += '<p class="center note">' + esc(c.h) + ' is reading</p><p class="gbig">' + esc(card.w) + '</p>';
   if (c.st === 'write') {
     if (host) {
@@ -1518,13 +1644,21 @@ function bdPaperRender() {
 
 /* ---------- a shared one-minute clock ---------- */
 var CLK = { t: 0, end: 0, el: null, cb: null };
-function startClock(sec, el, cb) { stopClock(); CLK.end = Date.now() + sec * 1000; CLK.el = el; CLK.cb = cb; tickClock(); CLK.t = setInterval(tickClock, 200); }
+function startClock(sec, el, cb) { stopClock(); CLK.end = Date.now() + sec * 1000; CLK.el = el; CLK.cb = cb; tickClock(); CLK.t = setInterval(tickClock, 200); awake(true); }
+/* A phone that dims and locks in the middle of a 60-second round ruins it: hold the screen on while a clock runs. */
+function awake(on) {
+  try {
+    if (on) { if (!awake.lock && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(function (l) { awake.lock = l; l.addEventListener('release', function () { if (awake.lock === l) awake.lock = null; }); if (!CLK.t) awake(false); })['catch'](function () {}); }
+    else if (awake.lock) { var l = awake.lock; awake.lock = null; l.release()['catch'](function () {}); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden && CLK.t) awake(true); });
 function tickClock() {
   var left = Math.max(0, Math.ceil((CLK.end - Date.now()) / 1000)), el = typeof CLK.el === 'string' ? $(CLK.el) : CLK.el;
   if (el) { el.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2); el.className = el.className.replace(/ ?low/, '') + (left <= 10 ? ' low' : ''); }
   if (left <= 0) { var cb = CLK.cb; stopClock(); if (navigator.vibrate) navigator.vibrate(400); if (cb) cb(); }
 }
-function stopClock() { clearInterval(CLK.t); CLK.t = 0; }
+function stopClock() { clearInterval(CLK.t); CLK.t = 0; awake(false); }
 
 /* ---------- Forehead Frenzy ---------- */
 var FF = { on: false, deck: null, words: [], i: 0, got: [], pass: [], arm: true, phase: '', motion: false };
@@ -1676,7 +1810,7 @@ function emShow() {
 /* ---------- press-and-hold cards ---------- */
 function holdOn(el) {
   if (!el) return;
-  if (el.id === 'bd-real') { var c = bdCur(); if (c) el.textContent = BALDER[c.i].m; }
+  if (el.id === 'bd-real') { var c = bdCur(); if (c) el.textContent = bdCard(c.i).m; }
   else el.textContent = el.getAttribute('data-word');
   el.className = 'secret';
 }
@@ -1913,7 +2047,7 @@ function dkSaveAlbum() {
     c.toBlob(function (b) {
       if (!b) { toast('Couldn’t make the picture'); return; }
       var file = new File([b], 'deck-the-wall.jpg', { type: 'image/jpeg' });
-      if (connected()) { albAdd([file]); toast('Sending it to the family album'); setTimeout(function () { if (!ALB.q.length) toast('In the family album 🎄'); }, 6000); }
+      if (connected()) { toast('Sending it to the family album'); albAdd([file], function (ok) { toast(ok ? 'In the family album 🎄' : 'It hasn’t reached the album yet. It’s waiting on the Photos tab'); }); }
       else if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] })['catch'](function () {});
       else { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); }
     }, 'image/jpeg', .88);
@@ -1996,7 +2130,7 @@ function buzz(p) { try { if (navigator.vibrate && (!navigator.userActivation || 
 function isOn(id) { var e = $(id); return !!e && /(^| )on( |$)/.test(e.className); }
 function overlayUp() { return !!GAME || sheetOpen() || isOn('deck') || isOn('draw') || isOn('fh') || isOn('viewer') || !!$('splat'); }
 /* a shared entry that is play, not lists: it waits for the next regular sync instead of asking for one now */
-function putSlow(k, v) { S.map[k] = [v, stamp()]; set('sync', S.map); }
+function putSlow(k, v) { putLocal(k, v); }
 
 /* ---------- sounds, made on the spot (no files) ---------- */
 var SND = { on: get('snd', 1), ctx: null, out: null, hum: null };
@@ -2365,7 +2499,7 @@ function pkCan() { return PK.on && !PK.el && !document.hidden && !overlayUp() &&
 var SB_MAX = 5, SB_EVERY = 180000;
 function sbNum(n) { n = Math.floor(+n); return n > 0 && isFinite(n) ? n : 0; }
 function sbTot(v) { var t = 0, k; if (v && typeof v === 'object') for (k in v) t += sbNum(v[k]); return t; }   /* a count is {<device>: n, ...}; the total is the sum */
-function sbDev() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } return d; }
+function sbDev() { return devId(); }
 function sbName(n) { return String(n || '').replace(/\|/g, '/'); }   /* the bar is the divider in sb:<from>|<to> */
 function sbState() {
   var s = get('sbp', null) || { n: SB_MAX, t: Date.now() }, now = Date.now();
@@ -2694,7 +2828,7 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-sb')) !== null) { if (sbThrow(v, el)) setTimeout(function () { if ($('sbpile')) sbSheet(); }, 700); return; }
   if ((v = at('data-orn')) !== null) { var tm = trMine(); TR.pick = +v; TR.at = tm ? { x: tm.x, y: tm.y } : null; TR.tag = -1; sfx.pop(); trRender(); return; }
   if ((v = at('data-nnwho')) !== null) { if (NN.st === 'scan') return; NN.who = v; $('nncard').innerHTML = ''; nnRender(); return; }
-  if ((v = at('data-claim')) !== null) { put('c:' + v, { b: me() }, true); renderLists(); toast('Marked. Nobody else will double up'); return; }
+  if ((v = at('data-claim')) !== null) { claimIt(v); return; }
   if ((v = at('data-unclaim')) !== null) { put('c:' + v, null, true); renderLists(); return; }
   if ((v = at('data-edititem')) !== null) { itemSheet(v); return; }
   if ((v = at('data-saveitem')) !== null) { itemSave(v, el.getAttribute('data-owner')); return; }
@@ -2740,6 +2874,7 @@ document.addEventListener('click', function (e) {
     case 'viewclose': $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; ALB.view = -1; break;
     case 'albshare': albShare(); break;
     case 'albdel': albDelete(); break;
+    case 'albgo': ALB.paused = ''; renderPhotos(); albPump(); break;
     case 'layerclose': closeLayer(); break;
     case 'bdstart': bdPaper = null; bdStart(); break;
     case 'bdsend': bdSend(); break;
@@ -2808,7 +2943,23 @@ function picAgain(img) {
   img.setAttribute('data-try', n); PICS.again++;
   setTimeout(function () { if (img.isConnected === false && n > 2) return; img.src = base + '?r=' + n + (Date.now() % 46656).toString(36); }, n === 1 ? 250 : n * 1200);
 }
-document.addEventListener('error', function (e) { picAgain(e.target); }, true);
+document.addEventListener('error', function (e) {
+  var t = e.target;
+  if (t && t.tagName === 'IMG' && !picOurs(t) && t.getAttribute('data-fb') && t.parentNode) { t.parentNode.textContent = t.getAttribute('data-fb'); return; }   /* a store's picture that would not load */
+  picAgain(t);
+}, true);
+/* "I'm getting this". The first one to reach the family's copy has it; this phone says so only once it knows. */
+function claimIt(id) {
+  var k = 'c:' + id;
+  S.onRes[k] = function (r, e) {
+    if (r === 'ok' || r === 'same') toast('Marked. Nobody else will double up');
+    else if (r === 'taken') toast((e && e[0] && e[0].b ? e[0].b : 'Someone else') + ' is already getting that one');
+    else if (r === 'hid') toast('Marked. This device has also been used by the person it’s for, so it won’t show who is getting it');
+    if (TAB === 'lists' && !sheetOpen()) renderLists();
+  };
+  put(k, { b: me() }, true); renderLists();
+  setTimeout(function () { if (S.onRes[k] && waiting(k)) toast('Marked on this phone. It will be shared when you’re back online'); }, 3000);
+}
 document.addEventListener('load', function (e) {
   var img = e.target; if (!img || img.tagName !== 'IMG' || !picOurs(img)) return;
   if (!img.naturalWidth) { picAgain(img); return; }
@@ -2818,7 +2969,7 @@ document.addEventListener('load', function (e) {
 function picRetryAll() {   /* back from the background, or back online: give every missing picture a new set of tries */
   Array.prototype.forEach.call(document.querySelectorAll('img.picbad'), function (img) { img.removeAttribute('data-try'); picAgain(img); });
 }
-window.addEventListener('online', picRetryAll);
+window.addEventListener('online', function () { picRetryAll(); if (connected()) syncNow(); if (ALB.q.length && ALB.paused) { ALB.paused = ''; renderPhotos(); albPump(); } });
 /* pictures that had already failed before this script was running (the header painting is asked for while the page is still being read) */
 Array.prototype.forEach.call(document.images, function (i) { if (i.getAttribute('src') && i.complete && !i.naturalWidth) picAgain(i); });
 function picsPending() { return Array.prototype.some.call(document.images, function (i) { return i.getAttribute('src') && !i.complete; }); }
@@ -2851,8 +3002,9 @@ function checkUpdate(manual) {
   if (!manual && (Date.now() - lastCheck < 30000 || overlayUp() || ALB.q.length || typing())) return;
   lastCheck = Date.now();
   if (manual) toast('Checking…');
-  fetch('index.html?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-    var m = /var BUILD = '(mh-v\d+)'/.exec(t);
+  /* sw.js carries the same version as the page and is a hundredth of its size */
+  fetch('sw.js?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var m = /var VERSION = '(mh-v\d+)'/.exec(t);
     if (m && +m[1].slice(4) > +BUILD.slice(4) && (manual || !overlayUp())) { if (manual) toast('Updating…'); location.reload(); return; }
     if (manual) toast(m ? 'You have the newest version' : 'Couldn’t check. Try again with a signal');
   })['catch'](function () { if (manual) toast('Couldn’t check. Try again with a signal'); });
@@ -2864,6 +3016,25 @@ function verShow() {
   el.textContent = 'Version ' + BUILD.replace('mh-v', '') + (miss ? ' · ' + miss + (miss === 1 ? ' picture hasn’t' : ' pictures haven’t') + ' arrived yet. The app keeps trying.' : '');
 }
 verShow(); setInterval(verShow, 10000);
+window.addEventListener('error', function (e) { if (e && e.message) { ERRS.n++; ERRS.last = String(e.message).slice(0, 160); } });
+function diagNow(cb) {
+  swVersion(function (v) {
+    var ua = navigator.userAgent || '', os = (/(iPhone|iPad|CPU) OS (\d+[_\d]*)/.exec(ua) || /Android (\d+[.\d]*)/.exec(ua) || /Mac OS X (\d+[_\d]*)/.exec(ua) || [])[0] || '';
+    cb({ b: BUILD, sw: v, sa: standalone() ? 1 : 0, os: os.replace(/_/g, '.'), w: window.innerWidth + 'x' + window.innerHeight,
+      pic: { ok: PICS.ok, again: PICS.again, bad: Object.keys(PICS.bad).slice(0, 12) }, cot: COT, pk: { on: PK.on ? 1 : 0, n: PK.st.n, miss: PK.miss || 0 },
+      sync: { v: S.v1 ? 1 : 2, err: S.err, wait: waitingCount(), n: Object.keys(S.map).length }, con: connected() ? 1 : 0, err: ERRS.last, errs: ERRS.n, up: Math.round((Date.now() - T0) / 1000) });
+  });
+}
+function diagSend(force) {
+  if (!window.fetch || (!force && Date.now() - (diagSend.at || 0) < 600000)) return;
+  diagNow(function (r) {
+    var sig = JSON.stringify([r.b, r.sw, r.pic.bad, r.sync.v, r.sync.err, r.err, r.pk.n > 0, r.con, r.cot]);
+    if (!force && sig === get('dgsig', '')) return;
+    diagSend.at = Date.now();
+    fetch(SYNC_URL + '/diag', { method: 'POST', body: JSON.stringify({ dev: devId(), who: me(), r: r }) }).then(function (x) { if (x.ok) set('dgsig', sig); })['catch'](function () {});
+  });
+}
+setTimeout(diagSend, 25000); setInterval(diagSend, 120000);
 
 </script>
 </body>

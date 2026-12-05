@@ -11,7 +11,7 @@ function buzz(p) { try { if (navigator.vibrate && (!navigator.userActivation || 
 function isOn(id) { var e = $(id); return !!e && /(^| )on( |$)/.test(e.className); }
 function overlayUp() { return !!GAME || sheetOpen() || isOn('deck') || isOn('draw') || isOn('fh') || isOn('viewer') || !!$('splat'); }
 /* a shared entry that is play, not lists: it waits for the next regular sync instead of asking for one now */
-function putSlow(k, v) { S.map[k] = [v, stamp()]; set('sync', S.map); }
+function putSlow(k, v) { putLocal(k, v); }
 
 /* ---------- sounds, made on the spot (no files) ---------- */
 var SND = { on: get('snd', 1), ctx: null, out: null, hum: null };
@@ -380,7 +380,7 @@ function pkCan() { return PK.on && !PK.el && !document.hidden && !overlayUp() &&
 var SB_MAX = 5, SB_EVERY = 180000;
 function sbNum(n) { n = Math.floor(+n); return n > 0 && isFinite(n) ? n : 0; }
 function sbTot(v) { var t = 0, k; if (v && typeof v === 'object') for (k in v) t += sbNum(v[k]); return t; }   /* a count is {<device>: n, ...}; the total is the sum */
-function sbDev() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } return d; }
+function sbDev() { return devId(); }
 function sbName(n) { return String(n || '').replace(/\|/g, '/'); }   /* the bar is the divider in sb:<from>|<to> */
 function sbState() {
   var s = get('sbp', null) || { n: SB_MAX, t: Date.now() }, now = Date.now();

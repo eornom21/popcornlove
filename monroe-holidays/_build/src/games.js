@@ -57,12 +57,13 @@ function bdPoints(r, host) {
   if (n && !anyReal) pts[host] = (pts[host] || 0) + 3;
   return pts;
 }
+function bdCard(i) { return BALDER[i] || { w: 'A word from a newer version', m: 'Update the app to play this round: Home, at the bottom, “Check for the latest version.”' }; }
 function bdTotals() {
   var t = {}; bdRounds().forEach(function (o) { if (!o.x.done) return; var p = bdPoints(o.r, o.x.h), k; for (k in p) t[k] = (t[k] || 0) + p[k]; });
   return Object.keys(t).map(function (k) { return [k, t[k]]; }).sort(function (a, b) { return b[1] - a[1]; });
 }
 function bdOptions(cur) {
-  var f = bdPart(cur.r, 'f'), o = [{ k: 'real', t: BALDER[cur.i].m }], k;
+  var f = bdPart(cur.r, 'f'), o = [{ k: 'real', t: bdCard(cur.i).m }], k;
   for (k in f) o.push({ k: k, t: String(f[k]) });
   return shuffle(o.sort(function (a, b) { return a.k < b.k ? -1 : 1; }), hash(cur.r));
 }
@@ -101,7 +102,7 @@ function bdRender() {
       '<div class="btns"><button class="btn" data-act="bdpaper">Paper version</button><button class="btn" data-act="bdnew">New game (scores to zero)</button></div>';
     body(h); return;
   }
-  var card = BALDER[c.i], host = c.h === mine, fakes = bdPart(c.r, 'f'), votes = bdPart(c.r, 'v'), nf = Object.keys(fakes).length, nv = Object.keys(votes).length;
+  var card = bdCard(c.i), host = c.h === mine, fakes = bdPart(c.r, 'f'), votes = bdPart(c.r, 'v'), nf = Object.keys(fakes).length, nv = Object.keys(votes).length;
   h += '<p class="center note">' + esc(c.h) + ' is reading</p><p class="gbig">' + esc(card.w) + '</p>';
   if (c.st === 'write') {
     if (host) {
@@ -166,13 +167,21 @@ function bdPaperRender() {
 
 /* ---------- a shared one-minute clock ---------- */
 var CLK = { t: 0, end: 0, el: null, cb: null };
-function startClock(sec, el, cb) { stopClock(); CLK.end = Date.now() + sec * 1000; CLK.el = el; CLK.cb = cb; tickClock(); CLK.t = setInterval(tickClock, 200); }
+function startClock(sec, el, cb) { stopClock(); CLK.end = Date.now() + sec * 1000; CLK.el = el; CLK.cb = cb; tickClock(); CLK.t = setInterval(tickClock, 200); awake(true); }
+/* A phone that dims and locks in the middle of a 60-second round ruins it: hold the screen on while a clock runs. */
+function awake(on) {
+  try {
+    if (on) { if (!awake.lock && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').then(function (l) { awake.lock = l; l.addEventListener('release', function () { if (awake.lock === l) awake.lock = null; }); if (!CLK.t) awake(false); })['catch'](function () {}); }
+    else if (awake.lock) { var l = awake.lock; awake.lock = null; l.release()['catch'](function () {}); }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden && CLK.t) awake(true); });
 function tickClock() {
   var left = Math.max(0, Math.ceil((CLK.end - Date.now()) / 1000)), el = typeof CLK.el === 'string' ? $(CLK.el) : CLK.el;
   if (el) { el.textContent = Math.floor(left / 60) + ':' + ('0' + left % 60).slice(-2); el.className = el.className.replace(/ ?low/, '') + (left <= 10 ? ' low' : ''); }
   if (left <= 0) { var cb = CLK.cb; stopClock(); if (navigator.vibrate) navigator.vibrate(400); if (cb) cb(); }
 }
-function stopClock() { clearInterval(CLK.t); CLK.t = 0; }
+function stopClock() { clearInterval(CLK.t); CLK.t = 0; awake(false); }
 
 /* ---------- Forehead Frenzy ---------- */
 var FF = { on: false, deck: null, words: [], i: 0, got: [], pass: [], arm: true, phase: '', motion: false };
@@ -324,7 +333,7 @@ function emShow() {
 /* ---------- press-and-hold cards ---------- */
 function holdOn(el) {
   if (!el) return;
-  if (el.id === 'bd-real') { var c = bdCur(); if (c) el.textContent = BALDER[c.i].m; }
+  if (el.id === 'bd-real') { var c = bdCur(); if (c) el.textContent = bdCard(c.i).m; }
   else el.textContent = el.getAttribute('data-word');
   el.className = 'secret';
 }

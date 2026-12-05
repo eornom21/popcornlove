@@ -15,7 +15,7 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-sb')) !== null) { if (sbThrow(v, el)) setTimeout(function () { if ($('sbpile')) sbSheet(); }, 700); return; }
   if ((v = at('data-orn')) !== null) { var tm = trMine(); TR.pick = +v; TR.at = tm ? { x: tm.x, y: tm.y } : null; TR.tag = -1; sfx.pop(); trRender(); return; }
   if ((v = at('data-nnwho')) !== null) { if (NN.st === 'scan') return; NN.who = v; $('nncard').innerHTML = ''; nnRender(); return; }
-  if ((v = at('data-claim')) !== null) { put('c:' + v, { b: me() }, true); renderLists(); toast('Marked. Nobody else will double up'); return; }
+  if ((v = at('data-claim')) !== null) { claimIt(v); return; }
   if ((v = at('data-unclaim')) !== null) { put('c:' + v, null, true); renderLists(); return; }
   if ((v = at('data-edititem')) !== null) { itemSheet(v); return; }
   if ((v = at('data-saveitem')) !== null) { itemSave(v, el.getAttribute('data-owner')); return; }
@@ -61,6 +61,7 @@ document.addEventListener('click', function (e) {
     case 'viewclose': $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; ALB.view = -1; break;
     case 'albshare': albShare(); break;
     case 'albdel': albDelete(); break;
+    case 'albgo': ALB.paused = ''; renderPhotos(); albPump(); break;
     case 'layerclose': closeLayer(); break;
     case 'bdstart': bdPaper = null; bdStart(); break;
     case 'bdsend': bdSend(); break;
@@ -129,7 +130,23 @@ function picAgain(img) {
   img.setAttribute('data-try', n); PICS.again++;
   setTimeout(function () { if (img.isConnected === false && n > 2) return; img.src = base + '?r=' + n + (Date.now() % 46656).toString(36); }, n === 1 ? 250 : n * 1200);
 }
-document.addEventListener('error', function (e) { picAgain(e.target); }, true);
+document.addEventListener('error', function (e) {
+  var t = e.target;
+  if (t && t.tagName === 'IMG' && !picOurs(t) && t.getAttribute('data-fb') && t.parentNode) { t.parentNode.textContent = t.getAttribute('data-fb'); return; }   /* a store's picture that would not load */
+  picAgain(t);
+}, true);
+/* "I'm getting this". The first one to reach the family's copy has it; this phone says so only once it knows. */
+function claimIt(id) {
+  var k = 'c:' + id;
+  S.onRes[k] = function (r, e) {
+    if (r === 'ok' || r === 'same') toast('Marked. Nobody else will double up');
+    else if (r === 'taken') toast((e && e[0] && e[0].b ? e[0].b : 'Someone else') + ' is already getting that one');
+    else if (r === 'hid') toast('Marked. This device has also been used by the person it’s for, so it won’t show who is getting it');
+    if (TAB === 'lists' && !sheetOpen()) renderLists();
+  };
+  put(k, { b: me() }, true); renderLists();
+  setTimeout(function () { if (S.onRes[k] && waiting(k)) toast('Marked on this phone. It will be shared when you’re back online'); }, 3000);
+}
 document.addEventListener('load', function (e) {
   var img = e.target; if (!img || img.tagName !== 'IMG' || !picOurs(img)) return;
   if (!img.naturalWidth) { picAgain(img); return; }
@@ -139,7 +156,7 @@ document.addEventListener('load', function (e) {
 function picRetryAll() {   /* back from the background, or back online: give every missing picture a new set of tries */
   Array.prototype.forEach.call(document.querySelectorAll('img.picbad'), function (img) { img.removeAttribute('data-try'); picAgain(img); });
 }
-window.addEventListener('online', picRetryAll);
+window.addEventListener('online', function () { picRetryAll(); if (connected()) syncNow(); if (ALB.q.length && ALB.paused) { ALB.paused = ''; renderPhotos(); albPump(); } });
 /* pictures that had already failed before this script was running (the header painting is asked for while the page is still being read) */
 Array.prototype.forEach.call(document.images, function (i) { if (i.getAttribute('src') && i.complete && !i.naturalWidth) picAgain(i); });
 function picsPending() { return Array.prototype.some.call(document.images, function (i) { return i.getAttribute('src') && !i.complete; }); }
@@ -172,8 +189,9 @@ function checkUpdate(manual) {
   if (!manual && (Date.now() - lastCheck < 30000 || overlayUp() || ALB.q.length || typing())) return;
   lastCheck = Date.now();
   if (manual) toast('Checking…');
-  fetch('index.html?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
-    var m = /var BUILD = '(mh-v\d+)'/.exec(t);
+  /* sw.js carries the same version as the page and is a hundredth of its size */
+  fetch('sw.js?b=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) {
+    var m = /var VERSION = '(mh-v\d+)'/.exec(t);
     if (m && +m[1].slice(4) > +BUILD.slice(4) && (manual || !overlayUp())) { if (manual) toast('Updating…'); location.reload(); return; }
     if (manual) toast(m ? 'You have the newest version' : 'Couldn’t check. Try again with a signal');
   })['catch'](function () { if (manual) toast('Couldn’t check. Try again with a signal'); });
@@ -185,3 +203,22 @@ function verShow() {
   el.textContent = 'Version ' + BUILD.replace('mh-v', '') + (miss ? ' · ' + miss + (miss === 1 ? ' picture hasn’t' : ' pictures haven’t') + ' arrived yet. The app keeps trying.' : '');
 }
 verShow(); setInterval(verShow, 10000);
+window.addEventListener('error', function (e) { if (e && e.message) { ERRS.n++; ERRS.last = String(e.message).slice(0, 160); } });
+function diagNow(cb) {
+  swVersion(function (v) {
+    var ua = navigator.userAgent || '', os = (/(iPhone|iPad|CPU) OS (\d+[_\d]*)/.exec(ua) || /Android (\d+[.\d]*)/.exec(ua) || /Mac OS X (\d+[_\d]*)/.exec(ua) || [])[0] || '';
+    cb({ b: BUILD, sw: v, sa: standalone() ? 1 : 0, os: os.replace(/_/g, '.'), w: window.innerWidth + 'x' + window.innerHeight,
+      pic: { ok: PICS.ok, again: PICS.again, bad: Object.keys(PICS.bad).slice(0, 12) }, cot: COT, pk: { on: PK.on ? 1 : 0, n: PK.st.n, miss: PK.miss || 0 },
+      sync: { v: S.v1 ? 1 : 2, err: S.err, wait: waitingCount(), n: Object.keys(S.map).length }, con: connected() ? 1 : 0, err: ERRS.last, errs: ERRS.n, up: Math.round((Date.now() - T0) / 1000) });
+  });
+}
+function diagSend(force) {
+  if (!window.fetch || (!force && Date.now() - (diagSend.at || 0) < 600000)) return;
+  diagNow(function (r) {
+    var sig = JSON.stringify([r.b, r.sw, r.pic.bad, r.sync.v, r.sync.err, r.err, r.pk.n > 0, r.con, r.cot]);
+    if (!force && sig === get('dgsig', '')) return;
+    diagSend.at = Date.now();
+    fetch(SYNC_URL + '/diag', { method: 'POST', body: JSON.stringify({ dev: devId(), who: me(), r: r }) }).then(function (x) { if (x.ok) set('dgsig', sig); })['catch'](function () {});
+  });
+}
+setTimeout(diagSend, 25000); setInterval(diagSend, 120000);

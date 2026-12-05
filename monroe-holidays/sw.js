@@ -8,7 +8,7 @@
       thrown away and the page asks again.
    3. Everything is fetched fresh from the host (never from the browser's own 10-minute copy), so a picture
       that was redrawn under the same name is picked up by the next version. */
-var VERSION = 'mh-v20';
+var VERSION = 'mh-v21';
 /* must all arrive, or this version is not installed */
 var CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'img/ff-fist-up.webp', 'img/hero-off.jpg', 'fonts/shrikhand.woff2', 'fonts/figtree.woff2'];
 /* nice to have on the phone before anyone taps: fetched one at a time when the page asks ("warm"); a miss is fine */

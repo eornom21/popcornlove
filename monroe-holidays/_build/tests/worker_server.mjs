@@ -32,7 +32,8 @@ const server = http.createServer(async (rq, rs) => {
   const body = Buffer.concat(chunks);
   const send = (code, obj) => { rs.writeHead(code, { 'Content-Type': 'application/json' }); rs.end(JSON.stringify(obj)); };
   try {
-    if (rq.url === '/__stats') { const st = store.get('state'); return send(200, { ops, stateBytes: st ? st.v.length : 0, stateKeys: st ? Object.keys(JSON.parse(st.v)).length : 0, day: st ? JSON.parse(st.v)['~day'] : null, log: log.slice(-50) }); }
+    if (rq.url === '/__stats') { const st = store.get('state'); return send(200, { ops, stateBytes: st ? st.v.length : 0, stateKeys: st ? Object.keys(JSON.parse(st.v)).length : 0, day: st ? [{ d: (JSON.parse(st.v)['~m'] || {}).day, n: (JSON.parse(st.v)['~m'] || {}).n }, 0] : null, log: log.slice(-50) }); }
+    if (rq.url === '/__log') { const l = log; log = []; return send(200, l); }
     if (rq.url === '/__state') { const st = store.get('state'); return send(200, st ? JSON.parse(st.v) : {}); }
     if (rq.url === '/__reset') { store.clear(); for (const k in ops) ops[k] = 0; failPut = false; clockSkew = 0; log = []; rate1s = false; lastPut.clear(); return send(200, { ok: true }); }
     if (rq.url === '/__ctl') { const c = JSON.parse(body.toString() || '{}'); if ('failPut' in c) failPut = !!c.failPut; if ('clockSkew' in c) clockSkew = +c.clockSkew; if ('rate1s' in c) rate1s = !!c.rate1s; if (c.setState) store.set('state', { v: JSON.stringify(c.setState) }); return send(200, { ok: true }); }

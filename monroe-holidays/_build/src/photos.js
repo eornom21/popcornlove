@@ -36,7 +36,7 @@ function albRefresh(cb) {
   });
 }
 function albMaybeRefresh() { if (connected() && Date.now() - ALB.at > 15000) albRefresh(); }
-function albTell() { var d = get('dev', ''); if (!d) { d = uid(); set('dev', d); } put('al:' + d, { n: ALB.items.length }, true); }
+function albTell() { put('al:' + devId(), { n: ALB.items.length }, true); }
 function albSrc(k, id, cb) {
   var key = k + id; if (ALB.urls[key]) { cb(ALB.urls[key]); return; }
   albDbGet(k, id, function (buf) {
@@ -53,7 +53,7 @@ function renderPhotos() {
   if (!connected()) { c.innerHTML = '<h2>Family photos</h2>' + lockCard('The family photo album'); return; }
   var h = '<h2>Family photos</h2><span class="scope">👪 Only phones with the family code</span>' +
     '<div class="btns"><button class="btn pri big" data-act="addphoto">📷 Add photos</button><button class="btn" data-act="albrefresh">Refresh</button></div>';
-  if (ALB.q.length) h += '<p class="note" style="margin-top:10px">Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…</p>';
+  if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
   if (ALB.err === 'net' && !ALB.items.length) h += '<p class="note" style="margin-top:10px">Can’t reach the album right now. Check the signal.</p>';
   var day = '', list = ALB.items;
   if (!list.length && !ALB.q.length) h += '<div class="box center" style="margin-top:14px"><p class="note">No photos yet. Add the first one.</p></div>';
@@ -77,24 +77,31 @@ function shrinkPhoto(file, cb) {
   im.src = u;
 }
 function dataBuf(d) { var b = atob(d.split(',')[1]), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
-function albAdd(files) {
-  files = Array.prototype.slice.call(files || [], 0, 20); if (!files.length) return;
-  ALB.q = ALB.q.concat(files); renderPhotos(); albPump();
+/* The queue of photos on their way to the album. Each keeps one id for all its tries, so a photo that
+   arrived but whose answer was lost is not added twice; a failure pauses the queue, it never empties it. */
+function albAdd(files, done) {
+  var all = Array.prototype.slice.call(files || []), room = Math.max(0, 20 - ALB.q.length), take = all.slice(0, room);
+  if (!all.length) return;
+  if (all.length > take.length) toast(take.length ? 'Adding the first ' + take.length + '. Pick the other ' + (all.length - take.length) + ' again when these are in' : 'Twenty photos are already on their way. Add more when they’re in');
+  ALB.q = ALB.q.concat(take.map(function (f) { return { f: f, id: uid(), n: 0, done: done }; })); ALB.paused = ''; renderPhotos(); albPump();
 }
 function albPump() {
   if (albPump.busy || !ALB.q.length) return;
   albPump.busy = true;
-  var f = ALB.q[0];
+  var it = ALB.q[0], f = it.f;
+  function fin(ok) { if (it.done) { var d = it.done; it.done = null; safely(function () { d(ok); }); } }
   shrinkPhoto(f, function (r) {
-    if (!r) { ALB.q.shift(); albPump.busy = false; toast('One photo couldn’t be read'); renderPhotos(); albPump(); return; }
-    var id = uid(), meta = new TextEncoder().encode(JSON.stringify({ code: S.cfg.code, id: id, by: me(), w: r.w, h: r.h })), head = new Uint8Array(8 + meta.length), dv = new DataView(head.buffer);
+    if (!r) { ALB.q.shift(); albPump.busy = false; fin(false); toast('One photo couldn’t be read'); renderPhotos(); albPump(); return; }
+    var id = it.id, meta = new TextEncoder().encode(JSON.stringify({ code: S.cfg.code, id: id, by: me(), w: r.w, h: r.h })), head = new Uint8Array(8 + meta.length), dv = new DataView(head.buffer);
     dv.setUint32(0, meta.length); head.set(meta, 4); dv.setUint32(4 + meta.length, r.thumb.length);
     albPost('add', new Blob([head, r.thumb, r.full]), 'up', function (s, j) {
       albPump.busy = false;
-      if (s === 200) { ALB.q.shift(); albDbPut('t', id, r.thumb.buffer); albDbPut('f', id, r.full.buffer); if (j && j.item) ALB.items.unshift(j.item); set('alb', ALB.items); albTell(); renderPhotos(); albPump(); }
-      else if (s === 429) { ALB.q = []; toast(j && j.error === 'full' ? 'The album is full' : 'The album has taken all it can today'); renderPhotos(); }
-      else if (s === 403) { ALB.q = []; toast('The family code changed'); renderPhotos(); }
-      else { toast('No signal. Try adding them again in a bit'); ALB.q = []; renderPhotos(); }
+      if (s === 200) { ALB.q.shift(); albDbPut('t', id, r.thumb.buffer); albDbPut('f', id, r.full.buffer); if (j && j.item) { ALB.items = ALB.items.filter(function (y) { return y.id !== id; }); ALB.items.unshift(j.item); } set('alb', ALB.items); albTell(); fin(true); renderPhotos(); albPump(); }
+      else if (s === 429) { ALB.q.forEach(function (q) { if (q.done) safely(function () { q.done(false); }); }); ALB.q = []; toast(j && j.error === 'full' ? 'The album is full' : 'The album has taken all it can today'); renderPhotos(); }
+      else if (s === 403) { ALB.q.forEach(function (q) { if (q.done) safely(function () { q.done(false); }); }); ALB.q = []; toast('The family code changed'); renderPhotos(); }
+      else if (s === 413 || s === 415) { ALB.q.shift(); fin(false); toast('That one is too big for the album'); renderPhotos(); albPump(); }
+      else if (++it.n < 3) { setTimeout(albPump, it.n * 2500); }          /* no answer: the same photo, the same id, a little later */
+      else { it.n = 0; ALB.paused = 'No signal. ' + (ALB.q.length === 1 ? 'Your photo is' : 'Your ' + ALB.q.length + ' photos are') + ' waiting and will go when it’s back'; fin(false); toast('No signal. Your photos are waiting'); renderPhotos(); }
     });
   });
 }
@@ -123,7 +130,8 @@ function albShare() {
 function albDelete() {
   var x = ALB.items[ALB.view]; if (!x) return;
   if (albDelete.arm !== x.id) { albDelete.arm = x.id; toast('Tap Remove again to take it out of the album'); setTimeout(function () { albDelete.arm = ''; }, 4000); return; }
-  albPost('del', JSON.stringify({ code: S.cfg.code, id: x.id }), '', function (s) {
+  albPost('del', JSON.stringify({ code: S.cfg.code, id: x.id, who: me() }), '', function (s, j) {
+    if (s === 403 && j && j.error === 'not yours') { toast('Only ' + (j.by || 'the person who added it') + ' can take that one out'); return; }
     if (s !== 200) { toast('Couldn’t remove it. Check the signal'); return; }
     ALB.items = ALB.items.filter(function (y) { return y.id !== x.id; }); set('alb', ALB.items); albTell();
     $('viewer').className = 'viewer'; $('viewer').innerHTML = ''; renderPhotos(); toast('Removed');

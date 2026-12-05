@@ -20,6 +20,7 @@ a{color:var(--berry)}
 .scn{position:absolute;inset:0;z-index:0;overflow:hidden;overflow:clip}   /* clip, not hidden: a hidden box can still be scrolled when a hot spot inside it takes focus, which slid the painting up on iPads */
 .scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
 .scene:not([src]),.sco img:not([src]){visibility:hidden}
+.tag.wait{background:#fff3d6;color:#7a5200;border:1px solid #f0d38a}
 img.picbad{visibility:hidden!important}   /* a picture that has not arrived: never an iPhone's "?" box; main.js asks for it again */
 .sco{position:absolute;isolation:isolate}
 .sco img{position:absolute;display:block;pointer-events:none;user-select:none;-webkit-user-select:none}

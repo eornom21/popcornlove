@@ -158,7 +158,7 @@ function dkSaveAlbum() {
     c.toBlob(function (b) {
       if (!b) { toast('Couldn’t make the picture'); return; }
       var file = new File([b], 'deck-the-wall.jpg', { type: 'image/jpeg' });
-      if (connected()) { albAdd([file]); toast('Sending it to the family album'); setTimeout(function () { if (!ALB.q.length) toast('In the family album 🎄'); }, 6000); }
+      if (connected()) { toast('Sending it to the family album'); albAdd([file], function (ok) { toast(ok ? 'In the family album 🎄' : 'It hasn’t reached the album yet. It’s waiting on the Photos tab'); }); }
       else if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] })['catch'](function () {});
       else { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); }
     }, 'image/jpeg', .88);
