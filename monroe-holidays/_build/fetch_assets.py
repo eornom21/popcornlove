@@ -9,6 +9,7 @@ for line in open(os.path.join(here, 'assets.tsv')):
     name, url = line.strip().split('\t')
     assert url.startswith('https://d8j0ntlcm91z4.cloudfront.net/'), url
     data = urllib.request.urlopen(url, timeout=60).read()
-    open(os.path.join(out, name + '.png'), 'wb').write(data); ok += 1
+    ext = os.path.splitext(url)[1].lower() if os.path.splitext(url)[1].lower() in ('.png', '.jpg', '.mp4', '.webp') else '.png'
+    open(os.path.join(out, name + ext), 'wb').write(data); ok += 1
     print(name, len(data))
 print('downloaded', ok)
