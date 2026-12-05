@@ -368,6 +368,18 @@ function pkShow(kind, side) {
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
 function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 90000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute to minute and a half, on every tab (Nate, 12/5) */
+/* Catches made on this phone are ADDED to the person's shared count (st.up = how many of this phone's catches are
+   already in it). Until v33 the phone sent its own total and only if that was larger, so after the app was added
+   again (its own count back at 0) nothing counted until it passed the old total. A phone coming from v32 counts as
+   already in whatever the shared count covers. */
+function pkShare() {
+  var s = PK.st; if (!connected() || !me()) return;
+  var cur = val('s:pk:' + me()), b = cur && isFinite(+cur.b) ? +cur.b : 0;
+  if (s.who !== me()) { s.up = s.who ? s.n : Math.min(s.n, b); s.who = me(); set('pk', s); }   /* a phone handed to someone else takes none of its old catches along */
+  if (s.up == null || s.up > s.n) { s.up = Math.min(s.n, b); set('pk', s); }
+  var add = s.n - s.up; if (add <= 0) return;
+  putSlow('s:pk:' + me(), { b: b + add }); s.up = s.n; set('pk', s);
+}
 function pkTap() {
   var e = PK.el; if (!e || PK.busy) return; PK.busy = 1; clearTimeout(PK.hideT);
   var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i;
@@ -800,7 +812,7 @@ function funTick() {
   if ($('sbtime')) sbClock();
   sbCheck();
   if (!get('jk1', 0) && TAB === 'home' && !overlayUp() && ++funTick.n % 12 === 4) { var bn = $('bnum'); bn.classList.remove('wig'); void bn.offsetWidth; bn.classList.add('wig'); }
-  if (connected() && PK.st.n !== PK.sent && PK.st.n > 0) { var cur = val('s:pk:' + me()); if (!cur || (cur.b || 0) < PK.st.n) putSlow('s:pk:' + me(), { b: PK.st.n }); PK.sent = PK.st.n; }
+  pkShare();
 }
 function funInit() {
   fxInit(); cotInit(); snowBtn(); funHome();

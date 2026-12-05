@@ -477,8 +477,11 @@ function listTools(items) {
   if (names.length > 1) h += '<button class="chip sm' + (cur === 'all' ? ' on' : '') + '" data-lf="all" aria-pressed="' + (cur === 'all') + '">All stores</button>' + names.sort(function (a, b) { return (a === 'No link') - (b === 'No link') || (a < b ? -1 : 1); }).map(function (s) { return '<button class="chip sm' + (cur === s ? ' on' : '') + '" data-lf="' + esc(s) + '" aria-pressed="' + (cur === s) + '">' + esc(s) + '<small>' + n[s] + '</small></button>'; }).join('');
   return h + '</div>';
 }
-function myClaims() { var mine = me(); return listItems().filter(function (x) { var c = x.o !== mine && claim(x.id); return c && c.b === mine; }); }
-function addLabel(owner) { return owner === me() ? 'Add to my list' : 'Add to ' + owner + '’s list'; }
+/* whose list: your own, or a joint one you are part of (JOINT in data.js). An owner adds and edits, and is never shown who is getting what. */
+function owns(o, who) { who = who === undefined ? me() : who; return !!who && (o === who || !!(JOINT[o] && JOINT[o].indexOf(who) >= 0)); }
+function listName(o, cap) { return o === me() ? (cap ? 'My list' : 'my list') : owns(o) ? (cap ? 'Our list' : 'our list') : o + '’s list'; }
+function myClaims() { var mine = me(); return listItems().filter(function (x) { var c = !owns(x.o) && claim(x.id); return c && c.b === mine; }); }
+function addLabel(owner) { return 'Add to ' + listName(owner); }
 /* The Lists tab, top down: everyone's lists or what I'm getting; whose list; one line on who sees what;
    sort and stores; the things. Add floats above the tab bar (fabShow), so the first present sits high on the screen. */
 function renderLists() {
@@ -491,17 +494,20 @@ function renderLists() {
     '<button class="' + (shop ? 'on' : '') + '" data-lv="#shop" aria-pressed="' + shop + '">' + ico('bag') + '<span>I’m getting</span>' + (nGet ? '<small>' + nGet + '</small>' : '') + '</button></div>';
   if (shop) h += renderShop();
   else {
-    var ppl = PEOPLE.filter(function (p) { return !isKid(p); }); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0 && !isKid(x.o)) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
+    var ppl = PEOPLE.filter(function (p) { return !isKid(p); }); all.forEach(function (x) { if (ppl.indexOf(x.o) < 0 && !isKid(x.o) && !JOINT[x.o]) ppl.push(x.o); }); if (ppl.indexOf(mine) < 0) ppl.unshift(mine);
+    /* a joint list sits right after the last of the people it belongs to */
+    Object.keys(JOINT).forEach(function (j) { var at = -1; JOINT[j].forEach(function (p) { at = Math.max(at, ppl.indexOf(p)); }); ppl.splice(at + 1, 0, j); });
     if (ppl.indexOf(LV) < 0) ppl.push(LV);
-    var mineFirst = [mine].concat(ppl.filter(function (p) { return p !== mine; }));
-    var own = LV === mine, items = listItems(LV);
+    var ours = ppl.filter(function (p) { return p !== mine && owns(p); });
+    var mineFirst = [mine].concat(ours, ppl.filter(function (p) { return p !== mine && !owns(p); }));
+    var own = owns(LV), items = listItems(LV);
     h += '<div class="scroller" role="group" aria-label="Whose list">' + mineFirst.map(function (p) {
       return '<button class="chip' + (p === LV ? ' on' : '') + '" data-lv="' + esc(p) + '" aria-pressed="' + (p === LV) + '">' + esc(p === mine ? 'My list' : p) + (counts[p] ? '<small>' + counts[p] + '</small>' : '') + '</button>';
     }).join('') + '</div>';
-    h += '<p class="lhint">' + ico('people') + '<span>Family only. ' + (own ? 'You' : esc(LV)) + ' won’t see who’s getting what.</span></p>';
+    h += '<p class="lhint">' + ico('people') + '<span>Family only. ' + (LV === mine ? 'You' : own ? 'You two' : esc(LV)) + ' won’t see who’s getting what.</span></p>';
     h += listTools(items);
     h += items.length ? '<ul class="items fabroom">' + listView(items).map(function (x) { return itemHtml(x, own); }).join('') + '</ul>'
-      : '<div class="box center empty">' + ico('gift', 'big') + '<p><b>Nothing here yet</b></p><p class="note">' + (own ? 'Add the first thing you’d love. A link from any store works.' : esc(LV) + ' hasn’t added anything. You can add an idea for them.') + '</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="additem">' + ico('plus') + esc(addLabel(LV)) + '</button></div></div>';
+      : '<div class="box center empty">' + ico('gift', 'big') + '<p><b>Nothing here yet</b></p><p class="note">' + (LV === mine ? 'Add the first thing you’d love. A link from any store works.' : own ? 'Add the first thing you’d both love. A link from any store works.' : JOINT[LV] ? 'Nothing on their list yet. You can add an idea for them.' : esc(LV) + ' hasn’t added anything. You can add an idea for them.') + '</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="additem">' + ico('plus') + esc(addLabel(LV)) + '</button></div></div>';
   }
   if (renderLists.h !== h || !c.firstChild) { renderLists.h = h; c.innerHTML = h; }   /* drawn again only when something changed, so pictures do not blink each time the family's copy is checked */
   fabShow();
@@ -541,7 +547,7 @@ function itemSheet(id) {
   var x = id ? listItems().filter(function (y) { return y.id === id; })[0] : null, owner = x ? x.o : LV;
   if (id && !x) return;
   peekRes = x ? { t: x.n, i: x.i, p: x.p, 'for': x.u } : null; peekAuto = { n: '', p: '' };
-  openSheet('<h2>' + (x ? 'Edit' : 'Add to ' + esc(owner === me() ? 'my list' : owner + '’s list')) + '</h2>' +
+  openSheet('<h2>' + (x ? 'Edit' : esc(addLabel(owner))) + '</h2>' +
     '<label class="field"><span>Link</span><input id="it-u" type="url" inputmode="url" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Paste a link from the store" value="' + esc(x ? x.u : '') + '"></label>' +
     '<div class="peek" id="it-peek">' + (x && x.i ? '<img src="' + esc(x.i) + '" alt="">' : '') + '</div>' +
     '<label class="field"><span>What is it?</span><input id="it-n" type="text" maxlength="140" placeholder="Fills in from the link when it can" value="' + esc(x ? x.n : '') + '"></label>' +
@@ -575,7 +581,7 @@ function itemSave(id, owner) {
   var old = id ? val('w:' + id) : null, pic = peekRes && peekRes.i && u && peekRes['for'] === u ? safeUrl(peekRes.i) : '';
   if (old && safeUrl(old.u) === u && !pic) pic = safeUrl(old.i);
   put('w:' + (id || uid()), { o: owner, n: n, u: u, i: pic, x: x, p: pr, a: old ? old.a : me(), c: old ? +old.c || (S.map['w:' + id] ? S.map['w:' + id][1] : Date.now()) : Date.now() }, true);
-  closeSheet(); renderLists(); toast(id ? 'Saved' : 'Added to ' + (owner === me() ? 'your list' : owner + '’s list'));
+  closeSheet(); renderLists(); toast(id ? 'Saved' : 'Added to ' + (owner === me() ? 'your list' : listName(owner)));
 }
 
 /* home: a live Balderdash round, and the connect nudge */

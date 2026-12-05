@@ -41,6 +41,7 @@ Run the build first (`python3 ../build.py`): the tests load `index.html`, not th
 | `t27` | The kids' Home (v27): who gets it, its words, and the read-aloud recordings (a file for every recorded line, words still matching, play and stop, the fallback to the phone's own voice). Prints `RESULT: ok` |
 | `t28` | Fondue night (v31): the button on the schedule row and the kids' card, the three pots, and ideas going from phone to phone through the real worker.js (add, a repeat, taking one off). Also where the lights tour sits. Prints `RESULT: ok` |
 | `t29` | The snow settles on top of the tab bar even when the bar grows after startup with no resize (an iPhone's home-bar space arriving late), and so does what sits just above the bar. Prints `RESULT: ok` |
+| `t30` | Peeker catches after the app is added again (they add to the shared count), a fresh start for someone's count (`z:pk:`), a phone coming from the old way, and a phone handed to someone else. Prints `RESULT: ok` |
 | `rebuild_check.py` | That `build.py` output matches the committed `index.html` |
 | `design/` | The designer's measuring scripts: tap-target sizes (`audit_targets.py`), type sizes, corner radii and colours in use (`audit_css.py`), contrast (`contrast.py`), and screenshots of every screen at phone and iPad sizes (`cap_*.py`) |
 

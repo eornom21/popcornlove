@@ -1,7 +1,7 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v32';
+var BUILD = 'mh-v33';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -10,6 +10,9 @@ var PLAYLISTS = [
 ];
 var PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave'];
 var KIDS = { Charlie: 1, Vivi: 1 };
+/* Lists shared by two people (v33, Nate 12/5): the name on the list, then whose it is. Both add to it, and neither
+   is shown who is getting what on it (`owns()` in core.js). */
+var JOINT = { 'Nate & Courtenay': ['Nate', 'Courtenay'] };
 
 /* The schedule. Dates are YYYY-MM-DD; leave t empty until the time is set (part is a rough time of day). */
 var EVENTS = [

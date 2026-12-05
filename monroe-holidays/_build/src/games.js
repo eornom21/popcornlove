@@ -8,8 +8,13 @@ function closeLayer() { var was = GAME; GAME = ''; S.fast = false; $('layer').cl
 function body(h) { $('layer-b').innerHTML = '<div class="wrap">' + h + '</div>'; }
 function bestOf(prefix) {
   var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && (v = S.map[k][0]) && v.b != null && isFinite(+v.b)) a.push([k.slice(prefix.length), +v.b]);
+  if (prefix === 's:pk:') a = a.map(function (x) { return [x[0], x[1] - pkZero(x[0])]; }).filter(function (x) { return x[1] > 0; });
   return a.sort(function (p, q) { return q[1] - p[1]; });
 }
+/* A fresh start for someone's peeker count (v33). The count itself only ever goes up, in the family's copy and on
+   every phone, so it cannot be set back; z:pk:<name> = {b: n} says "count from n", and the scoreboard shows the
+   catches since. Written by hand through /sync when Nate asks for a clean slate. */
+function pkZero(name) { var z = val('z:pk:' + name); return z && isFinite(+z.b) && +z.b > 0 ? +z.b : 0; }
 function saveBest(key, score) {
   if (!connected()) return false;
   var k = key + me(), v = val(k) || { b: 0, n: 0 }, best = score > (v.b || 0);
