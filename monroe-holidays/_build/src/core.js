@@ -66,8 +66,18 @@ function renderInstall() {
 function ffGo() {
   var b = $('ffbox'); if (!b) return;
   b.className = 'ffbox'; void b.offsetWidth; b.className = 'ffbox on';
-  if (navigator.vibrate) setTimeout(function () { navigator.vibrate([30, 120, 40]); }, 550);
-  clearTimeout(ffGo.t); ffGo.t = setTimeout(function () { b.className = 'ffbox'; }, 1700);
+  var run = ffGo.n = (ffGo.n || 0) + 1, snd = typeof sfx === 'object';
+  function at(ms, f) { setTimeout(function () { if (ffGo.n === run) safely(f); }, ms); }
+  /* the card sits near the bottom of Home and grows by 300 points: bring all of it above the tab bar */
+  function see() { var c = b.parentNode, r = c.getBoundingClientRect(), n = document.querySelector('nav.tabs'), lim = (n ? n.getBoundingClientRect().top : window.innerHeight) - 14; if (r.bottom > lim || r.top < 70) window.scrollBy({ top: r.bottom > lim ? Math.min(r.bottom - lim, r.top - 70) : r.top - 70, behavior: 'smooth' }); }
+  at(40, see); at(340, see);
+  at(560, function () { if (snd) sfx.jingle(); if (navigator.vibrate) navigator.vibrate([30, 150, 40]); });                     /* the first hit: the bells */
+  at(790, function () {                                                                                                         /* the second: Santa, with a few gold sparks */
+    if (snd) { sfx.jingle(); sfx.bell(1047, 0.05, 0.1); sfx.bell(1319, 0.17, 0.1); sfx.bell(1568, 0.29, 0.1); }
+    var r = b.getBoundingClientRect(), i;
+    if (typeof part === 'function' && r.height > 100) for (i = 0; i < 16; i++) part({ k: 0, x: r.left + r.width / 2 + (Math.random() - 0.5) * 210, y: r.top + 12 + Math.random() * 100, vx: (Math.random() - 0.5) * 1.2, vy: -0.2 - Math.random(), life: 28 + Math.random() * 34, s: 3 + Math.random() * 3, c: ['#ffd35a', '#ffe9a8', '#fff3c9'][i % 3] });
+  });
+  clearTimeout(ffGo.t); ffGo.t = setTimeout(function () { b.className = 'ffbox'; }, 3000);
 }
 
 /* ---------- tabs ---------- */
