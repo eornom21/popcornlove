@@ -16,7 +16,7 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/berkshire.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 /*CSS*/
 </style>
@@ -27,9 +27,10 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
   <div class="scn"><img class="scene" id="sc-base" alt="" width="1600" height="1062" decoding="async"><div class="sco" id="sco"><img class="full" id="sc-lit" alt="" decoding="async"></div></div>
   <script>/* The painting: unlit until its lights have been tapped on (fun.js), lit at once for a phone that has already done that.
      Home shows it whole; every other tab shows a slim strip of its sky (class "slim", set here at once for the tab the phone was last on). */
-  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*(/(^| )slim( |$)/.test(t.className)?.04:.3))+'px';o.style.width=w+'px';o.style.height=h+'px'}
+  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*(/(^| )slim( |$)/.test(t.className)?.16:.3))+'px';o.style.width=w+'px';o.style.height=h+'px'}
   (function(){var c=null,tb='';try{c=JSON.parse(localStorage.getItem('mh.cot'));tb=JSON.parse(localStorage.getItem('mh.tab'));if(JSON.parse(localStorage.getItem('mh.big')))document.documentElement.classList.add('bigtx')}catch(e){}if(tb&&tb!=='home')document.getElementById('top').className='top slim';scFit();if(c&&c.win&&c.lamp&&c.tree){var l=document.getElementById('sc-lit');l.src='img/hero-lit.jpg';l.className='full on'}else document.getElementById('sc-base').src='img/hero-off.jpg'})();</script>
-  <div class="mast"><h1 id="ttl">Monroe Holidays</h1><p class="cothint"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Tap the cottage to wake it up</p></div>
+  <div class="mast"><h1 id="ttl"><span class="tt" id="ttt">Monroe Holidays</span><img id="ttli" alt="" decoding="async"></h1><script>/* the title is painted lettering (img/ttl/<tab>.webp); the plain words show until its picture has arrived */
+  (function(){var tb='',ti=document.getElementById('ttli');try{tb=JSON.parse(localStorage.getItem('mh.tab'))}catch(e){}ti.addEventListener('load',function(){if(ti.naturalWidth)ti.parentNode.classList.add('pic')});ti.src='img/ttl/'+(/^(lists|games|photos|santa)$/.test(tb)?tb:'home')+'.webp'})();</script><p class="cothint"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Tap the cottage to wake it up</p></div>
   <div class="joke" id="joke" data-act="joke" role="status" aria-live="polite"></div>
   <div class="foot"><button class="count" id="bnum" data-act="joke" aria-label="Sleeps till Christmas. Tap for a joke"></button>
     <div class="hbtns"><button class="snowb" id="snowb" data-act="snow" aria-pressed="false" aria-label="Let it snow"><i><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-snow"/></svg></i><span>Snow</span></button><button class="who" id="whobtn" data-act="family" aria-label="Family sharing"></button></div></div>

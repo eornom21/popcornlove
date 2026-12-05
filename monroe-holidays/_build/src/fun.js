@@ -339,11 +339,12 @@ var PK = { on: get('pkon', RM ? 0 : 1), next: Date.now() + rnd(9000, 16000), el:
 var PK_BULBS = [[21.4, 10.2, 'r'], [32.6, 15.6, 'y'], [27.5, 22.5, 'g'], [48.2, 22.7, 'b'], [75.4, 26, 'r'], [89.7, 27.7, 'y'], [97.8, 25, 'b'], [80.7, 34.5, 'g']];
 function pkShow(kind, side) {
   if (PK.el) return;
-  kind = kind || (Math.random() < 0.5 ? 'deer' : 'snow'); side = side || (Math.random() < 0.5 ? 'l' : 'r');
+  kind = kind || pick(['deer', 'snow', 'elf']); side = side || (Math.random() < 0.5 ? 'l' : 'r');
+  var fb = $('fab'); if (fb && !fb.hidden) side = 'l';   /* the floating Add button has the right-hand corner */
   var e = document.createElement('div'); e.className = 'pk ' + side + ' ' + kind;
-  e.innerHTML = '<button class="pkb" data-act="pk" aria-label="' + (kind === 'deer' ? 'A reindeer is peeking in. Tap him!' : 'A snowman is peeking in. Tap him!') + '"><span class="pkw">' +
-    '<img class="c" src="img/fun/pk-' + (kind === 'deer' ? 'deer' : 'snowman') + '.webp" alt="" draggable="false">' +
-    (kind === 'deer' ? PK_BULBS.map(function (b, i) { return '<i class="bulb ' + b[2] + '" style="left:' + b[0] + '%;top:' + b[1] + '%;animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>'; }).join('') : '<img class="hat" src="img/fun/pk-hat.webp" alt="" draggable="false">') +
+  e.innerHTML = '<button class="pkb" data-act="pk" aria-label="' + (kind === 'deer' ? 'A reindeer is peeking in. Tap him!' : kind === 'elf' ? 'An elf is peeking in. Tap him!' : 'A snowman is peeking in. Tap him!') + '"><span class="pkw">' +
+    '<img class="c" src="img/fun/pk-' + (kind === 'deer' ? 'deer' : kind === 'elf' ? 'elf' : 'snowman') + '.webp" alt="" draggable="false">' +
+    (kind === 'elf' ? '' : kind === 'deer' ? PK_BULBS.map(function (b, i) { return '<i class="bulb ' + b[2] + '" style="left:' + b[0] + '%;top:' + b[1] + '%;animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>'; }).join('') : '<img class="hat" src="img/fun/pk-hat.webp" alt="" draggable="false">') +
     '</span></button>';
   document.body.appendChild(e); PK.el = e; PK.kind = kind; PK.busy = 0;
   var img = e.querySelector('img.c'), gone = false;
@@ -352,12 +353,15 @@ function pkShow(kind, side) {
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
-function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(90000, 180000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute and a half to three minutes (Nate, 12/5: "a little more often" than three to five) */
+function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 90000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute to minute and a half, on every tab (Nate, 12/5) */
 function pkTap() {
   var e = PK.el; if (!e || PK.busy) return; PK.busy = 1; clearTimeout(PK.hideT);
   var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i;
-  s.n++; if (PK.kind === 'deer') s.d++; else s.s++; set('pk', s);
-  if (PK.kind === 'deer') {
+  s.n++; if (PK.kind === 'deer') s.d++; else if (PK.kind === 'elf') s.e = (s.e || 0) + 1; else s.s++; set('pk', s);
+  if (PK.kind === 'elf') {   /* the bell on his hat rings and throws off gold */
+    e.classList.add('zap'); sfx.jingle();
+    for (i = 0; i < 12; i++) part({ k: 0, x: (right ? r.right - r.width * rnd(0.7, 0.98) : r.left + r.width * rnd(0.7, 0.98)), y: r.top + r.height * rnd(0.12, 0.34), vx: rnd(-0.6, 0.6), vy: rnd(-1.2, -0.2), life: rnd(26, 56), s: rnd(3, 6), c: pick(['#ffd35a', '#ffe9a8', '#fff3c9']) });
+  } else if (PK.kind === 'deer') {
     e.classList.add('zap'); sfx.jingle();
     for (i = 0; i < 12; i++) part({ k: 0, x: (right ? r.right - r.width * rnd(0.15, 0.95) : r.left + r.width * rnd(0.15, 0.95)), y: r.top + r.height * rnd(0.02, 0.36), vx: rnd(-0.4, 0.4), vy: rnd(-1.1, -0.2), life: rnd(26, 56), s: rnd(3, 6), c: pick(['#ffd35a', '#ff7a66', '#8fe39a', '#8ec5ff']) });
   } else {
@@ -365,11 +369,11 @@ function pkTap() {
     for (i = 0; i < 10; i++) part({ k: 3, x: (right ? r.right - r.width * 0.33 : r.left + r.width * 0.33) + rnd(-18, 18), y: r.top + r.height * 0.05, vx: rnd(-2.2, 2.2), vy: rnd(-4.5, -1.5), g: 0.22, life: rnd(30, 55), s: rnd(1.5, 3.6) });
   }
   buzz(25);
-  var what = PK.kind === 'deer' ? pick(['Caught the reindeer!', 'Jingle jingle. Got him!', 'Spotted the reindeer!']) : pick(['Hat’s off! Caught the snowman!', 'Caught the snowman!', 'He never saw it coming.']);
+  var what = PK.kind === 'elf' ? pick(['Caught the elf!', 'Ding! Got the elf.', 'The elf thought nobody was looking.']) : PK.kind === 'deer' ? pick(['Caught the reindeer!', 'Jingle jingle. Got him!', 'Spotted the reindeer!']) : pick(['Hat’s off! Caught the snowman!', 'Caught the snowman!', 'He never saw it coming.']);
   toast(s.n === 1 ? 'Caught one! They peek in now and then. Tap them when you can.' : s.n % 10 === 0 ? s.n + ' catches! Sharp eyes.' : what + ' That’s ' + s.n + '.');
   PK.hideT = setTimeout(pkHide, 1900);
 }
-function pkCan() { return PK.on && TAB === 'home' && !PK.el && !document.hidden && !overlayUp() && !typing(); }   /* Home only: on the other tabs people are in the middle of something */
+function pkCan() { return PK.on && !PK.el && !document.hidden && !overlayUp() && !typing(); }   /* on every tab (Nate, 12/5), but never over a game, a sheet or someone typing */
 
 /* ====================================================================
    Snowball fight. sb:<from>|<to> = {<device>: how many that device has thrown}, so the
@@ -705,6 +709,6 @@ function funInit() {
   /* hold the snowflake for a blizzard (the same as a shake) */
   var sb = $('snowb'), ht = 0;
   if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }
-  setTimeout(function () { if (PK.on) ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
+  setTimeout(function () { if (PK.on) ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp', 'pk-elf.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
   setTimeout(sbCheck, 2500);
 }

@@ -79,7 +79,8 @@ function showTab(t) {
   Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });
   var top = $('top'), slim = t !== 'home';
   if (top.classList.contains('slim') !== slim) { top.classList[slim ? 'add' : 'remove']('slim'); scFit(); }
-  $('ttl').textContent = TITLES[t];
+  $('ttt').textContent = TITLES[t];
+  var ti = $('ttli'), tsrc = 'img/ttl/' + t + '.webp'; if (ti.getAttribute('src') !== tsrc) { $('ttl').classList.remove('pic'); ti.src = tsrc; }
   if (t !== 'home') { var jk = $('joke'); if (jk) jk.className = 'joke'; }
   if (t === 'lists') renderLists();
   if (t === 'games') renderGames();
@@ -361,7 +362,7 @@ function welStart() {
 }
 function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); focOut('welc'); showTab(TAB); }
 function welDraw() {
-  var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><div class="welt">Monroe Holidays</div></div><div class="welb">';
+  var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><img class="weli" src="img/ttl/home.webp" alt="Monroe Holidays"></div><div class="welb">';
   if (s === 'home') {
     h += '<h2>First, put it on your home screen</h2><p class="note">It opens full screen from there, like any other app.</p>' +
       '<ol class="wels"><li>Tap <b>Share</b> <span class="shr" aria-hidden="true"></span> in Safari’s bar.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Holidays</b> from your home screen.</li></ol>' +

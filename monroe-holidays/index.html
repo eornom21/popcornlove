@@ -16,15 +16,15 @@ else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.ho
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<link rel="preload" href="fonts/shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/berkshire.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-@font-face{font-family:'Shrikhand';src:url(fonts/shrikhand.woff2) format('woff2');font-display:swap}
+@font-face{font-family:'Berkshire Swash';src:url(fonts/berkshire.woff2) format('woff2');font-display:swap}
 @font-face{font-family:'Figtree';src:url(fonts/figtree.woff2) format('woff2');font-weight:300 900;font-display:swap}
 :root{
   /* taken from the cottage painting: its twilight sky (deep, night), its snow (bg, tint, line), the window light (gilt) and the wreath's bow (berry) */
   --deep:#252E5E;--night:#141A3A;--bg:#F1F2F9;--paper:#FFFFFF;--berry:#C4243A;--berry2:#9E1729;
   --gilt:#E2B24A;--ink:#171B33;--sub:#565D80;--line:#D7DAEA;--tint:#E3E6F5;
-  --disp:'Shrikhand',Georgia,serif;--body:'Figtree',system-ui,-apple-system,sans-serif;
+  --disp:'Berkshire Swash',Georgia,serif;--body:'Figtree',system-ui,-apple-system,sans-serif;
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px)
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -570,7 +570,7 @@ html.locked,html.locked body{overflow:hidden}
 .welc.on{display:flex}
 .welp{position:relative;flex:0 0 auto;height:min(32vh,280px);overflow:hidden;overflow:clip;background:#16223f}
 .welp img{width:100%;height:100%;object-fit:cover;object-position:62% 58%;display:block}
-.welt{position:absolute;left:18px;right:18px;bottom:14px;color:#fff;font:400 32px/1.05 var(--disp);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.welp img.weli{position:absolute;left:14px;top:auto;right:auto;bottom:12px;width:min(78%,340px);height:auto;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(8,14,34,.7))}
 .welb{flex:1 0 auto;width:100%;max-width:620px;margin:0 auto;padding:20px 18px calc(28px + var(--sab))}
 .welb h2{margin-top:0}
 .wels,.weld{margin:12px 0 6px 22px;font-size:17px}
@@ -631,12 +631,13 @@ svg.icons{position:absolute;width:0;height:0;overflow:hidden}
 .snowb i{display:flex;font-style:normal}
 .snowb .ic{width:21px;height:21px;stroke-width:1.7}
 .cothint .ic{width:15px;height:15px;margin-right:5px;vertical-align:-3px}
-.top.slim{height:calc(60px + var(--sat))}
-.top.slim .scene{object-position:50% 4%}
-.top.slim::before{height:100%;-webkit-mask-image:none;mask-image:none;background:linear-gradient(90deg,rgba(14,20,52,.66),rgba(14,20,52,.3) 58%,rgba(14,20,52,.5))}
+.top.slim{height:calc(108px + var(--sat))}   /* just under double the first 60 px strip (Nate, 12/5: a little more of the scenery) */
+.top.slim .scene{object-position:50% 16%}
+.top.slim::before{height:100%;-webkit-mask-image:none;mask-image:none;background:linear-gradient(rgba(14,20,52,.12),rgba(14,20,52,.12) 45%,rgba(14,20,52,.5))}
 .top.slim::after{display:none}
-.top.slim .mast{height:60px;padding:0 18px;display:flex;align-items:center}
-.top.slim .mast h1{font-size:28px;white-space:nowrap}
+.top.slim .mast{height:108px;padding:0 14px 5px;display:flex;align-items:flex-end}
+.top.slim .mast h1{font-size:34px;white-space:nowrap}
+.top.slim #ttl img{width:auto;height:auto;max-height:92px;max-width:calc(100vw - 206px)}
 .top.slim .cothint,.top.slim .joke,.top.slim .count,.top.slim .hs,.top.slim .sleigh{display:none}
 .top.slim .foot{bottom:8px;justify-content:flex-end}
 .top.slim .snowb span{display:none}
@@ -738,6 +739,11 @@ h3 .ic{width:20px;height:20px;vertical-align:-4px;color:var(--deep)}
 html.bigtx main,html.bigtx .sheet .card{zoom:1.14}
 .dteams button{min-height:44px}
 html.bigtx .lseg button .ic{display:none}
+/* the title: painted lettering with the decorations in the letters (v25). The plain words stand in until the picture has arrived. */
+#ttl img{display:none;width:min(82vw,350px);height:auto;margin-left:-4px;filter:drop-shadow(0 2px 7px rgba(8,14,34,.7));user-select:none;-webkit-user-select:none}
+#ttl.pic img{display:block}
+#ttl.pic .tt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pk.elf{width:min(30vw,124px)}
 
 </style>
 </head>
@@ -747,9 +753,10 @@ html.bigtx .lseg button .ic{display:none}
   <div class="scn"><img class="scene" id="sc-base" alt="" width="1600" height="1062" decoding="async"><div class="sco" id="sco"><img class="full" id="sc-lit" alt="" decoding="async"></div></div>
   <script>/* The painting: unlit until its lights have been tapped on (fun.js), lit at once for a phone that has already done that.
      Home shows it whole; every other tab shows a slim strip of its sky (class "slim", set here at once for the tab the phone was last on). */
-  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*(/(^| )slim( |$)/.test(t.className)?.04:.3))+'px';o.style.width=w+'px';o.style.height=h+'px'}
+  function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*(/(^| )slim( |$)/.test(t.className)?.16:.3))+'px';o.style.width=w+'px';o.style.height=h+'px'}
   (function(){var c=null,tb='';try{c=JSON.parse(localStorage.getItem('mh.cot'));tb=JSON.parse(localStorage.getItem('mh.tab'));if(JSON.parse(localStorage.getItem('mh.big')))document.documentElement.classList.add('bigtx')}catch(e){}if(tb&&tb!=='home')document.getElementById('top').className='top slim';scFit();if(c&&c.win&&c.lamp&&c.tree){var l=document.getElementById('sc-lit');l.src='img/hero-lit.jpg';l.className='full on'}else document.getElementById('sc-base').src='img/hero-off.jpg'})();</script>
-  <div class="mast"><h1 id="ttl">Monroe Holidays</h1><p class="cothint"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Tap the cottage to wake it up</p></div>
+  <div class="mast"><h1 id="ttl"><span class="tt" id="ttt">Monroe Holidays</span><img id="ttli" alt="" decoding="async"></h1><script>/* the title is painted lettering (img/ttl/<tab>.webp); the plain words show until its picture has arrived */
+  (function(){var tb='',ti=document.getElementById('ttli');try{tb=JSON.parse(localStorage.getItem('mh.tab'))}catch(e){}ti.addEventListener('load',function(){if(ti.naturalWidth)ti.parentNode.classList.add('pic')});ti.src='img/ttl/'+(/^(lists|games|photos|santa)$/.test(tb)?tb:'home')+'.webp'})();</script><p class="cothint"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Tap the cottage to wake it up</p></div>
   <div class="joke" id="joke" data-act="joke" role="status" aria-live="polite"></div>
   <div class="foot"><button class="count" id="bnum" data-act="joke" aria-label="Sleeps till Christmas. Tap for a joke"></button>
     <div class="hbtns"><button class="snowb" id="snowb" data-act="snow" aria-pressed="false" aria-label="Let it snow"><i><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-snow"/></svg></i><span>Snow</span></button><button class="who" id="whobtn" data-act="family" aria-label="Family sharing"></button></div></div>
@@ -805,7 +812,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v24';
+var BUILD = 'mh-v25';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -1135,7 +1142,8 @@ function showTab(t) {
   Array.prototype.forEach.call(document.querySelectorAll('.pane'), function (p) { p.className = 'pane' + (p.id === 'p-' + t ? ' on' : ''); });
   var top = $('top'), slim = t !== 'home';
   if (top.classList.contains('slim') !== slim) { top.classList[slim ? 'add' : 'remove']('slim'); scFit(); }
-  $('ttl').textContent = TITLES[t];
+  $('ttt').textContent = TITLES[t];
+  var ti = $('ttli'), tsrc = 'img/ttl/' + t + '.webp'; if (ti.getAttribute('src') !== tsrc) { $('ttl').classList.remove('pic'); ti.src = tsrc; }
   if (t !== 'home') { var jk = $('joke'); if (jk) jk.className = 'joke'; }
   if (t === 'lists') renderLists();
   if (t === 'games') renderGames();
@@ -1417,7 +1425,7 @@ function welStart() {
 }
 function welClose() { set('welc', 1); $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); focOut('welc'); showTab(TAB); }
 function welDraw() {
-  var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><div class="welt">Monroe Holidays</div></div><div class="welb">';
+  var s = WEL.step, h = '<div class="welp"><img src="img/hero-lit.jpg" alt=""><img class="weli" src="img/ttl/home.webp" alt="Monroe Holidays"></div><div class="welb">';
   if (s === 'home') {
     h += '<h2>First, put it on your home screen</h2><p class="note">It opens full screen from there, like any other app.</p>' +
       '<ol class="wels"><li>Tap <b>Share</b> <span class="shr" aria-hidden="true"></span> in Safari’s bar.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Holidays</b> from your home screen.</li></ol>' +
@@ -2807,11 +2815,12 @@ var PK = { on: get('pkon', RM ? 0 : 1), next: Date.now() + rnd(9000, 16000), el:
 var PK_BULBS = [[21.4, 10.2, 'r'], [32.6, 15.6, 'y'], [27.5, 22.5, 'g'], [48.2, 22.7, 'b'], [75.4, 26, 'r'], [89.7, 27.7, 'y'], [97.8, 25, 'b'], [80.7, 34.5, 'g']];
 function pkShow(kind, side) {
   if (PK.el) return;
-  kind = kind || (Math.random() < 0.5 ? 'deer' : 'snow'); side = side || (Math.random() < 0.5 ? 'l' : 'r');
+  kind = kind || pick(['deer', 'snow', 'elf']); side = side || (Math.random() < 0.5 ? 'l' : 'r');
+  var fb = $('fab'); if (fb && !fb.hidden) side = 'l';   /* the floating Add button has the right-hand corner */
   var e = document.createElement('div'); e.className = 'pk ' + side + ' ' + kind;
-  e.innerHTML = '<button class="pkb" data-act="pk" aria-label="' + (kind === 'deer' ? 'A reindeer is peeking in. Tap him!' : 'A snowman is peeking in. Tap him!') + '"><span class="pkw">' +
-    '<img class="c" src="img/fun/pk-' + (kind === 'deer' ? 'deer' : 'snowman') + '.webp" alt="" draggable="false">' +
-    (kind === 'deer' ? PK_BULBS.map(function (b, i) { return '<i class="bulb ' + b[2] + '" style="left:' + b[0] + '%;top:' + b[1] + '%;animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>'; }).join('') : '<img class="hat" src="img/fun/pk-hat.webp" alt="" draggable="false">') +
+  e.innerHTML = '<button class="pkb" data-act="pk" aria-label="' + (kind === 'deer' ? 'A reindeer is peeking in. Tap him!' : kind === 'elf' ? 'An elf is peeking in. Tap him!' : 'A snowman is peeking in. Tap him!') + '"><span class="pkw">' +
+    '<img class="c" src="img/fun/pk-' + (kind === 'deer' ? 'deer' : kind === 'elf' ? 'elf' : 'snowman') + '.webp" alt="" draggable="false">' +
+    (kind === 'elf' ? '' : kind === 'deer' ? PK_BULBS.map(function (b, i) { return '<i class="bulb ' + b[2] + '" style="left:' + b[0] + '%;top:' + b[1] + '%;animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>'; }).join('') : '<img class="hat" src="img/fun/pk-hat.webp" alt="" draggable="false">') +
     '</span></button>';
   document.body.appendChild(e); PK.el = e; PK.kind = kind; PK.busy = 0;
   var img = e.querySelector('img.c'), gone = false;
@@ -2820,12 +2829,15 @@ function pkShow(kind, side) {
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
-function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(90000, 180000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute and a half to three minutes (Nate, 12/5: "a little more often" than three to five) */
+function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 90000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute to minute and a half, on every tab (Nate, 12/5) */
 function pkTap() {
   var e = PK.el; if (!e || PK.busy) return; PK.busy = 1; clearTimeout(PK.hideT);
   var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i;
-  s.n++; if (PK.kind === 'deer') s.d++; else s.s++; set('pk', s);
-  if (PK.kind === 'deer') {
+  s.n++; if (PK.kind === 'deer') s.d++; else if (PK.kind === 'elf') s.e = (s.e || 0) + 1; else s.s++; set('pk', s);
+  if (PK.kind === 'elf') {   /* the bell on his hat rings and throws off gold */
+    e.classList.add('zap'); sfx.jingle();
+    for (i = 0; i < 12; i++) part({ k: 0, x: (right ? r.right - r.width * rnd(0.7, 0.98) : r.left + r.width * rnd(0.7, 0.98)), y: r.top + r.height * rnd(0.12, 0.34), vx: rnd(-0.6, 0.6), vy: rnd(-1.2, -0.2), life: rnd(26, 56), s: rnd(3, 6), c: pick(['#ffd35a', '#ffe9a8', '#fff3c9']) });
+  } else if (PK.kind === 'deer') {
     e.classList.add('zap'); sfx.jingle();
     for (i = 0; i < 12; i++) part({ k: 0, x: (right ? r.right - r.width * rnd(0.15, 0.95) : r.left + r.width * rnd(0.15, 0.95)), y: r.top + r.height * rnd(0.02, 0.36), vx: rnd(-0.4, 0.4), vy: rnd(-1.1, -0.2), life: rnd(26, 56), s: rnd(3, 6), c: pick(['#ffd35a', '#ff7a66', '#8fe39a', '#8ec5ff']) });
   } else {
@@ -2833,11 +2845,11 @@ function pkTap() {
     for (i = 0; i < 10; i++) part({ k: 3, x: (right ? r.right - r.width * 0.33 : r.left + r.width * 0.33) + rnd(-18, 18), y: r.top + r.height * 0.05, vx: rnd(-2.2, 2.2), vy: rnd(-4.5, -1.5), g: 0.22, life: rnd(30, 55), s: rnd(1.5, 3.6) });
   }
   buzz(25);
-  var what = PK.kind === 'deer' ? pick(['Caught the reindeer!', 'Jingle jingle. Got him!', 'Spotted the reindeer!']) : pick(['Hat’s off! Caught the snowman!', 'Caught the snowman!', 'He never saw it coming.']);
+  var what = PK.kind === 'elf' ? pick(['Caught the elf!', 'Ding! Got the elf.', 'The elf thought nobody was looking.']) : PK.kind === 'deer' ? pick(['Caught the reindeer!', 'Jingle jingle. Got him!', 'Spotted the reindeer!']) : pick(['Hat’s off! Caught the snowman!', 'Caught the snowman!', 'He never saw it coming.']);
   toast(s.n === 1 ? 'Caught one! They peek in now and then. Tap them when you can.' : s.n % 10 === 0 ? s.n + ' catches! Sharp eyes.' : what + ' That’s ' + s.n + '.');
   PK.hideT = setTimeout(pkHide, 1900);
 }
-function pkCan() { return PK.on && TAB === 'home' && !PK.el && !document.hidden && !overlayUp() && !typing(); }   /* Home only: on the other tabs people are in the middle of something */
+function pkCan() { return PK.on && !PK.el && !document.hidden && !overlayUp() && !typing(); }   /* on every tab (Nate, 12/5), but never over a game, a sheet or someone typing */
 
 /* ====================================================================
    Snowball fight. sb:<from>|<to> = {<device>: how many that device has thrown}, so the
@@ -3173,7 +3185,7 @@ function funInit() {
   /* hold the snowflake for a blizzard (the same as a shake) */
   var sb = $('snowb'), ht = 0;
   if (sb) { sb.addEventListener('pointerdown', function () { clearTimeout(ht); sb.holding = false; ht = setTimeout(function () { if (FX.on) { sb.holding = true; blizzard(); } }, 650); }); ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { sb.addEventListener(t, function () { clearTimeout(ht); if (sb.holding) { sb.holding = false; snowToggle.held = Date.now(); } }); }); }
-  setTimeout(function () { if (PK.on) ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
+  setTimeout(function () { if (PK.on) ['pk-deer.webp', 'pk-snowman.webp', 'pk-hat.webp', 'pk-elf.webp'].forEach(function (f) { var i = new Image(); i.src = 'img/fun/' + f; }); }, 5000);
   setTimeout(sbCheck, 2500);
 }
 
