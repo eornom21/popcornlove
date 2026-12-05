@@ -10,9 +10,13 @@
 // code's SHA-256. This repo copy keeps a placeholder on purpose, because the repo is public.
 // Every request carries the code in its body (never in the address), and nothing is answered
 // without it. Built from vancouver/_build/worker.js (Dec 2026).
+//
+// The Worker also hands out the app's own files (see `site` below), so the app lives at this
+// address and has a host to itself. An iPhone drew its browser bar over the app when it was added
+// to the home screen from popcornlove.net, where the Vancouver app was already installed (Dec 4).
 const CODE_SHA256 = 'SET_IN_THE_DEPLOYED_WORKER_ONLY';
 
-const ORIGINS = ['https://popcornlove.net'];
+const ORIGINS = ['https://popcornlove.net', 'https://monroe-holidays.natemonroe21.workers.dev'];
 const MAX_BODY = 400000;     // bytes of JSON a phone may send
 const MAX_KEYS = 4000;       // entries in the shared copy
 const MAX_KEY = 90;          // characters in one entry's name
@@ -262,10 +266,35 @@ async function album(req, env, what) {
   return reply(req, { error: 'not found' }, 404);
 }
 
+// The app's files. They are published by GitHub Pages at popcornlove.net/monroe-holidays/ and
+// passed through here unchanged, except the manifest, which names this host's root as the app.
+const SITE = 'https://popcornlove.net/monroe-holidays';
+const FRESH = /^\/(index\.html|sw\.js|manifest\.webmanifest)?$/;   // always the newest copy
+async function site(req, url) {
+  const p = url.pathname;
+  if (p.indexOf('..') >= 0 || p.indexOf('/_') >= 0 || p.indexOf('//') >= 0) return new Response('Not found', { status: 404 });
+  const fresh = FRESH.test(p);
+  const up = await fetch(SITE + p + url.search, fresh ? { redirect: 'follow' } : { redirect: 'follow', cf: { cacheTtl: 600, cacheEverything: true } });
+  if (!up.ok) return new Response('Not found', { status: up.status === 404 ? 404 : 502 });
+  const h = { 'Cache-Control': fresh ? 'no-cache' : 'public, max-age=600', 'X-Robots-Tag': 'noindex, nofollow' };
+  if (p === '/manifest.webmanifest') {
+    const m = await up.json();
+    m.id = '/'; m.start_url = '/'; m.scope = '/';
+    h['Content-Type'] = 'application/manifest+json';
+    return new Response(req.method === 'HEAD' ? null : JSON.stringify(m), { headers: h });
+  }
+  const ct = up.headers.get('Content-Type');
+  if (ct) h['Content-Type'] = ct;
+  return new Response(req.method === 'HEAD' ? null : up.body, { headers: h });
+}
+
 export default {
   async fetch(req, env) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      try { return await site(req, url); } catch (e) { return new Response('Busy', { status: 503 }); }
+    }
     if (req.method !== 'POST') return reply(req, { error: 'not found' }, 404);
     try {
       if (url.pathname === '/sync') return await sync(req, env);

@@ -72,5 +72,29 @@ ok(p2.t === '', 'blocked page gives no name');
 r = await post('/peek', { code: 'bad', url: 'https://example.com' });
 ok(r.status === 403, 'peek needs the code');
 
+// the app's own files, passed through from GitHub Pages (stand-in fetch)
+const asked = [];
+globalThis.fetch = async (u) => {
+  asked.push(String(u));
+  if (/manifest\.webmanifest$/.test(u)) return new Response(JSON.stringify({ name: 'Monroe Holidays', start_url: './', scope: './', display: 'standalone' }), { headers: { 'Content-Type': 'application/manifest+json' } });
+  if (/\/monroe-holidays\/$/.test(u)) return new Response('<!DOCTYPE html><title>Monroe Holidays</title>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  if (/deck\/tree\.webp$/.test(u)) return new Response('pic', { headers: { 'Content-Type': 'image/webp' } });
+  return new Response('nope', { status: 404 });
+};
+const get = (path) => W.default.fetch(new Request('https://x.dev' + path), env);
+r = await get('/');
+ok(r.status === 200 && /text\/html/.test(r.headers.get('Content-Type')) && /Monroe Holidays/.test(await r.text()) && asked.pop() === 'https://popcornlove.net/monroe-holidays/', 'the app page is served at the root');
+r = await get('/manifest.webmanifest');
+j = await r.json();
+ok(j.start_url === '/' && j.scope === '/' && j.id === '/' && j.display === 'standalone', 'manifest names this host as the app');
+r = await get('/img/deck/tree.webp');
+ok(r.status === 200 && r.headers.get('Content-Type') === 'image/webp', 'pictures pass through');
+r = await get('/_build/worker.js');
+ok(r.status === 404, 'build folder is not served');
+r = await get('/nothing-here.png');
+ok(r.status === 404, 'missing file is a 404');
+r = await post('/sync', { code: TEST, state: {} });
+ok(r.status === 200, 'sync still works beside the files');
+
 console.log(fails ? fails + ' FAILED' : 'all passed');
 process.exit(fails ? 1 : 0);
