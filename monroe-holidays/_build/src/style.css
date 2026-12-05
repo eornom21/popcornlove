@@ -106,6 +106,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 @keyframes ffb{0%{opacity:0;transform:scale(.4)}28.8%{opacity:0;transform:scale(.4)}30.5%{opacity:1;transform:scale(1.2)}37.5%{opacity:0;transform:scale(.7)}44.8%{opacity:0;transform:scale(.4)}46.5%{opacity:1;transform:scale(1.35)}56%{opacity:0;transform:scale(.8)}100%{opacity:0}}
 
 /* ---------- music ---------- */
+.music+.music{margin-top:10px}
 .music{display:flex;align-items:center;gap:14px;background:var(--night);color:#fff;border-radius:22px;padding:16px;text-decoration:none}
 .music .disc{flex:0 0 58px;height:58px;border-radius:50%;background:radial-gradient(circle,#111 0 9px,var(--gilt) 10px 13px,#1d1d1d 14px 100%);box-shadow:inset 0 0 0 2px #333}
 .music b{display:block;font-size:17px}
@@ -255,6 +256,8 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .dkstage{flex:1;position:relative;min-height:0;overflow:hidden}
 .dkroom{position:absolute;overflow:hidden;touch-action:none}
 .dkbg{width:100%;height:100%;display:block;user-select:none;-webkit-user-select:none;pointer-events:none}
+.dklive{position:absolute;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-mask-image:radial-gradient(closest-side,#000 80%,transparent 100%);mask-image:radial-gradient(closest-side,#000 80%,transparent 100%)}
+@media (prefers-reduced-motion:reduce){.dklive{display:none}}
 .dkdim{position:absolute;inset:0;background:rgba(10,6,20,0);pointer-events:none;transition:background .4s}
 .dkroom.cozy .dkdim{background:rgba(14,8,24,.38)}
 .dki{position:absolute;height:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}

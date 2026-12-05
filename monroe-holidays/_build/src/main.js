@@ -85,7 +85,7 @@ document.addEventListener('keydown', function (e) {
 });
 
 /* ---------- start ---------- */
-$('music').href = PLAYLIST.url; $('musicname').textContent = PLAYLIST.name;
+$('musics').innerHTML = PLAYLISTS.map(function (p) { return '<a class="music" target="_blank" rel="noopener" href="' + esc(p.url) + '"><div class="disc"></div><div><b>' + esc(p.name) + '</b><span>' + esc(p.sub) + '</span></div><span class="go">Open</span></a>'; }).join('');
 renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive();
 showTab(get('tab', 'home') || 'home');
 setInterval(function () { renderTop(); }, 60000);

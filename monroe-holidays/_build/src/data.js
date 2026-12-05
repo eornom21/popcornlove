@@ -1,9 +1,14 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v10';
+var BUILD = 'mh-v11';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
-var PLAYLIST = { name: 'Classic Christmas Originals', url: 'https://open.spotify.com/playlist/799r19InzPgPaoEYVfee9e' };
+/* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
+   playlist maker takes a short request, so they are two playlists of 26. */
+var PLAYLISTS = [
+  { name: 'Monroe Christmas 1', sub: 'Bing, Nat King Cole, Sinatra and the old favorites', url: 'https://open.spotify.com/playlist/3lgeCdGxzHNfUSObQq3rJ8' },
+  { name: 'Monroe Christmas 2', sub: 'Bublé, Pentatonix, carols, rock and the new ones', url: 'https://open.spotify.com/playlist/3H7WaLntVlwderzvc93GVt' }
+];
 var PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave'];
 var KIDS = { Charlie: 1, Vivi: 1 };
 

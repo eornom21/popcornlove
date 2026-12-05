@@ -5,8 +5,8 @@
    the wall picture, so a design looks the same on a phone or the iPad.
    ==================================================================== */
 var DECK_WALLS = [
-  { id: 'white', name: 'White bookcases', src: 'img/deck/bg-white.jpg', fire: [.497, .7, .07, .1] },
-  { id: 'stone', name: 'Stone farmhouse', src: 'img/deck/bg-stone.jpg', fire: [.497, .61, .07, .1] }
+  { id: 'white', name: 'White bookcases', src: 'img/deck/bg-white.jpg', fire: [.484, .64, .07, .1], live: ['img/deck/fire-white.webp', .3958, .5185, .1875, .2593] },
+  { id: 'stone', name: 'Stone farmhouse', src: 'img/deck/bg-stone.jpg', fire: [.49, .56, .07, .1], live: ['img/deck/fire-stone.webp', .3906, .4296, .201, .2778] }
 ];
 /* id, name, group, default width (share of the wall's width), glows in cozy mode */
 var DECK_ITEMS = [
@@ -27,7 +27,7 @@ function deckOpen() {
   var d = $('deck');
   d.innerHTML = '<div class="dkbar"><button class="dkx" data-act="deckclose" aria-label="Close">✕</button><b>Deck the Wall</b><span class="grow"></span>' +
     '<button class="dkb" data-act="dkwall">🧱 Wall</button><button class="dkb' + (DK.cozy ? ' on' : '') + '" data-act="dkcozy">🕯️ Cozy lights</button><button class="dkb" data-act="dkclear">Start over</button><button class="dkb gold" data-act="dksave">📸 Save to album</button></div>' +
-    '<div class="dkstage" id="dkstage"><div class="dkroom" id="dkroom"><img class="dkbg" id="dkbg" alt="" draggable="false"><div class="dkdim"></div><div class="dkfire" id="dkfire"></div><div id="dkitems"></div></div><div class="dkhint" id="dkhint">Tap a decoration below to add it, then drag it into place. Pinch or use the size slider to resize.</div><div class="dkturn">Turn your phone sideways for a bigger wall</div></div>' +
+    '<div class="dkstage" id="dkstage"><div class="dkroom" id="dkroom"><img class="dkbg" id="dkbg" alt="" draggable="false"><div class="dkdim"></div><img class="dklive" id="dklive" alt="" draggable="false"><div class="dkfire" id="dkfire"></div><div id="dkitems"></div></div><div class="dkhint" id="dkhint">Tap a decoration below to add it, then drag it into place. Pinch or use the size slider to resize.</div><div class="dkturn">Turn your phone sideways for a bigger wall</div></div>' +
     '<div class="dkedit" id="dkedit"></div>' +
     '<div class="dktray"><div class="dkgroups" id="dkgroups"></div><div class="dkpick" id="dkpick"></div></div>';
   d.className = 'deck on';
@@ -49,6 +49,9 @@ function dkLayout() {
   if (h > H) { h = H; w = H * r; }
   rm.style.width = w + 'px'; rm.style.height = h + 'px'; rm.style.left = (W - w) / 2 + 'px'; rm.style.top = (H - h) / 2 + 'px';
   rm.className = 'dkroom' + (DK.cozy ? ' cozy' : '');
+  /* the burning fire: a looping picture cut from the same video the wall picture is a frame of, laid over the firebox */
+  var lv = dkWall().live, le = $('dklive');
+  if (le && lv) { if (le.getAttribute('src') !== lv[0]) le.src = lv[0]; le.style.left = lv[1] * 100 + '%'; le.style.top = lv[2] * 100 + '%'; le.style.width = lv[3] * 100 + '%'; le.style.height = lv[4] * 100 + '%'; }
   var f = dkWall().fire, fe = $('dkfire'); if (f && fe) { fe.style.left = (f[0] - f[2]) * 100 + '%'; fe.style.top = (f[1] - f[3]) * 100 + '%'; fe.style.width = f[2] * 200 + '%'; fe.style.height = f[3] * 200 + '%'; }
   dkRender();
 }
