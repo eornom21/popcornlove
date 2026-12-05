@@ -248,20 +248,17 @@ UID:van26-d2-690@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T193000Z
 DTEND:20261205T213000Z
-SUMMARY:Midday treat hunt: Rainbow Park loop
-DESCRIPTION:Head out whenever everyone is ready: a 15-minute walk or a 5-mi
- nute Uber to Rainbow Park (Richards at Smithe). Four things to check off\,
-  all within about three blocks.\n• 🛝 Rainbow Park: ground trampoline\
- , swirly slide\, net bridge. Portable washrooms only.\n• 🫖 London Fog
- : Vancouver's own drink (Earl Grey\, steamed milk\, vanilla). Try Kafka's 
- café right in the park; if it's not on the board\, Matchstick at Richards
-  and Drake (5 blocks south) has one.\n• 🌭 Japadog: the shop at 530 Ro
- bson\, two blocks north of the park up Richards. Terimayo is the classic. 
- This is lunch.\n• 🍫 Nanaimo bar: Blenz at Library Square (Robson at H
- omer)\, one more block east. Blenz sells them\, but stock varies by store;
-  if they're out\, ask any café on Robson.\n• Then walk home from Librar
- y Square\, about 12 minutes.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Rainbow Park playground\, 860 Richards St\, Vancouver\, BC
+SUMMARY:Midday treat hunt
+DESCRIPTION:Rainbow Park\, then walk back across downtown to Makers on Wate
+ r Street for Nanaimo bars\, then home. About 20 minutes on foot from the p
+ ark to Makers; the loft is a block from there.\n• ✅ Rainbow Park: tram
+ poline\, swirly slide\, net bridge.\n• ✅ London Fog: from Kafka's\, th
+ e café in the park.\n• ✅ Japadog: lunch. Amy ran up to 530 Robson and
+  brought them back to the park.\n• 🍫 Nanaimo bars: Shop Makers Gastow
+ n\, 139 Water St\, open 11 to 7. It carries Northern Bars\, the Granville 
+ Island Nanaimo-bar makers (say "nuh-NYE-moh"). Stock isn't guaranteed\, so
+  look before you queue.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Shop Makers Gastown\, 139 Water St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-840@popcornlove.net
@@ -269,8 +266,8 @@ DTSTAMP:20261128T000000Z
 DTSTART:20261205T220000Z
 DTEND:20261205T224500Z
 SUMMARY:Back to the loft
-DESCRIPTION:About 12 minutes on foot from Library Square\, or a 5-minute Ub
- er. Warm up before Capilano at 2:45.\n\nhttps://popcornlove.net/vancouver/
+DESCRIPTION:A block from Makers. Warm up before Capilano at 2:45.\n\nhttps:
+ //popcornlove.net/vancouver/
 LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
 END:VEVENT
 BEGIN:VEVENT
