@@ -39,6 +39,10 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-dsize')) !== null) { DW.size = +v; drawTools(); return; }
   if ((v = at('data-fdpot')) !== null) { FD.pot = FD.pot === v ? '' : v; $('fd-pots').innerHTML = fdPots(); return; }
   if ((v = at('data-fddel')) !== null) { fdDel(v); return; }
+  if ((v = at('data-mbv')) !== null) { mbView(v); return; }
+  if ((v = at('data-mbk')) !== null) { mbPick(v); return; }
+  if ((v = at('data-mbdel')) !== null) { mbDel(v); return; }
+  if ((v = at('data-mb')) !== null) { if (v) mbOpen(v); else if (connected() && el.closest('#mbboard')) mbWrite(); return; }
   if ((v = at('data-act')) === null) {
     if (t === $('sheet')) closeSheet();
     return;
@@ -54,6 +58,8 @@ document.addEventListener('click', function (e) {
     case 'kzans': case 'kznext': kzAct(v); break;
     case 'fondue': fdSheet(); break;
     case 'fdadd': fdAdd(); break;
+    case 'mbwrite': mbWrite(); break;
+    case 'mbpost': mbPost(); break;
     case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text everywhere but inside the games' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
@@ -144,7 +150,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.t
 
 /* ---------- start ---------- */
 $('musics').innerHTML = PLAYLISTS.map(function (p) { return '<a class="music" target="_blank" rel="noopener" href="' + esc(p.url) + '"><div class="disc"></div><div><b>' + esc(p.name) + '</b><span>' + esc(p.sub) + '</span></div><span class="go">Open</span></a>'; }).join('');
-renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit(); welStart();
+renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit(); mbDot(); welStart();
 showTab(get('tab', 'home') || 'home');
 setInterval(function () { renderTop(); }, 60000);
 if (connected()) { syncNow(); albRefresh(); }

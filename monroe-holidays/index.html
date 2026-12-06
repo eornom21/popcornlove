@@ -877,11 +877,73 @@ main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var
 .dkfin-ok{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 4px;font-weight:800;color:var(--deep)}
 .dkfin-ok .ic{width:22px;height:22px;stroke-width:2.6;color:#2E7D4F}
 .dkfin .btn .ic{width:19px;height:19px;margin-right:6px;vertical-align:-4px}
+/* ---------- Notes (v39): the family's cork board. Prefix mb-. ---------- */
+@font-face{font-family:'Caveat';src:url(fonts/caveat.woff2) format('woff2');font-weight:600;font-display:swap}
+nav.tabs button{position:relative}
+.mb-dot{position:absolute;top:4px;left:calc(50% + 8px);width:10px;height:10px;border-radius:50%;background:var(--berry);box-shadow:0 0 0 2px #fff}
+.mb-dot[hidden]{display:none}
+.mb-bar{display:flex;gap:10px;align-items:center;margin:14px 0 14px}
+.mb-seg{flex:1;min-width:0;display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.mb-seg button{flex:1;min-width:0;min-height:44px;border-radius:12px;font-weight:800;font-size:15px;color:var(--onp2);white-space:nowrap;transition:transform .09s ease}
+.mb-seg button.on{background:var(--paper);color:var(--deep);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.mb-seg button:active{transform:scale(.97)}
+.mb-w{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:52px;padding:0 16px;white-space:nowrap}
+.mb-w .ic{width:20px;height:20px}
+@media (max-width:370px){.mb-w span{display:none}.mb-w{width:52px;padding:0;justify-content:center}}
+.mb-wrap{position:relative;padding-top:clamp(20px,6vw,40px);margin:0 -6px 10px}
+.mb-gar{position:absolute;z-index:2;top:0;left:-4%;width:108%;height:auto;pointer-events:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 7px 6px rgba(0,0,0,.5))}
+.mb-frame{position:relative;z-index:1;padding:clamp(11px,3.2vw,17px);border-radius:9px;
+  background:linear-gradient(180deg,rgba(255,255,255,.13),rgba(255,255,255,0) 18%,rgba(0,0,0,0) 82%,rgba(0,0,0,.28)),
+    repeating-linear-gradient(91deg,rgba(0,0,0,0) 0 5px,rgba(0,0,0,.1) 5px 6px,rgba(255,236,200,.05) 6px 9px,rgba(0,0,0,0) 9px 17px),
+    repeating-linear-gradient(1deg,rgba(0,0,0,0) 0 4px,rgba(0,0,0,.08) 4px 5px,rgba(0,0,0,0) 5px 13px),
+    linear-gradient(135deg,#7a4b2a,#5a3419 45%,#6e4224 70%,#4e2c15);
+  box-shadow:0 22px 40px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,225,180,.3),inset 0 -2px 2px rgba(0,0,0,.45),inset 2px 0 2px rgba(255,220,170,.12)}
+.mb-board{--nw:43;--R:1.6;position:relative;container-type:inline-size;aspect-ratio:1/1.6;overflow:hidden;border-radius:2px;
+  background:#a77345 url(img/notes/cork.jpg) 0 0/230px 230px;
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.6),inset 0 -1px 4px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.45),0 1px 0 1px rgba(255,220,170,.14)}
+@media (min-width:560px){.mb-board{--nw:30;--R:1.05;aspect-ratio:1/1.05;background-size:300px 300px}}
+.mb-n{position:absolute;left:calc(var(--x) * (100 - var(--nw)) * 1cqw);top:calc(5cqw + var(--y) * (var(--R) * 100 - 7 - var(--nw) * var(--ar)) * 1cqw);width:calc(var(--nw) * 1cqw);
+  transform:rotate(var(--r));transform-origin:50% 6%;padding:0;margin:0;background:none;border:0;text-align:left;-webkit-tap-highlight-color:transparent;cursor:pointer}
+.mb-p{position:relative;display:block;container-type:inline-size;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.38)) drop-shadow(0 9px 9px rgba(0,0,0,.26));transition:transform .12s ease}
+.mb-p img{display:block;width:100%;height:100%;user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+.mb-n:active .mb-p{transform:scale(1.03)}
+.mb-n:focus-visible{outline:3px solid var(--gilt);outline-offset:4px;border-radius:4px}
+.mb-in{position:absolute;display:flex;flex-direction:column;font-family:'Caveat','Figtree',cursive;font-weight:600;overflow:hidden}
+.mb-t{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.06;overflow-wrap:anywhere;word-break:break-word;letter-spacing:.005em}
+.mb-s{flex:none;font-size:7.2cqw;line-height:1.15;text-align:right;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mb-s b{font-weight:700;font-size:8.6cqw}
+.mb-n.mb-big{position:relative;display:block;width:min(76vw,330px);margin:0 auto;transform:rotate(-1.2deg)}
+.mb-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.mb-hint .mb-big{width:64cqw}
+@keyframes mb-slap{0%{opacity:0;transform:translateY(-7cqw) scale(1.22) rotate(calc(var(--r) - 5deg))}62%{opacity:1;transform:translateY(0) scale(.97) rotate(var(--r))}100%{opacity:1;transform:scale(1) rotate(var(--r))}}
+.mb-n.mb-new{animation:mb-slap .44s cubic-bezier(.3,.75,.4,1) both}
+.mb-lk{color:var(--onp2);text-align:center;margin:14px 6px}
+.mb-cork{margin:4px 0 14px;padding:22px 14px;border-radius:14px;background:#a77345 url(img/notes/cork.jpg) 0 0/230px 230px;box-shadow:inset 0 2px 8px rgba(0,0,0,.55),0 0 0 5px #5a3419,0 0 0 6px rgba(0,0,0,.3)}
+.mb-prev .mb-big{width:min(60vw,240px)}
+.mb-prev.mb-ph .mb-t{opacity:.42}
+.mb-cnt{margin:-4px 2px 6px;font-size:13px;color:var(--sub);text-align:right;min-height:1px}
+.mb-q{font-weight:800;margin:6px 0 8px}
+.mb-sw{display:flex;gap:6px;margin:0 0 6px}
+.mb-sw button{flex:1;min-width:44px;max-width:60px;aspect-ratio:1;padding:5px;border-radius:13px;background:var(--paper);border:2px solid var(--line);transition:transform .09s ease}
+.mb-sw button:active{transform:scale(.95)}
+.mb-sw button[aria-checked="true"]{border-color:var(--deep);box-shadow:0 0 0 2px var(--deep)}
+.mb-sw img{width:100%;height:100%;object-fit:contain}
+.mb-l{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:14px}
+@media (min-width:560px){.mb-l{grid-template-columns:1fr 1fr}}
+.mb-li{display:block;width:100%;text-align:left;padding:14px 16px 12px;border-radius:3px;font-family:'Caveat','Figtree',cursive;font-weight:600;box-shadow:0 2px 2px rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.28);transform:rotate(-.6deg);transition:transform .09s ease}
+.mb-l li:nth-child(even) .mb-li{transform:rotate(.5deg)}
+.mb-l li .mb-li:active{transform:scale(.98)}
+.mb-lt{display:block;font-size:25px;line-height:1.1;overflow-wrap:anywhere}
+.mb-ls{display:block;margin-top:8px;font-size:18px;opacity:.82;text-align:right}
+.mb-ls b{font-weight:700}
+.mb-c0{background:linear-gradient(180deg,#f8f0d2,#f1e5bd)}.mb-c1{background:linear-gradient(180deg,#c9ecca,#b5e0b8)}.mb-c2{background:linear-gradient(180deg,#f7df52,#efcf2f)}
+.mb-c3{background:linear-gradient(180deg,#f6cdd6,#efbac6)}.mb-c4{background:linear-gradient(180deg,#cfa271,#bd8d5c)}.mb-c5{background:#fdfcf8;box-shadow:inset 0 0 0 7px #fdfcf8,inset 0 0 0 8.5px #c7303b,0 2px 2px rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.28)}
+@media (prefers-reduced-motion:reduce){.mb-n.mb-new{animation:none}}
 
 </style>
 </head>
 <body>
-<svg class="icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-say" viewBox="0 0 24 24"><path d="M4 9.6v4.8h3.4l4.6 3.9V5.7L7.4 9.6H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.2l8.5 7.3"/><path d="M5.6 9.9v9.9h12.8V9.9"/><path d="M10 19.8v-5.2h4v5.2"/><path d="M16.1 7.6V4.9h2.3v4.6"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4.8 11.2h14.4v8.6H4.8z"/><path d="M3.6 7.6h16.8v3.6H3.6z"/><path d="M12 7.6v12.2"/><path d="M12 7.6C10.9 4.3 7.2 3.9 7.2 6c0 1.5 2.6 1.7 4.8 1.6Zm0 0C13.1 4.3 16.8 3.9 16.8 6c0 1.5-2.6 1.7-4.8 1.6Z"/></symbol><symbol id="i-die" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.8"/><g fill="currentColor" stroke="none"><circle cx="8.7" cy="8.7" r="1.3"/><circle cx="15.3" cy="8.7" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.7" cy="15.3" r="1.3"/><circle cx="15.3" cy="15.3" r="1.3"/></g></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.4 9.3a1.8 1.8 0 0 1 1.8-1.8h2.1l1.5-2.3h6.4l1.5 2.3h2.1a1.8 1.8 0 0 1 1.8 1.8v8.1a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8Z"/><circle cx="12" cy="13.2" r="3.4"/></symbol><symbol id="i-hat" viewBox="0 0 24 24"><path d="M4.7 16.3h12.4a1.7 1.7 0 0 1 0 3.4H4.7a1.7 1.7 0 0 1 0-3.4Z"/><path d="M5.7 16.3C6.1 9.9 9.1 4.7 13 4.7c3 0 5.3 2.5 6.3 5.9"/><path d="M16.2 16.3c-.2-2.4-.9-4.3-2.1-5.8 1.5.2 2.7.9 3.5 1.9"/><circle cx="19.3" cy="12.7" r="1.9"/></symbol><symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3.4 12 20.6"/><path d="M19.45 7.7 4.55 16.3"/><path d="M19.45 16.3 4.55 7.7"/><path d="M10.1 5.3 12 7.2 13.9 5.3"/><path d="M16.85 7 16.16 9.6 18.75 10.3"/><path d="M18.75 13.7 16.16 14.4 16.85 17"/><path d="M13.9 18.7 12 16.8 10.1 18.7"/><path d="M7.15 17 7.84 14.4 5.25 13.7"/><path d="M5.25 10.3 7.84 9.6 7.15 7"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 19.4c.3-3.6 2.6-5.7 5.6-5.7s5.3 2.1 5.6 5.7"/><circle cx="17" cy="9.6" r="2.4"/><path d="M16.5 13.9c2.4 0 4 1.7 4.3 4.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.4" y="10.6" width="13.2" height="9.4" rx="2.2"/><path d="M8.4 10.6V8.2a3.6 3.6 0 0 1 7.2 0v2.4"/><path d="M12 14.3v2.1"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.6 8.2h12.8l1 11.8H4.6l1-11.8Z"/><path d="M9 11.2V7.4a3 3 0 0 1 6 0v3.8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M7 9.5l5 5 5-5"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.4h8v5.1a4 4 0 0 1-8 0V4.4Z"/><path d="M8 6H5.3c0 2.5 1 4 2.9 4.5M16 6h2.7c0 2.5-1 4-2.9 4.5"/><path d="M12 13.5v3.3M8.8 19.6h6.4M10 16.8h4"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.4 21 19.4H3L12 4.4Z"/><path d="M12 10v4.4"/><circle cx="12" cy="16.9" r=".7" fill="currentColor"/></symbol><symbol id="i-wait" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10"/><path d="M8.2 4c0 4.2 3.8 5 3.8 8s-3.8 3.8-3.8 8M15.8 4c0 4.2-3.8 5-3.8 8s3.8 3.8 3.8 8"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.6 19.4l.9-3.9L16 5a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L8.5 18.5l-3.9.9Z"/><path d="M14.4 6.6l3 3"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 17.2h11.6c-1.3-1.4-1.8-3-1.8-5.6a4 4 0 0 0-8 0c0 2.6-.5 4.2-1.8 5.6Z"/><path d="M10.4 19.7a1.7 1.7 0 0 0 3.2 0M12 5.2v2.4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 6.2 12 6.2 21.2 12 21.2 12 17.8 17.8 12 17.8 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4.2 4.2l15.6 15.6"/><path d="M9.9 6.5c.7-.2 1.4-.3 2.1-.3 5.8 0 9.2 5.8 9.2 5.8s-.9 1.6-2.6 3.1M6.3 8.1C4 9.8 2.8 12 2.8 12s3.4 5.8 9.2 5.8c1.2 0 2.3-.2 3.3-.6"/><path d="M9.9 10.1a2.8 2.8 0 0 0 4 3.9"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 7.2h14.4M9.6 7.2V5h4.8v2.2M6.8 7.2l.8 11.4a1.4 1.4 0 0 0 1.4 1.3h6a1.4 1.4 0 0 0 1.4-1.3l.8-11.4M10 11v5.4M14 11v5.4"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M8.6 8.2 4.8 12l3.8 3.8M15.4 8.2l3.8 3.8-3.8 3.8"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5V4.8M6.2 10.6 12 4.8l5.8 5.8"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v14.7M6.2 13.4l5.8 5.8 5.8-5.8"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.4" y="8.4" width="11.2" height="11.2" rx="2.2"/><path d="M15.6 8.4V6.6a2.2 2.2 0 0 0-2.2-2.2H6.6a2.2 2.2 0 0 0-2.2 2.2v6.8a2.2 2.2 0 0 0 2.2 2.2h1.8"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="14" rx="1.6"/><path d="M3.6 9.7h16.8M3.6 14.3h16.8M9.2 5v4.7M14.8 9.7v4.6M9.2 14.3V19"/></symbol><symbol id="i-candle" viewBox="0 0 24 24"><path d="M9.4 20v-8.6h5.2V20M7.2 20h9.6"/><path d="M12 4.2c1.4 1.7 1.9 2.6 1.9 3.5a1.9 1.9 0 0 1-3.8 0c0-.9.5-1.8 1.9-3.5Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 4.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.5Z"/><path d="M17.6 14.4c.3 1.8 1 2.5 2.8 2.8-1.8.3-2.5 1-2.8 2.8-.3-1.8-1-2.5-2.8-2.8 1.8-.3 2.5-1 2.8-2.8Z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.9 4.4v4.2h-4.2"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4.2l2.3 4.9 5.3.7-3.9 3.7 1 5.3L12 16.2l-4.7 2.6 1-5.3-3.9-3.7 5.3-.7L12 4.2Z"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M3.6 19 9.2 5.4h1L15.8 19M5.8 14h7.8"/><path d="M19.2 6.4v6M16.2 9.4h6"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8.2 8.2"/><path d="M11 6.5H6.8A1.8 1.8 0 0 0 5 8.3v8.9A1.8 1.8 0 0 0 6.8 19h8.9a1.8 1.8 0 0 0 1.8-1.8V13"/></symbol></svg>
+<svg class="icons" width="0" height="0" aria-hidden="true" focusable="false"><symbol id="i-say" viewBox="0 0 24 24"><path d="M4 9.6v4.8h3.4l4.6 3.9V5.7L7.4 9.6H4z"/><path d="M15.4 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11.5 12 4.2l8.5 7.3"/><path d="M5.6 9.9v9.9h12.8V9.9"/><path d="M10 19.8v-5.2h4v5.2"/><path d="M16.1 7.6V4.9h2.3v4.6"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><path d="M4.8 11.2h14.4v8.6H4.8z"/><path d="M3.6 7.6h16.8v3.6H3.6z"/><path d="M12 7.6v12.2"/><path d="M12 7.6C10.9 4.3 7.2 3.9 7.2 6c0 1.5 2.6 1.7 4.8 1.6Zm0 0C13.1 4.3 16.8 3.9 16.8 6c0 1.5-2.6 1.7-4.8 1.6Z"/></symbol><symbol id="i-die" viewBox="0 0 24 24"><rect x="4.2" y="4.2" width="15.6" height="15.6" rx="3.8"/><g fill="currentColor" stroke="none"><circle cx="8.7" cy="8.7" r="1.3"/><circle cx="15.3" cy="8.7" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8.7" cy="15.3" r="1.3"/><circle cx="15.3" cy="15.3" r="1.3"/></g></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M3.4 9.3a1.8 1.8 0 0 1 1.8-1.8h2.1l1.5-2.3h6.4l1.5 2.3h2.1a1.8 1.8 0 0 1 1.8 1.8v8.1a1.8 1.8 0 0 1-1.8 1.8H5.2a1.8 1.8 0 0 1-1.8-1.8Z"/><circle cx="12" cy="13.2" r="3.4"/></symbol><symbol id="i-hat" viewBox="0 0 24 24"><path d="M4.7 16.3h12.4a1.7 1.7 0 0 1 0 3.4H4.7a1.7 1.7 0 0 1 0-3.4Z"/><path d="M5.7 16.3C6.1 9.9 9.1 4.7 13 4.7c3 0 5.3 2.5 6.3 5.9"/><path d="M16.2 16.3c-.2-2.4-.9-4.3-2.1-5.8 1.5.2 2.7.9 3.5 1.9"/><circle cx="19.3" cy="12.7" r="1.9"/></symbol><symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 3.4 12 20.6"/><path d="M19.45 7.7 4.55 16.3"/><path d="M19.45 16.3 4.55 7.7"/><path d="M10.1 5.3 12 7.2 13.9 5.3"/><path d="M16.85 7 16.16 9.6 18.75 10.3"/><path d="M18.75 13.7 16.16 14.4 16.85 17"/><path d="M13.9 18.7 12 16.8 10.1 18.7"/><path d="M7.15 17 7.84 14.4 5.25 13.7"/><path d="M5.25 10.3 7.84 9.6 7.15 7"/></symbol><symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="8.4" r="3.1"/><path d="M3.4 19.4c.3-3.6 2.6-5.7 5.6-5.7s5.3 2.1 5.6 5.7"/><circle cx="17" cy="9.6" r="2.4"/><path d="M16.5 13.9c2.4 0 4 1.7 4.3 4.5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.4" y="10.6" width="13.2" height="9.4" rx="2.2"/><path d="M8.4 10.6V8.2a3.6 3.6 0 0 1 7.2 0v2.4"/><path d="M12 14.3v2.1"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.6 8.2h12.8l1 11.8H4.6l1-11.8Z"/><path d="M9 11.2V7.4a3 3 0 0 1 6 0v3.8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6.2 6.2l11.6 11.6M17.8 6.2 6.2 17.8"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.6l4.4 4.4L19 7.4"/></symbol><symbol id="i-chev" viewBox="0 0 24 24"><path d="M7 9.5l5 5 5-5"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.4h8v5.1a4 4 0 0 1-8 0V4.4Z"/><path d="M8 6H5.3c0 2.5 1 4 2.9 4.5M16 6h2.7c0 2.5-1 4-2.9 4.5"/><path d="M12 13.5v3.3M8.8 19.6h6.4M10 16.8h4"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.4 21 19.4H3L12 4.4Z"/><path d="M12 10v4.4"/><circle cx="12" cy="16.9" r=".7" fill="currentColor"/></symbol><symbol id="i-wait" viewBox="0 0 24 24"><path d="M7 4h10M7 20h10"/><path d="M8.2 4c0 4.2 3.8 5 3.8 8s-3.8 3.8-3.8 8M15.8 4c0 4.2-3.8 5-3.8 8s3.8 3.8 3.8 8"/></symbol><symbol id="i-note" viewBox="0 0 24 24"><path d="M5 5.6h14v8.8l-4.6 4.6H5z"/><path d="M19 14.4h-4.6V19"/><path d="M8.4 9.6h7.2M8.4 12.6h4.4"/><circle cx="12" cy="4.4" r="1.6"/></symbol><symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4.6 19.4l.9-3.9L16 5a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7L8.5 18.5l-3.9.9Z"/><path d="M14.4 6.6l3 3"/></symbol><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.2 17.2h11.6c-1.3-1.4-1.8-3-1.8-5.6a4 4 0 0 0-8 0c0 2.6-.5 4.2-1.8 5.6Z"/><path d="M10.4 19.7a1.7 1.7 0 0 0 3.2 0M12 5.2v2.4"/></symbol><symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 6.2 12 6.2 21.2 12 21.2 12 17.8 17.8 12 17.8 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol><symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M4.2 4.2l15.6 15.6"/><path d="M9.9 6.5c.7-.2 1.4-.3 2.1-.3 5.8 0 9.2 5.8 9.2 5.8s-.9 1.6-2.6 3.1M6.3 8.1C4 9.8 2.8 12 2.8 12s3.4 5.8 9.2 5.8c1.2 0 2.3-.2 3.3-.6"/><path d="M9.9 10.1a2.8 2.8 0 0 0 4 3.9"/></symbol><symbol id="i-trash" viewBox="0 0 24 24"><path d="M4.8 7.2h14.4M9.6 7.2V5h4.8v2.2M6.8 7.2l.8 11.4a1.4 1.4 0 0 0 1.4 1.3h6a1.4 1.4 0 0 0 1.4-1.3l.8-11.4M10 11v5.4M14 11v5.4"/></symbol><symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M8.6 8.2 4.8 12l3.8 3.8M15.4 8.2l3.8 3.8-3.8 3.8"/></symbol><symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5V4.8M6.2 10.6 12 4.8l5.8 5.8"/></symbol><symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v14.7M6.2 13.4l5.8 5.8 5.8-5.8"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.4" y="8.4" width="11.2" height="11.2" rx="2.2"/><path d="M15.6 8.4V6.6a2.2 2.2 0 0 0-2.2-2.2H6.6a2.2 2.2 0 0 0-2.2 2.2v6.8a2.2 2.2 0 0 0 2.2 2.2h1.8"/></symbol><symbol id="i-wall" viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="14" rx="1.6"/><path d="M3.6 9.7h16.8M3.6 14.3h16.8M9.2 5v4.7M14.8 9.7v4.6M9.2 14.3V19"/></symbol><symbol id="i-candle" viewBox="0 0 24 24"><path d="M9.4 20v-8.6h5.2V20M7.2 20h9.6"/><path d="M12 4.2c1.4 1.7 1.9 2.6 1.9 3.5a1.9 1.9 0 0 1-3.8 0c0-.9.5-1.8 1.9-3.5Z"/></symbol><symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 4.5c.6 3.6 1.9 4.9 5.5 5.5-3.6.6-4.9 1.9-5.5 5.5-.6-3.6-1.9-4.9-5.5-5.5 3.6-.6 4.9-1.9 5.5-5.5Z"/><path d="M17.6 14.4c.3 1.8 1 2.5 2.8 2.8-1.8.3-2.5 1-2.8 2.8-.3-1.8-1-2.5-2.8-2.8 1.8-.3 2.5-1 2.8-2.8Z"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.9 4.4v4.2h-4.2"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="M12 4.2l2.3 4.9 5.3.7-3.9 3.7 1 5.3L12 16.2l-4.7 2.6 1-5.3-3.9-3.7 5.3-.7L12 4.2Z"/></symbol><symbol id="i-text" viewBox="0 0 24 24"><path d="M3.6 19 9.2 5.4h1L15.8 19M5.8 14h7.8"/><path d="M19.2 6.4v6M16.2 9.4h6"/></symbol><symbol id="i-open" viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8.2 8.2"/><path d="M11 6.5H6.8A1.8 1.8 0 0 0 5 8.3v8.9A1.8 1.8 0 0 0 6.8 19h8.9a1.8 1.8 0 0 0 1.8-1.8V13"/></symbol></svg>
 <header class="top" id="top">
   <div class="scn"><img class="scene" id="sc-base" alt="" width="1600" height="1062" decoding="async"><div class="sco" id="sco"><img class="full" id="sc-lit" alt="" decoding="async"></div></div>
   <script>/* The painting: unlit until its lights have been tapped on (fun.js), lit at once for a phone that has already done that.
@@ -889,7 +951,7 @@ main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var
   function scFit(){var t=document.getElementById('top'),o=document.getElementById('sco'),W=t.clientWidth,H=t.clientHeight,s=Math.max(W/1600,H/1062),w=1600*s,h=1062*s;o.style.left=((W-w)/2)+'px';o.style.top=((H-h)*(/(^| )slim( |$)/.test(t.className)?.16:.3))+'px';o.style.width=w+'px';o.style.height=h+'px'}
   (function(){var c=null,tb='';try{c=JSON.parse(localStorage.getItem('mh.cot'));tb=JSON.parse(localStorage.getItem('mh.tab'));if(JSON.parse(localStorage.getItem('mh.big')))document.documentElement.classList.add('bigtx')}catch(e){}if(tb&&tb!=='home')document.getElementById('top').className='top slim';scFit();if(c&&c.win&&c.lamp&&c.tree){var l=document.getElementById('sc-lit');l.src='img/hero-lit.jpg';l.className='full on'}else document.getElementById('sc-base').src='img/hero-off.jpg'})();</script>
   <div class="mast"><h1 id="ttl"><span class="tt" id="ttt">Monroe Holidays</span><img id="ttli" alt="" decoding="async"></h1><script>/* the title is painted lettering (img/ttl/<tab>.webp); the plain words show until its picture has arrived */
-  (function(){var tb='',ti=document.getElementById('ttli');try{tb=JSON.parse(localStorage.getItem('mh.tab'))}catch(e){}ti.addEventListener('load',function(){if(ti.naturalWidth)ti.parentNode.classList.add('pic')});ti.src='img/ttl/'+(/^(lists|games|photos|santa)$/.test(tb)?tb:'home')+'.webp'})();</script><p class="cothint"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Tap the cottage to wake it up</p></div>
+  (function(){var tb='',ti=document.getElementById('ttli');try{tb=JSON.parse(localStorage.getItem('mh.tab'))}catch(e){}ti.addEventListener('load',function(){if(ti.naturalWidth)ti.parentNode.classList.add('pic')});ti.src='img/ttl/'+(/^(lists|games|notes|photos|santa)$/.test(tb)?tb:'home')+'.webp'})();</script><p class="cothint"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-spark"/></svg>Tap the cottage to wake it up</p></div>
   <div class="joke" id="joke" data-act="joke" role="status" aria-live="polite"></div>
   <div class="foot"><button class="count" id="bnum" data-act="joke" aria-label="Sleeps till Christmas. Tap for a joke"></button>
     <div class="hbtns"><button class="snowb" id="snowb" data-act="snow" aria-pressed="false" aria-label="Let it snow"><i><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-snow"/></svg></i><span>Snow</span></button><button class="who" id="whobtn" data-act="family" aria-label="Family sharing"></button></div></div>
@@ -919,6 +981,7 @@ main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var
 
   <section class="pane" id="p-lists"><div id="lists"></div></section>
   <section class="pane" id="p-games"><div id="games"></div></section>
+  <section class="pane" id="p-notes"><div id="notes"></div></section>
   <section class="pane" id="p-photos"><div id="photos"></div></section>
   <section class="pane" id="p-santa"><div id="santa"></div></section>
 </main>
@@ -926,6 +989,7 @@ main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var
 <nav class="tabs" aria-label="Sections"><div class="in">
   <button class="on" data-tab="home" aria-current="page"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><span>Home</span></button>
   <button data-tab="games"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-die"/></svg><span>Games</span></button>
+  <button data-tab="notes"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-note"/></svg><span>Notes</span></button>
   <button data-tab="photos"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-camera"/></svg><span>Photos</span></button>
   <button data-tab="santa"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-hat"/></svg><span>Santa</span></button>
   <button data-tab="lists"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-gift"/></svg><span>Lists</span></button>
@@ -946,7 +1010,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v38';
+var BUILD = 'mh-v39';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -1337,7 +1401,7 @@ function ffGo() {
 }
 
 /* ---------- tabs ---------- */
-var TAB = 'home', TITLES = { home: 'Monroe Holidays', lists: 'Lists', games: 'Games', photos: 'Photos', santa: 'Santa' };
+var TAB = 'home', TITLES = { home: 'Monroe Holidays', lists: 'Lists', games: 'Games', notes: 'Notes', photos: 'Photos', santa: 'Santa' };
 /* Charlie and Vivi (KIDS) have no Lists tab, and nobody keeps a list for them (Nate, 12/5) */
 function isKid(n) { return !!KIDS[n === undefined ? me() : n]; }
 function kidApply() { var b = document.querySelector('nav.tabs button[data-tab="lists"]'); if (b) b.hidden = isKid(); if (isKid() && TAB === 'lists') showTab('home'); }
@@ -1356,6 +1420,7 @@ function showTab(t) {
   if (t === 'games') renderGames();
   if (t === 'photos') { renderPhotos(); albMaybeRefresh(); }
   if (t === 'santa') renderSanta();
+  if (t === 'notes') { renderNotes(); mbMarkSeen(); }
   if (t === 'home') funHome();
   fabShow();
   window.scrollTo(0, 0);
@@ -1552,7 +1617,8 @@ function syncApply(remote) {
 function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
 function onShared() {
   if (bdOn()) bdRender();
-  if (typeof fdSug === 'function') fdSug();   /* only the list of ideas: the box someone may be typing in is left alone */
+  if (typeof fdSug === 'function') fdSug();
+  if (typeof mbDot === 'function') { mbDot(); if (TAB === 'notes') renderNotes(); }   /* the board is never inside a form, so it redraws even while someone types */   /* only the list of ideas: the box someone may be typing in is left alone */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   var y = window.pageYOffset;
@@ -2500,7 +2566,10 @@ var DECK_ITEMS = [
   ['candlesticks', 'Brass candlesticks', 'On the mantel', .05, 1], ['lantern', 'Lantern', 'On the mantel', .05, 1], ['doughbowl', 'Candle bowl', 'On the mantel', .1, 1], ['nutcracker', 'Nutcracker', 'On the mantel', .045], ['santa', 'Santa figure', 'On the mantel', .05], ['reindeer', 'Birch reindeer', 'On the mantel', .07], ['village', 'Village house', 'On the mantel', .06, 1], ['snowglobe', 'Snow globe', 'On the mantel', .045], ['teddy', 'Teddy bear', 'On the mantel', .06], ['cardinal', 'Cardinal', 'On the mantel', .05],
   ['cookies', 'Cookies for Santa', 'Treats', .07], ['cocoa', 'Hot cocoa', 'Treats', .07], ['candycanes', 'Candy cane jar', 'Treats', .045], ['gingerbread', 'Gingerbread house', 'Treats', .08],
   /* signs (v34, Nate: "signs you can put up with xmas sayings... and be sure there is one that says Say Shalom"). The lettering is in the picture: read it before adding one. */
-  ['sign-deck', 'Deck the Halls', 'Signs', .15], ['sign-jingle', 'Jingle Bells', 'Signs', .14], ['sign-snow', 'Let It Snow', 'Signs', .14], ['sign-merry', 'Merry & Bright', 'Signs', .14], ['sign-joy', 'Joy to the World', 'Signs', .1], ['sign-falala', 'Fa La La La La', 'Signs', .2], ['sign-hoho', 'Ho Ho Ho', 'Signs', .05], ['sign-santa', 'Santa Stop Here', 'Signs', .15], ['sign-believe', 'Believe', 'Signs', .14], ['sign-shalom', 'Say Shalom', 'Signs', .14]
+  ['sign-deck', 'Deck the Halls', 'Signs', .15], ['sign-jingle', 'Jingle Bells', 'Signs', .14], ['sign-snow', 'Let It Snow', 'Signs', .14], ['sign-merry', 'Merry & Bright', 'Signs', .14], ['sign-joy', 'Joy to the World', 'Signs', .1], ['sign-falala', 'Fa La La La La', 'Signs', .2], ['sign-hoho', 'Ho Ho Ho', 'Signs', .05], ['sign-santa', 'Santa Stop Here', 'Signs', .15], ['sign-believe', 'Believe', 'Signs', .14], ['sign-shalom', 'Say Shalom', 'Signs', .14],
+  /* furniture (v39, Nate: "cozy side chairs and little side tables... whatever you think would be fun") */
+  ['chair-plaid', 'Plaid wingback chair', 'Furniture', .19], ['chair-cream', 'Cozy cream chair', 'Furniture', .18], ['chair-leather', 'Leather club chair', 'Furniture', .19], ['rocker', 'Rocking chair', 'Furniture', .17],
+  ['table-round', 'Round side table', 'Furniture', .1], ['table-lamp', 'Side table with lamp', 'Furniture', .1, 1], ['floorlamp', 'Floor lamp', 'Furniture', .085, 1], ['pouf', 'Knit pouf', 'Furniture', .1], ['blankets', 'Blanket basket', 'Furniture', .1], ['dogbed', 'Sleepy pup', 'Furniture', .16]
 ];
 var DK = { wall: 'white', items: [], sel: -1, drag: null, cozy: false, group: 'Stockings', imgs: {}, open: false, sig: null, v: { z: 0, px: 0, py: 0, ori: '' }, fin: false };
 function dkItem(id) { for (var i = 0; i < DECK_ITEMS.length; i++) if (DECK_ITEMS[i][0] === id) return DECK_ITEMS[i]; return null; }
@@ -3696,6 +3765,204 @@ function fdDel(id) {
 }
 
 /* ====================================================================
+   Notes (v39): the family's message board. Everyone pins a note on one
+   cork board; notes land where there is the most room, so the board
+   fills up and, later on, piles up like a real one.
+   A note is one shared entry, mb:<id> = {t: words, a: who, k: paper,
+   x, y: where on the board (0 to 1), r: tilt in degrees, c: when}.
+   Pictures are in img/notes/ (Higgsfield); the handwriting is Caveat.
+   ==================================================================== */
+/* each paper: file, height over width, the box words go in (left, top,
+   right, bottom as shares of the picture) and the ink colour */
+var MB_P = [
+  { f: 'n-cream', n: 'Cream', ar: 1.207, b: [.08, .27, .90, .84], ink: '#262a4a' },
+  { f: 'n-mint', n: 'Mint', ar: 1.107, b: [.08, .20, .92, .88], ink: '#1d3a31' },
+  { f: 'n-yellow', n: 'Yellow', ar: 1.079, b: [.08, .15, .92, .84], ink: '#2e2a10' },
+  { f: 'n-pink', n: 'Pink', ar: 1.261, b: [.08, .34, .92, .93], ink: '#4a1831' },
+  { f: 'n-kraft', n: 'Gift tag', ar: 1.118, b: [.09, .37, .91, .92], ink: '#24160a' },
+  { f: 'n-card', n: 'Card', ar: 1.063, b: [.10, .19, .90, .90], ink: '#1f2b4f' }
+];
+var MB_MAX = 160, MB = { k: 0, top: {}, shown: null, view: '', z: 0 };
+function mbPaper(k) { return MB_P[+k] || MB_P[0]; }
+function mbAll() {
+  var a = [], k, v;
+  for (k in S.map) {
+    if (!/^mb:[a-z0-9]{4,24}$/.test(k) || !(v = S.map[k][0]) || typeof v !== 'object' || typeof v.t !== 'string' || !v.t.trim()) continue;
+    a.push({ id: k.slice(3), t: v.t.trim().slice(0, MB_MAX), a: String(v.a || '').slice(0, 24), k: Math.max(0, Math.min(MB_P.length - 1, Math.floor(+v.k || 0))),
+      x: Math.max(0, Math.min(1, +v.x || 0)), y: Math.max(0, Math.min(1, +v.y || 0)), r: Math.max(-9, Math.min(9, +v.r || 0)), c: +v.c || +S.map[k][1] || 0 });
+  }
+  a.sort(function (p, q) { return p.c - q.c || (p.id < q.id ? -1 : 1); });
+  return a;
+}
+function mbMayDel(n) { var m = me(); return !!m && (n.a === m || m === 'Nate' || m === 'Courtenay'); }
+function mbWhen(c, long) {
+  if (!c) return '';
+  var d = new Date(c), h = d.getHours(), mi = d.getMinutes(), t = (h % 12 || 12) + ':' + (mi < 10 ? '0' : '') + mi + (h < 12 ? ' am' : ' pm');
+  var mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()];
+  if (!long) return mo + ' ' + d.getDate() + ', ' + t;
+  return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()] + ', ' + mo + ' ' + d.getDate() + ' at ' + t;
+}
+/* the biggest handwriting (in shares of the paper's width) that still fits the words in the paper's box */
+function mbFont(t, k) {
+  var p = mbPaper(k), bw = (p.b[2] - p.b[0]) * 100, bh = (p.b[3] - p.b[1]) * p.ar * 100 - 11, words = t.split(/\s+/), fs, cpl, lines, len, i, w;
+  for (fs = 19; fs > 6.5; fs -= 0.5) {
+    cpl = Math.max(1, Math.floor(bw / (fs * 0.43))); lines = 1; len = 0;
+    for (i = 0; i < words.length; i++) {
+      w = words[i].length;
+      if (w > cpl) { lines += Math.ceil(w / cpl) - (len ? 0 : 1); len = w % cpl; continue; }
+      if (len && len + 1 + w > cpl) { lines++; len = w; } else len += (len ? 1 : 0) + w;
+    }
+    if (lines * fs * 1.06 <= bh) break;
+  }
+  return Math.round(fs * 2) / 2;
+}
+/* one note as the board draws it; big = the large copy in a sheet */
+function mbNote(n, big, i) {
+  var p = mbPaper(n.k), st = big ? '' : ' style="--x:' + n.x.toFixed(3) + ';--y:' + n.y.toFixed(3) + ';--r:' + n.r.toFixed(1) + 'deg;--ar:' + p.ar + ';z-index:' + (MB.top[n.id] || i + 1) + '"';
+  return '<button type="button" class="mb-n' + (big ? ' mb-big' : '') + '" data-mb="' + esc(n.id) + '"' + st + ' aria-label="' + esc('Note from ' + (n.a || 'someone') + ': ' + n.t) + '">' +
+    '<span class="mb-p" style="aspect-ratio:1/' + p.ar + '"><img src="img/notes/' + p.f + '.webp" alt="" draggable="false">' +
+    '<span class="mb-in" style="left:' + p.b[0] * 100 + '%;top:' + p.b[1] * 100 + '%;right:' + (100 - p.b[2] * 100).toFixed(1) + '%;bottom:' + (100 - p.b[3] * 100).toFixed(1) + '%;color:' + p.ink + '">' +
+    '<span class="mb-t" style="font-size:' + mbFont(n.t, n.k) + 'cqw">' + esc(n.t) + '</span>' +
+    '<span class="mb-s"><b>' + esc(n.a || 'Someone') + '</b>' + (n.c ? ' ' + esc(mbWhen(n.c)) : '') + (n.id && waitingLong('mb:' + n.id) ? ' (not shared yet)' : '') + '</span></span></span></button>';
+}
+function mbSeen() { return +get('mbseen', 0) || 0; }
+function mbFresh() { var s = mbSeen(), m = me(); return mbAll().filter(function (n) { return n.c > s && n.a !== m; }); }
+function mbDot() {
+  var b = document.querySelector('nav.tabs button[data-tab="notes"]'); if (!b) return;
+  var d = b.querySelector('.mb-dot'), on = connected() && TAB !== 'notes' && mbFresh().length > 0;
+  if (!d) { d = document.createElement('i'); d.className = 'mb-dot'; d.setAttribute('aria-hidden', 'true'); b.appendChild(d); }
+  d.hidden = !on; b.setAttribute('aria-label', on ? 'Notes, new notes' : 'Notes');
+}
+function mbMarkSeen() { var a = mbAll(), mx = mbSeen(); a.forEach(function (n) { if (n.c > mx) mx = n.c; }); set('mbseen', mx); mbDot(); }
+
+function renderNotes() {
+  var c = $('notes'); if (!c) return;
+  var view = MB.view || get('mbv', 'board'), all = connected() ? mbAll() : [];
+  if (!c.firstChild || c.getAttribute('data-v') !== view + (connected() ? 1 : 0)) {
+    c.setAttribute('data-v', view + (connected() ? 1 : 0));
+    c.innerHTML = (connected() ? '<div class="mb-bar"><div class="mb-seg" role="group" aria-label="Show">' +
+        '<button type="button" data-mbv="board" aria-pressed="' + (view === 'board') + '" class="' + (view === 'board' ? 'on' : '') + '">Board</button>' +
+        '<button type="button" data-mbv="list" aria-pressed="' + (view === 'list') + '" class="' + (view === 'list' ? 'on' : '') + '">Every note</button></div>' +
+        '<button type="button" class="btn pri mb-w" data-act="mbwrite">' + ico('pencil') + '<span>Write a note</span></button></div>' : '') +
+      (view === 'list' && connected() ? '<div id="mblist"></div>' :
+        '<div class="mb-wrap"><div class="mb-frame"><div class="mb-board" id="mbboard"></div></div><img class="mb-gar" src="img/notes/garland.webp" alt="" draggable="false"></div>') +
+      (connected() ? '' : '<p class="note mb-lk">Connect this phone with the family code to read the family’s notes and pin up your own.</p><div class="btns"><button class="btn pri big wide" data-act="connect">Connect</button></div>');
+    MB.h = '';
+  }
+  if ($('mblist')) { mbList(all); return; }
+  var bd = $('mbboard'); if (!bd) return;
+  if (!connected() || !all.length) {
+    var h0 = connected() ? 'empty' : 'lock';
+    if (MB.h !== h0) {
+      MB.h = h0; bd.innerHTML = '<div class="mb-hint">' + mbNote({ id: '', t: connected() ? 'Nobody has pinned a note yet. Tap Write a note and be the first!' : 'Connect this phone to see the family’s notes', a: 'Monroe Xmas', k: connected() ? 0 : 4, x: .5, y: .4, r: -2, c: 0 }, true) + '</div>';
+      MB.shown = {};
+    }
+    return;
+  }
+  if (MB.h === 'empty' || MB.h === 'lock') { bd.innerHTML = ''; MB.h = ''; }
+  /* change only the notes that changed, so pictures never blink */
+  var have = {}, first = !MB.shown, seen = mbSeen(), m = me(), anim = 0;
+  if (first) MB.shown = {};
+  Array.prototype.forEach.call(bd.querySelectorAll('.mb-n'), function (el) { have[el.getAttribute('data-mb')] = el; });
+  all.forEach(function (n, i) {
+    var h = mbNote(n, false, i), el = have[n.id];
+    delete have[n.id];
+    if (el && el.getAttribute('data-h') === h) return;
+    var tmp = document.createElement('div'); tmp.innerHTML = h;
+    var nu = tmp.firstChild; nu.setAttribute('data-h', h);
+    if (el) bd.replaceChild(nu, el); else bd.appendChild(nu);
+    if (!el && !RM && (first ? n.c > seen && n.a !== m : !MB.shown[n.id]) && anim < 8) {
+      nu.classList.add('mb-new'); nu.style.animationDelay = (anim++ * 0.14) + 's';
+      nu.addEventListener('animationend', function () { nu.classList.remove('mb-new'); nu.style.animationDelay = ''; if (anim) sfx.click(); }, { once: true });
+    }
+    MB.shown[n.id] = 1;
+  });
+  for (var gone in have) bd.removeChild(have[gone]);
+}
+function mbList(all) {
+  var c = $('mblist'), a = all.slice().reverse();
+  var h = a.length ? '<ul class="mb-l">' + a.map(function (n) {
+    var p = mbPaper(n.k);
+    return '<li><button type="button" class="mb-li mb-c' + n.k + '" data-mb="' + esc(n.id) + '" style="color:' + p.ink + '"><span class="mb-lt">' + esc(n.t) + '</span><span class="mb-ls"><b>' + esc(n.a || 'Someone') + '</b> ' + esc(mbWhen(n.c, true)) + '</span></button></li>';
+  }).join('') + '</ul>' : '<p class="note mb-lk">No notes yet. Tap Write a note and be the first.</p>';
+  if (MB.lh !== h || !c.firstChild) { MB.lh = h; c.innerHTML = h; }
+}
+function mbView(v) { MB.view = v; set('mbv', v); renderNotes(); }
+
+/* where a new note goes: the spot that covers the least, newest notes counting most */
+function mbSpot() {
+  var all = mbAll(), nw = 0.36, R = 1.3, nh = nw * 1.15, best = null, bs = 1e9, i, j, x, y, s, n, ox, oy, L = all.length;
+  for (i = 0; i < 60; i++) {
+    x = Math.random(); y = Math.random(); s = Math.random() * 0.002;
+    for (j = 0; j < L; j++) {
+      n = all[j];
+      ox = Math.max(0, nw - Math.abs(x - n.x) * (1 - nw));
+      oy = Math.max(0, nh - Math.abs(y - n.y) * (R - nh));
+      s += ox * oy * (1 + 3 * (j + 1) / L);
+    }
+    if (s < bs) { bs = s; best = [x, y]; }
+  }
+  return best;
+}
+
+/* ---------- writing and reading one ---------- */
+function mbWrite() {
+  if (!connected()) { showTab('notes'); return; }
+  MB.k = +get('mbk', Math.floor(Math.random() * MB_P.length)) || 0;
+  openSheet('<h2>Write a note</h2>' +
+    '<div class="mb-cork"><div class="mb-prev" id="mbprev"></div></div>' +
+    '<label class="field"><span>Your note</span><textarea id="mb-t" maxlength="' + MB_MAX + '" rows="3" placeholder="Merry Christmas, everybody!"></textarea></label>' +
+    '<p class="mb-cnt" id="mb-cnt" aria-live="polite"></p>' +
+    '<p class="mb-q" id="mb-q">Paper</p><div class="mb-sw" role="radiogroup" aria-labelledby="mb-q">' + MB_P.map(function (p, i) {
+      return '<button type="button" role="radio" data-mbk="' + i + '" aria-checked="' + (MB.k === i) + '" aria-label="' + esc(p.n) + '"><img src="img/notes/' + p.f + '.webp" alt="" draggable="false"></button>';
+    }).join('') + '</div>' +
+    '<div class="btns"><button class="btn pri big wide" data-act="mbpost">Pin it to the board</button></div><p class="small">Everyone with the family code sees it.</p>');
+  var ta = $('mb-t');
+  ta.addEventListener('input', mbPrev);
+  mbPrev();
+}
+function mbPrev() {
+  var ta = $('mb-t'), pv = $('mbprev'); if (!ta || !pv) return;
+  var t = ta.value.replace(/\s+/g, ' ').trim(), left = MB_MAX - ta.value.length;
+  pv.innerHTML = mbNote({ id: '', t: t || 'Your note goes here', a: me(), k: MB.k, x: 0, y: 0, r: 0, c: Date.now() }, true);
+  pv.classList.toggle('mb-ph', !t);
+  $('mb-cnt').textContent = left <= 30 ? left + ' letters left' : '';
+  Array.prototype.forEach.call(document.querySelectorAll('.mb-sw [data-mbk]'), function (b) { b.setAttribute('aria-checked', String(+b.getAttribute('data-mbk') === MB.k)); });
+}
+function mbPick(k) { MB.k = +k || 0; set('mbk', MB.k); mbPrev(); }
+function mbPost() {
+  var ta = $('mb-t'); if (!ta || !connected()) return;
+  var t = ta.value.replace(/\s+/g, ' ').trim().slice(0, MB_MAX);
+  if (!t) { toast('Write something first'); ta.focus(); return; }
+  var at = mbSpot(), id = uid();
+  put('mb:' + id, { t: t, a: me(), k: MB.k, x: +at[0].toFixed(3), y: +at[1].toFixed(3), r: +((Math.random() * 12 - 6).toFixed(1)), c: Date.now() }, true);
+  ta.blur(); closeSheet();
+  MB.view = 'board'; set('mbv', 'board');
+  if (TAB !== 'notes') showTab('notes'); else renderNotes();
+  mbMarkSeen();
+  var el = document.querySelector('#mbboard [data-mb="' + id + '"]');
+  if (el) {
+    try { el.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); } catch (e) {}
+    if (!RM) { el.classList.add('mb-new'); el.addEventListener('animationend', function () { el.classList.remove('mb-new'); }, { once: true }); }
+  }
+  setTimeout(function () { sfx.click(); buzz(12); }, RM ? 0 : 420);
+  toast('Pinned to the board');
+}
+function mbOpen(id) {
+  var n = mbAll().filter(function (x) { return x.id === id; })[0]; if (!n) return;
+  MB.top[id] = 1000 + (++MB.z);
+  var el = document.querySelector('#mbboard [data-mb="' + id + '"]'); if (el) el.style.zIndex = MB.top[id];
+  openSheet('<h2>A note from ' + esc(n.a || 'someone') + '</h2><div class="mb-cork mb-rd">' + mbNote({ id: '', t: n.t, a: n.a, k: n.k, x: 0, y: 0, r: n.r / 3, c: n.c }, true) + '</div>' +
+    '<p class="small">Pinned ' + esc(mbWhen(n.c, true)) + '.</p>' +
+    '<div class="btns"><button class="btn pri big" data-act="mbwrite">Write a note</button>' + (mbMayDel(n) ? '<button class="btn" data-mbdel="' + esc(n.id) + '">' + ico('trash') + ' Take it down</button>' : '') + '</div>');
+}
+function mbDel(id) {
+  var k = 'mb:' + id, was = val(k); if (!was) return;
+  put(k, null, true); closeSheet(); renderNotes();
+  toastDo('Taken down', 'Undo', function () { put(k, was, true); renderNotes(); });
+}
+
+/* ====================================================================
    Taps, startup and updates.
    ==================================================================== */
 document.addEventListener('click', function (e) {
@@ -3736,6 +4003,10 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-dsize')) !== null) { DW.size = +v; drawTools(); return; }
   if ((v = at('data-fdpot')) !== null) { FD.pot = FD.pot === v ? '' : v; $('fd-pots').innerHTML = fdPots(); return; }
   if ((v = at('data-fddel')) !== null) { fdDel(v); return; }
+  if ((v = at('data-mbv')) !== null) { mbView(v); return; }
+  if ((v = at('data-mbk')) !== null) { mbPick(v); return; }
+  if ((v = at('data-mbdel')) !== null) { mbDel(v); return; }
+  if ((v = at('data-mb')) !== null) { if (v) mbOpen(v); else if (connected() && el.closest('#mbboard')) mbWrite(); return; }
   if ((v = at('data-act')) === null) {
     if (t === $('sheet')) closeSheet();
     return;
@@ -3751,6 +4022,8 @@ document.addEventListener('click', function (e) {
     case 'kzans': case 'kznext': kzAct(v); break;
     case 'fondue': fdSheet(); break;
     case 'fdadd': fdAdd(); break;
+    case 'mbwrite': mbWrite(); break;
+    case 'mbpost': mbPost(); break;
     case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text everywhere but inside the games' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
     case 'sbwipe': sbWipe(); break;
@@ -3841,7 +4114,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.t
 
 /* ---------- start ---------- */
 $('musics').innerHTML = PLAYLISTS.map(function (p) { return '<a class="music" target="_blank" rel="noopener" href="' + esc(p.url) + '"><div class="disc"></div><div><b>' + esc(p.name) + '</b><span>' + esc(p.sub) + '</span></div><span class="go">Open</span></a>'; }).join('');
-renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit(); welStart();
+renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit(); mbDot(); welStart();
 showTab(get('tab', 'home') || 'home');
 setInterval(function () { renderTop(); }, 60000);
 if (connected()) { syncNow(); albRefresh(); }

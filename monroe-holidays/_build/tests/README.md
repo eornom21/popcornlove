@@ -43,6 +43,7 @@ Run the build first (`python3 ../build.py`): the tests load `index.html`, not th
 | `t29` | The snow settles on top of the tab bar even when the bar grows after startup with no resize (an iPhone's home-bar space arriving late), and so does what sits just above the bar. Prints `RESULT: ok` |
 | `t30` | Peeker catches after the app is added again (they add to the shared count), a fresh start for someone's count (`z:pk:`), a phone coming from the old way, and a phone handed to someone else. Prints `RESULT: ok` |
 | `t31` | Deck the Wall on an iPad: the wall fits again after turning and when the edit bar opens, zoom and look-around, a new decoration lands in view, and Finish with words painted on the saved picture, then Start a new wall. Prints `RESULT: ok` |
+| `t32` | Notes (v39): a note from one phone reaches another through the real worker.js, the new-notes dot, who may take a note down (and Undo), markup typed into a note, long notes fitting their paper, new notes spreading over the board, Charlie, a phone that is not connected, and Deck the Wall's Furniture group |
 | `rebuild_check.py` | That `build.py` output matches the committed `index.html` |
 | `design/` | The designer's measuring scripts: tap-target sizes (`audit_targets.py`), type sizes, corner radii and colours in use (`audit_css.py`), contrast (`contrast.py`), and screenshots of every screen at phone and iPad sizes (`cap_*.py`) |
 

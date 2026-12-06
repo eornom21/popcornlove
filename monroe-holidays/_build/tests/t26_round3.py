@@ -76,7 +76,7 @@ async def main():
                 stand = await ev("Array.prototype.map.call(document.querySelectorAll('#games .bkc-row'), function (r) { var R = r.getBoundingClientRect(); return Array.prototype.map.call(r.querySelectorAll('.bx, .bkc-p'), function (x) { var q = x.getBoundingClientRect(); return [Math.round((q.bottom - R.top) / R.height * 100), Math.round((q.top - R.top) / R.height * 100), q.left >= R.left && q.right <= R.right]; }); })")
                 check('every box and prop stands on its shelf board, under the garland and inside the case', all(84 <= x[0] <= 93 and x[1] >= 18 and x[2] for r in stand for x in r), stand)
                 check('each box is named for a screen reader with its one-line pitch', await ev("Array.prototype.every.call(document.querySelectorAll('#games .bx'), function (b) { var n = b.getAttribute('aria-label'); return n.indexOf(b.textContent.trim()) === 0 && n.length > b.textContent.trim().length + 8; })"))
-                check('Lists is the furthest-right tab (v26)', await ev("Array.prototype.map.call(document.querySelectorAll('nav.tabs button'), function (b) { return b.getAttribute('data-tab'); }).join()") == 'home,games,photos,santa,lists')
+                check('Lists is the furthest-right tab (v26; Notes added v39)', await ev("Array.prototype.map.call(document.querySelectorAll('nav.tabs button'), function (b) { return b.getAttribute('data-tab'); }).join()") == 'home,games,notes,photos,santa,lists')
                 gh = await ev("document.documentElement.scrollHeight")
                 check('the Games tab is under two and a half screens long', gh < 844 * 2.5, '%d px' % gh)
                 lead = await ev("document.querySelector('#sbrd summary .note').textContent")
@@ -112,7 +112,7 @@ async def main():
                 await ev("closeLayer()")
                 # ---- icons ----
                 tabs = await ev("document.querySelector('nav.tabs').innerHTML")
-                check('the tab bar is drawn icons, not emoji', tabs.count('<svg') == 5 and not re.search('[\U0001F300-\U0001FAFF]', tabs))
+                check('the tab bar is drawn icons, not emoji', tabs.count('<svg') == 6 and not re.search('[\U0001F300-\U0001FAFF]', tabs))
                 missing = await ev("Array.prototype.filter.call(document.querySelectorAll('svg.ic use'), function (u) { return !document.getElementById(u.getAttribute('href').slice(1)); }).map(function (u) { return u.getAttribute('href'); })")
                 check('every icon on the page exists in the set', missing == [], missing)
                 # ---- large text ----
@@ -138,7 +138,7 @@ async def main():
                 ev = pg.evaluate
                 await pg.wait_for_timeout(400)
                 check('a kid who was left on Lists opens on Home', await ev("TAB") == 'home' and await ev("document.querySelector('#p-home').classList.contains('on')"))
-                check('a kid has four tabs and no Lists button', await ev("Array.prototype.filter.call(document.querySelectorAll('nav.tabs button'), function (b) { return b.offsetParent !== null; }).map(function (b) { return b.getAttribute('data-tab'); }).join()") == 'home,games,photos,santa')
+                check('a kid has five tabs (Notes since v39) and no Lists button', await ev("Array.prototype.filter.call(document.querySelectorAll('nav.tabs button'), function (b) { return b.offsetParent !== null; }).map(function (b) { return b.getAttribute('data-tab'); }).join()") == 'home,games,notes,photos,santa')
                 await ev("showTab('lists')")
                 check('a kid cannot be sent to Lists', await ev("TAB") == 'home' and await ev("document.getElementById('fab').hidden"))
                 await ev("WEL.step = 'in'; welDraw()")

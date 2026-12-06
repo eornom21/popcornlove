@@ -56,7 +56,7 @@ async def main():
                 check('reading a joke aloud ends with the answer on the page', await ev("KZ.cur === '' && !!document.querySelector('.kz-a')"))
                 jokes = await ev("KID_JOKES.map(function (j) { return j[0] + ' ' + j[1]; }).join(' ')")
                 check('no joke on the kids\' page doubts Santa', not re.search(r"believe|isn.t real|not real", jokes, re.I))
-                check('a kid still has four tabs and no Lists', await ev("Array.prototype.filter.call(document.querySelectorAll('nav.tabs button'), function (x) { return x.offsetParent !== null; }).length") == 4)
+                check('a kid still has five tabs (Notes since v39) and no Lists', await ev("Array.prototype.filter.call(document.querySelectorAll('nav.tabs button'), function (x) { return x.offsetParent !== null; }).length") == 5)
                 check('no script errors', not [e for e in pg.errs if 'Failed to load' not in e], pg.errs[:3])
             async with phone(p, site, who='Charlie', browser=b) as pg:
                 ev = pg.evaluate

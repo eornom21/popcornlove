@@ -81,7 +81,7 @@ function ffGo() {
 }
 
 /* ---------- tabs ---------- */
-var TAB = 'home', TITLES = { home: 'Monroe Holidays', lists: 'Lists', games: 'Games', photos: 'Photos', santa: 'Santa' };
+var TAB = 'home', TITLES = { home: 'Monroe Holidays', lists: 'Lists', games: 'Games', notes: 'Notes', photos: 'Photos', santa: 'Santa' };
 /* Charlie and Vivi (KIDS) have no Lists tab, and nobody keeps a list for them (Nate, 12/5) */
 function isKid(n) { return !!KIDS[n === undefined ? me() : n]; }
 function kidApply() { var b = document.querySelector('nav.tabs button[data-tab="lists"]'); if (b) b.hidden = isKid(); if (isKid() && TAB === 'lists') showTab('home'); }
@@ -100,6 +100,7 @@ function showTab(t) {
   if (t === 'games') renderGames();
   if (t === 'photos') { renderPhotos(); albMaybeRefresh(); }
   if (t === 'santa') renderSanta();
+  if (t === 'notes') { renderNotes(); mbMarkSeen(); }
   if (t === 'home') funHome();
   fabShow();
   window.scrollTo(0, 0);
@@ -296,7 +297,8 @@ function syncApply(remote) {
 function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
 function onShared() {
   if (bdOn()) bdRender();
-  if (typeof fdSug === 'function') fdSug();   /* only the list of ideas: the box someone may be typing in is left alone */
+  if (typeof fdSug === 'function') fdSug();
+  if (typeof mbDot === 'function') { mbDot(); if (TAB === 'notes') renderNotes(); }   /* the board is never inside a form, so it redraws even while someone types */   /* only the list of ideas: the box someone may be typing in is left alone */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   var y = window.pageYOffset;

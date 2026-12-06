@@ -24,7 +24,7 @@ def fix_land(d):
             if len(r) >= 3: out.append('M' + 'L'.join(a + ' ' + b for a, b in r) + 'Z')
     return ''.join(out)
 land = fix_land(land)
-js = 'var LAND = "' + land + '";\n' + '\n'.join(read(n) for n in ['data.js', 'core.js', 'photos.js', 'games.js', 'deck.js', 'santa.js', 'fun.js', 'main.js'])
+js = 'var LAND = "' + land + '";\n' + '\n'.join(read(n) for n in ['data.js', 'core.js', 'photos.js', 'games.js', 'deck.js', 'santa.js', 'fun.js', 'notes.js', 'main.js'])
 html = read('shell.html').replace('/*CSS*/', read('style.css')).replace('/*JS*/', js)
 page_ok = os.path.isfile(os.path.join(here, '..', 'index.html')) and open(os.path.join(here, '..', 'index.html'), encoding='utf-8').read() == html
 if not CHECK: open(os.path.join(here, '..', 'index.html'), 'w', encoding='utf-8').write(html)
