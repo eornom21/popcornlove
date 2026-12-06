@@ -836,3 +836,24 @@ main .scroller .chip.on,.setrow .chip.on{background:var(--gilt);border-color:var
    cottage cut off. From 760 px the header is as wide as the page's column and no wider, so the painting shows nearly
    whole, centred on the night sky. Everything inside it is placed from the header's own size (scFit), so it follows. */
 @media (min-width:760px){.top{max-width:720px;margin-left:auto;margin-right:auto;border-radius:0 0 28px 28px}.top.slim #ttl img{max-width:514px}}
+
+/* v38, Deck the Wall on Charlie's iPad (Nate, 12/5): zoom buttons on the wall, and the Finish step */
+.dkzoom{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px;z-index:3}
+.dkzoom button{width:46px;height:46px;border-radius:50%;background:rgba(18,13,10,.78);border:1.5px solid rgba(255,255,255,.22);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.dkzoom button .ic{width:20px;height:20px;stroke-width:2.4}
+.dkzoom button:disabled{opacity:.35}
+.dkhint{z-index:2}
+.dkfin{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(10,7,5,.72);padding:calc(12px + var(--sat)) 12px calc(12px + var(--sab))}
+.dkfin.on{display:flex}
+.dkfin-c{position:relative;background:var(--bg);color:var(--ink);border-radius:24px;padding:18px;width:100%;max-width:720px;max-height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.dkfin-c h2{margin:0 52px 12px 0;color:var(--deep)}
+.dkfin-x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;background:#fff;border:1.5px solid var(--line);color:var(--sub)}
+.dkfin-x .ic{width:20px;height:20px;stroke-width:2.4;vertical-align:middle}
+.dkfin-p{position:relative;border-radius:14px;overflow:hidden;background:#2a201a;aspect-ratio:16/9;margin-bottom:12px}
+.dkfin-p img{display:block;width:100%;height:100%;object-fit:contain}
+.dkfin-p img:not([src]){visibility:hidden}
+.dkfin-p span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#e9dfd3;font-weight:700}
+.dkfin-chips{margin:-2px 0 14px}
+.dkfin-ok{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 4px;font-weight:800;color:var(--deep)}
+.dkfin-ok .ic{width:22px;height:22px;stroke-width:2.6;color:#2E7D4F}
+.dkfin .btn .ic{width:19px;height:19px;margin-right:6px;vertical-align:-4px}
