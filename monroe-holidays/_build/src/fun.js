@@ -354,8 +354,14 @@ var PK_BULBS = [[21.4, 10.2, 'r'], [32.6, 15.6, 'y'], [27.5, 22.5, 'g'], [48.2, 
 function pkShow(kind, side) {
   if (PK.el) return;
   kind = kind || pick(['deer', 'snow', 'elf']); side = side || (Math.random() < 0.5 ? 'l' : 'r');
-  var fb = $('fab'); if (fb && !fb.hidden) side = 'l';   /* the floating Add button has the right-hand corner */
-  var e = document.createElement('div'); e.className = 'pk ' + side + ' ' + kind;
+  /* v44 (Nate): anywhere up either side, not only the bottom corners. Up the side, his lower half fades
+     out (.pk.mid), so he seems to lean out from behind the edge of the screen. */
+  var navh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh')) || 64,
+    ph = Math.min(innerWidth * 0.41, 178) * 1.2, room = innerHeight - navh - ph - 130, up = 0;
+  if (room > 60 && Math.random() < 0.7) up = Math.round(40 + Math.random() * (room - 40));
+  var fb = $('fab'); if (!up && fb && !fb.hidden) side = 'l';   /* the floating Add button has the right-hand corner */
+  var e = document.createElement('div'); e.className = 'pk ' + side + ' ' + kind + (up ? ' mid' : '');
+  if (up) e.style.bottom = 'calc(var(--navh, 64px) - 3px + ' + up + 'px)';
   e.innerHTML = '<button class="pkb" data-act="pk" aria-label="' + (kind === 'deer' ? 'A reindeer is peeking in. Tap him!' : kind === 'elf' ? 'An elf is peeking in. Tap him!' : 'A snowman is peeking in. Tap him!') + '"><span class="pkw">' +
     '<img class="c" src="img/fun/pk-' + (kind === 'deer' ? 'deer' : kind === 'elf' ? 'elf' : 'snowman') + '.webp" alt="" draggable="false">' +
     (kind === 'elf' ? '' : kind === 'deer' ? PK_BULBS.map(function (b, i) { return '<i class="bulb ' + b[2] + '" style="left:' + b[0] + '%;top:' + b[1] + '%;animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>'; }).join('') : '<img class="hat" src="img/fun/pk-hat.webp" alt="" draggable="false">') +

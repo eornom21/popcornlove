@@ -362,6 +362,7 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 .pk.out{transition:transform .13s cubic-bezier(.55,0,.9,.45)}
 .pk.r{left:auto;right:0;transform:translateX(106%) rotate(10deg);transform-origin:100% 100%}
 .pk.in{transform:none}
+.pk.mid img.c{-webkit-mask-image:linear-gradient(to bottom,#000 62%,transparent 94%);mask-image:linear-gradient(to bottom,#000 62%,transparent 94%)}
 .pk.snow{width:min(38vw,164px)}
 .pkb{display:block;width:100%;pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .pk.snow .pkb{padding-top:46%}   /* room for the hat, so a tap on the hat counts */
