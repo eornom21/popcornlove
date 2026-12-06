@@ -362,11 +362,11 @@ function pkShow(kind, side) {
     '</span></button>';
   document.body.appendChild(e); PK.el = e; PK.kind = kind; PK.busy = 0; PK.out = 0;
   var img = e.querySelector('img.c'), gone = false;
-  function go() { if (gone || PK.el !== e) return; gone = true; requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('in'); }); }); PK.hideT = setTimeout(pkHide, rnd(2600, 3600)); }   /* v40: a quick look, then gone (Nate: faster, a little harder to get) */
+  function go() { if (gone || PK.el !== e) return; gone = true; requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('in'); }); }); PK.hideT = setTimeout(pkHide, rnd(1300, 1800)); }   /* v41: a quick look, then gone (Nate: faster, harder to get; then "twice as fast") */
   /* a picture that fails is asked for again by main.js; give it nine seconds, and if it still has not come, try again soon, not in two minutes */
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
-function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); PK.out = 1; e.classList.add('out'); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 320); }   /* once he ducks, a tap no longer counts */
+function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); PK.out = 1; e.classList.add('out'); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 170); }   /* once he ducks, a tap no longer counts */
 function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 90000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute to minute and a half, on every tab (Nate, 12/5) */
 /* Catches made on this phone are ADDED to the person's shared count (st.up = how many of this phone's catches are
    already in it). Until v33 the phone sent its own total and only if that was larger, so after the app was added
