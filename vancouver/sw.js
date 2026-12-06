@@ -1,5 +1,5 @@
 /* Offline support for the Vancouver trip app. Bump VERSION when files change. */
-var VERSION = 'van-v68';
+var VERSION = 'van-v69';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png',
   'img/hero.jpg', 'img/latte.jpg', 'img/polaroid.jpg', 'img/bridge.jpg', 'img/seaplane.jpg', 'img/market.jpg', 'img/poster.jpg', 'img/ff-fist-up.webp', 'trip.ics',
   'img/k/steam.jpg', 'img/k/steamnight.jpg', 'img/k/totem.jpg', 'img/k/capilano.jpg', 'img/k/lights.jpg', 'img/k/treetops.jpg', 'img/k/cliffwalk.jpg', 'img/k/aquabus.jpg', 'img/k/granville.jpg', 'img/k/seaplane.jpg', 'img/k/lionsgate.jpg', 'img/k/rink.jpg', 'img/k/seawall.jpg', 'img/k/dumplings.jpg', 'img/k/nanaimo.jpg', 'img/k/skyline.jpg', 'img/k/lighthouse.jpg', 'img/k/fromair.jpg',
