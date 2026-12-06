@@ -37,7 +37,7 @@ async def main():
                 check('peekers come on every tab, the elf too, and keep to the left when Add is floating on the right (v25)', await ev("!pkCan() && !!PK.el && /(^| )l( |$)/.test(PK.el.className) && /pk-elf/.test(PK.el.innerHTML) && PK.el.querySelector('img').naturalWidth > 0"))
                 await ev("pkTap()"); await pg.wait_for_timeout(300); await ev("pkGone()")
                 gap = await ev("PK.next - Date.now()")
-                check('the next peeker is a minute to a minute and a half away', 59000 <= gap <= 90500, gap)
+                check('the next peeker is 45 to 60 seconds away (v42)', 44000 <= gap <= 60500, gap)
                 check('the tab bar marks the current tab', await ev("document.querySelector('nav.tabs [aria-current=page]').getAttribute('data-tab')") == 'lists')
                 check('no cottage hot spot can be tapped on the slim strip', await ev("Array.prototype.every.call(document.querySelectorAll('.hs'), function (e) { return getComputedStyle(e).display === 'none'; })"))
                 fit = await ev("(function(){ var t = document.getElementById('top').getBoundingClientRect(), o = document.getElementById('sco').getBoundingClientRect(); return [Math.round(o.top - t.top), Math.round(o.width), Math.round(t.width)]; })()")

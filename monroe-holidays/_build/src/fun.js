@@ -367,7 +367,7 @@ function pkShow(kind, side) {
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
 function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); PK.out = 1; e.classList.add('out'); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 170); }   /* once he ducks, a tap no longer counts */
-function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 90000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute to minute and a half, on every tab (Nate, 12/5) */
+function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(45000, 60000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute to minute and a half, on every tab (Nate, 12/5) */
 /* Catches made on this phone are ADDED to the person's shared count (st.up = how many of this phone's catches are
    already in it). Until v33 the phone sent its own total and only if that was larger, so after the app was added
    again (its own count back at 0) nothing counted until it passed the old total. A phone coming from v32 counts as
