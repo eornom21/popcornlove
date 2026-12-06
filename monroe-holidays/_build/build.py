@@ -24,13 +24,24 @@ def fix_land(d):
             if len(r) >= 3: out.append('M' + 'L'.join(a + ' ' + b for a, b in r) + 'Z')
     return ''.join(out)
 land = fix_land(land)
-js = 'var LAND = "' + land + '";\n' + '\n'.join(read(n) for n in ['data.js', 'core.js', 'photos.js', 'games.js', 'deck.js', 'santa.js', 'fun.js', 'notes.js', 'main.js'])
+js = 'var LAND = "' + land + '";\n' + '\n'.join(read(n) for n in ['data.js', 'core.js', 'photos.js', 'games.js', 'deck.js', 'santa.js', 'fun.js', 'notes.js', 'push.js', 'main.js'])
 html = read('shell.html').replace('/*CSS*/', read('style.css')).replace('/*JS*/', js)
 page_ok = os.path.isfile(os.path.join(here, '..', 'index.html')) and open(os.path.join(here, '..', 'index.html'), encoding='utf-8').read() == html
 if not CHECK: open(os.path.join(here, '..', 'index.html'), 'w', encoding='utf-8').write(html)
 build = re.search(r"var BUILD = '(mh-v\d+)'", js).group(1)
 sw = open(os.path.join(here, '..', 'sw.js'), encoding='utf-8').read()
 ver = re.search(r"var VERSION = '(mh-v\d+)'", sw).group(1)
+import json
+# events.json (v43): the schedule for the Worker's reminders, read from EVENTS in data.js
+ev_src = re.search(r"var EVENTS = \[(.*?)\n\];", read('data.js'), re.S).group(1)
+events = []
+for item in re.findall(r"\{([^{}]*)\}", ev_src):
+    f = {k: v.replace("\\'", "'") for k, v in re.findall(r"(\w+): '((?:[^'\\]|\\.)*)'", item)}
+    if f.get('id') and f.get('d'): events.append({k: f[k] for k in ('id', 'd', 't', 'part', 'title', 'w') if f.get(k)})
+ev_json = json.dumps(events, ensure_ascii=False, indent=1) + '\n'
+ev_path = os.path.join(here, '..', 'events.json')
+page_ok = page_ok and os.path.isfile(ev_path) and open(ev_path, encoding='utf-8').read() == ev_json
+if not CHECK: open(ev_path, 'w', encoding='utf-8').write(ev_json)
 # sw.js: a short hash of every picture, font and icon, so a new version keeps what has not changed (see sw.js)
 import hashlib, json
 root = os.path.join(here, '..'); assets = {}

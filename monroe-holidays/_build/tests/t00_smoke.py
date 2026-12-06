@@ -12,6 +12,7 @@ async def run(label, extra, connected):
             st = FakeStore()
             await ctx.route('**/sync', st.handle)
             await ctx.route('**/album/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"items":[]}'))
+            await ctx.route('**/push/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"key":"x","ok":true}'))
             page = await ctx.new_page()
             errs = []
             page.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)))

@@ -940,6 +940,12 @@ nav.tabs button{position:relative}
 .mb-c0{background:linear-gradient(180deg,#f8f0d2,#f1e5bd)}.mb-c1{background:linear-gradient(180deg,#c9ecca,#b5e0b8)}.mb-c2{background:linear-gradient(180deg,#f7df52,#efcf2f)}
 .mb-c3{background:linear-gradient(180deg,#f6cdd6,#efbac6)}.mb-c4{background:linear-gradient(180deg,#cfa271,#bd8d5c)}.mb-c5{background:#fdfcf8;box-shadow:inset 0 0 0 7px #fdfcf8,inset 0 0 0 8.5px #c7303b,0 2px 2px rgba(0,0,0,.35),0 10px 18px rgba(0,0,0,.28)}
 @media (prefers-reduced-motion:reduce){.mb-n.mb-new{animation:none}}
+/* ---------- Notifications box on Home (v43). Prefix pu-. ---------- */
+.box.pu{margin-top:14px}
+.pu-h{display:flex;align-items:center;gap:8px;color:var(--deep);font-size:17px;margin-bottom:6px}
+.pu-h .ic{width:20px;height:20px}
+.pu-k{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.pu-k .chip{min-height:44px}
 
 </style>
 </head>
@@ -977,6 +983,7 @@ nav.tabs button{position:relative}
 
     <div id="homelive"></div>
     <div id="homefam"></div>
+    <div class="box pu" id="pushbox" hidden></div>
     <div class="verbox"><div class="setrow" id="setrow"></div><button class="btn" data-act="update">Check for the latest version</button><p class="small" id="verline"></p></div>
   </section>
 
@@ -1011,7 +1018,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v42';
+var BUILD = 'mh-v43';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -1641,7 +1648,7 @@ setInterval(function () {
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderTop(); renderSched(); if (connected()) syncNow(); } });
 
 function renderWho() {
-  var b = $('whobtn'); kidApply();
+  var b = $('whobtn'); kidApply(); if (typeof puRender === 'function') { puRender(); puWarm(); puRefresh(); }
   if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? ico('warn') : S.wsig ? ico('wait') : '') + '<span>' + esc(me()) + '</span>'; b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', can’t reach family sharing' : S.wsig ? ', changes waiting to be shared' : '')); }
   else { b.className = 'who off'; b.innerHTML = ico('people') + '<span>Connect</span>'; b.setAttribute('aria-label', 'Connect to family sharing'); }
   if (sheetOpen() && $('fam-st')) famStatus();
@@ -1750,6 +1757,7 @@ function famDisconnect() {
     return;
   }
   famDisconnect.arm = 0;
+  if (typeof puState === 'function' && puState().on) { try { puPost('off', {})['catch'](function () {}); } catch (e) {} set('push', { on: 0, k: puState().k }); }   /* this phone stops getting the family's notifications */
   /* everything the family shared leaves this phone with the code: lists, who is getting what, scores, photos */
   S.cfg = null; del('cfg'); S.err = ''; S.map = {}; S.pend = {}; S.since = 0; S.last = 0; S.needFull = false; S.onRes = {}; S.wsig = '';
   del('sync'); del('pend'); del('since'); del('last');
@@ -3985,6 +3993,86 @@ function mbDel(id) {
 }
 
 /* ====================================================================
+   Notifications (v43). Each person turns them on from the box at the bottom of Home; an iPhone
+   only allows it from the app added to the phone (not Safari) and only from a tap. The Worker
+   keeps who each phone belongs to and what it wants (worker.js, "notifications"):
+   sb a snowball hits you, mb a new note, ph new photos (once an hour at most), ev schedule
+   reminders. This phone remembers its own choices in mh.push = {on: 1, k: {sb, mb, ph, ev}, who, t}.
+   ==================================================================== */
+var PU_KINDS = [['ev', 'Schedule reminders'], ['sb', 'Snowballs at me'], ['mb', 'New notes'], ['ph', 'New photos']];
+var PU = { busy: 0 };
+function puCan() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function puState() { var s = get('push', null); return s && typeof s === 'object' ? s : { on: 0, k: { sb: 1, mb: 1, ph: 1, ev: 1 } }; }
+function puPost(path, body) {
+  body.code = S.cfg.code; body.dev = devId();
+  return fetch(SYNC_URL + '/push/' + path, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.error || 'busy'); return j; }); });
+}
+function puKey(u) { var s = u.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; var b = atob(s), a = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; }
+function puWarm() {   /* fetch the Worker's public key ahead of time, so a tap can subscribe at once */
+  if (!connected() || !puCan() || get('pushkey', '')) return;
+  puPost('key', {}).then(function (j) { if (j.key) set('pushkey', j.key); })['catch'](function () {});
+}
+function puOn(st) { st = st || puState(); return !!st.on && puCan() && Notification.permission === 'granted'; }
+function puSave(sub, st) {
+  return puPost('sub', { who: me(), sub: sub.toJSON(), on: st.k }).then(function () { st.on = 1; st.who = me(); st.t = Date.now(); set('push', st); });
+}
+function puTurnOn() {
+  if (PU.busy || !connected()) return;
+  if (!puCan()) { toast(isIOS() && !standalone() ? 'Open the Monroe Xmas app on your phone (not Safari) to turn these on' : 'This browser can’t show notifications'); return; }
+  PU.busy = 1; puRender();
+  var st = puState();
+  Notification.requestPermission().then(function (p) {
+    if (p !== 'granted') throw new Error(p === 'denied' ? 'denied' : 'later');
+    return navigator.serviceWorker.ready;
+  }).then(function (reg) {
+    var key = get('pushkey', '');
+    var keyP = key ? Promise.resolve(key) : puPost('key', {}).then(function (j) { set('pushkey', j.key); return j.key; });
+    return keyP.then(function (k) {
+      return reg.pushManager.getSubscription().then(function (old) { return old || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: puKey(k) }); });
+    });
+  }).then(function (sub) { return puSave(sub, st); }).then(function () {
+    PU.busy = 0; puRender(); toast('Notifications are on'); puPost('test', {})['catch'](function () {});
+  })['catch'](function (e) {
+    PU.busy = 0; puRender();
+    var m = String(e && e.message || '');
+    toast(m === 'denied' ? 'Notifications are blocked for Monroe Xmas in your phone’s Settings' : m === 'later' ? 'No notifications for now' : 'Couldn’t turn them on. Try again in a minute');
+  });
+}
+function puOff() {
+  var st = puState(); st.on = 0; set('push', st); puRender();
+  if (connected()) puPost('off', {})['catch'](function () {});
+  if (puCan()) navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (s) s.unsubscribe(); })['catch'](function () {});
+  toast('Notifications are off');
+}
+function puKind(k) {
+  var st = puState(); st.k[k] = st.k[k] ? 0 : 1; set('push', st); puRender();
+  navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (s) return puSave(s, st); })['catch'](function () { toast('Not saved. Try again in a minute'); });
+}
+/* once a day, and whenever the person on this phone changes, tell the Worker again (a phone's address can change) */
+function puRefresh() {
+  var st = puState(); if (!connected() || !puOn(st)) return;
+  if (st.who === me() && Date.now() - (st.t || 0) < 86400000) return;
+  navigator.serviceWorker.ready.then(function (reg) { return reg.pushManager.getSubscription(); }).then(function (s) { if (s) return puSave(s, st); st.on = 0; set('push', st); puRender(); })['catch'](function () {});
+}
+function puRender() {
+  var c = $('pushbox'); if (!c) return;
+  if (!connected()) { c.innerHTML = ''; c.hidden = true; return; }
+  c.hidden = false;
+  var st = puState(), h = '<div class="pu-h">' + ico('bell') + '<b>Notifications</b></div>';
+  if (!puCan()) h += '<p class="note">' + (isIOS() && !standalone() ? 'Open the Monroe Xmas app on your phone (not Safari) and turn them on here.' : 'This browser can’t show notifications.') + '</p>';
+  else if (Notification.permission === 'denied') h += '<p class="note">They’re blocked for this app. Turn them on in your phone’s Settings, under Notifications, then come back here.</p>';
+  else if (puOn(st)) {
+    h += '<div class="pu-k" role="group" aria-label="What to get">' + PU_KINDS.map(function (k) { var on = !!st.k[k[0]]; return '<button class="chip sm' + (on ? ' on' : '') + '" data-puk="' + k[0] + '" aria-pressed="' + on + '">' + (on ? ico('check') : '') + k[1] + '</button>'; }).join('') + '</div>' +
+      '<div class="btns"><button class="btn" data-act="putest">Send me a test</button><button class="btn" data-act="puoff">Turn off</button></div>';
+  } else h += '<p class="note">Snowballs that hit you, new notes, new photos, and a reminder the morning of each event and an hour before.</p><div class="btns"><button class="btn pri" data-act="puon"' + (PU.busy ? ' disabled' : '') + '>' + (PU.busy ? 'One moment…' : 'Turn on notifications') + '</button></div>';
+  if (c.innerHTML !== h) c.innerHTML = h;
+}
+function puTest() { puPost('test', {}).then(function (j) { toast(j.ok ? 'Sent. It should show up in a few seconds' : 'Your phone’s notification service didn’t take it'); })['catch'](function () { toast('Couldn’t send one. Try Turn off, then on again'); }); }
+/* a tap on a notification: go where it points */
+function puGo(url) { var m = /#([a-z]+)/.exec(String(url || '')); if (m && TITLES[m[1]]) showTab(m[1]); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.go) puGo(e.data.go); });
+
+/* ====================================================================
    Taps, startup and updates.
    ==================================================================== */
 document.addEventListener('click', function (e) {
@@ -4026,6 +4114,7 @@ document.addEventListener('click', function (e) {
   if ((v = at('data-fdpot')) !== null) { FD.pot = FD.pot === v ? '' : v; $('fd-pots').innerHTML = fdPots(); return; }
   if ((v = at('data-fddel')) !== null) { fdDel(v); return; }
   if ((v = at('data-mbv')) !== null) { mbView(v); return; }
+  if ((v = at('data-puk')) !== null) { puKind(v); return; }
   if ((v = at('data-mbk')) !== null) { mbPick(v); return; }
   if ((v = at('data-mbdel')) !== null) { mbDel(v); return; }
   if ((v = at('data-mb')) !== null) { if (v) mbOpen(v); else if (connected() && el.closest('#mbboard')) mbWrite(); return; }
@@ -4045,6 +4134,9 @@ document.addEventListener('click', function (e) {
     case 'fondue': fdSheet(); break;
     case 'fdadd': fdAdd(); break;
     case 'mbwrite': mbWrite(); break;
+    case 'puon': puTurnOn(); break;
+    case 'puoff': puOff(); break;
+    case 'putest': puTest(); break;
     case 'mbpost': mbPost(); break;
     case 'bigtext': set('big', get('big', 0) ? 0 : 1); document.documentElement.classList[get('big', 0) ? 'add' : 'remove']('bigtx'); funHome(); if (typeof fxSize === 'function') fxSize(); toast(get('big', 0) ? 'Larger text everywhere but inside the games' : 'Back to regular text'); break;
     case 'sbback': var sp = $('splat'); if (sp && !/(^| )wipe( |$)/.test(sp.className)) { sbThrow(el.getAttribute('data-v'), el); sbWipe(); } break;
@@ -4137,7 +4229,8 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.t
 /* ---------- start ---------- */
 $('musics').innerHTML = PLAYLISTS.map(function (p) { return '<a class="music" target="_blank" rel="noopener" href="' + esc(p.url) + '"><div class="disc"></div><div><b>' + esc(p.name) + '</b><span>' + esc(p.sub) + '</span></div><span class="go">Open</span></a>'; }).join('');
 renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit(); mbDot(); welStart();
-showTab(get('tab', 'home') || 'home');
+showTab(/^#[a-z]+$/.test(location.hash) && TITLES[location.hash.slice(1)] ? location.hash.slice(1) : get('tab', 'home') || 'home');   /* a tapped notification opens the app at its tab */
+puRender(); puWarm(); puRefresh();
 setInterval(function () { renderTop(); }, 60000);
 if (connected()) { syncNow(); albRefresh(); }
 

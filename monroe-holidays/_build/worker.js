@@ -155,7 +155,7 @@ export function apply2(state, body, now) {
     const names = Array.isArray(m.dev[dev]) ? m.dev[dev] : (m.dev[dev] = []);
     if (!names.includes(who)) { names.push(who); if (names.length > 8) names.shift(); changed = true; other = true; }
   }
-  const res = {};
+  const res = {}, fresh = [];
   let n = size(state);
   const list = Array.isArray(body.ch) ? body.ch.slice(0, 500) : [];
   for (const c of list) {
@@ -182,11 +182,12 @@ export function apply2(state, body, now) {
       t = now;
     } else if (cur && t < cur[1]) { res[k] = 'older'; continue; }
     if (!cur) n++;
+    if (PUSHY.test(k)) fresh.push([k, nv, cur ? cur[0] : null]);
     state[k] = [nv, cur ? Math.max(t, cur[1]) : t, stampNext(m, now)];
     res[k] = 'ok'; changed = true;
     if (!PLAY.test(k)) other = true;
   }
-  return { res, changed, play: changed && !other };
+  return { res, changed, play: changed && !other, fresh };
 }
 function hiddenFrom(state, m, dev) {
   const names = dev && Array.isArray(m.dev[dev]) ? m.dev[dev] : [];
@@ -241,7 +242,7 @@ function prune(state, now) {
 async function loadState(env) { const s = await env.KV.get('state', 'json'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }
 const pause = ms => new Promise(r => setTimeout(r, ms));
 
-async function sync(req, env) {
+async function sync(req, env, ctx) {
   const text = await req.text();
   if (text.length > MAX_BODY) return reply(req, { error: 'too big' }, 413);
   let body;
@@ -264,6 +265,7 @@ async function sync(req, env) {
     catch (e) { saved = false; if (attempt === 0) { await pause(1100 + Math.random() * 600); now = Date.now(); } }
   }
   if (!saved) state = await loadState(env);      // answer with what is really kept
+  if (saved && r.fresh && r.fresh.length) later(ctx, pushForChanges(env, r.fresh));
   if (v2) {
     const out = view2(state, body, now);
     out.res = r.res;
@@ -465,7 +467,7 @@ async function albDel(req, env) {
 }
 // One picture arrives as: 4 bytes (length of the details), the details as JSON
 // ({code, id, by, w, h}), 4 bytes (length of the preview), the preview, then the picture.
-async function albAdd(req, env) {
+async function albAdd(req, env, ctx) {
   const max = 8 + ALB_META + ALB_THUMB + ALB_FULL;
   if (+(req.headers.get('Content-Length') || 0) > max) return reply(req, { error: 'too big' }, 413);
   const buf = await req.arrayBuffer();
@@ -499,13 +501,205 @@ async function albAdd(req, env) {
     albMemo.items = [it].concat(albMemo.items.filter(x => x.id !== meta.id));
     albMemo.items.sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1));
   }
+  if (!had) later(ctx, pushPhoto(env, by));
   return reply(req, { ok: true, item: it });
 }
-async function album(req, env, what) {
+async function album(req, env, what, ctx) {
   if (what === 'list') return albList(req, env);
   if (what === 'get') return albGet(req, env);
-  if (what === 'add') return albAdd(req, env);
+  if (what === 'add') return albAdd(req, env, ctx);
   if (what === 'del') return albDel(req, env);
+  return reply(req, { error: 'not found' }, 404);
+}
+
+/* ---------- notifications (v43, Nate: "Do it") ----------
+   Web Push to the app on each phone. Nothing here needs a secret typed into the dashboard: the
+   first time it is needed the Worker makes its own key pair (VAPID, P-256) and keeps it in KV as
+   push:vapid, which no phone can read. Each phone that says yes is kept in push:subs as
+   { <device>: { who, sub: {endpoint, keys: {p256dh, auth}}, on: {sb, mb, ph, ev}, t } }.
+   What is sent: a snowball that hits you (sb), a new note on the board (mb), new photos at most
+   once an hour (ph), and schedule reminders (ev: 8 AM on the day, and an hour before) from
+   events.json, which build.py writes from EVENTS in data.js. Payloads are encrypted for each
+   phone (RFC 8291, aes128gcm) and signed (RFC 8292); a phone's push service that answers 404
+   or 410 has forgotten it, so it is dropped. Never put a list claim or anything private in a
+   notification: they show on a locked screen. */
+const PUSHY = /^(sb:[^@]+$|mb:)/;   // changes that may notify someone (all-time snowball counts and notes)
+const PUSH_HOSTS = /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
+const PUSH_KINDS = ['sb', 'mb', 'ph', 'ev'];
+const TZ = 'America/Los_Angeles';
+const later = (ctx, p) => { if (ctx && ctx.waitUntil) ctx.waitUntil(p.catch(() => {})); else p.catch(() => {}); };
+const te = new TextEncoder();
+const b64u = b => { let s = ''; const u = new Uint8Array(b); for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const unb64u = s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; };
+const cat = (...a) => { let n = 0; for (const x of a) n += x.length; const o = new Uint8Array(n); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+async function hmac(key, data) { const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return new Uint8Array(await crypto.subtle.sign('HMAC', k, data)); }
+
+let vapidMemo = null;
+export async function vapid(env) {
+  if (vapidMemo) return vapidMemo;
+  let v = await env.KV.get('push:vapid', 'json');
+  if (!v || !v.pub || !v.jwk) {
+    const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+    v = { pub: b64u(await crypto.subtle.exportKey('raw', kp.publicKey)), jwk: await crypto.subtle.exportKey('jwk', kp.privateKey) };
+    await env.KV.put('push:vapid', JSON.stringify(v));
+  }
+  vapidMemo = { pub: v.pub, key: await crypto.subtle.importKey('jwk', v.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']) };
+  return vapidMemo;
+}
+const jwtMemo = new Map();
+async function vapidAuth(env, endpoint, now) {
+  const v = await vapid(env), aud = new URL(endpoint).origin, m = jwtMemo.get(aud);
+  if (m && m.until > now + 600000) return m.h;
+  const exp = Math.floor(now / 1000) + 12 * 3600;
+  const head = b64u(te.encode(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))), claims = b64u(te.encode(JSON.stringify({ aud, exp, sub: 'https://monroe-holidays.natemonroe21.workers.dev' })));
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, v.key, te.encode(head + '.' + claims));
+  const h = 'vapid t=' + head + '.' + claims + '.' + b64u(sig) + ', k=' + v.pub;
+  jwtMemo.set(aud, { h, until: exp * 1000 });
+  return h;
+}
+// RFC 8291: one record, aes128gcm
+export async function encrypt(sub, text) {
+  const ua = unb64u(sub.keys.p256dh), auth = unb64u(sub.keys.auth);
+  const as = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', as.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, as.privateKey, 256));
+  const prkKey = await hmac(auth, shared);
+  const ikm = await hmac(prkKey, cat(te.encode('WebPush: info\0'), ua, asPub, new Uint8Array([1])));
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, cat(te.encode('Content-Encoding: aes128gcm\0'), new Uint8Array([1])))).slice(0, 16);
+  const nonce = (await hmac(prk, cat(te.encode('Content-Encoding: nonce\0'), new Uint8Array([1])))).slice(0, 12);
+  const k = await crypto.subtle.importKey('raw', cek, { name: 'AES-GCM' }, false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, k, cat(te.encode(text), new Uint8Array([2]))));
+  const head = new Uint8Array(21); head.set(salt, 0); new DataView(head.buffer).setUint32(16, 4096); head[20] = asPub.length;
+  return cat(head, asPub, ct);
+}
+async function send1(env, sub, msg, now) {
+  const body = await encrypt(sub, JSON.stringify(msg));
+  const r = await fetch(sub.endpoint, { method: 'POST', body, headers: {
+    Authorization: await vapidAuth(env, sub.endpoint, now), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream',
+    TTL: String(msg.ttl || 43200), Urgency: 'normal', Topic: String(msg.tag || 'mh').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 32) || 'mh' } });
+  return r.status;
+}
+async function loadSubs(env) { const s = await env.KV.get('push:subs', 'json'); return s && typeof s === 'object' && !Array.isArray(s) ? s : {}; }
+// send one message to every device that wants this kind, but not to the people in `skip`; only to `to` when given
+export async function pushOut(env, kind, msg, opt) {
+  opt = opt || {};
+  const subs = await loadSubs(env), now = Date.now(), gone = [];
+  const jobs = Object.keys(subs).map(async d => {
+    const s = subs[d];
+    if (!s || !s.sub || !s.on || !s.on[kind]) return;
+    if (opt.to && s.who !== opt.to) return;
+    if (opt.skip && s.who && opt.skip.includes(s.who)) return;
+    try { const st = await send1(env, s.sub, msg, now); if (st === 404 || st === 410) gone.push(d); } catch (e) {}
+  });
+  await Promise.all(jobs);
+  if (gone.length) { const fresh = await loadSubs(env); gone.forEach(d => delete fresh[d]); await env.KV.put('push:subs', JSON.stringify(fresh)); }
+  return jobs.length;
+}
+const sbSum = v => { let t = 0; if (v && typeof v === 'object') for (const k in v) { const n = Math.floor(+v[k]); if (n > 0 && isFinite(n)) t += n; } return t; };
+const sbMemo = new Map();
+export async function pushForChanges(env, fresh) {
+  const now = Date.now();
+  for (const [k, nv, old] of fresh) {
+    if (k[0] === 's') {   // sb:<from>|<to>: someone got hit
+      const m = /^sb:([^|]+)\|(.+)$/.exec(k); if (!m || sbSum(nv) <= sbSum(old)) continue;
+      const key = m[1] + '|' + m[2]; if (now - (sbMemo.get(key) || 0) < 45000) continue;   // a flurry is one message
+      sbMemo.set(key, now);
+      await pushOut(env, 'sb', { title: 'Splat! ❄️', body: cleanName(m[1]) + ' got you with a snowball. Open the app to see it.', tag: 'sb', url: '/' }, { to: m[2] });
+    } else if (k[0] === 'm' && !old && nv && typeof nv.t === 'string') {   // a new note on the board
+      const who = cleanName(nv.a), t = nv.t.replace(/\s+/g, ' ').trim();
+      await pushOut(env, 'mb', { title: 'New note from ' + (who || 'the family'), body: t.length > 120 ? t.slice(0, 117) + '…' : t, tag: 'mb', url: '/#notes' }, { skip: who ? [who] : [] });
+    }
+  }
+}
+async function pushPhoto(env, by) {
+  const s = (await env.KV.get('push:sent', 'json')) || {}, now = Date.now();
+  if (now - (+s.ph || 0) < 3600000) return;   // at most one photo message an hour
+  s.ph = now; await env.KV.put('push:sent', JSON.stringify(s));
+  await pushOut(env, 'ph', { title: 'New photos in the album', body: (by ? by + ' added' : 'Someone added') + ' a photo. Tap to see.', tag: 'ph', url: '/#photos' }, { skip: by ? [by] : [] });
+}
+
+/* ---------- schedule reminders (scheduled(), every 15 minutes) ---------- */
+// The time an event starts, as an instant: its date and clock time in California.
+export function laTime(d, t) {
+  const m = /^(\d{1,2}):(\d{2})\s*(AM|PM)$/i.exec(String(t || '').trim()); if (!m) return 0;
+  let h = +m[1] % 12; if (/pm/i.test(m[3])) h += 12;
+  const [y, mo, da] = d.split('-').map(Number), guess = Date.UTC(y, mo - 1, da, h, +m[2]);
+  return guess - laOffset(guess);
+}
+export function laOffset(utc) {   // minutes east of UTC times 60000, for California at that instant
+  const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: TZ, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(new Date(utc)).forEach(x => { p[x.type] = x.value; });
+  return Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour % 24, +p.minute) - Math.floor(utc / 60000) * 60000;
+}
+export function dueReminders(events, now) {
+  const out = [], days = {};
+  for (const e of events) { if (!e || !/^\d{4}-\d{2}-\d{2}$/.test(e.d) || !e.title) continue; (days[e.d] = days[e.d] || []).push(e); }
+  for (const d in days) {   // 8:00 AM on the day: what is on today
+    const at = laTime(d, '8:00 AM');
+    const list = days[d].map(e => e.title + (e.t ? ' at ' + e.t : ' this ' + (e.part || 'day').toLowerCase() + ' (time to come)'));
+    out.push({ key: 'am:' + d, at, msg: { title: 'Today', body: list.join(', then ') + '.', tag: 'ev-' + d, url: '/' } });
+  }
+  for (const e of events) {   // an hour before
+    const at0 = laTime(e.d, e.t); if (!at0) continue;
+    out.push({ key: 'h1:' + e.id + ':' + e.d + e.t, at: at0 - 3600000, msg: { title: 'In an hour: ' + e.title, body: e.w || (e.title + ' starts at ' + e.t + '.'), tag: 'ev-' + e.id, url: '/' } });
+  }
+  return out.filter(r => r.at && now >= r.at && now < r.at + 30 * 60000);
+}
+export async function reminders(env, now) {
+  let events = [];
+  try { const r = await fetch(SITE + '/events.json', { cf: { cacheTtl: 300, cacheEverything: true } }); if (r.ok) events = await r.json(); } catch (e) {}
+  if (!Array.isArray(events) || !events.length) return 0;
+  const due = dueReminders(events, now); if (!due.length) return 0;
+  const sent = (await env.KV.get('push:sent', 'json')) || {}; sent.ev = sent.ev || {};
+  let n = 0;
+  for (const r of due) {
+    if (sent.ev[r.key]) continue;
+    sent.ev[r.key] = now; await env.KV.put('push:sent', JSON.stringify(sent));   // mark first: two runs must not both send it
+    await pushOut(env, 'ev', r.msg); n++;
+  }
+  for (const k in sent.ev) if (sent.ev[k] < now - 14 * 86400000) delete sent.ev[k];
+  return n;
+}
+
+/* ---------- the phone's side: /push/key, /push/sub, /push/off, /push/test ---------- */
+export function okSub(sub) {
+  if (!sub || typeof sub !== 'object' || typeof sub.endpoint !== 'string' || sub.endpoint.length > 1000 || !sub.keys) return false;
+  let u; try { u = new URL(sub.endpoint); } catch (e) { return false; }
+  if (u.protocol !== 'https:' || !PUSH_HOSTS.test(u.hostname)) return false;
+  const p = sub.keys.p256dh, a = sub.keys.auth;
+  return typeof p === 'string' && /^[A-Za-z0-9_-]{80,100}$/.test(p) && typeof a === 'string' && /^[A-Za-z0-9_-]{16,32}$/.test(a);
+}
+async function push(req, env, what, ctx) {
+  const b = await smallJson(req);
+  if (!b) return reply(req, { error: 'bad request' }, 400);
+  if (!(await okCode(b.code, req))) return reply(req, { error: 'wrong code' }, 403);
+  if (what === 'key') return reply(req, { key: (await vapid(env)).pub });
+  const dev = okDev(b.dev) ? b.dev : '';
+  if (!dev) return reply(req, { error: 'bad request' }, 400);
+  if (what === 'sub') {
+    if (!okSub(b.sub)) return reply(req, { error: 'bad request' }, 400);
+    const on = {}; PUSH_KINDS.forEach(k => { on[k] = !b.on || b.on[k] !== false; });
+    const subs = await loadSubs(env);
+    for (const d in subs) if (d !== dev && subs[d].sub && subs[d].sub.endpoint === b.sub.endpoint) delete subs[d];   // one phone, one entry
+    if (!subs[dev] && Object.keys(subs).length >= 60) return reply(req, { error: 'full' }, 429);
+    subs[dev] = { who: cleanName(b.who), sub: { endpoint: b.sub.endpoint, keys: { p256dh: b.sub.keys.p256dh, auth: b.sub.keys.auth } }, on, t: Date.now() };
+    await env.KV.put('push:subs', JSON.stringify(subs));
+    return reply(req, { ok: true, on });
+  }
+  if (what === 'off') {
+    const subs = await loadSubs(env);
+    if (subs[dev]) { delete subs[dev]; await env.KV.put('push:subs', JSON.stringify(subs)); }
+    return reply(req, { ok: true });
+  }
+  if (what === 'test') {
+    const subs = await loadSubs(env), s = subs[dev];
+    if (!s) return reply(req, { error: 'not on' }, 404);
+    const st = await send1(env, s.sub, { title: 'Monroe Xmas', body: 'Notifications are on' + (s.who ? ' for ' + s.who : '') + '. 🎄', tag: 'test', url: '/' }, Date.now());
+    if (st === 404 || st === 410) { delete subs[dev]; await env.KV.put('push:subs', JSON.stringify(subs)); }
+    return reply(req, { ok: st >= 200 && st < 300, status: st });
+  }
   return reply(req, { error: 'not found' }, 404);
 }
 
@@ -532,7 +726,9 @@ async function site(req, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  // every 15 minutes (a Cron Trigger set in the dashboard): schedule reminders
+  async scheduled(ev, env, ctx) { ctx.waitUntil(reminders(env, Date.now())); },
+  async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors(req) });
     const url = new URL(req.url);
     if (req.method === 'GET' || req.method === 'HEAD') {
@@ -543,12 +739,13 @@ export default {
     }
     if (req.method !== 'POST') return reply(req, { error: 'not found' }, 404);
     try {
-      if (url.pathname === '/sync') return await sync(req, env);
+      if (url.pathname === '/sync') return await sync(req, env, ctx);
+      if (url.pathname.slice(0, 6) === '/push/') return await push(req, env, url.pathname.slice(6), ctx);
       if (url.pathname === '/peek') return await peek(req);
       if (url.pathname === '/diag') return await diag(req, env, '');
       if (url.pathname === '/diag/list') return await diag(req, env, 'list');
       if (url.pathname === '/diag/forget') return await diag(req, env, 'forget');
-      if (url.pathname.slice(0, 7) === '/album/') return await album(req, env, url.pathname.slice(7));
+      if (url.pathname.slice(0, 7) === '/album/') return await album(req, env, url.pathname.slice(7), ctx);
     } catch (e) {
       return reply(req, { error: 'busy' }, 503);
     }

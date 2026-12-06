@@ -320,7 +320,7 @@ setInterval(function () {
 document.addEventListener('visibilitychange', function () { if (!document.hidden) { renderTop(); renderSched(); if (connected()) syncNow(); } });
 
 function renderWho() {
-  var b = $('whobtn'); kidApply();
+  var b = $('whobtn'); kidApply(); if (typeof puRender === 'function') { puRender(); puWarm(); puRefresh(); }
   if (connected()) { b.className = 'who'; b.innerHTML = (S.err ? ico('warn') : S.wsig ? ico('wait') : '') + '<span>' + esc(me()) + '</span>'; b.setAttribute('aria-label', me() + ': family sharing' + (S.err ? ', can’t reach family sharing' : S.wsig ? ', changes waiting to be shared' : '')); }
   else { b.className = 'who off'; b.innerHTML = ico('people') + '<span>Connect</span>'; b.setAttribute('aria-label', 'Connect to family sharing'); }
   if (sheetOpen() && $('fam-st')) famStatus();
@@ -429,6 +429,7 @@ function famDisconnect() {
     return;
   }
   famDisconnect.arm = 0;
+  if (typeof puState === 'function' && puState().on) { try { puPost('off', {})['catch'](function () {}); } catch (e) {} set('push', { on: 0, k: puState().k }); }   /* this phone stops getting the family's notifications */
   /* everything the family shared leaves this phone with the code: lists, who is getting what, scores, photos */
   S.cfg = null; del('cfg'); S.err = ''; S.map = {}; S.pend = {}; S.since = 0; S.last = 0; S.needFull = false; S.onRes = {}; S.wsig = '';
   del('sync'); del('pend'); del('since'); del('last');

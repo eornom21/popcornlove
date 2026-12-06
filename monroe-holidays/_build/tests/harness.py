@@ -57,6 +57,7 @@ async def phone(p, site, store=None, who='Nate', connected=True, extra=None, vie
     await ctx.route('**/album/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"items":[]}'))
     await ctx.route('**/peek', lambda r: r.fulfill(status=200, content_type='application/json', body='{"t":"","i":""}'))
     await ctx.route('**/diag', lambda r: r.fulfill(status=200, content_type='application/json', body='{"ok":true}'))
+    await ctx.route('**/push/**', lambda r: r.fulfill(status=200, content_type='application/json', body='{"key":"BAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA","ok":true}'))
     page = await ctx.new_page()
     page.errs = []
     page.on('pageerror', lambda e: page.errs.append('PAGEERROR ' + str(e)))
@@ -117,7 +118,7 @@ async def real_phone(browser, site, worker, who='Nate', extra=None, viewport=(39
     ctx = await browser.new_context(viewport={'width': viewport[0], 'height': viewport[1]}, device_scale_factor=2, is_mobile=True, has_touch=True, service_workers='block')
     off = {'on': False}
     h = worker.router(off)
-    for pat in ('**/sync', '**/album/**', '**/peek', '**/diag', '**/diag/**'): await ctx.route(pat, h)
+    for pat in ('**/sync', '**/album/**', '**/peek', '**/diag', '**/diag/**', '**/push/**'): await ctx.route(pat, h)
     page = await ctx.new_page(); page.errs = []; page.off = off
     page.on('pageerror', lambda e: page.errs.append('PAGEERROR ' + str(e)))
     page.on('console', lambda m: page.errs.append('CONSOLE ' + m.text) if m.type == 'error' else None)

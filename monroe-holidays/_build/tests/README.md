@@ -45,6 +45,7 @@ Run the build first (`python3 ../build.py`): the tests load `index.html`, not th
 | `t31` | Deck the Wall on an iPad: the wall fits again after turning and when the edit bar opens, zoom and look-around, a new decoration lands in view, and Finish with words painted on the saved picture, then Start a new wall. Prints `RESULT: ok` |
 | `t32` | Notes (v39): a note from one phone reaches another through the real worker.js, the new-notes dot, who may take a note down (and Undo), markup typed into a note, long notes fitting their paper, new notes spreading over the board, Charlie, a phone that is not connected, and Deck the Wall's Furniture group |
 | `t33` | Daily and all-time boards for peekers and snowballs (v40), through the real worker.js; peekers duck fast and a tap after they duck does not count |
+| `../test_push.mjs` | Notifications (v43): the Worker's key, subscriptions, who is told about snowballs, notes and photos, reminders' times in California, and every message decrypted and its signature checked |
 | `rebuild_check.py` | That `build.py` output matches the committed `index.html` |
 | `design/` | The designer's measuring scripts: tap-target sizes (`audit_targets.py`), type sizes, corner radii and colours in use (`audit_css.py`), contrast (`contrast.py`), and screenshots of every screen at phone and iPad sizes (`cap_*.py`) |
 
