@@ -360,18 +360,23 @@ function pkShow(kind, side) {
     '<img class="c" src="img/fun/pk-' + (kind === 'deer' ? 'deer' : kind === 'elf' ? 'elf' : 'snowman') + '.webp" alt="" draggable="false">' +
     (kind === 'elf' ? '' : kind === 'deer' ? PK_BULBS.map(function (b, i) { return '<i class="bulb ' + b[2] + '" style="left:' + b[0] + '%;top:' + b[1] + '%;animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>'; }).join('') : '<img class="hat" src="img/fun/pk-hat.webp" alt="" draggable="false">') +
     '</span></button>';
-  document.body.appendChild(e); PK.el = e; PK.kind = kind; PK.busy = 0;
+  document.body.appendChild(e); PK.el = e; PK.kind = kind; PK.busy = 0; PK.out = 0;
   var img = e.querySelector('img.c'), gone = false;
-  function go() { if (gone || PK.el !== e) return; gone = true; requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('in'); }); }); PK.hideT = setTimeout(pkHide, 7000); }
+  function go() { if (gone || PK.el !== e) return; gone = true; requestAnimationFrame(function () { requestAnimationFrame(function () { e.classList.add('in'); }); }); PK.hideT = setTimeout(pkHide, rnd(2600, 3600)); }   /* v40: a quick look, then gone (Nate: faster, a little harder to get) */
   /* a picture that fails is asked for again by main.js; give it nine seconds, and if it still has not come, try again soon, not in two minutes */
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
-function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 650); }
+function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); PK.out = 1; e.classList.add('out'); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 320); }   /* once he ducks, a tap no longer counts */
 function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(60000, 90000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute to minute and a half, on every tab (Nate, 12/5) */
 /* Catches made on this phone are ADDED to the person's shared count (st.up = how many of this phone's catches are
    already in it). Until v33 the phone sent its own total and only if that was larger, so after the app was added
    again (its own count back at 0) nothing counted until it passed the old total. A phone coming from v32 counts as
    already in whatever the shared count covers. */
+/* v40 (Nate: "scores reset every day… a daily and an all time leaderboard… same with snowballs"):
+   each day's count is its own entry under the same count-only prefixes, so the Worker needs no change:
+   s:pk:<name>@<yyyymmdd> = {b: n} and sb:<from>|<to>@<yyyymmdd> = {<device>: n}. The day is California's. */
+var DAY_RE = /@\d{8}$/;
+function scDay() { try { var p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()).replace(/[^0-9]/g, ''); if (/^\d{8}$/.test(p)) return p; } catch (e) {} return trDay(); }
 function pkShare() {
   var s = PK.st; if (!connected() || !me()) return;
   var cur = val('s:pk:' + me()), b = cur && isFinite(+cur.b) ? +cur.b : 0;
@@ -380,9 +385,17 @@ function pkShare() {
   var add = s.n - s.up; if (add <= 0) return;
   putSlow('s:pk:' + me(), { b: b + add }); s.up = s.n; set('pk', s);
 }
+function pkShareDay() {   /* today's catches: this phone's own count for the day, added to the person's shared count for the day */
+  var s = PK.st, d = scDay(); if (!connected() || !me()) return;
+  if (s.dd !== d || s.dwho !== me()) { s.dd = d; s.dwho = me(); s.dn = 0; s.dup = 0; }
+  var add = (s.dn || 0) - (s.dup || 0); if (add <= 0) return;
+  var k = 's:pk:' + me() + '@' + d, cur = val(k), b = cur && isFinite(+cur.b) ? +cur.b : 0;
+  putSlow(k, { b: b + add }); s.dup = s.dn; set('pk', s);
+}
 function pkTap() {
-  var e = PK.el; if (!e || PK.busy) return; PK.busy = 1; clearTimeout(PK.hideT);
+  var e = PK.el; if (!e || PK.busy || PK.out) return; PK.busy = 1; clearTimeout(PK.hideT);
   var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i;
+  if (s.dd !== scDay()) { s.dd = scDay(); s.dwho = me(); s.dn = 0; s.dup = 0; } s.dn = (s.dn || 0) + 1;
   s.n++; if (PK.kind === 'deer') s.d++; else if (PK.kind === 'elf') s.e = (s.e || 0) + 1; else s.s++; set('pk', s);
   if (PK.kind === 'elf') {   /* the bell on his hat rings and throws off gold */
     e.classList.add('zap'); sfx.jingle();
@@ -419,17 +432,17 @@ function sbState() {
 }
 function sbNames() {
   var a = PEOPLE.slice(), k, m;
-  for (k in S.map) { if ((m = /^sb:([^|]+)\|(.+)$/.exec(k))) { if (a.indexOf(m[1]) < 0) a.push(m[1]); } else if ((m = /^(?:s:[a-z]+|rk:[ms]):(.+)$/.exec(k)) && S.map[k][0] && a.indexOf(m[1]) < 0) a.push(m[1]); }
+  for (k in S.map) { if (DAY_RE.test(k)) continue; if ((m = /^sb:([^|]+)\|(.+)$/.exec(k))) { if (a.indexOf(m[1]) < 0) a.push(m[1]); } else if ((m = /^(?:s:[a-z]+|rk:[ms]):(.+)$/.exec(k)) && S.map[k][0] && a.indexOf(m[1]) < 0) a.push(m[1]); }
   return a.filter(function (p) { return p !== me() && sbName(p) !== sbName(me()) && p !== 'Guest'; });
 }
-function sbTally() {
+function sbTally(day) {   /* all time with no day; one day's throws with one */
   var t = {}, k, m, v;
-  for (k in S.map) if ((m = /^sb:([^|]+)\|(.+)$/.exec(k)) && (v = S.map[k][0]) && sbTot(v)) { (t[m[1]] = t[m[1]] || { th: 0, hit: 0 }).th += sbTot(v); (t[m[2]] = t[m[2]] || { th: 0, hit: 0 }).hit += sbTot(v); }
+  for (k in S.map) if ((day ? k.slice(-9) === '@' + day : !DAY_RE.test(k)) && (m = /^sb:([^|]+)\|(.+?)(?:@\d{8})?$/.exec(k)) && (v = S.map[k][0]) && sbTot(v)) { (t[m[1]] = t[m[1]] || { th: 0, hit: 0 }).th += sbTot(v); (t[m[2]] = t[m[2]] || { th: 0, hit: 0 }).hit += sbTot(v); }
   return t;
 }
 function sbWaiting() {
   var seen = val('sbs:' + sbName(me())) || {}, out = [], k, m, v;
-  for (k in S.map) if ((m = /^sb:([^|]+)\|(.+)$/.exec(k)) && m[2] === sbName(me()) && (v = S.map[k][0]) && sbTot(v) > sbNum(seen[m[1]])) out.push({ from: m[1], n: sbTot(v) - sbNum(seen[m[1]]), all: sbTot(v), t: S.map[k][1] });
+  for (k in S.map) if (!DAY_RE.test(k) && (m = /^sb:([^|]+)\|(.+)$/.exec(k)) && m[2] === sbName(me()) && (v = S.map[k][0]) && sbTot(v) > sbNum(seen[m[1]])) out.push({ from: m[1], n: sbTot(v) - sbNum(seen[m[1]]), all: sbTot(v), t: S.map[k][1] });
   return out.sort(function (p, q) { return p.t - q.t; });
 }
 function sbSheet() {
@@ -439,8 +452,10 @@ function sbSheet() {
     '<div class="sbpile" id="sbpile" role="img" aria-label="' + s.n + ' of ' + SB_MAX + ' snowballs ready">' + [0, 1, 2, 3, 4].map(function (i) { return '<img src="img/fun/snowball.webp" alt="" class="' + (i < s.n ? '' : 'used') + '">'; }).join('') + '</div>' +
     '<p class="small" id="sbtime"></p>' +
     '<div class="chips sbwho">' + names.map(function (p) { return '<button class="chip" data-sb="' + esc(p) + '">' + esc(p) + '</button>'; }).join('') + '</div>';
-  var rows = Object.keys(t).map(function (k) { return [k, t[k].th, t[k].hit]; }).sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; });
-  if (rows.length) h += '<div class="box"><h3>Scoreboard</h3><ul class="board sbb"><li class="hd"><span></span><b>Thrown</b><b>Got hit</b></li>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><b>' + r[1] + '</b><b>' + r[2] + '</b></li>'; }).join('') + '</ul></div>';
+  function sbRows(tt) { return Object.keys(tt).map(function (k) { return [k, tt[k].th, tt[k].hit]; }).sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; }); }
+  function sbTab(title, rows, none) { return '<h3>' + title + '</h3>' + (rows.length ? '<ul class="board sbb"><li class="hd"><span></span><b>Thrown</b><b>Got hit</b></li>' + rows.map(function (r) { return '<li><span>' + esc(r[0]) + '</span><b>' + r[1] + '</b><b>' + r[2] + '</b></li>'; }).join('') + '</ul>' : '<p class="note">' + none + '</p>'); }
+  var rows = sbRows(t), today = sbRows(sbTally(scDay()));
+  if (rows.length) h += '<div class="box">' + sbTab('Today', today, 'No snowballs yet today. Starts fresh every morning.') + sbTab('All time', rows, '') + '</div>';
   h += '<div class="btns"><button class="btn" data-act="sheetclose">Done</button></div>';
   openSheet(h); sbClock();
 }
@@ -458,6 +473,7 @@ function sbThrow(to, from) {
   s.n--; set('sbp', s);
   var k = 'sb:' + sbName(me()) + '|' + sbName(to), v = Object.assign({}, val(k) || {}), d = sbDev();
   v[d] = sbNum(v[d]) + 1; put(k, v); S.hot = Date.now() + 120000;
+  var kd = k + '@' + scDay(), vd = Object.assign({}, val(kd) || {}); vd[d] = sbNum(vd[d]) + 1; put(kd, vd);   /* today's count too */
   sfx.whoosh(); buzz(20);
   /* the snowball flies up and away from where it was thrown */
   var r = from && from.getBoundingClientRect ? from.getBoundingClientRect() : { left: innerWidth / 2 - 20, top: innerHeight * 0.7, width: 40, height: 40 };
@@ -812,7 +828,7 @@ function funTick() {
   if ($('sbtime')) sbClock();
   sbCheck();
   if (!get('jk1', 0) && TAB === 'home' && !overlayUp() && ++funTick.n % 12 === 4) { var bn = $('bnum'); bn.classList.remove('wig'); void bn.offsetWidth; bn.classList.add('wig'); }
-  pkShare();
+  pkShare(); pkShareDay();
 }
 function funInit() {
   fxInit(); cotInit(); snowBtn(); funHome();

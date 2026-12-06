@@ -7,13 +7,19 @@ function openLayer(t, id) { GAME = id; $('layer-t').textContent = t; $('layer').
 function closeLayer() { var was = GAME; GAME = ''; S.fast = false; $('layer').className = 'layer'; $('layer-b').innerHTML = ''; stopClock(); if (TAB === 'games') renderGames(); funLayerClose(was); focOut('layer'); }
 function body(h) { $('layer-b').innerHTML = '<div class="wrap">' + h + '</div>'; }
 function bestOf(prefix) {
-  var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && (v = S.map[k][0]) && v.b != null && isFinite(+v.b)) a.push([k.slice(prefix.length), +v.b]);
+  var a = [], k, v; for (k in S.map) if (k.indexOf(prefix) === 0 && !DAY_RE.test(k) && (v = S.map[k][0]) && v.b != null && isFinite(+v.b)) a.push([k.slice(prefix.length), +v.b]);
   if (prefix === 's:pk:') a = a.map(function (x) { return [x[0], x[1] - pkZero(x[0])]; }).filter(function (x) { return x[1] > 0; });
   return a.sort(function (p, q) { return q[1] - p[1]; });
 }
 /* A fresh start for someone's peeker count (v33). The count itself only ever goes up, in the family's copy and on
    every phone, so it cannot be set back; z:pk:<name> = {b: n} says "count from n", and the scoreboard shows the
    catches since. Written by hand through /sync when Nate asks for a clean slate. */
+function pkToday() {   /* today's peeker catches, highest first */
+  var a = [], d = '@' + scDay(), k, v;
+  for (k in S.map) if (k.indexOf('s:pk:') === 0 && k.slice(-9) === d && (v = S.map[k][0]) && isFinite(+v.b) && +v.b > 0) a.push([k.slice(5, -9), +v.b]);
+  return a.sort(function (p, q) { return q[1] - p[1]; });
+}
+function sbBoard(day) { var t = sbTally(day); return Object.keys(t).filter(function (k) { return t[k].th; }).map(function (k) { return [k, t[k].th]; }).sort(function (p, q) { return q[1] - p[1]; }); }
 function pkZero(name) { var z = val('z:pk:' + name); return z && isFinite(+z.b) && +z.b > 0 ? +z.b : 0; }
 function saveBest(key, score) {
   if (!connected()) return false;
@@ -64,8 +70,7 @@ function bookcase(sh) {
 var SB_OPEN = false;
 function scoreCard() {
   if (!connected()) return '<div class="box sbrd off">' + ico('trophy') + '<div class="grow"><b>Scoreboard</b><p class="note">Connect with the family code and everyone’s scores show up here.</p><div class="btns"><button class="btn pri" data-act="family">Connect</button></div></div></div>';
-  var sbt = sbTally(), sba = Object.keys(sbt).filter(function (k) { return sbt[k].th; }).map(function (k) { return [k, sbt[k].th]; }).sort(function (p, q) { return q[1] - p[1]; });
-  var boards = [['Balderdash', 'this game', bdTotals(), ' pts'], ['Trivia', 'best of 10', bestOf('s:triv:'), ''], ['Forehead Frenzy', 'best round', bestOf('s:ff:'), ''], ['Peekers', 'caught', bestOf('s:pk:'), ''], ['Snowballs', 'thrown', sba, '']];
+  var boards = [['Balderdash', 'this game', bdTotals(), ' pts'], ['Trivia', 'best of 10', bestOf('s:triv:'), ''], ['Forehead Frenzy', 'best round', bestOf('s:ff:'), ''], ['Peekers today', 'caught today', pkToday(), ''], ['Peekers all time', 'caught since the start', bestOf('s:pk:'), ''], ['Snowballs today', 'thrown today', sbBoard(scDay()), ''], ['Snowballs all time', 'thrown since the start', sbBoard(), '']];
   var has = boards.filter(function (b) { return b[2].length; }), none = boards.filter(function (b) { return !b[2].length; });
   var lead = has.map(function (b) { return b[0] + ': ' + esc(b[2][0][0]) + ' ' + b[2][0][1]; }).join(' · ');
   var h = '<details class="box sbrd" id="sbrd"><summary>' + ico('trophy') + '<span class="grow"><b>Scoreboard</b><span class="note">' + (lead || 'No scores yet. Somebody has to go first.') + '</span></span>' + ico('chev', 'cv') + '</summary>';

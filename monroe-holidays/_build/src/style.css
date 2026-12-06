@@ -358,7 +358,8 @@ h3{font-size:18px;font-weight:800;margin:0 0 4px}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:85;pointer-events:none;display:none}
 
 /* peekers lean in from a bottom corner, standing behind the tab bar */
-.pk{position:fixed;z-index:29;left:0;bottom:calc(var(--navh,64px) - 3px);width:min(41vw,178px);transform:translateX(-106%) rotate(-10deg);transform-origin:0 100%;transition:transform .6s cubic-bezier(.3,1.45,.55,1);pointer-events:none}
+.pk{position:fixed;z-index:29;left:0;bottom:calc(var(--navh,64px) - 3px);width:min(41vw,178px);transform:translateX(-106%) rotate(-10deg);transform-origin:0 100%;transition:transform .34s cubic-bezier(.3,1.45,.55,1);pointer-events:none}
+.pk.out{transition:transform .26s cubic-bezier(.55,0,.9,.45)}
 .pk.r{left:auto;right:0;transform:translateX(106%) rotate(10deg);transform-origin:100% 100%}
 .pk.in{transform:none}
 .pk.snow{width:min(38vw,164px)}
