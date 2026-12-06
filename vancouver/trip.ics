@@ -322,12 +322,23 @@ BEGIN:VEVENT
 UID:van26-d3-615@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261206T181500Z
-DTEND:20261206T194500Z
+DTEND:20261206T190000Z
 SUMMARY:Last stroll
 DESCRIPTION:Water Street and Robson Street for gifts\, and one more Steam C
  lock whistle. (The Market doesn't open until 11:30 on Sundays\, so market 
  gifts are a Friday job.)\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Gastown Steam Clock\, 305 Water St\, Vancouver\, BC
+END:VEVENT
+BEGIN:VEVENT
+UID:van26-d3-660@popcornlove.net
+DTSTAMP:20261128T000000Z
+DTSTART:20261206T190000Z
+DTEND:20261206T194500Z
+SUMMARY:Spurs v Arsenal\, second half: Black Frog
+DESCRIPTION:108 Cambie St\, by the Steam Clock. The Basement and The Pint w
+ eren't showing it\, so Nate watched the second half here. Verdict: terribl
+ e. Spurs drew 1–1 (Kudus 37'\, Gabriel 74').\n\nhttps://popcornlove.net/
+ vancouver/
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-705@popcornlove.net
