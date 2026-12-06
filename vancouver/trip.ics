@@ -54,48 +54,41 @@ UID:van26-d0-1035@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T011500Z
 DTEND:20261204T014500Z
-SUMMARY:Steam Clock\, then an Uber to Robson
-DESCRIPTION:It's dark by 4:15\, so Water Street is all lights. A quick look
-  at the Steam Clock (it whistles every 15 minutes)\, then an Uber XL to di
- nner\, about 10 minutes.\n\nhttps://popcornlove.net/vancouver/
+SUMMARY:Steam Clock
+DESCRIPTION:A first look at Gastown after dark: Water Street in lights and 
+ the Steam Clock whistling\, then an Uber XL to dinner on Robson.\n\nhttps:
+ //popcornlove.net/vancouver/
 LOCATION:Gastown Steam Clock\, 305 Water St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d0-1065@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T014500Z
-DTEND:20261204T030000Z
+DTEND:20261204T031500Z
 SUMMARY:Dinner: Dinesty Dumpling House
-DESCRIPTION:1719 Robson St. Soup dumplings\, and the kids can watch them be
- ing made in the window. On Courtenay's guide.\n• Table for 5\, reserved 
- by phone. Running late? Call them from the cab.\n• The kitchen closes ea
- rly on Thursdays\, around 8:00 to 8:30.\n\nhttps://popcornlove.net/vancouv
- er/
+DESCRIPTION:1719 Robson St. Soup dumplings\, made in the window. On Courten
+ ay's guide. Uber home after.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Dinesty Dumpling House\, 1719 Robson St\, Vancouver\, BC V6G 1C8
-END:VEVENT
-BEGIN:VEVENT
-UID:van26-d0-1140@popcornlove.net
-DTSTAMP:20261128T000000Z
-DTSTART:20261204T030000Z
-DTEND:20261204T043000Z
-SUMMARY:Robson Street & Robson Square
-DESCRIPTION:Walk east down Robson from dinner: shops and lights for about 1
- 5 minutes to Robson Square.\n• Robson Square rink: free skating\, rental
- s about $5\, usually open 9–9 from the start of December. Check that it'
- s open first.\n• From the rink it's a 15-minute walk or a short Uber hom
- e to Gastown.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Robson Square Ice Rink\, 800 Robson St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-510@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261204T163000Z
-DTEND:20261204T174000Z
+DTEND:20261204T171000Z
 SUMMARY:Breakfast: Nemesis Coffee
-DESCRIPTION:Gastown\, 302 W Hastings St. Counter service\, four minutes fro
- m the door. The bus stop is on the way back.\n\nhttps://popcornlove.net/va
- ncouver/
+DESCRIPTION:302 W Hastings St\, four minutes from the loft.\n\nhttps://popc
+ ornlove.net/vancouver/
 LOCATION:Nemesis Coffee Gastown\, 302 W Hastings St\, Vancouver\, BC
+END:VEVENT
+BEGIN:VEVENT
+UID:van26-d1-550@popcornlove.net
+DTSTAMP:20261128T000000Z
+DTSTART:20261204T171000Z
+DTEND:20261204T174000Z
+SUMMARY:Lee's Donuts
+DESCRIPTION:199 Water St\, across from the Steam Clock\, right before the b
+ us.\n\nhttps://popcornlove.net/vancouver/
+LOCATION:Lee's Donuts Gastown\, 199 Water St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-580@popcornlove.net
@@ -190,7 +183,7 @@ BEGIN:VEVENT
 UID:van26-d1-990@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T003000Z
-DTEND:20261205T021500Z
+DTEND:20261205T023000Z
 SUMMARY:Vancouver Christmas Market
 DESCRIPTION:90+ huts and the 5-storey Christmas Pyramid at Jack Poole Plaza
  . Gates open at 4:00 on Fridays; that first slot sold out\, so ours is the
@@ -205,24 +198,13 @@ LOCATION:Vancouver Christmas Market\, Jack Poole Plaza\, 1055 Canada Place\
  , Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d1-1095@popcornlove.net
-DTSTAMP:20261128T000000Z
-DTSTART:20261205T021500Z
-DTEND:20261205T023000Z
-SUMMARY:Snack: Lee's Donuts
-DESCRIPTION:199 Water St\, across from the Steam Clock — it's on the walk
-  to dinner. A Vancouver classic since 1979. Grab a box of Honey Dips befor
- e they close at 7.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Lee's Donuts Gastown\, 199 Water St\, Vancouver\, BC
-END:VEVENT
-BEGIN:VEVENT
 UID:van26-d1-1110@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T023000Z
 DTEND:20261205T043000Z
-SUMMARY:Dinner: wing it
-DESCRIPTION:No reservation. Eat at the Market\, or pick a spot on the way h
- ome. Tap Options for ideas.\n\nhttps://popcornlove.net/vancouver/
+SUMMARY:Dinner: winged it
+DESCRIPTION:No reservation that night; the Old Spaghetti Factory was cancel
+ led.\n\nhttps://popcornlove.net/vancouver/
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d1-1230@popcornlove.net
@@ -249,26 +231,21 @@ UID:van26-d2-690@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T193000Z
 DTEND:20261205T213000Z
-SUMMARY:Midday treat hunt
-DESCRIPTION:Rainbow Park\, then walk back across downtown to Makers on Wate
- r Street for Nanaimo bars\, then home. About 20 minutes on foot from the p
- ark to Makers; the loft is a block from there.\n• ✅ Rainbow Park: tram
- poline\, swirly slide\, net bridge.\n• ✅ London Fog: from Kafka's\, th
- e café in the park.\n• ✅ Japadog: lunch. Amy ran up to 530 Robson and
-  brought them back to the park.\n• 🍫 Nanaimo bars: Shop Makers Gastow
- n\, 139 Water St\, open 11 to 7. It carries Northern Bars\, the Granville 
- Island Nanaimo-bar makers (say "nuh-NYE-moh"). Stock isn't guaranteed\, so
-  look before you queue.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Shop Makers Gastown\, 139 Water St\, Vancouver\, BC
+SUMMARY:Rainbow Park\, London Fog and Japadogs
+DESCRIPTION:Played at Rainbow Park (trampoline\, swirly slide\, net bridge)
+ . London Fogs from Kafka's\, the café in the park. Amy fetched Japadogs f
+ rom 530 Robson and brought them back to the park for lunch.\n\nhttps://pop
+ cornlove.net/vancouver/
+LOCATION:Rainbow Park playground\, 860 Richards St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-840@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T220000Z
 DTEND:20261205T224500Z
-SUMMARY:Back to the loft
-DESCRIPTION:A block from Makers. Warm up before Capilano at 2:45.\n\nhttps:
- //popcornlove.net/vancouver/
+SUMMARY:Home to rest
+DESCRIPTION:Back at the loft to warm up before Capilano.\n\nhttps://popcorn
+ love.net/vancouver/
 LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
 END:VEVENT
 BEGIN:VEVENT
@@ -276,10 +253,11 @@ UID:van26-d2-885@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261205T224500Z
 DTEND:20261205T233000Z
-SUMMARY:Head to Capilano
-DESCRIPTION:Free shuttle from Canada Place\, or an Uber XL over the Lions G
- ate Bridge\, 20 to 25 minutes.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Canada Place\, 999 Canada Place\, Vancouver\, BC
+SUMMARY:Uber to Capilano
+DESCRIPTION:Uber XL over the Lions Gate Bridge\, about 25 minutes.\n\nhttps
+ ://popcornlove.net/vancouver/
+LOCATION:Capilano Suspension Bridge Park\, 3735 Capilano Rd\, North Vancouv
+ er\, BC V7R 4J1
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-930@popcornlove.net
@@ -303,9 +281,10 @@ UID:van26-d2-1110@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261206T023000Z
 DTEND:20261206T034500Z
-SUMMARY:Dinner (Courtenay & kids)
-DESCRIPTION:Near the Airbnb — Gastown options.\n\nhttps://popcornlove.net
- /vancouver/
+SUMMARY:Dinner at the loft (Courtenay & kids)
+DESCRIPTION:An easy night in after Capilano.\n\nhttps://popcornlove.net/van
+ couver/
+LOCATION:Woodward's W43\, 128 West Cordova Street\, Vancouver\, BC V6B 0E6
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d2-1185@popcornlove.net
@@ -334,11 +313,11 @@ UID:van26-d3-660@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261206T190000Z
 DTEND:20261206T194500Z
-SUMMARY:Spurs v Arsenal\, second half: Black Frog
-DESCRIPTION:108 Cambie St\, by the Steam Clock. The Basement and The Pint w
- eren't showing it\, so Nate watched the second half here. Verdict: terribl
- e. Spurs drew 1–1 (Kudus 37'\, Gabriel 74').\n\nhttps://popcornlove.net/
- vancouver/
+SUMMARY:Spurs v Arsenal\, second half: The Lamplighter
+DESCRIPTION:92 Water St. The Basement and The Pint weren't showing it\, so 
+ Nate watched the second half here (no food). Spurs drew 1–1 (Kudus 37'\,
+  Gabriel 74').\n\nhttps://popcornlove.net/vancouver/
+LOCATION:The Lamplighter Public House\, 92 Water St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-705@popcornlove.net
