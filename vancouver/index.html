@@ -823,8 +823,7 @@ var DAYS=[
   {m:930,tm:'3:30 – 4:00 PM',ic:'🌉',tt:'Capilano Suspension Bridge Park — Canyon Lights',tix:'cap',sb:'Arrive in daylight, stay as the lights come on around 4. Allow 1.5–2 hours.',li:['Tickets: tap 🎟️ Tickets below (phones connected to family sharing), or they\'re in Nate\'s email. Arrive between 3:30 and 4:00, then stay as long as you like. Sunset is about 4:15, so you get the canyon in daylight and then the lights.','Bridge, Cliffwalk and Treetops are all lit. Ask for the kids\' Activity Card (stickers → gingerbread house).','Free ponchos if it rains.'],star:1,bk:1,map:P.cap,tel:'+16049857474'},
   {m:1110,tm:'~6:30 PM',ic:'🍴',tt:'Dinner (Courtenay & kids)',sb:'Near the Airbnb — Gastown options.',alt:'sat-dinner'},
   {m:1170,tm:'Evening',ic:'🌙',tt:'Kids down early',sb:'With Courtenay.'},
-  {m:1185,tm:'~7:45 PM',ic:'⭐',tt:'Nate & Amy\'s dinner: Chambar',sb:'568 Beatty St, a 10-minute walk. Table for 2 at 7:45, reserved under Nate. Belgian-inspired; mussels and frites are the order.',star:1,bk:1,map:P.chambar,tel:'+16048797119',alt:'sat-night'},
-  {m:1290,tm:'~9:30 PM',ic:'🍸',tt:'Cocktails at Parker Rooftop',sb:'1379 Howe St, 9th floor, a short cab from Chambar. Glass-walled room above downtown, so December is fine.',flag:'<b>Walk-in.</b> Online tables for Saturday stop at 5:45 PM. Call ahead if you want a table held.',star:1,map:P.parker,tel:'+16046966951',alt:'sat-cocktails'}
+  {m:1185,tm:'~7:45 PM',ic:'⭐',tt:'Nate & Amy\'s dinner: Chambar',sb:'568 Beatty St. Tried The 515 Bar first for a drink, but it was full, so they went straight to Chambar and were seated early. Home after dinner.',star:1,bk:1,map:P.chambar,tel:'+16048797119',alt:'sat-night'},
  ]},
  {c:'c4',n:'Day 4',d:'Sunday, Dec 6',s:'Sun',num:'6',t:'Last Wander + Departure ✈',sub:'Back in San Francisco by evening — no jet lag, no school Monday! ♡',art:'img/seaplane.jpg',items:[
   {m:540,tm:'9:00 AM',ic:'🧇',tt:'Breakfast: Café Medina',sb:'780 Richards St, a 5-minute Uber or 15-minute walk. Table for 5 at 9:00, booked. Waffles are the thing. Leave by about 10:15 for check-out at 11.',bk:1,map:P.medina,ub:'medina',alt:'sun-breakfast'},
@@ -920,12 +919,6 @@ var SLOTS=[
   o('chambar','Chambar','best','Booked for 7:45 · Belgian-inspired · 10 min walk · $$$',['Mussels and frites, Belgian beer list, a big lively room','Walkable from the Airbnb; open till 11 on Saturday','À la carte, so a later table still works'],['Loud on a Saturday'],{p:P.chambar,tel:'+16048797119'}),
   o('annalena','AnnaLena','star','Courtenay\'s list · tasting menu · 15 min taxi · $$$$',['Promoted to two Michelin stars in October 2026 — the first in Vancouver','Kitsilano; Parker Rooftop is an 8-minute cab afterwards'],['Tasting menu only: a long, expensive dinner','No tables left online for Dec 5 (checked Nov 27)','Leaves little time for cocktails after'],{p:P.annalena,res:'https://www.annalena.ca'}),
   o('published','Published on Main','star','Courtenay\'s list · contemporary Canadian · 15 min taxi · $$$',['On the guide as "Canada\'s best"','Open 5 to 11 every night; à la carte or tasting menu','Creative cocktails in-house'],['Farthest from the Airbnb and from Parker Rooftop','One of the hardest Saturday tables in town'],{p:P.published,res:'https://www.opentable.ca/r/published-on-main-vancouver'})
- ]},
- {id:'sat-cocktails',day:'Sat',t:'Saturday cocktails',w:'After dinner. The guide says Parker Rooftop.',opts:[
-  o('parker','Parker Rooftop','star','Courtenay\'s list · 9th floor · taxi · $$$',['Glass-walled room 120 feet up with city and water views — works in December','Open Wednesday to Sunday from 3 PM until late'],['No online tables after 5:45 PM on Saturday — walk in, or call to hold one','Listed closing is around 11 to 11:30: be there by 9:30'],{p:P.parker,tel:'+16046966951',res:'https://www.parkerrooftop.com'}),
-  o('pour','Pourhouse','alt','Backup · 2 min from the Airbnb · $$$',['Open till 1 AM Saturday','On the way home'],['Busy — sit at the bar'],{p:P.pour,tel:'+16045687022'}),
-  o('heather','The Irish Heather','alt','Backup · 10 min walk, or taxi · $$',['Irish-owned and run; whiskey list, pies, live music'],['The walk crosses Chinatown — cab it after dark'],{p:P.heather,tel:'+16046889779',res:'https://www.irishheather.com'}),
-  o('mktnight','The Market after dark','alt','Backup · open till 10 · $$',['Glühwein, the Fire Pit Lounge, the bell-ring "secret wall" cocktail hut'],['Saturday night is the most crowded slot of the week','Needs its own ticket'],{p:P.market})
  ]},
  {id:'sun-breakfast',day:'Sun',t:'Sunday breakfast',w:'Café Medina, 9:00, booked.',opts:[
   o('med2','Café Medina','star','Booked · 9:00 · $$',['Belgian waffles with toppings','Table for 5 held'],['Allow time to get back for the 11:00 check-out'],{p:P.medina})
@@ -1152,7 +1145,7 @@ function loadFx(){showFx();if(!window.fetch)return;
    v19 additions: sheet, show-the-driver, text my spot, forecast per stop,
    timers, doors, photo hunt, treats, games, Trip Wrapped, kid mode, night
    ==================================================================== */
-var BUILD='van-v69';
+var BUILD='van-v70';
 var WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 
 /* ---------- sheet ---------- */

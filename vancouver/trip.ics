@@ -311,23 +311,12 @@ BEGIN:VEVENT
 UID:van26-d2-1185@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261206T034500Z
-DTEND:20261206T053000Z
+DTEND:20261206T051500Z
 SUMMARY:Nate & Amy's dinner: Chambar
-DESCRIPTION:568 Beatty St\, a 10-minute walk. Table for 2 at 7:45\, reserve
- d under Nate. Belgian-inspired; mussels and frites are the order.\n\nhttps
- ://popcornlove.net/vancouver/
+DESCRIPTION:568 Beatty St. Tried The 515 Bar first for a drink\, but it was
+  full\, so they went straight to Chambar and were seated early. Home after
+  dinner.\n\nhttps://popcornlove.net/vancouver/
 LOCATION:Chambar\, 568 Beatty St\, Vancouver\, BC V6B 2L3
-END:VEVENT
-BEGIN:VEVENT
-UID:van26-d2-1290@popcornlove.net
-DTSTAMP:20261128T000000Z
-DTSTART:20261206T053000Z
-DTEND:20261206T070000Z
-SUMMARY:Cocktails at Parker Rooftop
-DESCRIPTION:1379 Howe St\, 9th floor\, a short cab from Chambar. Glass-wall
- ed room above downtown\, so December is fine.\n\nhttps://popcornlove.net/v
- ancouver/
-LOCATION:Parker Rooftop\, 1379 Howe St\, Vancouver\, BC
 END:VEVENT
 BEGIN:VEVENT
 UID:van26-d3-540@popcornlove.net
