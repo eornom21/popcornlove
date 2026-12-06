@@ -927,3 +927,17 @@ nav.tabs button{position:relative}
 .pu-h .ic{width:20px;height:20px}
 .pu-k{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
 .pu-k .chip{min-height:44px}
+
+/* ---------- Peekers from the bottom and the top, Santa, and the +1 (v45) ---------- */
+.pk.up,.pk.down{right:auto;transform-origin:50% 100%}
+.pk.up{bottom:calc(var(--navh,64px) - 3px);transform:translateY(108%)}
+.pk.down{top:0;bottom:auto;transform:translateY(-108%)}
+.pk.down .pkb{transform:rotate(180deg)}   /* he hangs upside down from the top edge */
+.pk.up.in,.pk.down.in{transform:none}
+.pk.up:not(.santa) img.c,.pk.down:not(.santa) img.c{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 24%);mask-image:linear-gradient(to right,transparent 0,#000 24%)}   /* the pictures are cut flat on the left */
+.pk.santa{width:min(46vw,200px)}
+.pk.santa img.c{filter:drop-shadow(0 0 10px rgba(255,214,90,.75)) drop-shadow(0 4px 6px rgba(20,40,70,.3))}
+.pk-plus{position:fixed;z-index:31;width:60px;text-align:center;pointer-events:none;font:400 34px/1 'Berkshire Swash',Georgia,serif;color:#fff;text-shadow:0 2px 0 #b8322f,0 3px 8px rgba(0,0,0,.45);animation:pkplus 1.4s ease-out forwards}
+.pk-plus.big{font-size:62px;color:#ffd35a;text-shadow:0 2px 0 #8a5a00,0 0 14px rgba(255,214,90,.8),0 4px 10px rgba(0,0,0,.5)}
+@keyframes pkplus{0%{opacity:0;transform:translateY(10px) scale(.6)}18%{opacity:1;transform:translateY(-6px) scale(1.15)}100%{opacity:0;transform:translateY(-90px) scale(1)}}
+@media (prefers-reduced-motion:reduce){.pk-plus{animation:pkplus 1.4s linear forwards}}

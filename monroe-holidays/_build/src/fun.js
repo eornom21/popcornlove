@@ -353,18 +353,27 @@ var PK = { on: get('pkon', RM ? 0 : 1), next: Date.now() + rnd(9000, 16000), el:
 var PK_BULBS = [[21.4, 10.2, 'r'], [32.6, 15.6, 'y'], [27.5, 22.5, 'g'], [48.2, 22.7, 'b'], [75.4, 26, 'r'], [89.7, 27.7, 'y'], [97.8, 25, 'b'], [80.7, 34.5, 'g']];
 function pkShow(kind, side) {
   if (PK.el) return;
-  kind = kind || pick(['deer', 'snow', 'elf']); side = side || (Math.random() < 0.5 ? 'l' : 'r');
+  /* v45 (Nate): now and then Santa himself, worth 5 (about one peek in 30), and they also pop up from the
+     bottom and hang down from the top, not only from the sides. */
+  kind = kind || (Math.random() < 1 / 30 ? 'santa' : pick(['deer', 'snow', 'elf'])); side = side || (Math.random() < 0.5 ? 'l' : 'r');
+  var way = PK.way || (kind === 'santa' ? (Math.random() < 0.6 ? 'up' : 'down') : pick(['side', 'side', 'up', 'down'])); PK.way = '';
   /* v44 (Nate): anywhere up either side, not only the bottom corners. Up the side, his lower half fades
      out (.pk.mid), so he seems to lean out from behind the edge of the screen. */
   var navh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh')) || 64,
     ph = Math.min(innerWidth * 0.41, 178) * 1.2, room = innerHeight - navh - ph - 130, up = 0;
-  if (room > 60 && Math.random() < 0.7) up = Math.round(40 + Math.random() * (room - 40));
-  var fb = $('fab'); if (!up && fb && !fb.hidden) side = 'l';   /* the floating Add button has the right-hand corner */
-  var e = document.createElement('div'); e.className = 'pk ' + side + ' ' + kind + (up ? ' mid' : '');
+  if (way === 'side' && room > 60 && Math.random() < 0.7) up = Math.round(40 + Math.random() * (room - 40));
+  var fb = $('fab'), fab = fb && !fb.hidden;
+  if (way === 'side' && !up && fab) side = 'l';   /* the floating Add button has the right-hand corner */
+  var e = document.createElement('div'); e.className = 'pk ' + (way === 'side' ? side : way) + ' ' + kind + (up ? ' mid' : '');
   if (up) e.style.bottom = 'calc(var(--navh, 64px) - 3px + ' + up + 'px)';
-  e.innerHTML = '<button class="pkb" data-act="pk" aria-label="' + (kind === 'deer' ? 'A reindeer is peeking in. Tap him!' : kind === 'elf' ? 'An elf is peeking in. Tap him!' : 'A snowman is peeking in. Tap him!') + '"><span class="pkw">' +
-    '<img class="c" src="img/fun/pk-' + (kind === 'deer' ? 'deer' : kind === 'elf' ? 'elf' : 'snowman') + '.webp" alt="" draggable="false">' +
-    (kind === 'elf' ? '' : kind === 'deer' ? PK_BULBS.map(function (b, i) { return '<i class="bulb ' + b[2] + '" style="left:' + b[0] + '%;top:' + b[1] + '%;animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>'; }).join('') : '<img class="hat" src="img/fun/pk-hat.webp" alt="" draggable="false">') +
+  if (way !== 'side') {   /* across the bottom edge (above the tab bar) or the top edge, anywhere along it */
+    var w = kind === 'santa' ? Math.min(innerWidth * 0.46, 200) : Math.min(innerWidth * 0.41, 178);
+    var hi = innerWidth - w - 8; if (way === 'up' && fab) hi = Math.min(hi, innerWidth * 0.5 - w * 0.2);
+    e.style.left = Math.round(rnd(8, Math.max(9, hi))) + 'px';
+  }
+  e.innerHTML = '<button class="pkb" data-act="pk" aria-label="' + (kind === 'santa' ? 'Santa is peeking in! Tap him for 5 points!' : kind === 'deer' ? 'A reindeer is peeking in. Tap him!' : kind === 'elf' ? 'An elf is peeking in. Tap him!' : 'A snowman is peeking in. Tap him!') + '"><span class="pkw">' +
+    '<img class="c" src="' + (kind === 'santa' ? 'img/ff-santa.webp' : 'img/fun/pk-' + (kind === 'deer' ? 'deer' : kind === 'elf' ? 'elf' : 'snowman') + '.webp') + '" alt="" draggable="false">' +
+    (kind === 'elf' || kind === 'santa' ? '' : kind === 'deer' ? PK_BULBS.map(function (b, i) { return '<i class="bulb ' + b[2] + '" style="left:' + b[0] + '%;top:' + b[1] + '%;animation-delay:' + (i * 0.07).toFixed(2) + 's"></i>'; }).join('') : '<img class="hat" src="img/fun/pk-hat.webp" alt="" draggable="false">') +
     '</span></button>';
   document.body.appendChild(e); PK.el = e; PK.kind = kind; PK.busy = 0; PK.out = 0;
   var img = e.querySelector('img.c'), gone = false;
@@ -400,10 +409,14 @@ function pkShareDay() {   /* today's catches: this phone's own count for the day
 }
 function pkTap() {
   var e = PK.el; if (!e || PK.busy || PK.out) return; PK.busy = 1; clearTimeout(PK.hideT);
-  var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i;
-  if (s.dd !== scDay()) { s.dd = scDay(); s.dwho = me(); s.dn = 0; s.dup = 0; } s.dn = (s.dn || 0) + 1;
-  s.n++; if (PK.kind === 'deer') s.d++; else if (PK.kind === 'elf') s.e = (s.e || 0) + 1; else s.s++; set('pk', s);
-  if (PK.kind === 'elf') {   /* the bell on his hat rings and throws off gold */
+  var r = e.getBoundingClientRect(), s = PK.st, right = /(^| )r( |$)/.test(e.className), i, pts = PK.kind === 'santa' ? 5 : 1;
+  if (s.dd !== scDay()) { s.dd = scDay(); s.dwho = me(); s.dn = 0; s.dup = 0; } s.dn = (s.dn || 0) + pts;
+  s.n += pts; if (PK.kind === 'deer') s.d++; else if (PK.kind === 'elf') s.e = (s.e || 0) + 1; else if (PK.kind === 'santa') s.sa = (s.sa || 0) + 1; else s.s++; set('pk', s);
+  pkPlus(pts, r);
+  if (PK.kind === 'santa') {   /* Santa: bells, a shower of gold and a big +5 */
+    e.classList.add('zap'); sfx.jingle(); setTimeout(function () { sfx.bell(); }, 180); setTimeout(function () { sfx.bell(); }, 420);
+    for (i = 0; i < 26; i++) part({ k: 0, x: r.left + r.width * rnd(0.1, 0.9), y: r.top + r.height * rnd(0.05, 0.5), vx: rnd(-1.4, 1.4), vy: rnd(-2.4, -0.4), life: rnd(34, 70), s: rnd(3, 7), c: pick(['#ffd35a', '#ffe9a8', '#fff3c9', '#ff6b6b']) });
+  } else if (PK.kind === 'elf') {   /* the bell on his hat rings and throws off gold */
     e.classList.add('zap'); sfx.jingle();
     for (i = 0; i < 12; i++) part({ k: 0, x: (right ? r.right - r.width * rnd(0.7, 0.98) : r.left + r.width * rnd(0.7, 0.98)), y: r.top + r.height * rnd(0.12, 0.34), vx: rnd(-0.6, 0.6), vy: rnd(-1.2, -0.2), life: rnd(26, 56), s: rnd(3, 6), c: pick(['#ffd35a', '#ffe9a8', '#fff3c9']) });
   } else if (PK.kind === 'deer') {
@@ -415,8 +428,15 @@ function pkTap() {
   }
   buzz(25);
   var what = PK.kind === 'elf' ? pick(['Caught the elf!', 'Ding! Got the elf.', 'The elf thought nobody was looking.']) : PK.kind === 'deer' ? pick(['Caught the reindeer!', 'Jingle jingle. Got him!', 'Spotted the reindeer!']) : pick(['Hat’s off! Caught the snowman!', 'Caught the snowman!', 'He never saw it coming.']);
-  toast(s.n === 1 ? 'Caught one! They peek in now and then. Tap them when you can.' : s.n % 10 === 0 ? s.n + ' catches! Sharp eyes.' : what + ' That’s ' + s.n + '.');
+  if (PK.kind === 'santa') what = pick(['Ho ho ho! You caught Santa!', 'Santa! Nice catch!', 'You spotted Santa himself!']);
+  toast(PK.kind === 'santa' ? what + ' Five points. That’s ' + s.n + '.' : s.n === 1 ? 'Caught one! They peek in now and then. Tap them when you can.' : s.n % 10 === 0 ? s.n + ' catches! Sharp eyes.' : what + ' That’s ' + s.n + '.');
   PK.hideT = setTimeout(pkHide, 1900);
+}
+function pkPlus(n, r) {   /* a +1 (or Santa's +5) that floats up from where he was caught */
+  var p = document.createElement('div'); p.className = 'pk-plus' + (n > 1 ? ' big' : ''); p.textContent = '+' + n; p.setAttribute('aria-hidden', 'true');
+  p.style.left = Math.round(Math.min(innerWidth - 60, Math.max(10, r.left + r.width / 2 - 30))) + 'px';
+  p.style.top = Math.round(Math.min(innerHeight - 140, Math.max(60, r.top + r.height * 0.3))) + 'px';
+  document.body.appendChild(p); setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 1500);
 }
 function pkCan() { return PK.on && !PK.el && !document.hidden && !overlayUp() && !typing(); }   /* on every tab (Nate, 12/5), but never over a game, a sheet or someone typing */
 
