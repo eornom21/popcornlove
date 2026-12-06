@@ -25,7 +25,7 @@ async def main():
                 await pg.wait_for_timeout(1200)
                 ids = await ev("Object.keys(KID_SAY)")
                 files = sorted(f[:-4] for f in os.listdir(os.path.join(ROOT, 'audio', 'k')) if f.endswith('.mp3'))
-                check('52 recorded lines, and exactly one file for each', len(ids) == 52 and sorted(ids) == files, [x for x in set(ids) ^ set(files)])
+                check('54 recorded lines, and exactly one file for each', len(ids) == 54 and sorted(ids) == files, [x for x in set(ids) ^ set(files)])
                 check('no recording is empty or huge', all(4000 < os.path.getsize(os.path.join(ROOT, 'audio', 'k', f + '.mp3')) < 120000 for f in files))
                 check('Vivi gets her own Home; the grown-ups\' schedule and music are hidden', await ev("document.getElementById('p-home').classList.contains('kidz') && document.querySelector('#kidhome h2').textContent === 'Vivi’s Christmas' && Array.prototype.every.call(document.querySelectorAll('#p-home .uponly'), function (e) { return e.offsetParent === null; })"))
                 n = await ev("xmasInfo().sleeps")

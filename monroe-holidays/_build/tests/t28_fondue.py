@@ -20,7 +20,7 @@ async def main():
             async with real_phone(b, site, w, who='Amy') as amy, real_phone(b, site, w, who='Will') as will, real_phone(b, site, w, who='Nate') as nate, real_phone(b, site, w, who='Vivi') as vivi:
                 ev = amy.evaluate
                 order = await ev("EVENTS.map(function (e) { return e.id + ' ' + e.d + ' ' + e.t; })")
-                check('the lights tour is Dec 22 at 7:00 PM, right after Uncle Dave\'s', order[:2] == ['dave 2026-12-22 5:00 PM', 'lights 2026-12-22 7:00 PM'], order)
+                check('the lights tour is Dec 22 at 7:00 PM, right after Uncle Dave\'s', order[1:3] == ['dave 2026-12-22 5:00 PM', 'lights 2026-12-22 7:00 PM'], order)
                 check('the schedule runs in time order', await ev("EVENTS.every(function (e, i) { return !i || EVENTS[i - 1].d <= e.d; })"))
                 check('every event has its kids\' lines and recordings', await ev("EVENTS.every(function (e) { return KID_EV[e.id] && KID_SAY['e-' + e.id + '-v'] && KID_SAY['e-' + e.id + '-c']; })"))
                 check('only the fondue row has the dippers button, 44 points tall', await ev("(function () { var bs = document.querySelectorAll('#sched [data-act=fondue]'); return bs.length === 1 && bs[0].closest('li').textContent.indexOf('Fondue') >= 0 && bs[0].getBoundingClientRect().height >= 44; })()"))

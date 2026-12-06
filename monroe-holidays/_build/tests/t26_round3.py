@@ -148,7 +148,7 @@ async def main():
                 ev = pg.evaluate
                 await ev("showTab('lists')"); await pg.wait_for_timeout(300)
                 chips = await ev("Array.prototype.map.call(document.querySelectorAll('#lists .chip[data-lv]'), function (c) { return c.getAttribute('data-lv'); })")
-                check('nobody is offered a list for Charlie or Vivi, even where an old item exists', 'Charlie' not in chips and 'Vivi' not in chips and 'Nate' in chips and 'Nate & Courtenay' in chips and len(chips) == 8, chips)   # 7 grown-ups and the joint list (v33)
+                check('nobody is offered a list for Charlie or Vivi, even where an old item exists', 'Charlie' not in chips and 'Vivi' not in chips and 'Nate' in chips and 'Nate & Courtenay' in chips and 'Taylor' in chips and len(chips) == 9, chips)   # 8 grown-ups and the joint list (v37)
                 check('a phone that was last on a kid\'s list lands on its own', await ev("LV") == 'Amy', await ev("LV"))
                 await ev("document.querySelector('#lists [data-lv=\"#shop\"]').click()"); await ev("document.querySelector('#lists [data-lv=\"#lists\"]').click()"); await pg.wait_for_timeout(200)
                 check('and coming back from I\'m getting does not reopen it', await ev("LV") == 'Amy' and not await ev("!!document.querySelector('#lists [data-lv=Charlie]')"), await ev("LV"))
