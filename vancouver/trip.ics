@@ -319,17 +319,6 @@ DESCRIPTION:568 Beatty St. Tried The 515 Bar first for a drink\, but it was
 LOCATION:Chambar\, 568 Beatty St\, Vancouver\, BC V6B 2L3
 END:VEVENT
 BEGIN:VEVENT
-UID:van26-d3-540@popcornlove.net
-DTSTAMP:20261128T000000Z
-DTSTART:20261206T170000Z
-DTEND:20261206T181500Z
-SUMMARY:Breakfast: Café Medina
-DESCRIPTION:780 Richards St\, a 5-minute Uber or 15-minute walk. Table for 
- 5 at 9:00\, booked. Waffles are the thing. Leave by about 10:15 for check-
- out at 11.\n\nhttps://popcornlove.net/vancouver/
-LOCATION:Café Medina\, 780 Richards St\, Vancouver\, BC V6B 3A4
-END:VEVENT
-BEGIN:VEVENT
 UID:van26-d3-615@popcornlove.net
 DTSTAMP:20261128T000000Z
 DTSTART:20261206T181500Z
