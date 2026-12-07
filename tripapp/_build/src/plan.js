@@ -97,7 +97,7 @@ function icsText() {
   function z(n) { return ('0' + n).slice(-2); }
   function stamp(d, m) { var p = d.split('-'); return p[0] + p[1] + p[2] + 'T' + z(Math.floor(m / 60)) + z(m % 60) + '00'; }
   function tx(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
-  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Trip app//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + tx(T.name)];
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//One Suitcase//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + tx(T.name)];
   T.days.forEach(function (d) {
     var list = timed(d);
     list.forEach(function (o, i) {

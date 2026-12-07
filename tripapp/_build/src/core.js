@@ -6,7 +6,7 @@
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v3';
+var BUILD = 'ta-v4';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;

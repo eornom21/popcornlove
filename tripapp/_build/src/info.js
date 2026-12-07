@@ -109,6 +109,6 @@ function renderInfo() {
   h += fold('people', 'Who’s coming', 'medal', peopleHtml(), travelers().length + ' going' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' at home' : ''));
   if (isLead()) h += '<button class="tile" data-act="desk" style="width:100%;margin-top:10px"><img src="' + tile('compass') + '" alt=""><span>Trip desk<small>Change the plan in plain words. Only you see this</small></span></button>';
   h += fold('set', 'Settings', '', settingsHtml(), '');
-  h += '<div class="ad" style="justify-content:center;text-align:center;flex-direction:column;gap:2px"><span>' + (T.madeWith ? 'Made with ' + esc(T.madeWith) : 'Made with a trip app') + '</span>' + (SAMPLE || PREVIEW ? '<a href="../../" style="font-weight:800">Make one for your trip</a>' : '') + '</div>';
+  h += '<div class="ad" style="justify-content:center;text-align:center;flex-direction:column;gap:2px"><span>' + (T.madeWith ? 'Made with ' + esc(T.madeWith) : 'Made with One Suitcase') + '</span>' + (SAMPLE || PREVIEW ? '<a href="../../" style="font-weight:800">Make one for your trip</a>' : '') + '</div>';
   draw('p-info', h);
 }

@@ -1,4 +1,4 @@
-# Trip app (working name "Your Trip App")
+# Trip app: One Suitcase (was "Your Trip App")
 
 One app that becomes any trip. A trip leader answers questions, and the group gets an app for that trip with a version for each person: the leaders, the people going, the kids, and family following from home. Started 12/5/2026. The business side (who owns it, the plan, prices, what needs a yes) is in the claude.ai project "AI Businesses", doc `claude/tripapp.md`. This repo is public: keep owners' names, real families and anything private out of it. The sample family (the Calloways) is made up.
 
@@ -8,7 +8,7 @@ One app that becomes any trip. A trip leader answers questions, and the group ge
 - Sample trip: https://popcornlove.net/tripapp/t/calloway/
 - A leader's first draft (lives only on their phone): https://popcornlove.net/tripapp/t/preview/
 
-popcornlove.net is only where it is being built. **The live address is https://onesuitcase.app** (the business is One Suitcase; the site still says "Your Trip App" until `BRAND` is changed): the service (`worker.js`, below) went live there on 12/6/2026 and hands out these same pages from popcornlove.net. Give strangers only onesuitcase.app addresses.
+popcornlove.net is only where it is being built. **The live address is https://onesuitcase.app** (the business is One Suitcase; `BRAND` was changed to it on 12/7, v4, with "from One Family Place. All together, all in one place." in the front page's footer): the service (`worker.js`, below) went live there on 12/6/2026 and hands out these same pages from popcornlove.net. Give strangers only onesuitcase.app addresses.
 
 ## Files
 Never edit the built files. Edit `_build/src/` and run `python3 tripapp/_build/build.py`.
@@ -24,7 +24,7 @@ Never edit the built files. Edit `_build/src/` and run `python3 tripapp/_build/b
 | `worker.js` | nothing here: it is the service, Cloudflare Worker `onesuitcase` (paste into the dashboard editor to change it) |
 | `edge.js` | nothing here: Cloudflare Worker `onefamilyplace`, the holding page at onefamilyplace.com and the forwarding of onesuitcaseapp.com, www.onesuitcaseapp.com and www.onesuitcase.app to https://onesuitcase.app |
 
-`BUILD` in `core.js` is the one version number (now `ta-v3`); build.py stamps it into every `sw.js`. Bump it whenever anything under `src/` or `img/` changes, or phones keep the old files. `BRAND` in build.py is the name shown on the front page and the questions (one place to change it). `python3 tripapp/_build/build.py --check` says whether the built pages match the source.
+`BUILD` in `core.js` is the one version number (now `ta-v4`); build.py stamps it into every `sw.js`. Bump it whenever anything under `src/` or `img/` changes, or phones keep the old files. `BRAND` in build.py is the name shown on the front page and the questions (one place to change it). `python3 tripapp/_build/build.py --check` says whether the built pages match the source.
 
 What each app file holds: `core` (helpers, time, people, sheets, tabs), `sync` (the shared copy, joining, who-is-this-phone), `today`, `plan` (stops, the leader's stop editor, `saveTrip`), `eat` (meals, votes, the leader's meal editor), `fun` (chat, hunt, treats, bingo, kids' pages, peekers, scoreboard, Wrapped), `music` (the trip playlist), `lists` (lists, jobs, the "my list" and "checked off" cards), `info` (house, lists section, people, trip desk, settings), `live` (make-it-live, the leader's first steps, alerts, the people editor), `main` (start-up, taps, offline copy).
 
@@ -72,7 +72,7 @@ Under Fun. Anyone, family at home included, adds a song (`sg:<id>` = `{x, b, in}
 A draft can be texted: the link carries the answers (`start/#a=…`), and the other phone builds the same draft. Changes made by hand in a draft stay on the phone that made them.
 
 ## The service (`worker.js`): LIVE at https://onesuitcase.app since 12/6/2026
-Deployed 12/6 about 1:00 PM Pacific: Cloudflare Worker `onesuitcase` (version `2954815e`, pasted from commit `6667d71`), KV namespace `onesuitcase` (id `650d594bf43a42148936a260aec71a79`) bound as `KV`, custom domain onesuitcase.app; its workers.dev and preview addresses are switched off (the workers.dev name carries the account owner's name). Checked live: `/api/hello` answers `{ok:1, desk:false, open:false}`, the front page, questions, sample and preview load, http goes to https, the pages carry no owner's name or popcornlove.net, and making a trip answers `off` until the owner sets `PILOT_KEY`. Not set yet: `PILOT_KEY` and `ANTHROPIC_API_KEY` (the owner types them; Claude never does). The dashboard editor flags two TypeScript notes on the key-pair lines (`privateKey`, `publicKey`); they are harmless.
+Deployed 12/6 about 1:00 PM Pacific: Cloudflare Worker `onesuitcase` (version `2954815e`, pasted from commit `6667d71`), KV namespace `onesuitcase` (id `650d594bf43a42148936a260aec71a79`) bound as `KV`, custom domain onesuitcase.app; its workers.dev and preview addresses are switched off (the workers.dev name carries the account owner's name). Checked live: `/api/hello` answers `{ok:1, desk:false, open:false}`, the front page, questions, sample and preview load, http goes to https, the pages carry no owner's name or popcornlove.net, and making a trip answers `off` until the owner sets `PILOT_KEY`. Both secrets were set by the owner on 12/7 about 12:05 PM Pacific (`PILOT_KEY`, and `ANTHROPIC_API_KEY`: a key named onesuitcase in the owner's Anthropic account, workspace "One Suitcase" capped at $20 a month, expiring May 31, 2027); `/api/hello` now answers `desk:true, open:true`, and a wrong early-access key is refused. Claude never sees or types either. The dashboard editor flags two TypeScript notes on the key-pair lines (`privateKey`, `publicKey`); they are harmless.
 
 The holiday addresses (oneholiday.app, oneholidayapp.com, onechristmas.app) are bought and attached to nothing yet.
 A Cloudflare Worker with one KV namespace. It gives each trip a private address (`/t/<10 letters and digits>/`), a code for each person (8 characters, no 0, O, 1 or I, shown as `ABCD-EFGH`), keeps the plan and the shared copy, and hands out the app's own files from the publishing site (`SITE`), so a live trip has one address. Read the file's header first. In short:
