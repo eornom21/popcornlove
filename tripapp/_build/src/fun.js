@@ -11,14 +11,14 @@ function chatLine() { var n = connected() ? chatNew() : 0; return n ? n + ' new'
 function chatDraw() {
   var box = $('ch-box'); if (!box) return;
   var L = chatList(), h = L.map(function (m) { var p = person(m.b), cls = m.b === me() ? ' me' : p && p.r === 'home' ? ' home' : ''; return '<div class="ch-m' + cls + '">' + (m.b === me() ? '' : '<b>' + esc(shown(m.b)) + (p && p.r === 'home' ? ' · at home' : '') + '</b>') + esc(m.x) + '<small>' + ago(m.t) + '</small></div>'; }).join('');
-  if (!L.length) h = '<div class="empty"><p>Nobody has said anything yet.<br>Go first.</p></div>';
+  if (!L.length) h = '<div class="empty"><p>Nobody has said anything yet.' + (canType() ? '<br>Go first.' : '') + '</p></div>';
   var atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   if (box._h !== h) { box._h = h; box.innerHTML = h; if (atEnd || !box._once) { box.scrollTop = box.scrollHeight; box._once = 1; } }
   if (L.length) set('chatSeen', L[L.length - 1].t);
 }
 ACT.chat = function () {
   if (!connected()) { ACT.family(); return; }
-  openSheet('<h2>Family chat</h2><p class="small">Everyone on the trip, plus family and friends following from home.</p><div class="ch-box" id="ch-box"></div><form class="ch-in" id="ch-form"><input id="ch-x" type="text" maxlength="400" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send">' + ico('send') + '</button></form>', true);
+  openSheet('<h2>Family chat</h2><p class="small">Everyone on the trip, plus family and friends following from home.</p><div class="ch-box" id="ch-box"></div>' + (canType() ? '' : '<p class="small">You can read along here. Tell a grown-up what you want to say.</p>') + '<form class="ch-in" id="ch-form"' + (canType() ? '' : ' hidden') + '><input id="ch-x" type="text" maxlength="400" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send">' + ico('send') + '</button></form>', true);
   SHEET = 'chat'; S.fast = Date.now() + 10 * 60000; chatDraw();
   $('ch-form').addEventListener('submit', function (e) { e.preventDefault(); var i = $('ch-x'), v = (i.value || '').trim(); if (!v) return; i.value = ''; put('m:' + uid(), { x: v.slice(0, 400), b: me() }, true); chatDraw(); });
   if (!S.local) syncNow();
@@ -39,7 +39,7 @@ function huntHtml() {
     h += '<div class="hu-item' + (mine ? ' done' : '') + '"><div class="pts">' + (mine ? ico('check') : x.p) + '</div><div class="tx">' + esc(x.t) + '<small>' + (x.by ? 'A dare from ' + esc(shown(x.by)) + (who.length ? ' · ' : '') : '') + (who.length ? 'Found by ' + who.map(shown).map(esc).join(', ') : '') + '</small></div>' +
       (mine ? '<img class="th" data-hu="' + esc(x.id) + '" alt="">' : isHome() ? '' : '<button class="btn" data-act="hugot" data-id="' + esc(x.id) + '">Got it</button>') + '</div>';
   });
-  h += '<div class="btns"><button class="btn line" data-act="hudare">' + ico('plus') + (isHome() ? 'Send a dare' : 'Add one') + '</button></div>';
+  if (canType()) h += '<div class="btns"><button class="btn line" data-act="hudare">' + ico('plus') + (isHome() ? 'Send a dare' : 'Add one') + '</button></div>';
   return h + '</div>';
 }
 var HUPICK = '';
@@ -53,7 +53,7 @@ function huPhoto(file) {
     if (!r) { toast('Points! (The photo couldn’t be read)'); return; }
     albDbPut('h', id + ':' + me(), r.thumb.buffer); delete ALB.urls['h' + id + ':' + me()];
     render();
-    toastDo('Points! Add it to the album too?', 'Add', function () { albAdd([file]); });
+    if (canType()) toastDo('Points! Add it to the album too?', 'Add', function () { albAdd([file]); }); else toast('Points!');          /* a child's photo stays on that phone */
   });
 }
 ACT.hudare = function () { openSheet('<h2>' + (isHome() ? 'Dare them' : 'Add to the hunt') + '</h2><p class="small">One point for whoever finds it.</p><label class="field"><span>Find and photograph…</span><input id="hs-x" type="text" maxlength="80" placeholder="Pop asleep in a beach chair"></label><div class="btns"><button class="btn pri wide big" data-act="hssave">Add it</button></div>', true); };
@@ -102,7 +102,7 @@ function wrappedHtml() {
   for (k in hs) { finds += hs[k]; if (!top || hs[k] > hs[top]) top = k; }
   each('ck:', function (k2, v) { if (v) checks++; }); each('pk:', function (k2, v) { pkn += +v || 0; });
   (T.treats || []).forEach(function (t, i) { var s = 0, n = 0; each('tr:' + i + ':', function (k2, v) { if (v > 0) { s += +v; n++; } }); if (n && s / n > bestAvg) { bestAvg = s / n; best = t; } });
-  return '<div class="card navy wrapd"><div class="big">' + esc(T.short || T.name) + '</div><div class="small">' + tripDays().length + ' days · ' + travelers().length + ' travellers' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' cheering from home' : '') + '</div>' +
+  return '<div class="card navy wrapd"><div class="big">' + esc(T.short || T.name) + '</div><div class="small">' + tripDays().length + (tripDays().length === 1 ? ' day · ' : ' days · ') + travelers().length + (GA() ? ' of us' : ' travellers') + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' cheering from home' : '') + '</div>' +
     '<div class="grid"><div><b>' + ALB.items.length + '</b>photos</div><div><b>' + finds + '</b>hunt points</div><div><b>' + msgs + '</b>chat messages</div><div><b>' + pkn + '</b>peekers caught</div></div>' +
     (songs().length ? '<p style="margin:12px 0 0">🎵 ' + songs().length + (songs().length === 1 ? ' song' : ' songs') + ' on the trip playlist</p>' : '') +
     (top ? '<p style="margin:' + (songs().length ? '6px' : '12px') + ' 0 0">🏆 Top hunter: <b>' + esc(shown(top)) + '</b></p>' : '') + (best ? '<p style="margin:6px 0 0">🍦 Best treat: <b>' + esc(best) + '</b> (' + bestAvg.toFixed(1) + ')</p>' : '') +
@@ -113,6 +113,7 @@ function renderFun() {
   var h = '', j = jokeToday(), n = connected() ? chatNew() : 0;
   h += '<button class="tile" data-act="chat" style="width:100%;margin-bottom:10px"><img src="' + tile('postcard') + '" alt=""><span>Family chat<small>' + (n ? n + ' new message' + (n === 1 ? '' : 's') : 'Everyone on the trip, and everyone following from home') + '</small></span></button>';
   if (j) h += '<div class="card joke"><span class="small">Joke of the day</span><br>' + esc(j[0]) + '<b hidden>' + esc(j[1]) + '</b><div class="btns"><button class="btn sm" data-act="joke">Tell me</button></div></div>';
+  if (GA()) h += '<div class="tiles">' + [['nn', 'medal', 'Naughty or nice?'], ['cards', 'bingo', 'Party games']].map(function (t) { return '<button class="tile" data-act="hol" data-hol="' + t[0] + '"><img src="' + tile(t[1]) + '" alt=""><span>' + t[2] + '</span></button>'; }).join('') + '</div>';
   h += fold('hunt', 'Photo hunt', 'camera', huntHtml(), huntItems().length + ' to find');
   h += fold('album', 'The album', 'photos', albHtml(), ALB.items.length ? ALB.items.length + ' photos' : '');
   var sgN = connected() ? songs().length : 0;
@@ -134,7 +135,7 @@ function kidText(x, p) { var k = x.kid; if (!k) return ''; if (typeof k === 'str
 function kzOpen(w, d) { KZ.who = w; KZ.d = d || (itemsOn(today()) ? today() : T.days.length ? T.days[0].d : ''); $('kidz').className = 'kidz on'; lockPage(true); kzDraw(); $('kidz').scrollTop = 0; focIn($('kidz'), 'kidz'); }
 function kzDraw() {
   var p = person(KZ.who) || { n: KZ.who }, ph = phase(), day = itemsOn(KZ.d), early = p.lvl !== 'big', j = jokeToday(), pk = (T.theme && T.theme.pk || ['case'])[0], h;
-  h = '<div class="kz-top"><img src="' + A('img/mascot.webp') + '" alt=""><h2>' + esc(p.n) + '’s<br>' + esc(T.short || T.name) + '</h2><button class="kz-x" data-act="kidclose" aria-label="Close">' + ico('x') + '</button></div>';
+  h = '<div class="kz-top"><img src="' + A(GA() ? 'img/pk/snowman.webp' : 'img/mascot.webp') + '" alt=""><h2>' + esc(p.n) + '’s<br>' + esc(T.short || T.name) + '</h2><button class="kz-x" data-act="kidclose" aria-label="Close">' + ico('x') + '</button></div>';
   if (ph === 'before') h += '<div class="kz-big">' + sleeps() + (sleeps() === 1 ? ' more sleep!' : ' more sleeps!') + '</div>';
   else if (ph === 'during') h += '<div class="kz-big">It’s day ' + dayNo() + '!</div>';
   h += '<div class="chips">' + T.days.map(function (d) { var dt = dateOf(d.d); return '<button class="chip sm' + (d.d === KZ.d ? ' on' : '') + '" data-act="kidday" data-d="' + d.d + '">' + WD[dt.getDay()] + '</button>'; }).join('') + '</div>';
@@ -147,6 +148,7 @@ function kzDraw() {
   if (!any) h += '<div class="kz-card"><span class="em">🌤️</span><span class="kz-t">' + (day ? 'A free day. What do you want to do?' : 'The plan is coming soon!') + '</span></div>';
   if (j) h += '<div class="kz-big">Joke time</div><div class="kz-card"><span class="kz-t">' + esc(j[0]) + ' … ' + esc(j[1]) + '</span><br><button class="kz-say" data-act="say">' + ico('say') + 'Read it to me</button></div>';
   h += '<div class="btns"><button class="btn pri big" data-act="kidhunt">' + ico('camera') + 'My photo hunt</button><button class="btn big" data-act="kidclose">Back to the grown-up app</button></div>';
+  if (GA()) h += holKidHtml();
   if (early) h = h.replace(/kz-card"/g, 'kz-card" style="font-size:24px"');
   draw('kidz', h);
 }
@@ -167,7 +169,7 @@ function pkShow() {
   var b = $('pk'), list = T && T.theme && T.theme.pk && T.theme.pk.length ? T.theme.pk : ['case'];
   if (!pkCan()) { PK.t = setTimeout(pkShow, 15000); return; }
   var im = $('pkimg'), name = list[PK.n++ % list.length];
-  im.onload = function () { b.hidden = false; b.className = 'pk' + (Math.random() < .5 ? ' l' : ''); void b.offsetWidth; b.classList.add('on'); PK.on = true; PK.t = setTimeout(pkHide, 5200); };
+  im.onload = function () { b.hidden = false; b.className = 'pk' + (Math.random() < .5 ? ' l' : '') + (/deer|snowman|elf/.test(name) ? ' side' : ''); void b.offsetWidth; b.classList.add('on'); PK.on = true; PK.t = setTimeout(pkHide, 5200); };
   im.onerror = function () { PK.t = setTimeout(pkShow, 60000); };
   im.src = A('img/pk/' + name + '.webp');
 }

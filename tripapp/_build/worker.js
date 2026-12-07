@@ -8,9 +8,15 @@
 //   * the trip leaders' changes to the plan, sent to every phone (a trip can have several leaders)
 //   * the trip desk: a leader asks for a change in plain words and gets it back to approve
 //   * alerts: a phone that turns them on is nudged when the trip leader posts an update
+//   * children: a child's code opens nothing until a parent or guardian has said OK on a grown-up's own
+//     phone, and a child's version never takes anything typed, any photo or any alert (see "children")
+//   * the end: a trip deletes itself KEEP_DAYS after its last day, or sooner if a leader says so (see "the end")
+//   * One Holiday: a family's holiday gathering is a kind of trip (kind: 'gather'); its pages say "host" and
+//     "gathering", and it has wish lists with secret claims, one ornament tree, and the naughty-or-nice scanner
 //
-// NOT DEPLOYED YET (Dec 5, 2026). It runs under Node with a stand-in for KV: see test_worker.mjs
-// and tests/serve.mjs. To deploy: a Cloudflare Worker with one KV namespace bound as KV, and
+// LIVE at https://onesuitcase.app since Dec 6, 2026. It also runs under Node with a stand-in for KV: see
+// test_worker.mjs and tests/serve.mjs. Deployed as a Cloudflare Worker with one KV namespace bound as KV,
+// a daily Cron Trigger (the end of trips), and
 //   secrets  PILOT_KEY          whoever has it can make a live trip (until checkout exists)
 //            ANTHROPIC_API_KEY  optional; without it the trip desk says it is not switched on
 //   vars     SITE               where the app's own files are published (default below)
@@ -23,8 +29,11 @@
 //   t:<id>:state   the shared copy                     t:<id>:meta   {created, desk: {day, n}, ...}
 //   t:<id>:af:<p>  a photo      t:<id>:at:<p>  its preview (metadata: who, when, size)
 //   t:<id>:push    {<device>: {e: endpoint, n: name}}
+//   end:<id>       (metadata {e}: the trip's last day) the list the daily clean-up reads
+//   gone:<id>      a trip that has been deleted: when, and how big it was. No names, no words
 // Shared entries (see rule()): ck checkmarks, li lines added to a list (and who each is for), ep meal votes, st where I am, m chat, hu hunt finds,
-//   hs hunt dares, tr treat scores, bg bingo, pk peekers caught, sg songs for the playlist, n a leader's updates, x:home the private details, al album pings
+//   hs hunt dares, tr treat scores, bg bingo, pk peekers caught, sg songs for the playlist, n a leader's updates, x:home the private details, al album pings,
+//   w wish-list lines and wc who is secretly getting one, or ornaments on the family tree, nn naughty-or-nice (the last four are One Holiday's)
 // and one for the whole service:  vapid  (the key pair alerts are signed with, made on first use)
 
 const SITE_DEFAULT = 'https://popcornlove.net/tripapp';
@@ -32,6 +41,7 @@ const MODEL_DEFAULT = 'claude-sonnet-5-5';
 const ID = /^[a-z0-9]{10}$/;                 // a live trip's id. Sample folders must not be 10 letters long.
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // no 0, O, 1 or I: codes get read out loud
 const ROLES = ['lead', 'crew', 'kid', 'home'];
+const KINDS = ['house', 'hotel', 'move', 'gather'];
 const MAX_BODY = 300000;
 const MAX_TRIP = 200000;      // bytes of one trip file
 const MAX_KEYS = 4000;
@@ -44,6 +54,10 @@ const MAX_LINES = 600;        // lines people have added to the trip's lists
 const DESK_DAY = 30;          // trip desk questions a day, per trip
 const TRIPS_DAY = 40;         // new trips a day, whole service (a guard, not a business rule)
 const ALB_FULL = 900 * 1024, ALB_THUMB = 90 * 1024, ALB_META = 700, ALB_TOTAL = 600, ALB_DAY = 150, ALB_FRESH = 20 * 1000;
+const KEEP_DAYS = 56;         // eight weeks: a trip deletes itself this long after its last day
+const MAX_AHEAD = 730;        // a trip's last day can be at most this many days away, so nothing is kept by pushing its date out
+const PURGE_OPS = 850;        // entries deleted in one go (a Worker run has a limit of 1,000 storage calls); the daily clean-up carries on from there
+const MAX_WISHES = 400;       // wish-list lines, per gathering
 const OVERLAP = 15000, TOMB = 30 * 86400000, MAX_AGE = 30 * 86400000, MOD = 1000000007;
 
 /* ---------- small helpers ---------- */
@@ -98,6 +112,19 @@ export async function whoIs(env, id, code, req) {
   return null;
 }
 
+/* ---------- the door: whose code is this, is the trip still here, and (a child) has a parent said OK? ---------- */
+const over = (trip, now) => now > Date.parse(trip.dates[1] + 'T12:00:00Z') + (KEEP_DAYS + 1) * 86400000;
+export const lastDay = trip => new Date(Date.parse(trip.dates[1] + 'T12:00:00Z') + KEEP_DAYS * 86400000).toISOString().slice(0, 10);
+async function door(req, env, ctx, id, code) {
+  const me = await whoIs(env, id, code, req);
+  if (!me) return { no: (await env.KV.get('gone:' + id)) ? reply({ error: 'over' }, 410) : reply({ error: 'wrong code' }, 403) };
+  const trip = await env.KV.get(K(id, 'trip'), 'json');
+  if (!trip) return { no: (await env.KV.get('gone:' + id)) ? reply({ error: 'over' }, 410) : reply({ error: 'gone' }, 404) };
+  if (over(trip, Date.now())) { if (ctx) ctx.waitUntil(purge(env, id, Date.now()).catch(() => {})); return { no: reply({ error: 'over' }, 410) }; }
+  if (me.r === 'kid') { const p = trip.people.find(q => q.n === me.n); if (!p || !p.ok) return { no: reply({ error: 'parent', name: trip.name }, 403) }; }
+  return { me, trip };
+}
+
 /* ============================================================================================
    The trip file. Whatever comes in (from the questions page, from the trip leader's phone, from
    the trip desk) is rebuilt field by field here: known fields only, plain text only, sizes capped,
@@ -146,31 +173,33 @@ function cleanMeal(s, people, dates, used) {
   if (s.note) o.note = line(s.note, 240);
   return o;
 }
-export function cleanPeople(list) {
-  const seen = new Set(), out = [];
+// kept: the people as the service already holds them. A parent's OK (ok, okAt, and no: who took it back) is only ever set by /kid below.
+export function cleanPeople(list, kept) {
+  const seen = new Set(), out = [], was = new Map((kept || []).filter(p => p.r === 'kid').map(p => [p.n, p]));
   for (const p of Array.isArray(list) ? list : []) {
     if (!p || typeof p !== 'object') continue;
     const n = cleanName(p.n); if (!n || seen.has(n.toLowerCase())) continue;
     seen.add(n.toLowerCase());
     const o = { n, r: ROLES.includes(p.r) ? p.r : 'crew' };
     const as = cleanName(p.as); if (as && as !== n) o.as = as;
-    if (o.r === 'kid') o.lvl = p.lvl === 'big' ? 'big' : 'early';
+    if (o.r === 'kid') { o.lvl = p.lvl === 'big' ? 'big' : 'early'; const k = was.get(n); if (k) for (const f of ['ok', 'okAt', 'no']) if (k[f]) o[f] = k[f]; }
     if (p.about) o.about = line(p.about, 200);
     out.push(o);
     if (out.length >= MAX_PEOPLE) break;
   }
-  if (!out.some(p => p.r === 'lead') && out.length) { const f = out.find(p => p.r === 'crew') || out[0]; f.r = 'lead'; delete f.lvl; }     // a trip can have several trip leaders; it always has one
+  if (!out.some(p => p.r === 'lead') && out.length) { const f = out.find(p => p.r === 'crew') || out[0]; f.r = 'lead'; delete f.lvl; delete f.ok; delete f.okAt; delete f.no; }     // a trip can have several trip leaders; it always has one
   return out;
 }
 // kept: the trip as the service already holds it. A trip leader's phone may not change who made
 // it, its painted title or its sponsor line; those are set when the trip is made.
 export function cleanTrip(t, kept) {
   if (!t || typeof t !== 'object') return null;
-  const people = cleanPeople(t.people); if (!people.length) return null;
+  const people = cleanPeople(t.people, kept && kept.people); if (!people.length) return null;
   const d0 = dateStr(Array.isArray(t.dates) && t.dates[0]), d1 = dateStr(Array.isArray(t.dates) && t.dates[1]);
   if (!d0 || !d1 || d1 < d0 || (Date.parse(d1) - Date.parse(d0)) / 86400000 > 45) return null;
   const name = line(t.name, 40); if (!name) return null;
-  const o = { v: 1, rev: 1, id: kept ? kept.id : '', name, short: line(t.short, 14) || name.slice(0, 14).trim(), tagline: line(t.tagline, 70), where: line(t.where, 60), town: line(t.town, 60), dates: [d0, d1], kind: ['house', 'hotel', 'move'].includes(t.kind) ? t.kind : 'house' };
+  const o = { v: 1, rev: 1, id: kept ? kept.id : '', name, short: line(t.short, 14) || name.slice(0, 14).trim(), tagline: line(t.tagline, 70), where: line(t.where, 60), town: line(t.town, 60), dates: [d0, d1], kind: kept && kept.kind === 'gather' ? 'gather' : KINDS.includes(t.kind) && !(kept && t.kind === 'gather') ? t.kind : 'house' };
+  if (o.kind === 'gather') o.hol = (kept && kept.hol) || (typeof t.hol === 'string' && /^[a-z]{2,10}$/.test(t.hol) ? t.hol : 'xmas');
   if (t.geo && typeof t.geo === 'object' && isFinite(+t.geo.lat) && isFinite(+t.geo.lon) && Math.abs(+t.geo.lat) <= 90 && Math.abs(+t.geo.lon) <= 180) o.geo = { lat: +(+t.geo.lat).toFixed(4), lon: +(+t.geo.lon).toFixed(4), us: !!t.geo.us };
   const th = t.theme && typeof t.theme === 'object' ? t.theme : {}, kth = kept && kept.theme ? kept.theme : null;
   o.theme = { key: artName(th.key) || (kth && kth.key) || 'beach', pk: (kth ? kth.pk : texts(th.pk, 4, 24).map(artName).filter(Boolean)) || ['case'] };
@@ -219,12 +248,14 @@ function canon(v) { if (!v || typeof v !== 'object' || Array.isArray(v)) return 
 function meta(state) { const m = state['~m'] && typeof state['~m'] === 'object' && !Array.isArray(state['~m']) ? state['~m'] : {}; if (typeof m.a !== 'number') m.a = 0; state['~m'] = m; return m; }
 function stampNext(m, now) { m.a = Math.max(now, m.a + 1); return m.a; }
 function size(state) { let n = 0; for (const k in state) if (k[0] !== '~') n++; return n; }
-const okKey = k => typeof k === 'string' && k.length > 2 && k.length <= MAX_KEY && k[0] !== '~' && !/[\u0000-\u001f<>"'`\\ ]/.test(k.replace(/:[^:]*$/, m => m.replace(/ /g, '')));
+export const okKey = k => typeof k === 'string' && k.length > 2 && k.length <= MAX_KEY && k[0] !== '~' && !/[\u0000-\u001f<>"'`\\]/.test(k);         // a name may have a space in it ("Nana June")
 const int = (v, lo, hi) => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
 // May this person save this? Returns [answer, the value as it will be kept].
 //   ok   yes          no   not theirs to change (the phone puts back what it showed)          bad   not something the service keeps
-export function rule(k, v, me, cur, roster) {
-  const p = k.split(':'), h = p[0], lead = me.r === 'lead', home = me.r === 'home', mine = n => n === me.n;
+const KID_MAY = new Set(['ck', 'ep', 'hu', 'tr', 'bg', 'pk', 'or', 'nn']);      // a child's phone saves taps and scores, never words
+export function rule(k, v, me, cur, roster, state) {
+  const p = k.split(':'), h = p[0], lead = me.r === 'lead', home = me.r === 'home', kid = me.r === 'kid', mine = n => n === me.n;
+  if (kid && !KID_MAY.has(h)) return ['no'];
   const txt = (o, max) => (o && typeof o === 'object' && !Array.isArray(o) && typeof o.x === 'string' && line(o.x, max) ? line(o.x, max) : '');
   if (h === 'ck') { if (home) return ['no']; if (p.length === 4) return mine(p[3]) ? (int(v, 0, 1) ? ['ok', v] : ['bad']) : ['no']; return p.length === 3 && int(v, 0, 1) ? ['ok', v] : ['bad']; }
   if (h === 'ep') return home || p.length !== 3 || !mine(p[2]) ? ['no'] : int(v, -1, 20) ? ['ok', v] : ['bad'];
@@ -253,23 +284,51 @@ export function rule(k, v, me, cur, roster) {
     if (home) return ['no'];
     if (p.length !== 2 || !/^[a-z0-9]{6,24}$/.test(p[1])) return ['bad'];
     const was = cur && cur[0], by = was && was.b;
-    if (by && by !== me.n && !lead) return ['no'];
+    if (by && by !== me.n && !lead) {          // someone else's line: nobody's yet, so you may say "I've got it"; yours, so you may hand it back
+      if (v && !was.to && cleanName(v.to) === me.n) return ['ok', Object.assign({}, was, { to: me.n, self: 1 })];
+      if (v && was.to === me.n && was.self && !v.to) { const o = { l: was.l, x: was.x, b: was.b }; return ['ok', o]; }
+      return ['no'];
+    }
     if (v === null) return cur ? ['ok', null] : ['bad'];
     const x = txt(v, 120), l = v && typeof v.l === 'string' && /^[A-Za-z0-9_-]{1,24}$/.test(v.l) ? v.l : '';
     if (!x || !l) return ['bad'];
     let to = typeof v.to === 'string' ? cleanName(v.to) : '';
-    if (!lead) { if (was) to = was.to || ''; else if (to && to !== me.n) return ['no']; }      // not a leader: a new line is for nobody or for yourself, and an old one keeps who it was for
+    if (!lead) { if (was) to = !was.to && to === me.n ? me.n : was.to === me.n && !to ? '' : was.to || ''; else if (to && to !== me.n) return ['no']; }      // not a leader: a new line is for nobody or for yourself, and an old one keeps who it was for
     if (to && roster && !roster.some(q => q.n === to && q.r !== 'home')) return ['bad'];        // it can only be given to someone who is on the trip
     const o = { l: was ? was.l : l, x, b: by || me.n }; if (to) o.to = to;
     return ['ok', o];
   }
   if (h === 'n') { if (!lead) return ['no']; if (p.length !== 2 || !/^[a-z0-9]{4,24}$/.test(p[1])) return ['bad']; if (v === null) return ['ok', null]; const x = txt(v, 240); return x ? ['ok', { x, b: (cur && cur[0] && cur[0].b) || me.n }] : ['bad']; }
   if (h === 'x') { if (!lead) return ['no']; if (k !== 'x:home' || !v || typeof v !== 'object' || Array.isArray(v)) return ['bad']; return ['ok', { a: line(v.a, 140), door: line(v.door, 60), wifi: line(v.wifi, 120), note: str(v.note, 300) }]; }
+  if (h === 'or') {                          // an ornament on the family tree: one a person a day
+    if (p.length !== 3 || !/^\d{8}$/.test(p[2])) return ['bad'];
+    if (!mine(p[1])) return ['no'];
+    return v && typeof v === 'object' && int(v.k, 0, 15) && int(v.x, 0, 1000) && int(v.y, 0, 1000) ? ['ok', { k: v.k, x: v.x, y: v.y }] : ['bad'];
+  }
+  if (h === 'nn') return p.length !== 2 || !mine(p[1]) ? ['no'] : v && typeof v === 'object' && int(v.b, 0, 100) && int(v.v, 0, 2) && int(v.r, 0, 99) ? ['ok', { b: v.b, v: v.v, r: v.r }] : ['bad'];
+  if (h === 'w') {                           // a line on somebody's wish list: your own list, or a child's
+    if (p.length !== 2 || !/^[a-z0-9]{6,24}$/.test(p[1])) return ['bad'];
+    const was = cur && cur[0], may = o => o === me.n || !!(roster && roster.some(q => q.n === o && q.r === 'kid'));
+    if (was && !may(was.o)) return ['no'];
+    if (v === null) return cur ? ['ok', null] : ['bad'];
+    const x = txt(v, 100), o = was ? was.o : cleanName(v && v.o); if (!x || !o) return ['bad'];
+    if (!may(o)) return ['no'];
+    const out = { o, x, b: (was && was.b) || me.n }; const u = httpsUrl(v.u); if (u) out.u = u; if (v.p) out.p = line(v.p, 20); if (v.n) out.n = line(v.n, 160);
+    return ['ok', out];
+  }
+  if (h === 'wc') {                          // "I'm getting this": kept from the person whose list it is, and from every child
+    if (p.length !== 2 || !/^[a-z0-9]{6,24}$/.test(p[1])) return ['bad'];
+    const it = state && state['w:' + p[1]], was = cur && cur[0], o = was ? was.o : it && it[0] && it[0].o; if (!o) return ['bad'];
+    if (o === me.n) return ['no'];
+    if (was && was.b && was.b !== me.n) return ['taken'];
+    return ['ok', { o, b: v && v.b ? me.n : '' }];
+  }
   if (h === 'al') return p.length === 2 && okDev(p[1]) && v && typeof v === 'object' && int(v.n, 0, 100000) ? ['ok', { n: v.n }] : ['bad'];
   return ['bad'];
 }
 const GROW = k => k[0] === 'p' && k[1] === 'k' && k[2] === ':';       // peekers caught: the count only goes up
-const hidden = (k, me) => me.r === 'home' && k[0] === 'x' && k[1] === ':';   // people following from home never get the address
+// What one person is never sent: the address (people following from home), any wish list (children), who is getting a present (the person it is for).
+const hidden = (k, me, v) => (k[0] === 'x' && k[1] === ':' && me.r === 'home') || (k[0] === 'w' && (k[1] === ':' || k[1] === 'c') && (me.r === 'kid' || (k[1] === 'c' && !!v && v.o === me.n)));
 // events: who should be nudged about what just changed. {to: null} everyone, {to: [names]} those people, {to: 'leads'} the trip leaders.
 export function apply(state, b, me, now, roster) {
   const m = meta(state), res = {}, events = [];
@@ -278,7 +337,7 @@ export function apply(state, b, me, now, roster) {
     if (!Array.isArray(c) || typeof c[0] !== 'string') continue;
     const k = c[0];
     if (!okKey(k)) { res[k.slice(0, MAX_KEY)] = 'bad'; continue; }
-    const cur = state[k], r = rule(k, c[1] === undefined ? null : c[1], me, cur, roster);
+    const cur = state[k], r = rule(k, c[1] === undefined ? null : c[1], me, cur, roster, state);
     if (r[0] !== 'ok') { res[k] = r[0]; continue; }
     let v = r[1];
     if (JSON.stringify(v).length > MAX_VAL) { res[k] = 'bad'; continue; }
@@ -287,6 +346,7 @@ export function apply(state, b, me, now, roster) {
     if (!cur && n >= MAX_KEYS) { res[k] = 'full'; continue; }
     if (!cur && k[0] === 's' && k[1] === 'g' && Object.keys(state).filter(q => q[0] === 's' && q[1] === 'g' && q[2] === ':' && state[q][0]).length >= MAX_SONGS) { res[k] = 'full'; continue; }
     if (!cur && k[0] === 'l' && k[1] === 'i' && Object.keys(state).filter(q => q[0] === 'l' && q[1] === 'i' && q[2] === ':' && state[q][0]).length >= MAX_LINES) { res[k] = 'full'; continue; }
+    if (!cur && k[0] === 'w' && k[1] === ':' && Object.keys(state).filter(q => q[0] === 'w' && q[1] === ':' && state[q][0]).length >= MAX_WISHES) { res[k] = 'full'; continue; }
     const age = Math.min(MAX_AGE, Math.max(0, +c[2] || 0)), t = GROW(k) ? now : Math.floor(now - age);
     if (cur && t < cur[1] && !GROW(k)) { res[k] = 'older'; continue; }
     if (!cur) n++;
@@ -310,7 +370,7 @@ export function view(state, b, me, now) {
   const m = meta(state), since = +b.since > 0 ? +b.since : 0, ents = {};
   let n = 0, sum = 0;
   for (const k in state) {
-    if (k[0] === '~' || hidden(k, me)) continue;
+    if (k[0] === '~' || hidden(k, me, state[k][0])) continue;
     const e = state[k], a = +e[2] || 0;
     n++; sum = (sum + a % MOD) % MOD;
     if (!since || a > since - OVERLAP) ents[k] = [e[0], e[1], a];
@@ -337,29 +397,32 @@ async function sync(req, env, ctx, id) {
   const b = await body(req);
   if (!b) return reply({ error: 'bad request' }, 400);
   if (b.tooBig) return reply({ error: 'too big' }, 413);
-  const me = await whoIs(env, id, b.code, req);
-  if (!me) return reply({ error: 'wrong code' }, 403);
-  const trip = await env.KV.get(K(id, 'trip'), 'json'), roster = trip ? trip.people : null;
+  const { me, trip, no } = await door(req, env, ctx, id, b.code); if (no) return no;
+  const roster = trip.people;
   const { state, r, saved, now } = await change(env, id, (st, t) => apply(st, b, me, t, roster));
   const out = view(state, b, me, now);
   out.res = r.res;
   if (!saved) { for (const k in out.res) if (out.res[k] === 'ok') out.res[k] = 'retry'; out.saved = false; }
-  for (const k in out.res) if (out.res[k] === 'older' && state[k] && !hidden(k, me)) out.ents[k] = [state[k][0], state[k][1], +state[k][2] || 0];
-  out.rev = trip ? trip.rev || 1 : 0;
+  for (const k in out.res) if ((out.res[k] === 'older' || out.res[k] === 'taken') && state[k] && !hidden(k, me, state[k][0])) out.ents[k] = [state[k][0], state[k][1], +state[k][2] || 0];
+  out.rev = trip.rev || 1;
   if (saved && r.events && r.events.length && ctx) ctx.waitUntil(pushSend(env, id, new URL(req.url).origin, r.events, roster, okDev(b.dev) ? b.dev : '').catch(() => {}));
   return reply(out);
 }
 
 /* ---------- joining, the trip file, the leader's saves, the codes ---------- */
-async function join(req, env, id, what) {
+// The notes a trip leader typed about people ("bad knee") are for planning: only trip leaders' phones get them.
+function tripFor(trip, me) {
+  const t = Object.assign({}, trip, { until: lastDay(trip) });
+  if (me.r !== 'lead') t.people = trip.people.map(p => { const q = Object.assign({}, p); delete q.about; return q; });
+  return t;
+}
+async function join(req, env, ctx, id, what) {
   const b = await body(req, 4000);
   if (!b || b.tooBig) return reply({ error: 'bad request' }, 400);
-  const me = await whoIs(env, id, b.code, req);
-  if (!me) return reply({ error: 'wrong code' }, 403);
-  const trip = await env.KV.get(K(id, 'trip'), 'json');
-  if (!trip) return reply({ error: 'gone' }, 404);
+  const { me, trip, no } = await door(req, env, ctx, id, b.code); if (no) return no;
   if (what === 'trip' && +b.rev >= (trip.rev || 1)) return reply({ rev: trip.rev || 1 });
-  return reply({ who: me.n, role: me.r, trip });
+  if (what === 'join' && !(await env.KV.get('end:' + id))) await markEnd(env, id, trip);      // a trip made before the clean-up existed is put on its list
+  return reply({ who: me.n, role: me.r, trip: tripFor(trip, me) });
 }
 // The people on a trip changed: everyone who is still on it keeps their code, new people get one, and a code whose person left stops working.
 function recode(old, people) {
@@ -370,32 +433,116 @@ async function saveTrip(req, env, ctx, id) {
   const b = await body(req);
   if (!b) return reply({ error: 'bad request' }, 400);
   if (b.tooBig) return reply({ error: 'too big' }, 413);
-  const me = await whoIs(env, id, b.code, req);
-  if (!me) return reply({ error: 'wrong code' }, 403);
+  const { me, trip: kept, no } = await door(req, env, ctx, id, b.code); if (no) return no;
   if (me.r !== 'lead') return reply({ error: 'role' }, 403);
-  const kept = await env.KV.get(K(id, 'trip'), 'json');
-  if (!kept) return reply({ error: 'gone' }, 404);
   // Two trip leaders can change the plan in the same minute. A change made on a plan that has since moved on is not saved over it:
   // the phone gets the latest plan back and its owner makes the change again.
-  if (b.base != null && +b.base !== (kept.rev || 1)) return reply({ error: 'stale', trip: kept }, 409);
+  if (b.base != null && +b.base !== (kept.rev || 1)) return reply({ error: 'stale', trip: tripFor(kept, me) }, 409);
   const trip = cleanTrip(b.trip, kept);
-  if (!trip) return reply({ error: 'bad trip' }, 400);
+  if (!trip || tooFar(trip)) return reply({ error: 'bad trip' }, 400);
   if (!trip.people.some(p => p.r === 'lead' && p.n === me.n)) return reply({ error: 'bad trip', why: 'whoever saves the plan stays a trip leader' }, 400);
   const codes = recode(await codesOf(env, id, true), trip.people);
   await env.KV.put(K(id, 'trip'), JSON.stringify(trip));
   await env.KV.put(K(id, 'codes'), JSON.stringify(codes)); CODES.delete(id);
+  if (trip.dates[1] !== kept.dates[1]) await markEnd(env, id, trip);
   const note = line(b.note, 240);
   if (note) {
     await change(env, id, (st, now) => { st['n:' + rnd(10, 'abcdefghijkmnpqrstuvwxyz23456789')] = [{ x: note, b: me.n }, now, stampNext(meta(st), now)]; return { changed: true }; });
     if (ctx) ctx.waitUntil(pushSend(env, id, new URL(req.url).origin, [{ to: null, x: note, by: me.n }], trip.people, okDev(b.dev) ? b.dev : '').catch(() => {}));
   }
-  return reply({ trip });
+  return reply({ trip: tripFor(trip, me) });
 }
-async function codes(req, env, id) {
+
+/* ============================================================================================
+   Children. Anyone marked as a kid is treated as under 13 (a trip leader is told so when they mark
+   people). Two rules, both enforced here and not only in the app:
+     1. A child's code opens nothing until a grown-up on the trip, from their own phone, has said
+        "I'm their parent or guardian, and it's OK" (or the leader said so when making the trip live).
+     2. A child's version takes no words, photos or alerts: only taps (checkmarks, votes, scores).
+   The grown-up who said OK, or any trip leader, can take it back; what the child's phone saved is
+   cleared then. Once a grown-up has taken it back, only that person can give it again.
+   ============================================================================================ */
+const kidKey = (k, n) => { const p = k.split(':'); return p[0] === 'or' ? p[1] === n : KID_MAY.has(p[0]) && p.length > 1 && p[p.length - 1] === n && !(p[0] === 'ck' && p.length < 4); };
+async function kidOk(req, env, ctx, id) {
   const b = await body(req, 4000);
   if (!b || b.tooBig) return reply({ error: 'bad request' }, 400);
-  const me = await whoIs(env, id, b.code, req);
-  if (!me) return reply({ error: 'wrong code' }, 403);
+  const { me, trip, no } = await door(req, env, ctx, id, b.code); if (no) return no;
+  if (me.r === 'kid') return reply({ error: 'role' }, 403);
+  const n = cleanName(b.kid), p = trip.people.find(q => q.n === n && q.r === 'kid');
+  if (!p) return reply({ error: 'bad request' }, 400);
+  const here = who => trip.people.some(q => q.n === who && q.r !== 'kid');
+  if (b.ok === true) {
+    if (b.parent !== true) return reply({ error: 'bad request' }, 400);               // the app sends this only with "I'm their parent or guardian" ticked
+    if (p.no && p.no !== me.n && here(p.no)) return reply({ error: 'taken back', by: p.no }, 403);
+    if (!p.ok) { p.ok = me.n; p.okAt = Date.now(); delete p.no; }
+  } else {
+    if (p.ok && p.ok !== me.n && me.r !== 'lead' && here(p.ok)) return reply({ error: 'role', by: p.ok }, 403);
+    if (!p.ok && p.no && p.no !== me.n) return reply({ trip: tripFor(trip, me) });
+    delete p.ok; delete p.okAt; p.no = me.n;
+  }
+  trip.rev = (trip.rev || 1) + 1;
+  await env.KV.put(K(id, 'trip'), JSON.stringify(trip));
+  if (!p.ok) await change(env, id, (st, now) => { let changed = false; const m = meta(st); for (const k in st) if (k[0] !== '~' && st[k][0] !== null && kidKey(k, n)) { st[k] = [null, Math.max(now, st[k][1]), stampNext(m, now)]; changed = true; } return { changed }; });
+  return reply({ trip: tripFor(trip, me) });
+}
+
+/* ============================================================================================
+   The end. A trip deletes itself KEEP_DAYS after its last day: the plan, the codes, everything
+   shared, every photo. The daily Cron Trigger reads the short list end:<id>; anyone who opens a
+   trip that is past its day sets it off too. A trip leader can delete it sooner. What stays is
+   gone:<id>, a few numbers with no names, so a phone can be told "this trip has been put away"
+   (and wipe its own copy) rather than "wrong code".
+   ============================================================================================ */
+const tooFar = trip => Date.parse(trip.dates[1]) > Date.now() + MAX_AHEAD * 86400000;
+const markEnd = (env, id, trip) => env.KV.put('end:' + id, '1', { metadata: { e: trip.dates[1] } });
+export async function purge(env, id, now, budget) {
+  let left = budget || PURGE_OPS;
+  const had = await env.KV.get('gone:' + id, 'json');
+  if (!had) {
+    const t = await env.KV.get(K(id, 'trip'), 'json'), mt = (await env.KV.get(K(id, 'meta'), 'json')) || {};
+    await env.KV.put('gone:' + id, JSON.stringify({ at: now, kind: t ? t.kind : '', people: t ? t.people.length : 0, kids: t ? t.people.filter(p => p.r === 'kid').length : 0, days: t ? t.days.length : 0, created: mt.created || 0, tokens: mt.tokens || 0 }));
+    await env.KV.put('end:' + id, '1', { metadata: { e: '2000-01-01' } });       // the daily clean-up comes by once more, in case a phone's last save landed while this ran
+    left -= 4;
+  }
+  for (const what of ['codes', 'trip', 'state', 'push', 'meta']) await env.KV.delete(K(id, what));      // the words first, then the pictures
+  left -= 5; CODES.delete(id); ALB.delete(id);
+  for (;;) {
+    const r = await env.KV.list({ prefix: K(id, ''), limit: 500 }); left--;
+    if (!r.keys.length) break;
+    for (const k of r.keys) { if (left-- <= 0) return { done: false, left: 0 }; await env.KV.delete(k.name); }
+    if (r.list_complete) break;
+  }
+  if (had && now - had.at > 3600000) await env.KV.delete('end:' + id);
+  return { done: true, left: Math.max(0, left - 1) };
+}
+export async function cleanUp(env, now) {
+  let left = PURGE_OPS, cursor, n = 0;
+  for (let page = 0; page < 10 && left > 20; page++) {
+    const r = await env.KV.list(cursor ? { prefix: 'end:', cursor } : { prefix: 'end:' }); left--;
+    for (const k of r.keys) {
+      const e = k.metadata && dateStr(k.metadata.e); if (!e || now <= Date.parse(e + 'T12:00:00Z') + (KEEP_DAYS + 1) * 86400000) continue;
+      const t = await env.KV.get(K(k.name.slice(4), 'trip'), 'json'); left--;
+      if (t && !over(t, now)) { await markEnd(env, k.name.slice(4), t); left--; continue; }      // the dates moved and the list is behind
+      const d = await purge(env, k.name.slice(4), now, left); left = d.left; if (d.done) n++; if (left <= 20) return n;
+    }
+    if (r.list_complete || !r.cursor) break;
+    cursor = r.cursor;
+  }
+  return n;
+}
+async function endNow(req, env, ctx, id) {          // a trip leader deletes the trip, by typing its name
+  const b = await body(req, 4000);
+  if (!b || b.tooBig) return reply({ error: 'bad request' }, 400);
+  const { me, trip, no } = await door(req, env, ctx, id, b.code); if (no) return no;
+  if (me.r !== 'lead') return reply({ error: 'role' }, 403);
+  if (line(b.name, 60).toLowerCase() !== trip.name.toLowerCase()) return reply({ error: 'name' }, 400);
+  await purge(env, id, Date.now());
+  return reply({ ok: true });
+}
+async function codes(req, env, ctx, id) {
+  const b = await body(req, 4000);
+  if (!b || b.tooBig) return reply({ error: 'bad request' }, 400);
+  const { me, no } = await door(req, env, ctx, id, b.code); if (no) return no;
   if (me.r !== 'lead') return reply({ error: 'role' }, 403);
   const c = await codesOf(env, id, true);
   return reply({ people: (c && c.people ? c.people : []).map(p => ({ n: p.n, r: p.r, code: fmtCode(p.code) })) });
@@ -422,7 +569,7 @@ async function albItems(env, id, fresh) {
   ALB.set(id, { at: now, items });
   return items;
 }
-async function album(req, env, id, what) {
+async function album(req, env, ctx, id, what) {
   if (what === 'add') {
     const max = 8 + ALB_META + ALB_THUMB + ALB_FULL;
     if (+(req.headers.get('Content-Length') || 0) > max) return reply({ error: 'too big' }, 413);
@@ -433,9 +580,8 @@ async function album(req, env, id, what) {
     if (ml < 2 || ml > ALB_META || 8 + ml > buf.byteLength) return reply({ error: 'bad request' }, 400);
     let md; try { md = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, ml))); } catch (e) { md = null; }
     if (!md || typeof md !== 'object') return reply({ error: 'bad request' }, 400);
-    const me = await whoIs(env, id, md.code, req);
-    if (!me) return reply({ error: 'wrong code' }, 403);
-    if (me.r === 'home') return reply({ error: 'role' }, 403);
+    const { me, no } = await door(req, env, ctx, id, md.code); if (no) return no;
+    if (me.r === 'home' || me.r === 'kid') return reply({ error: 'role' }, 403);
     const tl = dv.getUint32(4 + ml), ts = 8 + ml, fs = ts + tl, fl = buf.byteLength - fs;
     if (!okPhoto(md.id) || tl < 100 || tl > ALB_THUMB || fl < 100) return reply({ error: 'bad request' }, 400);
     if (fl > ALB_FULL) return reply({ error: 'too big' }, 413);
@@ -455,8 +601,7 @@ async function album(req, env, id, what) {
   }
   const b = await body(req, 2000);
   if (!b || b.tooBig) return reply({ error: 'bad request' }, 400);
-  const me = await whoIs(env, id, b.code, req);
-  if (!me) return reply({ error: 'wrong code' }, 403);
+  const { me, no } = await door(req, env, ctx, id, b.code); if (no) return no;
   if (what === 'list') return reply({ items: await albItems(env, id, true), now: Date.now(), max: ALB_TOTAL });
   if (!okPhoto(b.id)) return reply({ error: 'bad request' }, 400);
   if (what === 'get') {
@@ -510,7 +655,8 @@ How to do it well:
 - When the leader says a stop marked "idea" should be decided, turn it into a real stop with "set" (give it tt, sb and map).
 - If the ask is unclear, or would mean guessing something important (a booking, a date), ask one short question in "reply" and make no changes.
 - If asked for something that is not about this trip, say so kindly in "reply" and make no changes.
-- Plain words. No exclamation marks unless it is in a kid's line. No dashes used as punctuation.`;
+- Plain words. No exclamation marks unless it is in a kid's line. No dashes used as punctuation.
+- When the trip's "kind" is "gather" it is a family's holiday gathering at someone's home, not a trip: the person talking to you is the host, so say "host" and "gathering" (or the name of the holiday), think of hosting (food, timing, who brings what, traditions, keeping children busy), and suggest places to go only when asked.`;
 const PLAN_ASK = 'This plan is a first draft that was put together automatically from my answers. Please finish it. For every stop marked "idea": choose one real place in or near our town that fits our group and what we like, and turn the stop into a real stop (tt, sb, map). For every dinner or lunch out that only lists a kind of food: replace the choices with two or three real places that fit (opts, each with n, area, why, q). Read what I said about each person and add "for" lines where it matters. Do not move or remove my must-dos or the places I named. In "reply", tell me in two sentences what you decided and what I should double-check.';
 async function claude(env, system, user, maxTokens) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
@@ -592,8 +738,8 @@ export function applyOps(trip, ops) {
   }
   return { trip: t, said };
 }
-function forModel(trip) {         // the trip as the model sees it: the plan and the people, without the games
-  return { name: trip.name, where: trip.where, town: trip.town, dates: trip.dates, kind: trip.kind, people: trip.people, home: { n: trip.home && trip.home.n }, days: trip.days, eat: trip.eat, lists: (trip.lists || []).map(l => ({ id: l.id, t: l.t, items: l.items })) };
+function forModel(trip) {         // the trip as the model sees it: the plan and the people, without the games or who said OK for a child
+  return { name: trip.name, where: trip.where, town: trip.town, dates: trip.dates, kind: trip.kind, people: trip.people.map(p => ({ n: p.n, as: p.as, r: p.r, lvl: p.lvl, about: p.about })), home: { n: trip.home && trip.home.n }, days: trip.days, eat: trip.eat, lists: (trip.lists || []).map(l => ({ id: l.id, t: l.t, items: l.items })) };
 }
 export async function deskAsk(env, trip, ask, now) {
   const user = 'Today is ' + day(now) + '.\n<trip>\n' + JSON.stringify(forModel(trip)) + '\n</trip>\n<ask>\n' + str(ask, 600) + '\n</ask>';
@@ -604,15 +750,13 @@ export async function deskAsk(env, trip, ask, now) {
   const done = applyOps(trip, j.ops);
   return { ok: true, reply: str(j.reply, 700), note: done.said.length ? line(j.note, 240) : '', trip: done.said.length ? done.trip : null, changes: done.said.slice(0, 30), usage: r.usage };
 }
-async function desk(req, env, id) {
+async function desk(req, env, ctx, id) {
   const b = await body(req, 6000);
   if (!b || b.tooBig) return reply({ error: 'bad request' }, 400);
-  const me = await whoIs(env, id, b.code, req);
-  if (!me) return reply({ error: 'wrong code' }, 403);
+  const { me, trip, no } = await door(req, env, ctx, id, b.code); if (no) return no;
   if (me.r !== 'lead') return reply({ error: 'role' }, 403);
   if (!env.ANTHROPIC_API_KEY) return reply({ error: 'off' }, 503);
   const ask = str(b.ask, 600); if (b.plan !== true && ask.length < 2) return reply({ error: 'bad request' }, 400);
-  const trip = await env.KV.get(K(id, 'trip'), 'json'); if (!trip) return reply({ error: 'gone' }, 404);
   const now = Date.now(), mt = (await env.KV.get(K(id, 'meta'), 'json')) || {};
   if (!mt.desk || mt.desk.day !== day(now)) mt.desk = { day: day(now), n: 0 };
   if (mt.desk.n >= DESK_DAY) return reply({ reply: 'That is all the trip desk can take for today. It opens again tomorrow, and you can still change any stop by hand.' });
@@ -635,13 +779,17 @@ async function create(req, env) {
   const now = Date.now(), dk = 'made:' + day(now), made = +(await env.KV.get(dk)) || 0;
   if (made >= TRIPS_DAY) return reply({ error: 'busy' }, 429, cors(req, env));
   const trip = cleanTrip(b.trip, null);
-  if (!trip) return reply({ error: 'bad trip' }, 400, cors(req, env));
+  if (!trip || tooFar(trip) || over(trip, now)) return reply({ error: 'bad trip' }, 400, cors(req, env));
+  if (b.agree !== true) return reply({ error: 'agree' }, 400, cors(req, env));          // "I'm 18 or older, and everyone under 13 is marked as a kid"
+  const said = new Set((Array.isArray(b.kidsOk) ? b.kidsOk : []).map(cleanName)), first = trip.people.find(p => p.r === 'lead');
+  for (const p of trip.people) if (p.r === 'kid' && said.has(p.n)) { p.ok = first.n; p.okAt = now; }      // the leader is these children's parent or guardian
   let id; for (let i = 0; i < 5; i++) { id = newId(); if (!(await env.KV.get(K(id, 'trip')))) break; }
   trip.id = id;
   const cs = recode(null, trip.people);
   await env.KV.put(K(id, 'trip'), JSON.stringify(trip));
   await env.KV.put(K(id, 'codes'), JSON.stringify(cs));
-  await env.KV.put(K(id, 'meta'), JSON.stringify({ created: now, pilot: true }));
+  await env.KV.put(K(id, 'meta'), JSON.stringify({ created: now, pilot: true, agreed: now }));
+  await markEnd(env, id, trip);
   await env.KV.put(dk, String(made + 1), { expirationTtl: 2 * 86400 });
   const origin = new URL(req.url).origin, lead = cs.people.find(p => p.r === 'lead');
   return reply({ id, url: origin + '/t/' + id + '/', code: fmtCode(lead.code), people: cs.people.length, desk: !!env.ANTHROPIC_API_KEY }, 200, cors(req, env));
@@ -698,7 +846,7 @@ export async function pushSend(env, id, origin, events, people, exceptDev) {
   if (gone) await env.KV.put(K(id, 'push'), JSON.stringify(subs));
   return sent;
 }
-async function push(req, env, id, what) {
+async function push(req, env, ctx, id, what) {
   const b = await body(req, 3000);
   if (!b || b.tooBig) return reply({ error: 'bad request' }, 400);
   if (what === 'latest') {      // a phone that was just nudged asks what the update says. It has no code to hand (the nudge wakes the app's
@@ -710,8 +858,8 @@ async function push(req, env, id, what) {
     if (m && m.x && Date.now() - (+m.t || 0) < 3600000) return reply({ name: trip ? trip.name : '', x: String(m.x), b: String(m.b || '') });
     return reply({ name: trip ? trip.name : '', x: '', b: '' });
   }
-  const me = await whoIs(env, id, b.code, req);
-  if (!me) return reply({ error: 'wrong code' }, 403);
+  const { me, no } = await door(req, env, ctx, id, b.code); if (no) return no;
+  if (me.r === 'kid' && what !== 'off') return reply({ error: 'role' }, 403);               // a child's phone is never sent alerts
   if (what === 'key') return reply({ key: (await vapid(env)).pub });
   if (!okDev(b.dev)) return reply({ error: 'bad request' }, 400);
   const subs = (await env.KV.get(K(id, 'push'), 'json')) || {};
@@ -726,15 +874,15 @@ async function push(req, env, id, what) {
 /* ---------- the app's own files: published by GitHub Pages, handed out from here so a live trip has one address ---------- */
 const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self'; connect-src 'self' https://api.weather.gov; manifest-src 'self'; worker-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-let SHELL = null;
-async function shell(env) {
-  const now = Date.now();
-  if (SHELL && now - SHELL.at < 30000) return SHELL.text;
-  const r = await fetch(siteOf(env) + '/app/shell.html', { redirect: 'follow' });
-  if (!r.ok) { if (SHELL) return SHELL.text; throw new Error('shell ' + r.status); }
+const SHELLS = {};                // the app page, and the same page in One Holiday's words
+async function shell(env, kind) {
+  const now = Date.now(), f = kind === 'gather' ? 'holiday' : 'shell', S = SHELLS[f];
+  if (S && now - S.at < 30000) return S.text;
+  const r = await fetch(siteOf(env) + '/app/' + f + '.html', { redirect: 'follow' });
+  if (!r.ok) { if (S) return S.text; throw new Error('shell ' + r.status); }
   const text = await r.text();
-  if (text.indexOf('/*BOOT*/{}/*END*/') < 0) { if (SHELL) return SHELL.text; throw new Error('shell has no place for the trip'); }
-  SHELL = { at: now, text };
+  if (text.indexOf('/*BOOT*/{}/*END*/') < 0) { if (S) return S.text; throw new Error('shell has no place for the trip'); }
+  SHELLS[f] = { at: now, text };
   return text;
 }
 async function pass(req, env, path, fresh) {
@@ -754,22 +902,25 @@ function page(req, shellText, boot, title, short) {
   return new Response(req.method === 'HEAD' ? null : h, { headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Robots-Tag': 'noindex, nofollow', 'Referrer-Policy': 'same-origin', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': CSP } });
 }
 async function tripPage(req, env, id, rest) {
-  const pub = async () => { const t = await env.KV.get(K(id, 'trip'), 'json'); return t ? { name: t.name, short: t.short, theme: { key: t.theme.key, title: t.theme.title, hero: t.theme.hero, pk: t.theme.pk } } : null; };
+  const pub = async () => { const t = await env.KV.get(K(id, 'trip'), 'json'); return t && !over(t, Date.now()) ? { name: t.name, short: t.short, kind: t.kind, theme: { key: t.theme.key, title: t.theme.title, hero: t.theme.hero, pk: t.theme.pk } } : null; };
   if (rest === '') {
-    const p = await pub(); if (!p) return new Response('This trip is not here.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-    return page(req, await shell(env), { live: 1, id }, p.name, p.short);
+    const p = await pub(); if (!p && !(await env.KV.get('gone:' + id)) && !(await env.KV.get(K(id, 'trip')))) return new Response('This trip is not here.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+    if (!p) return page(req, await shell(env), { live: 1, id, over: 1 }, 'Put away', 'Put away');      // the app itself says so, and clears its own copy off the phone
+    return page(req, await shell(env, p.kind), { live: 1, id }, p.name, p.short);
   }
-  if (rest === 'public') { const p = await pub(); return p ? reply(p) : reply({ error: 'gone' }, 404); }
+  if (rest === 'public') { const p = await pub(); return p ? reply({ name: p.name, short: p.short, theme: p.theme }) : reply({ error: 'gone' }, 404); }
   if (rest === 'sw.js') return pass(req, env, '/app/sw.js', true);
   if (rest === 'manifest.webmanifest') {
     const p = await pub(); if (!p) return reply({ error: 'gone' }, 404);
     return new Response(JSON.stringify({ name: p.name, short_name: p.short, start_url: './', scope: './', id: './', display: 'standalone', background_color: '#1c4a63', theme_color: '#1c4a63', icons: [{ src: 'icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }, { src: 'icon-512m.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }] }), { headers: { 'Content-Type': 'application/manifest+json', 'Cache-Control': 'no-cache' } });
   }
-  if (/^icon-(180|192|512|512m)\.png$/.test(rest)) return pass(req, env, '/img/icon/' + rest, false);
+  if (/^icon-(180|192|512|512m)\.png$/.test(rest)) { const p = await pub(); return pass(req, env, (p && p.kind === 'gather' ? '/img/holiday/' : '/img/icon/') + rest, false); }
   return new Response('Not found', { status: 404 });
 }
 
+const HOLIDAY = new Set(['oneholiday.app', 'www.oneholiday.app']);
 export default {
+  async scheduled(ev, env, ctx) { ctx.waitUntil(cleanUp(env, Date.now()).then(n => { if (n) console.log('put away', n); })); },      // once a day
   async fetch(req, env, ctx) {
     const url = new URL(req.url), p = url.pathname, m = /^\/t\/([^/]+)(?:\/(.*))?$/.exec(p), live = m && ID.test(m[1]);
     try {
@@ -778,6 +929,8 @@ export default {
         if (url.protocol === 'http:' && !/^(localhost|127\.)/.test(url.hostname)) return Response.redirect('https://' + url.host + p + url.search, 301);
         if (p === '/api/hello') return reply({ ok: 1, service: 'tripapp', desk: !!env.ANTHROPIC_API_KEY, open: !!env.PILOT_KEY });
         if (live) { if (m[2] === undefined) return Response.redirect(url.origin + '/t/' + m[1] + '/', 301); return await tripPage(req, env, m[1], m[2]); }
+        if (p === '/' && HOLIDAY.has(url.hostname)) return await pass(req, env, '/holiday/', true);          // oneholiday.app opens on One Holiday's own front page
+        if (p === '/t/gather/' || p === '/t/gather/index.html') return page(req, await shell(env, 'gather'), { preview: 1, svc: 1, hol: 1 }, 'Your gathering, first draft', 'Our holiday');
         if (p === '/t/preview/' || p === '/t/preview/index.html') return page(req, await shell(env), { preview: 1, svc: 1 }, 'Your trip, first draft', 'My trip');     // a first draft opened here can be made live
         return await pass(req, env, p, /\/$|\.html$|sw\.js$|\.json$|\.webmanifest$/.test(p));        // the front page, the questions, the sample, pictures and fonts
       }
@@ -786,12 +939,14 @@ export default {
       if (live) {
         const id = m[1], what = m[2] || '';
         if (what === 'sync') return await sync(req, env, ctx, id);
-        if (what === 'join' || what === 'trip') return await join(req, env, id, what);
+        if (what === 'join' || what === 'trip') return await join(req, env, ctx, id, what);
         if (what === 'save') return await saveTrip(req, env, ctx, id);
-        if (what === 'codes') return await codes(req, env, id);
-        if (what === 'desk') return await desk(req, env, id);
-        if (what.slice(0, 6) === 'album/') return await album(req, env, id, what.slice(6));
-        if (what.slice(0, 5) === 'push/') return await push(req, env, id, what.slice(5));
+        if (what === 'codes') return await codes(req, env, ctx, id);
+        if (what === 'kid') return await kidOk(req, env, ctx, id);
+        if (what === 'end') return await endNow(req, env, ctx, id);
+        if (what === 'desk') return await desk(req, env, ctx, id);
+        if (what.slice(0, 6) === 'album/') return await album(req, env, ctx, id, what.slice(6));
+        if (what.slice(0, 5) === 'push/') return await push(req, env, ctx, id, what.slice(5));
       }
       return reply({ error: 'not found' }, 404);
     } catch (e) {

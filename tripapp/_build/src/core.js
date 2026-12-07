@@ -6,11 +6,12 @@
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v4';
+var BUILD = 'ta-v5';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
-var TKEY = LIVE ? String(BOOT.id) : PREVIEW ? 'preview' : 'sample-' + (location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop() || 'x');
+var DRAFT = BOOT.hol ? 'ta.hdraft' : 'ta.draft', ANSWERS = BOOT.hol ? 'ta.hanswers' : 'ta.answers';   /* a trip's first draft and a gathering's are kept apart */
+var TKEY = LIVE ? String(BOOT.id) : PREVIEW ? (BOOT.hol ? 'gather' : 'preview') : 'sample-' + (location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop() || 'x');
 var API = LIVE ? (BOOT.api || '.') : '';        /* the trip's own address on the service: ./sync, ./album/… */
 function $(id) { return document.getElementById(id); }
 function A(p) { return /^(https:|data:|blob:)/.test(p) ? p : '../../' + p; }
@@ -64,6 +65,12 @@ function leads() { return T.people.filter(function (p) { return p.r === 'lead'; 
 function aLeader(cap) { var L = leads(); return L.length === 1 ? shown(L[0].n) : cap ? 'A trip leader' : 'a trip leader'; }   /* "Jo", or "a trip leader" when there are several */
 function isKidMe() { return myRole() === 'kid'; }
 function isHome() { return myRole() === 'home'; }
+function canType() { return !isKidMe(); }                        /* a child's version takes taps, never words, photos or alerts (the service refuses them too) */
+var KEEP_DAYS = 56;                              /* a trip deletes itself this long after its last day (the same number is in worker.js) */
+function lastDayText() { var d = dateOf(addDays(T.dates[1], KEEP_DAYS)); return MO[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+function GA() { return !!T && T.kind === 'gather'; }              /* One Holiday: a family's gathering at somebody's house */
+function atHouse() { return T.kind === 'house' || GA(); }
+function siteUrl(p) { return '../../' + (p || ''); }              /* the front page, the privacy page, the questions: two folders up from any trip */
 function shown(n) { var p = person(n); return p && p.as || n; }
 function travelers() { return T.people.filter(function (p) { return p.r !== 'home'; }); }
 function kids() { return T.people.filter(function (p) { return p.r === 'kid'; }); }
@@ -98,7 +105,7 @@ function openSheet(h, form) {
 }
 function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; SHEET = ''; if (!overlayUp()) lockPage(false); focOut('sheet'); }
 function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
-function overlayUp() { return sheetOpen() || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
+function overlayUp() { return sheetOpen() || $('hol').className.indexOf('on') > 0 || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
 var SHEET = '';                                 /* which sheet is up, so shared changes can redraw it */
 
 /* ---------- themes (themes.js): each trip type has a painting and colours taken from it ---------- */
@@ -147,8 +154,8 @@ function renderWho() {
 }
 function renderRibbon() {
   var r = $('ribbon'), h = '';
-  if (SAMPLE) h = '<span>Sample trip. The Calloways are made up.</span><a href="../../start/">Make yours</a>';
-  else if (PREVIEW) h = '<span>Your first draft. It lives on this phone only.</span><a href="../../start/">Change answers</a>';
+  if (SAMPLE) h = '<span>' + (GA() ? 'A sample. The Winslows are made up.' : 'Sample trip. The Calloways are made up.') + '</span><a href="' + siteUrl(GA() ? 'gather/' : 'start/') + '">Make yours</a>';
+  else if (PREVIEW) h = '<span>Your first draft. It lives on this phone only.</span><a href="' + siteUrl(GA() ? 'gather/' : 'start/') + '">Change answers</a>';
   if (!h) { r.hidden = true; return; }
   r.hidden = false; draw(r, h);
 }

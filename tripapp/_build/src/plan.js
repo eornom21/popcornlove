@@ -19,7 +19,7 @@ function rowHtml(x, d, st) {
   if (x.who && x.who.length) h += '<p class="small">Who: ' + x.who.map(shown).map(esc).join(', ') + '</p>';
   if (mine) h += '<div class="pl-for"><b>Just for ' + esc(shown(w)) + ':</b> ' + esc(mine) + '</div>';
   var b = '';
-  if (pl) b += '<a class="btn" href="' + esc(dirTo(pl)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Directions</a>' + (T.kind !== 'house' || x.ub ? '<a class="btn line" href="' + esc(uberTo(pl)) + '" target="_blank" rel="noopener">' + ico('car') + 'Uber there</a>' : '');
+  if (pl) b += '<a class="btn" href="' + esc(dirTo(pl)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Directions</a>' + (!atHouse() || x.ub ? '<a class="btn line" href="' + esc(uberTo(pl)) + '" target="_blank" rel="noopener">' + ico('car') + 'Uber there</a>' : '');
   if (x.tel) b += '<a class="btn line" href="tel:' + esc(String(x.tel).replace(/[^0-9+]/g, '')) + '">' + ico('phone') + 'Call</a>';
   (x.links || []).forEach(function (l) { var u = safeUrl(l[1]); if (u) b += '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; });
   if (x.kid && kids().length) b += '<button class="btn line" data-act="mykid" data-d="' + esc(d) + '">' + (kids().length === 1 ? 'For ' + esc(kids()[0].n) : 'For the kids') + '</button>';
@@ -87,7 +87,7 @@ function saveTrip(note, done) {
     });
     return;
   }
-  if (PREVIEW) { try { localStorage.setItem('ta.draft', JSON.stringify(T)); } catch (e) {} } else set('edit', T);
+  if (PREVIEW) { try { localStorage.setItem(DRAFT, JSON.stringify(T)); } catch (e) {} } else set('edit', T);
   if (note) put('n:' + uid(), { x: note, b: me() });
   if (done) done(true);
 }
@@ -97,7 +97,7 @@ function icsText() {
   function z(n) { return ('0' + n).slice(-2); }
   function stamp(d, m) { var p = d.split('-'); return p[0] + p[1] + p[2] + 'T' + z(Math.floor(m / 60)) + z(m % 60) + '00'; }
   function tx(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
-  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//One Suitcase//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + tx(T.name)];
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + (GA() ? 'One Holiday' : 'One Suitcase') + '//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + tx(T.name)];
   T.days.forEach(function (d) {
     var list = timed(d);
     list.forEach(function (o, i) {

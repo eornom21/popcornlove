@@ -28,7 +28,7 @@ function forMe(d) {             /* the lines written just for this person, for o
   return out;
 }
 var SPOTS = { house: ['At the house', 'On the beach', 'At the pool', 'Out for a walk', 'Gone for food', 'Napping'], other: ['At the hotel', 'Out exploring', 'At dinner', 'Heading back', 'Shopping', 'Resting'] };
-function spots() { return T.spots || SPOTS[T.kind === 'house' ? 'house' : 'other']; }
+function spots() { return T.spots || SPOTS[atHouse() ? 'house' : 'other']; }
 function whereHtml() {
   if (!connected()) return lockCard('Where is everybody?');
   var h = '<div class="card">', any = false, mine = val('st:' + me());
@@ -39,7 +39,7 @@ function whereHtml() {
     h += '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc((p.as || p.n).slice(0, 1)) + '</div><div><b>' + esc(p.as || p.n) + '</b><span>' + esc(v.x) + ' · ' + ago(t) + '</span></div></div>';
   });
   if (!any) h += '<p class="small" style="margin:0">Nobody has said yet. Tap where you are and the whole group sees it.</p>';
-  if (!isHome()) h += '<div class="chips" style="margin-top:10px;padding-bottom:0">' + spots().map(function (s) { return '<button class="chip sm' + (mine && mine.x === s ? ' on' : '') + '" data-act="spot" data-x="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '<button class="chip sm" data-act="spotother">Somewhere else…</button></div>';
+  if (!isHome() && canType()) h += '<div class="chips" style="margin-top:10px;padding-bottom:0">' + spots().map(function (s) { return '<button class="chip sm' + (mine && mine.x === s ? ' on' : '') + '" data-act="spot" data-x="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '<button class="chip sm" data-act="spotother">Somewhere else…</button></div>';
   return h + '</div>';
 }
 function jumpHtml() {
@@ -54,16 +54,16 @@ function renderToday() {
   var ph = phase(), h = jumpHtml(), w = me(), nn, nw = latestNews(), mineT = forMe(today());
   /* the count */
   h += '<div class="card navy"><div class="count">';
-  if (ph === 'before') { var n = sleeps(); h += '<div class="num' + (n > 99 ? ' n3' : '') + '">' + n + '</div><div><b>' + (n === 1 ? 'sleep' : 'sleeps') + ' until ' + esc(T.short || T.name) + '</b><span class="small">' + esc(greet()) + '. ' + (isHome() ? 'They leave ' : 'You leave ') + esc(dayLabel(T.dates[0], 1)) + '.</span></div>'; }
+  if (ph === 'before') { var n = sleeps(); h += '<div class="num' + (n > 99 ? ' n3' : '') + '">' + n + '</div><div><b>' + (n === 1 ? 'sleep' : 'sleeps') + ' until ' + esc(T.short || T.name) + '</b><span class="small">' + esc(greet()) + '. ' + (GA() ? 'It starts ' : isHome() ? 'They leave ' : 'You leave ') + esc(dayLabel(T.dates[0], 1)) + '.</span></div>'; }
   else if (ph === 'during') { var dd = itemsOn(today()); h += '<div class="num">' + dayNo() + '</div><div><b>Day ' + dayNo() + ' of ' + tripDays().length + (dd && dd.t ? ' · ' + esc(dd.t) : '') + '</b><span class="small">' + esc(greet()) + '. ' + esc(dayLabel(today(), 1)) + '.</span></div>'; }
-  else h += '<div class="num">♡</div><div><b>That was ' + esc(T.short || T.name) + '</b><span class="small">Home again. See how it went.</span><div class="btns"><button class="btn gold" data-act="goto" data-tab="fun" data-fold="wrapped">Trip Wrapped</button></div></div>';
+  else h += '<div class="num">♡</div><div><b>That was ' + esc(T.short || T.name) + '</b><span class="small">' + (GA() ? 'What a year. See how it went.' : 'Home again. See how it went.') + '</span><div class="btns"><button class="btn gold" data-act="goto" data-tab="fun" data-fold="wrapped">Trip Wrapped</button></div></div>';
   h += '</div></div>' + leadStartHtml();
   /* the leader's latest word */
   if (nw || isLead()) {
     h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From ' + (nw.b && person(nw.b) ? esc(shown(nw.b)) : 'your trip leader') + ' · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
       (isLead() ? '<div class="btns"><button class="btn" data-act="postnews">' + ico('pencil') + 'Post an update</button></div>' : '') + '</div>';
   }
-  h += doneCardHtml() + pushCardHtml();
+  h += kidCardHtml() + endCardHtml() + doneCardHtml() + pushCardHtml();
   /* now and next */
   if (ph === 'during') {
     nn = nowNext();
@@ -78,20 +78,22 @@ function renderToday() {
   h += myListHtml();            /* what was given to me, what I am cooking, and (before the trip) my packing */
   /* the big buttons */
   var hp = homePlace(), tl = [];
-  if (isHome()) tl = [['goto', 'photos', 'The album', 'See their photos', 'fun', 'album'], ['chat', 'postcard', 'Family chat', 'Say hello from home'], ['goto', 'camera', 'Photo hunt', 'Send them a dare', 'fun', 'hunt'], ['tab', 'cal', 'The plan', 'What they’re up to', 'plan']];
+  if (GA()) { h += holTodayHtml(); tl = holTiles(); }
+  else if (isHome()) tl = [['goto', 'photos', 'The album', 'See their photos', 'fun', 'album'], ['chat', 'postcard', 'Family chat', 'Say hello from home'], ['goto', 'camera', 'Photo hunt', 'Send them a dare', 'fun', 'hunt'], ['tab', 'cal', 'The plan', 'What they’re up to', 'plan']];
   else tl = [['home', 'home', 'Take us home', hp.n], ['driver', 'compass', 'Show the driver', 'Our address, big'], ['tab', 'picnic', 'Where to eat', 'Picks and votes', 'eat'], ['chat', 'postcard', 'Family chat', chatLine()], ['goto', 'camera', 'Photo hunt', huntLine(), 'fun', 'hunt'], ['goto', 'photos', 'The album', ALB.items.length ? ALB.items.length + ' photos' : 'Add the first photo', 'fun', 'album'], ['tab', 'pack', 'Lists', 'Packing and more', 'info'], ['mykid', 'sun', 'For the kids', kids().map(function (p) { return p.n; }).slice(0, 3).join(', ') || 'Kid pages']];
   h += '<div class="tiles">' + tl.map(function (t) {
     if (t[0] === 'mykid' && !kids().length) return '';
+    if (t[0] === 'hol') return '<button class="tile" data-act="hol" data-hol="' + t[4] + '"><img src="' + tile(t[1]) + '" alt=""><span>' + esc(t[2]) + '<small>' + esc(t[3] || '') + '</small></span></button>';
     var inner = '<img src="' + tile(t[1]) + '" alt=""><span>' + esc(t[2]) + '<small>' + esc(t[3] || '') + '</small></span>';
     if (t[0] === 'home') return '<a class="tile" href="' + esc(dirTo(hp)) + '" target="_blank" rel="noopener">' + inner + '</a>';
     return '<button class="tile" data-act="' + (t[0] === 'tab' ? 'tab' : t[0]) + '"' + (t[4] ? ' data-tab="' + t[4] + '"' : '') + (t[5] ? ' data-fold="' + t[5] + '"' : '') + '>' + inner + '</button>';
   }).join('') + '</div>';
-  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p>' + (SVC || get('live', null) ? '' : '<p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p>') + '<div class="btns"><a class="btn dark" href="../../start/#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>' + liveCardHtml();
+  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p>' + (SVC || get('live', null) ? '' : '<p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p>') + '<div class="btns"><a class="btn dark" href="' + siteUrl(GA() ? 'gather/' : 'start/') + '#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>' + liveCardHtml();
   /* where is everybody */
   h += '<h2 class="sec"><img src="' + tile('map') + '" alt="">Where is everybody?</h2>' + whereHtml();
   /* weather */
-  h += '<h2 class="sec"><img src="' + tile('sun') + '" alt="">Weather<small id="wx-src"></small></h2><div class="card" id="wx">' + wxHtml() + '</div>';
-  h += installHtml();
+  if (!GA() || (T.geo && T.geo.us)) h += '<h2 class="sec"><img src="' + tile('sun') + '" alt="">Weather<small id="wx-src"></small></h2><div class="card" id="wx">' + wxHtml() + '</div>';
+  h += installHtml() + makeOneHtml();
   draw('p-today', h);
   wxLoad();
 }
@@ -103,10 +105,10 @@ function installHtml() {
 }
 /* A first draft can be texted: the link carries the answers (not the built trip), and the other phone builds the same draft. */
 ACT.sharedraft = function () {
-  var a = ''; try { a = localStorage.getItem('ta.answers') || ''; } catch (e) {}
+  var a = ''; try { a = localStorage.getItem(ANSWERS) || ''; } catch (e) {}
   if (!a) { toast('Nothing to send yet'); return; }
   var b = btoa(unescape(encodeURIComponent(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  var link = location.origin + location.pathname.replace(/t\/preview\/(index\.html)?$/, 'start/') + '#a=' + b, msg = 'Here is a first draft of an app for ' + T.name + '. Tap to open it: ' + link;
+  var link = location.origin + location.pathname.replace(/t\/(preview|gather)\/(index\.html)?$/, GA() ? 'gather/' : 'start/') + '#a=' + b, msg = 'Here is a first draft of an app for ' + T.name + '. Tap to open it: ' + link;
   openSheet('<h2>Text this draft</h2><p>They get the draft the way your answers built it. Changes you made by hand stay on this phone.</p><p class="small">The link holds your answers, first names included. Send it only to people you would tell about the trip.</p><div class="btns"><a class="btn pri big" style="flex:1" href="' + esc(smsHref(msg)) + '">' + ico('send') + 'Text it</a><button class="btn big" data-act="copy" data-x="' + esc(link) + '">Copy the link</button></div>');
 };
 ACT.instx = function () { set('instx', 1); render(); };

@@ -54,6 +54,8 @@ function syncNow(cb) {
   for (i = 0; i < ks.length; i++) { k = ks[i]; if (ch.length >= 200) { if (!S.pend[k].ok) S.dirty = true; break; } ch.push([k, S.pend[k].v, Math.max(0, now - S.pend[k].at)]); sent[k] = canon(S.pend[k].v); }
   post('sync', { v: 2, code: S.cfg.code, dev: devId(), since: S.needFull ? 0 : S.since || 0, ch: ch, rev: T ? T.rev || 0 : 0 }, function (s, j) {
     S.busy = false;
+    if (s === 410) { tripOver(); return; }
+    if (s === 403 && j && j.error === 'parent') { kidShut(); return; }
     if (s === 403) S.err = 'code'; else if (s !== 200 || !j || j.v !== 2) S.err = 'net';
     else { S.err = ''; S.last = Date.now(); set('last', S.last); safely(function () { syncApply(j, sent); }); if (j.rev && T && j.rev > (T.rev || 0)) tripRefresh(); }
     renderWho();
@@ -69,6 +71,7 @@ function syncApply(j, sent) {
     if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
     else if (r !== 'retry') {
       if (p && sent[k] === canon(p.v)) delete S.pend[k];
+      if (r === 'taken') { ch = true; NEWS.note = 'Somebody already has that one'; }
       if (r === 'no') { delete S.map[k]; ch = true; toast('That one is for a trip leader to change'); }
       else if (r === 'bad' || r === 'full') { S.needFull = true; toast(r === 'full' ? 'The shared copy is full. That wasn’t shared' : 'That couldn’t be shared'); }
     }
@@ -103,6 +106,7 @@ function onShared() {
   if (TAB === 'info') liDraw();                   /* and for a list's "add" box */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
+  if (GA() && HOL.id) safely(holShared);
   var y = window.pageYOffset;
   if (SHEET && SHEETS[SHEET] && SHEET !== 'chat') safely(SHEETS[SHEET]);
   if ($('kidz').className.indexOf('on') > 0) safely(kzDraw);
@@ -124,10 +128,12 @@ function joinWith(code, done) {
   code = normCode(code);
   if (code.length < 6) { done('short'); return; }
   post('join', { code: code, dev: devId() }, function (s, j) {
+    if (s === 410) { done('over'); return; }
+    if (s === 403 && j && j.error === 'parent') { set('kidcode', code); done('parent'); return; }
     if (s === 403) { done('code'); return; }
     if (s !== 200 || !j || !j.trip) { done('net'); return; }
     S.cfg = { code: code, who: j.who, role: j.role }; set('cfg', S.cfg);
-    T = j.trip; set('trip', T); S.needFull = true;
+    T = j.trip; set('trip', T); S.needFull = true; del('kidcode');
     done('');
   });
 }
@@ -137,9 +143,21 @@ function tripRefresh() {
   post('trip', { code: S.cfg.code, rev: T ? T.rev || 0 : 0 }, function (s, j) {
     tripRefresh.busy = false;
     if (s === 200 && j && j.trip) { T = j.trip; set('trip', T); applyTheme(); renderHeader(); if (!overlayUp() && !typing()) render(); else onShared.wait = true; }
+    else if (s === 410) tripOver();
+    else if (s === 403 && j && j.error === 'parent') kidShut();
     else if (s === 403) { S.err = 'code'; renderWho(); }
   });
 }
+/* The trip has deleted itself (or a trip leader deleted it): this phone lets go of its copy too. */
+function tripOver() {
+  var name = T && T.name; leaveTrip(); try { pushStop(); } catch (e) {}
+  var dead = [], i, k; try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf('ta.' + TKEY + '.') === 0) dead.push(k); } dead.forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {}
+  mem = {}; putAway(name);
+}
+function putAway(name) { hideAll(); bootMsg((name ? '<b>' + esc(name) + '</b> has been put away.' : 'This trip has been put away.') + '<br>Trips delete themselves a while after they end, photos and all.', '<br><a class="btn pri" href="' + siteUrl(BOOT.hol || GA() ? 'holiday/' : '') + '">Make one for your trip</a>'); }
+function hideAll() { if (sheetOpen()) closeSheet(); $('kidz').className = 'kidz'; $('hol').className = 'hol'; $('viewer').className = 'viewer'; lockPage(false); ['top', 'main', 'tabs', 'ribbon', 'pk'].forEach(function (x) { $(x).hidden = true; }); $('boot').style.top = '0'; }
+/* A parent has taken back their OK: the child's phone closes, and keeps only the code it would need to come back. */
+function kidShut() { var c = S.cfg && S.cfg.code; leaveTrip(); if (c) set('kidcode', c); hideAll(); welcome('parent'); }
 function leaveTrip() { S.cfg = null; del('cfg'); S.map = {}; S.pend = {}; S.since = 0; set('sync', {}); set('pend', {}); set('since', 0); del('trip'); albWipe(); }
 
 /* ---------- who is this phone? ---------- */
@@ -158,7 +176,7 @@ ACT.family = function () {
     }
     openSheet(h, !connected()); SHEET = 'family'; return;
   }
-  h = '<h2>Who are you?</h2><p>' + (SAMPLE ? 'Everyone on a trip gets their own version. Pick a Calloway and look around as them.' : 'Pick anyone to see the app the way they will.') + '</p>';
+  h = '<h2>Who are you?</h2><p>' + (SAMPLE ? 'Everyone on a trip gets their own version. Pick anyone and look around as them.' : 'Pick anyone to see the app the way they will.') + '</p>';
   var grp = { lead: [], crew: [], kid: [], home: [] };
   T.people.forEach(function (p) { (grp[p.r || 'crew'] || grp.crew).push(p); });
   [['lead', grp.lead.length > 1 ? 'Trip leaders' : 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']].forEach(function (g) {
@@ -177,7 +195,7 @@ ACT.join = function () {
   var inp = $('fam-code'), er = $('fam-err'); if (!inp) return;
   er.textContent = 'Checking…';
   joinWith(inp.value, function (e) {
-    if (e) { er.textContent = e === 'code' ? 'That code didn’t match. Check the text from your trip leader.' : e === 'short' ? 'The code is 8 letters and numbers.' : 'Couldn’t reach the trip. Check the signal and try again.'; return; }
+    if (e) { er.textContent = e === 'code' ? 'That code didn’t match. Check the text from your trip leader.' : e === 'parent' ? KID_WAIT : e === 'over' ? 'This trip has been put away.' : e === 'short' ? 'The code is 8 letters and numbers.' : 'Couldn’t reach the trip. Check the signal and try again.'; return; }
     closeSheet(); start(); toast('Welcome, ' + shown(me()));
   });
 };

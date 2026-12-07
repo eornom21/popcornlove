@@ -7,7 +7,7 @@ function rowsHtml(rows) { return '<table class="rows">' + rows.map(function (r) 
 function houseHtml() {
   var hm = T.home || {}, x = val('x:home'), h = '<div class="card">', rows = [];
   if (hm.n) rows.push(['Where', hm.n + (hm.a ? ', ' + hm.a : '')]);
-  if (hm['in']) rows.push(['Check-in', hm['in']]); if (hm.out) rows.push(['Check-out', hm.out]);
+  if (hm['in']) rows.push([GA() ? 'Come' : 'Check-in', hm['in']]); if (hm.out) rows.push([GA() ? 'Wraps up' : 'Check-out', hm.out]);
   if (rows.length) h += rowsHtml(rows);
   if (hm.lines && hm.lines.length) h += '<ul style="margin:10px 0 0;padding-left:20px">' + hm.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
   var g = safeUrl(hm.guide); if (g) h += '<div class="btns"><a class="btn" href="' + esc(g) + '" target="_blank" rel="noopener">' + ico('open') + 'House guide</a></div>';
@@ -35,7 +35,7 @@ function peopleHtml() {
   grp.forEach(function (g) { var L = T.people.filter(function (p) { return (p.r || 'crew') === g[0]; }); if (L.length) h += '<p style="margin:0 0 8px"><span class="small">' + g[1] + '</span><br><b>' + L.map(function (p) { return esc(p.as || p.n); }).join(', ') + '</b></p>'; });
   if (isLead()) h += '<div class="btns">' + (LIVE ? '<button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button>' : '') + '<button class="btn" data-act="ppl">' + ico('people') + 'Add or change people</button></div>';
   if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
-  return h + '</div>';
+  return h + kidRowsHtml() + '</div>';
 }
 ACT.codes = function () {
   openSheet('<h2>Codes and links</h2><p class="small">One for each person. Text each link to its owner; it opens their own version of the app.</p><div id="codes-b"><p class="small">Loading…</p></div>'); SHEET = 'codes';
@@ -44,8 +44,8 @@ ACT.codes = function () {
     if (s !== 200 || !j || !j.people) { b.innerHTML = '<p class="note">Couldn’t load them. Check the signal.</p>'; return; }
     var base = location.origin + location.pathname.replace(/index\.html$/, '');
     b.innerHTML = j.people.map(function (p) {
-      var link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link + ' (if it asks, your code is ' + p.code + ')';
-      return '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc(p.n.slice(0, 1)) + '</div><div style="flex:1"><b>' + esc(shown(p.n)) + '</b><span>' + esc(ROLE_LINE[p.r] || 'On the trip') + ' · ' + esc(p.code) + '</span></div><a class="btn sm" href="' + esc(smsHref(msg)) + '">Text it</a><button class="btn line" data-act="copy" data-x="' + esc(link) + '" aria-label="Copy the link">' + ico('share') + '</button></div>';
+      var kp = p.r === 'kid' && person(p.n), wait = kp && !kp.ok, link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link + ' (if it asks, your code is ' + p.code + ')';
+      return '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc(p.n.slice(0, 1)) + '</div><div style="flex:1"><b>' + esc(shown(p.n)) + '</b><span>' + esc(ROLE_LINE[p.r] || 'On the trip') + ' · ' + esc(p.code) + (wait ? '<br><b class="kd-w">Opens once a parent says OK</b>' : '') + '</span></div><a class="btn sm" href="' + esc(smsHref(msg)) + '">Text it</a><button class="btn line" data-act="copy" data-x="' + esc(link) + '" aria-label="Copy the link">' + ico('share') + '</button></div>';
     }).join('');
   });
 };
@@ -84,9 +84,9 @@ ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothin
 function settingsHtml() {
   var mp = mapPref(), pk = get('pkon', 1);
   return '<div class="card"><div class="field" style="margin-top:0"><span>Open directions in</span><div class="chips wrapc"><button class="chip' + (mp === 'apple' ? ' on' : '') + '" data-act="setmap" data-v="apple">Apple Maps</button><button class="chip' + (mp === 'google' ? ' on' : '') + '" data-act="setmap" data-v="google">Google Maps</button></div></div>' +
-    pushSetHtml() + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
+    pushSetHtml() + endSetHtml() + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
     (!LIVE ? '<div class="btns"><button class="btn line" data-act="resetdemo">' + ico('refresh') + 'Start this ' + (SAMPLE ? 'sample' : 'preview') + ' fresh</button></div>' : '<div class="btns"><button class="btn line" data-act="update">' + ico('refresh') + 'Check for the latest version</button></div>') +
-    '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + '</p></div>';
+    '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + ' · ' + privacyLink('Privacy') + '</p></div>';
 }
 ACT.setmap = function (el) { set('map', el.getAttribute('data-v')); render(); };
 ACT.setpk = function (el) { set('pkon', +el.getAttribute('data-v')); render(); };
@@ -98,7 +98,7 @@ ACT.update = function () { checkUpdate(true); };
 
 function renderInfo() {
   var h = '';
-  if (T.home) h += fold('house', T.kind === 'house' ? 'The house' : 'Where we’re staying', 'home', houseHtml(), '');
+  if (T.home) h += fold('house', GA() ? 'Where to be' : T.kind === 'house' ? 'The house' : 'Where we’re staying', 'home', houseHtml(), '');
   (T.info || []).forEach(function (s, i) {
     var b = '<div class="card">' + (s.body ? '<p style="margin:0 0 8px">' + esc(s.body) + '</p>' : '') + (s.rows ? rowsHtml(s.rows) : '') + (s.lines ? '<ul style="margin:' + (s.rows ? '10px' : '0') + ' 0 0;padding-left:20px">' + s.lines.map(function (l) { return '<li style="margin:4px 0">' + esc(l) + '</li>'; }).join('') + '</ul>' : '');
     (s.links || []).forEach(function (l, j) { var u = safeUrl(l[1]); if (u) b += (j ? '' : '<div class="btns">') + '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; }); if ((s.links || []).length) b += '</div>';
@@ -109,6 +109,6 @@ function renderInfo() {
   h += fold('people', 'Who’s coming', 'medal', peopleHtml(), travelers().length + ' going' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' at home' : ''));
   if (isLead()) h += '<button class="tile" data-act="desk" style="width:100%;margin-top:10px"><img src="' + tile('compass') + '" alt=""><span>Trip desk<small>Change the plan in plain words. Only you see this</small></span></button>';
   h += fold('set', 'Settings', '', settingsHtml(), '');
-  h += '<div class="ad" style="justify-content:center;text-align:center;flex-direction:column;gap:2px"><span>' + (T.madeWith ? 'Made with ' + esc(T.madeWith) : 'Made with One Suitcase') + '</span>' + (SAMPLE || PREVIEW ? '<a href="../../" style="font-weight:800">Make one for your trip</a>' : '') + '</div>';
+  h += makeOneHtml();
   draw('p-info', h);
 }

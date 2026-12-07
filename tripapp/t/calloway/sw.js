@@ -5,7 +5,7 @@
    3. Pictures and fonts are fetched fresh from the host, never from the browser's own short-lived copy.
    The page and the trip file come from the host when it answers within 3.5 seconds, else from the saved copy.
    4. Once it is in charge, the page sends "warm" with the pictures and fonts this trip uses, so the whole app opens with no signal. */
-var VERSION = 'ta-v4';
+var VERSION = 'ta-v5';
 function whole(res, loose) {
   return res.arrayBuffer().then(function (buf) {
     var want = +res.headers.get('Content-Length');
@@ -46,7 +46,7 @@ self.addEventListener('push', function (e) {
     if (!sub) return null;
     return fetch('./push/latest', { method: 'POST', body: JSON.stringify({ endpoint: sub.endpoint }) }).then(function (r) { return r.ok ? r.json() : null; });
   })['catch'](function () { return null; }).then(function (j) {
-    return self.registration.showNotification(j && j.name ? j.name : 'Your trip', { body: j && j.x ? (j.b ? j.b + ': ' : '') + j.x : 'There is an update from your trip leader.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'ta-update', renotify: true });
+    return self.registration.showNotification(j && j.name ? j.name : 'Your trip', { body: j && j.x ? (j.b ? j.b + ': ' : '') + j.x : 'There is an update.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'ta-update', renotify: true });
   }));
 });
 self.addEventListener('notificationclick', function (e) {

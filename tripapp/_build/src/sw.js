@@ -46,7 +46,7 @@ self.addEventListener('push', function (e) {
     if (!sub) return null;
     return fetch('./push/latest', { method: 'POST', body: JSON.stringify({ endpoint: sub.endpoint }) }).then(function (r) { return r.ok ? r.json() : null; });
   })['catch'](function () { return null; }).then(function (j) {
-    return self.registration.showNotification(j && j.name ? j.name : 'Your trip', { body: j && j.x ? (j.b ? j.b + ': ' : '') + j.x : 'There is an update from your trip leader.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'ta-update', renotify: true });
+    return self.registration.showNotification(j && j.name ? j.name : 'Your trip', { body: j && j.x ? (j.b ? j.b + ': ' : '') + j.x : 'There is an update.', icon: 'icon-192.png', badge: 'icon-192.png', tag: 'ta-update', renotify: true });
   }));
 });
 self.addEventListener('notificationclick', function (e) {

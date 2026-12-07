@@ -40,7 +40,7 @@ function renderEat() {
   slots.forEach(function (s) { var d = s.d || ''; if (!days[d]) { days[d] = []; order.push(d); } days[d].push(s); });
   order.sort();
   var first = order.indexOf(td) >= 0 ? td : order.filter(function (d) { return d >= td; })[0] || order[0];
-  h += '<p class="small" style="margin:0 2px 10px;color:var(--onp2)">' + (isHome() ? 'Where they are eating, and how the votes are going.' : ico('heart', 'sm') + ' Tap “Pick this” on the place you want. Everyone sees the votes.') + '</p>';
+  if (slots.some(function (s) { return (s.opts || []).length > 1; })) h += '<p class="small" style="margin:0 2px 10px;color:var(--onp2)">' + (isHome() ? 'Where they are eating, and how the votes are going.' : ico('heart', 'sm') + ' Tap “Pick this” on the place you want. Everyone sees the votes.') + '</p>';
   order.forEach(function (d) {
     var open = d in ET.open ? ET.open[d] : d === first, body = days[d].map(slotHtml).join('');
     h += '<button class="sec" data-act="etday" data-d="' + esc(d) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span>' + (d ? esc(dayLabel(d, 1)) : 'Any day') + '</span><small>' + days[d].length + (days[d].length === 1 ? ' meal' : ' meals') + (d === td ? ' · today' : '') + '</small>' + ico('chev', 'chev') + '</button><div class="secb' + (open ? '' : ' folded') + '">' + body + '</div>';
@@ -59,7 +59,7 @@ ACT.etpick = function (el) {
 /* ---------- a trip leader plans the meals by hand: a night in (what, and who cooks) or places to vote on ---------- */
 function etSlot(id) { var a = T.eat || [], i; for (i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
 function etSheet(id) {
-  var s = id ? etSlot(id) : null, x = s || { d: (T.eat || []).length ? '' : T.dates[0], meal: 'Dinner', at: '6:30 PM', 'in': T.kind === 'house' }, td = today();
+  var s = id ? etSlot(id) : null, x = s || { d: (T.eat || []).length ? '' : T.dates[0], meal: 'Dinner', at: '6:30 PM', 'in': atHouse() }, td = today();
   var d0 = x.d || (td >= T.dates[0] && td <= T.dates[1] ? td : T.dates[0]), isIn = !!x['in'], crew = x.crew || [];
   openSheet('<h2>' + (s ? 'Change this meal' : 'Add a meal') + '</h2>' +
     '<label class="field"><span>Day</span><select id="et-d">' + tripDays().map(function (d) { return '<option value="' + d + '"' + (d === d0 ? ' selected' : '') + '>' + esc(dayLabel(d, 1)) + '</option>'; }).join('') + '</select></label>' +

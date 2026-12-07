@@ -93,6 +93,8 @@ input:focus,textarea:focus{outline:2px solid var(--deep);outline-offset:1px}
 <script>
 /*THEMES*/
 /*INC:builder.js*/
+var HOL = /*HOL*/0, KEY = HOL ? 'ta.h' : 'ta.', OUT = HOL ? '../t/gather/' : '../t/preview/';       /* HOL: One Holiday's questions (build.py sets it) */
+/*HOLQ*/
 /* ====================================================================
    The trip leader's questions. One at a time; answers are kept on this
    phone (localStorage 'ta.answers') so they can come back and change
@@ -107,10 +109,10 @@ var TRAVEL_OPTS = [['drive', '🚗 Driving'], ['fly', '✈️ Flying'], ['ship',
 var PACE_OPTS = [['packed', '⚡', 'Pack it in', 'Something every morning and afternoon.'], ['balanced', '⚖️', 'One big thing a day', 'Then free time.'], ['slow', '🌴', 'Slow mornings', 'One thing in the afternoon, if that.']];
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-function blank() { return { dest: '', town: '', start: '', end: '', theme: '', kind: '', travel: 'drive', people: [{ n: '', r: 'lead' }], home: [], likes: [], pace: 'balanced', foods: [], eats: '', music: '', musts: '', stay: { n: '', 'in': '4:00 PM', out: '10:00 AM' }, name: '', tagline: '' }; }
+function blank() { if (HOL) return hBlank(); return { dest: '', town: '', start: '', end: '', theme: '', kind: '', travel: 'drive', people: [{ n: '', r: 'lead' }], home: [], likes: [], pace: 'balanced', foods: [], eats: '', music: '', musts: '', stay: { n: '', 'in': '4:00 PM', out: '10:00 AM' }, name: '', tagline: '' }; }
 var A = blank(), STEP = 0;
-function load() { try { var a = JSON.parse(localStorage.getItem('ta.answers')); if (a && typeof a === 'object' && a.people) { var b = blank(), k; for (k in b) if (a[k] !== undefined) b[k] = a[k]; if (!b.people.length) b.people = [{ n: '', r: 'lead' }]; if (!b.stay || typeof b.stay !== 'object') b.stay = blank().stay; A = b; return true; } } catch (e) {} return false; }
-function save() { try { localStorage.setItem('ta.answers', JSON.stringify(A)); } catch (e) {} }
+function load() { try { var a = JSON.parse(localStorage.getItem(KEY + 'answers')); if (a && typeof a === 'object' && a.people) { var b = blank(), k; for (k in b) if (a[k] !== undefined) b[k] = a[k]; if (!b.people.length) b.people = [{ n: '', r: 'lead' }]; if (!b.stay || typeof b.stay !== 'object') b.stay = blank().stay; A = b; return true; } } catch (e) {} return false; }
+function save() { try { localStorage.setItem(KEY + 'answers', JSON.stringify(A)); } catch (e) {} }
 function b64(s) { return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
 function unb64(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return decodeURIComponent(escape(atob(s))); }
 function ymd(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
@@ -148,7 +150,7 @@ var STEPS = [
         '<div class="lab">Getting there</div>' + chips(TRAVEL_OPTS, function (k) { return A.travel === k; }, 'travel');
     }, check: function () { return A.kind ? '' : 'Pick one.'; } },
   { id: 'who', draw: function () {
-      return '<h1>Who’s going?</h1><p class="lede">Everyone gets their own version of the app. Add a note about anyone and the plan can bend around them. A trip can have more than one trip leader: each one can change the plan.</p><div id="q-people">' + peopleHtml() + '</div>' +
+      return '<h1>Who’s going?</h1><p class="lede">Everyone gets their own version of the app. Add a note about anyone and the plan can bend around them. A trip can have more than one trip leader: each one can change the plan. Mark anyone under 13 as a kid.</p><div id="q-people">' + peopleHtml() + '</div>' +
         '<button type="button" class="btn wide" id="q-addp">+ Add a person</button>';
     }, read: readPeople, check: function () { return A.people.some(function (p) { return p.n; }) ? '' : 'Add at least your own name.'; } },
   { id: 'home', draw: function () {
@@ -186,11 +188,12 @@ var STEPS = [
         '<div class="note">Next you get a <b>first draft</b>, built on this phone from your answers. It is a real app you can tap through and change. The finished service adds real places picked for your group, a painted title, a private code for each person, and sharing between phones.' + (DRAFTED ? '<br><br>Changed an answer? Building again replaces anything you changed by hand in the draft.' : '') + '</div>';
     }, read: function () { A.name = $('q-name').value.trim(); A.tagline = $('q-tag').value.trim(); }, next: 'Build my app' }
 ];
+if (HOL) STEPS = hSteps();
 function peopleHtml() {
   return A.people.map(function (p, i) {
     var kid = p.r === 'kid';
-    return '<div class="person" data-i="' + i + '">' + (i === 0 ? '<div class="you">You, the trip leader</div>' : '') + '<div class="top"><input type="text" class="pn" maxlength="24" autocomplete="off" placeholder="' + (i === 0 ? 'Your first name' : 'First name') + '" value="' + esc(p.n) + '">' + (i ? '<button type="button" class="x" data-delp="' + i + '" aria-label="Remove">×</button>' : '') + '</div>' +
-      (i ? '<div class="chips"><button type="button" class="chip' + (p.r === 'crew' ? ' on' : '') + '" data-role="' + i + ':crew">Grown-up</button><button type="button" class="chip' + (p.r === 'lead' ? ' on' : '') + '" data-role="' + i + ':lead">Trip leader too</button><button type="button" class="chip' + (kid && p.lvl !== 'big' ? ' on' : '') + '" data-role="' + i + ':kid:early">Little kid</button><button type="button" class="chip' + (kid && p.lvl === 'big' ? ' on' : '') + '" data-role="' + i + ':kid:big">Big kid</button></div>' : '') +
+    return '<div class="person" data-i="' + i + '">' + (i === 0 ? '<div class="you">' + (HOL ? 'You, the host' : 'You, the trip leader') + '</div>' : '') + '<div class="top"><input type="text" class="pn" maxlength="24" autocomplete="off" placeholder="' + (i === 0 ? 'Your first name' : 'First name') + '" value="' + esc(p.n) + '">' + (i ? '<button type="button" class="x" data-delp="' + i + '" aria-label="Remove">×</button>' : '') + '</div>' +
+      (i ? '<div class="chips"><button type="button" class="chip' + (p.r === 'crew' ? ' on' : '') + '" data-role="' + i + ':crew">Grown-up or teen</button><button type="button" class="chip' + (p.r === 'lead' ? ' on' : '') + '" data-role="' + i + ':lead">' + (HOL ? 'Host too' : 'Trip leader too') + '</button><button type="button" class="chip' + (kid && p.lvl !== 'big' ? ' on' : '') + '" data-role="' + i + ':kid:early">Little kid</button><button type="button" class="chip' + (kid && p.lvl === 'big' ? ' on' : '') + '" data-role="' + i + ':kid:big">Big kid</button></div>' : '') +
       '<input type="text" class="about pa" maxlength="200" autocomplete="off" placeholder="' + (kid ? 'Anything to know? Naps at 1. Loves trains.' : 'Anything to know? Early riser. Bad knee.') + '" value="' + esc(p.about || '') + '"></div>';
   }).join('');
 }
@@ -199,7 +202,7 @@ function homeHtml() { return A.home.map(function (p, i) { return '<button type="
 
 /* ---------- moving between steps ---------- */
 var HAVE = false, DRAFTED = false;
-try { DRAFTED = !!localStorage.getItem('ta.draft'); } catch (e) {}
+try { DRAFTED = !!localStorage.getItem(KEY + 'draft'); } catch (e) {}
 function show(i, noScroll) {
   STEP = Math.max(0, Math.min(STEPS.length - 1, i));
   var s = STEPS[STEP];
@@ -237,32 +240,34 @@ document.addEventListener('click', function (e) {
   else if (t.id === 'q-addp') { readPeople(); if (A.people.length >= 40) return; A.people.push({ n: '', r: 'crew' }); save(); $('q-people').innerHTML = peopleHtml(); var ins = document.querySelectorAll('#q-people .pn'); ins[ins.length - 1].focus(); }
   else if (t.id === 'q-homeadd') { var v = $('q-homen').value.trim(); if (v && A.home.length < 20) { A.home.push({ n: v }); save(); $('q-home').innerHTML = homeHtml(); } $('q-homen').value = ''; $('q-homen').focus(); }
   else if (d.delh) { A.home.splice(+d.delh, 1); save(); $('q-home').innerHTML = homeHtml(); }
+  else if (d.tog) { var q = A[d.tog].indexOf(d.v); if (q >= 0) A[d.tog].splice(q, 1); else A[d.tog].push(d.v); save(); t.classList.toggle('on'); t.setAttribute('aria-pressed', t.classList.contains('on')); }
+  else if (d.one) { A[d.one] = d.v; save(); pickOne(t, '[data-one="' + d.one + '"]'); }
   else if (d.name) { $('q-name').value = d.name; A.name = d.name; save(); }
   else if (d.open) { build(true, true); }
-  else if (d.fresh) { if (!t._arm) { t._arm = 1; t.textContent = 'Tap again to clear it'; return; } A = blank(); HAVE = false; save(); try { localStorage.removeItem('ta.draft'); } catch (x) {} show(0); }
+  else if (d.fresh) { if (!t._arm) { t._arm = 1; t.textContent = 'Tap again to clear it'; return; } A = blank(); HAVE = false; save(); try { localStorage.removeItem(KEY + 'draft'); } catch (x) {} show(0); }
 });
 
 /* ---------- build the first draft and open the app on it ---------- */
 function build(quick, keep) {
   var was = '', key = JSON.stringify(A);
-  try { was = localStorage.getItem('ta.built') || ''; if ((keep || was === key) && localStorage.getItem('ta.draft')) { location.href = '../t/preview/'; return; } } catch (e) {}   /* same answers: open the draft as it is, hand-made changes and all */
-  var trip = buildTrip(A);
+  try { was = localStorage.getItem(KEY + 'built') || ''; if ((keep || was === key) && localStorage.getItem(KEY + 'draft')) { location.href = OUT; return; } } catch (e) {}   /* same answers: open the draft as it is, hand-made changes and all */
+  var trip = HOL ? buildGather(A) : buildTrip(A);
   try {
-    localStorage.setItem('ta.draft', JSON.stringify(trip)); localStorage.setItem('ta.built', key);
+    localStorage.setItem(KEY + 'draft', JSON.stringify(trip)); localStorage.setItem(KEY + 'built', key);
     /* a new draft starts clean: nothing left over from an earlier one */
-    var dead = [], i, k; for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf('ta.preview.') === 0) dead.push(k); } dead.forEach(function (x) { localStorage.removeItem(x); });
+    var dead = [], i, k; for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf(HOL ? 'ta.gather.' : 'ta.preview.') === 0) dead.push(k); } dead.forEach(function (x) { localStorage.removeItem(x); });
   } catch (e) { $('err').textContent = 'This phone wouldn’t save the draft. Is private browsing on?'; return; }
-  if (quick) { location.href = '../t/preview/'; return; }
-  var lines = ['Reading your answers…', 'Laying out ' + trip.days.length + (trip.days.length === 1 ? ' day…' : ' days…'), trip.kind === 'house' ? 'Setting up dinner crews…' : 'Lining up places to eat…', 'Hiding ' + trip.hunt.length + ' things for the photo hunt…', 'Making a version for ' + (trip.people.length === 1 ? 'you' : 'each of the ' + trip.people.length + ' of you') + '…', 'Done!'], n = 0;
+  if (quick) { location.href = OUT; return; }
+  var lines = ['Reading your answers…', 'Laying out ' + trip.days.length + (trip.days.length === 1 ? ' day…' : ' days…'), HOL ? 'Setting the table…' : trip.kind === 'house' ? 'Setting up dinner crews…' : 'Lining up places to eat…', 'Hiding ' + trip.hunt.length + ' things for the photo hunt…', 'Making a version for ' + (trip.people.length === 1 ? 'you' : 'each of the ' + trip.people.length + ' of you') + '…', 'Done!'], n = 0;
   $('build').hidden = false; $('foot').hidden = true;
-  var t = setInterval(function () { n++; if (n < lines.length) $('buildp').textContent = lines[n]; if (n >= lines.length) { clearInterval(t); location.href = '../t/preview/'; } }, 520);
+  var t = setInterval(function () { n++; if (n < lines.length) $('buildp').textContent = lines[n]; if (n >= lines.length) { clearInterval(t); location.href = OUT; } }, 520);
 }
 
 /* ---------- start ---------- */
 (function () {
   var h = location.hash || '', m = /^#a=([A-Za-z0-9_\-]{20,9000})$/.exec(h);
   if (m) {                       /* a draft somebody texted: their answers ride in the link */
-    try { var a = JSON.parse(unb64(m[1])); if (a && a.people) { var mine = localStorage.getItem('ta.answers'); if (mine) localStorage.setItem('ta.answers.prev', mine); localStorage.setItem('ta.answers', JSON.stringify(a)); localStorage.removeItem('ta.built'); } } catch (e) {}
+    try { var a = JSON.parse(unb64(m[1])); if (a && a.people) { var mine = localStorage.getItem(KEY + 'answers'); if (mine) localStorage.setItem(KEY + 'answers.prev', mine); localStorage.setItem(KEY + 'answers', JSON.stringify(a)); localStorage.removeItem(KEY + 'built'); } } catch (e) {}
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     HAVE = load(); if (HAVE) { $('main').innerHTML = '<div class="hello"><img class="m" src="../img/mascot.webp" alt=""><h1>Someone sent you a trip</h1><p class="lede"><b>' + esc(A.name || A.dest || 'A trip draft') + '</b><br>Open it to tap through the app, or change the answers.</p><button class="btn pri wide" id="sent-open">Open the app</button><p style="margin-top:14px"><button class="btn line wide" id="sent-edit">See the answers</button></p></div>'; $('foot').hidden = true; $('sent-open').onclick = function () { build(true); }; $('sent-edit').onclick = function () { $('foot').hidden = false; show(1); }; return; }
   }

@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import { KV } from './tests/fakekv.mjs';
-import worker, { cleanName, normCode, cleanStop, cleanPeople, cleanTrip, rule, apply, view, applyOps, vapid, vapidAuth, pushSend } from './worker.js';
+import worker, { cleanName, normCode, cleanStop, cleanPeople, cleanTrip, rule, apply, view, applyOps, vapid, vapidAuth, pushSend, purge, cleanUp, lastDay, okKey } from './worker.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const require = createRequire(import.meta.url);
@@ -34,8 +34,11 @@ globalThis.fetch = async (u, init) => {
   if (u.startsWith(SITE)) {
     const p = u.slice(SITE.length); OUT.site.push(p);
     if (p === '/app/shell.html') return new Response(shellText, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+    if (p === '/app/holiday.html') return new Response(shellText.replace('<title>Trip app</title>', '<title>Trip app</title><!--holiday-->'), { status: 200 });
+    if (p === '/holiday/') return new Response('<!doctype html><title>One Holiday</title>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+    if (/^\/img\/holiday\/icon-\d+m?\.png$/.test(p)) return new Response(new Uint8Array([9]), { status: 200, headers: { 'Content-Type': 'image/png' } });
     if (p === '/app/sw.js') return new Response("var VERSION = 'ta-v2';", { status: 200, headers: { 'Content-Type': 'application/javascript' } });
-    if (p === '/' || p === '/start/' || p === '/t/calloway/') return new Response('<!doctype html><title>static</title>', { status: 200, headers: { 'Content-Type': 'text/html' } });
+    if (p === '/' || p === '/privacy/' || p === '/start/' || p === '/t/calloway/') return new Response('<!doctype html><title>static</title>', { status: 200, headers: { 'Content-Type': 'text/html' } });
     if (/^\/img\/icon\/icon-\d+m?\.png$/.test(p) || p === '/img/tiles/radio.webp') return new Response(new Uint8Array([1, 2, 3]), { status: 200, headers: { 'Content-Type': 'image/png' } });
     return new Response('nope', { status: 404 });
   }
@@ -245,7 +248,8 @@ r = await post('/api/trips', { key: 'wrong', trip: draft });
 eq([r.s, r.j.error], [403, 'key'], 'a wrong early-access key is refused');
 eq((await post('/api/trips', { key: 'early-bird-77', trip: { name: 'x' } })).s, 400, 'the right key with something that is not a trip is refused');
 eq((await post('/api/trips', 'not json')).s, 400, 'a body that is not JSON is refused');
-r = await post('/api/trips', { key: ' early-bird-77 ', trip: draft });
+eq((await post('/api/trips', { key: 'early-bird-77', trip: draft })).j, { error: 'agree' }, 'a trip is not made until its leader says they are 18 and every child is marked');
+r = await post('/api/trips', { key: ' early-bird-77 ', trip: draft, agree: true, kidsOk: ['Max', 'Ivy', 'Ana', 'Nobody'] });
 const ID = r.j.id, LEAD = r.j.code;
 ok(r.s === 200 && /^[a-z0-9]{10}$/.test(ID) && r.j.url === ORIGIN + '/t/' + ID + '/' && /^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$/.test(LEAD) && r.j.people === 7 && r.j.desk === false, 'the right key makes a trip: an address, the leader\'s code, and how many people (' + r.j.url + ')');
 const tp = p => '/t/' + ID + '/' + p;
@@ -279,7 +283,7 @@ o = await call('OPTIONS', '/api/trips', undefined, env, { Origin: 'https://evil.
 eq(o.headers.get('Access-Control-Allow-Origin'), null, 'another site may not');
 // a trip whose name tries to break out of the page
 const ev = clone(draft); ev.name = '</title><script>alert(1)</script>$&$\''; ev.short = '"><x>$1';
-r = await post('/api/trips', { key: 'early-bird-77', trip: ev }); html = await (await get('/t/' + r.j.id + '/')).text();
+r = await post('/api/trips', { key: 'early-bird-77', trip: ev, agree: true }); html = await (await get('/t/' + r.j.id + '/')).text();
 ok(html.includes('<title>&lt;/title&gt;&lt;script&gt;alert(1)&lt;/script&gt;$&amp;$&#39;</title>') && html.includes('content="&quot;&gt;&lt;x&gt;$1"') && (html.match(/<script>alert/g) || []).length === 0, 'a trip named to break out of the page is shown as plain words');
 
 /* ---------- joining ---------- */
@@ -348,7 +352,7 @@ eq((await post(tp('album/add'), photo(CODES.Nana, 'photo0000002', th, fu))).s, 4
 eq((await post(tp('album/add'), photo('NOPE-NOPE', 'photo0000003', th, fu))).s, 403, 'no code, no photo');
 const png = jpeg(2000, 3); png[0] = 0x89; eq((await post(tp('album/add'), photo(CODES.Ana, 'photo0000004', png, fu))).s, 415, 'only photos are kept');
 eq((await post(tp('album/add'), photo(CODES.Ana, 'photo0000005', th, jpeg(950 * 1024, 4)))).s, 413, 'a photo over 900 KB is refused');
-eq((await post(tp('album/add'), photo(CODES.Max, 'photo0000001', th, fu))).s, 400, 'nobody can write over someone else\'s photo');
+eq((await post(tp('album/add'), photo(CODES.Lee, 'photo0000001', th, fu))).s, 400, 'nobody can write over someone else\'s photo');
 eq((await post(tp('album/add'), new Uint8Array([1, 2, 3]))).s, 400, 'a broken upload is refused');
 r = await post(tp('album/list'), { code: CODES.Nana }); ok(r.s === 200 && r.j.items.length === 1 && r.j.items[0].id === 'photo0000001' && r.j.items[0].by === 'Ana', 'family at home sees the album');
 let gp = await call('POST', tp('album/get'), { code: CODES.Nana, id: 'photo0000001', k: 'f' }); const gb = new Uint8Array(await gp.arrayBuffer());
@@ -356,7 +360,8 @@ ok(gp.status === 200 && gb.length === 50000 && gb[10] === fu[10] && gp.headers.g
 gp = await call('POST', tp('album/get'), { code: CODES.Nana, id: 'photo0000001', k: 't' }); eq((await gp.arrayBuffer()).byteLength, 2000, 'and its small preview');
 eq([(await post(tp('album/get'), { code: 'NOPE-NOPE', id: 'photo0000001' })).s, (await post(tp('album/get'), { code: CODES.Nana, id: 'nosuchphoto1' })).s, (await post(tp('album/get'), { code: CODES.Nana, id: '../x' })).s], [403, 404, 400], 'no code, no photo; a photo that is not there; an id that is not an id');
 eq((await post(tp('album/del'), { code: CODES.Max, id: 'photo0000001' })).s, 403, 'a photo is not taken down by someone who did not add it');
-await post(tp('album/add'), photo(CODES.Max, 'photo0000006', th, fu));
+eq((await post(tp('album/add'), photo(CODES.Max, 'photo0000006', th, fu))).s, 403, 'a child\'s phone cannot add a photo');
+await post(tp('album/add'), photo(CODES.Lee, 'photo0000006', th, fu));
 eq([(await post(tp('album/del'), { code: LEAD, id: 'photo0000006' })).s, (await post(tp('album/del'), { code: CODES.Ana, id: 'photo0000001' })).s, (await post(tp('album/list'), { code: LEAD })).j.items.length], [200, 200, 0], 'a trip leader can take any photo down; its owner can take down her own');
 
 /* ---------- the trip desk ---------- */
@@ -418,9 +423,9 @@ ok(ao.trip.eat.every((s, i, a) => i === 0 || a[i - 1].d <= s.d), 'and meals stay
 
 /* ---------- alerts ---------- */
 r = await post(tp('push/key'), { code: CODES.Ana }); const VKEY = r.j.key;
-ok(r.s === 200 && /^[A-Za-z0-9_-]{87}$/.test(VKEY) && (await post(tp('push/key'), { code: CODES.Max })).j.key === VKEY && (await post(tp('push/key'), { code: 'NOPE-NOPE' })).s === 403, 'a phone with a code gets the key alerts are signed with; it is the same key every time');
+ok(r.s === 200 && /^[A-Za-z0-9_-]{87}$/.test(VKEY) && (await post(tp('push/key'), { code: CODES.Lee })).j.key === VKEY && (await post(tp('push/key'), { code: CODES.Max })).s === 403 && (await post(tp('push/key'), { code: 'NOPE-NOPE' })).s === 403, 'a phone with a code gets the key alerts are signed with; it is the same key every time');
 const EA = 'https://fcm.googleapis.com/fcm/send/ana-phone-token', EM = 'https://web.push.apple.com/max-phone-token', ES = 'https://updates.push.services.mozilla.com/wpush/v2/sam-token';
-eq([(await post(tp('push/sub'), { code: CODES.Ana, dev: 'devana001', endpoint: EA })).s, (await post(tp('push/sub'), { code: CODES.Max, dev: 'devmax001', endpoint: EM })).s, (await post(tp('push/sub'), { code: LEAD, dev: 'devsam001', endpoint: ES })).s], [200, 200, 200], 'three phones turn alerts on');
+eq([(await post(tp('push/sub'), { code: CODES.Ana, dev: 'devana001', endpoint: EA })).s, (await post(tp('push/sub'), { code: CODES.Nana, dev: 'devmax001', endpoint: EM })).s, (await post(tp('push/sub'), { code: LEAD, dev: 'devsam001', endpoint: ES })).s], [200, 200, 200], 'three phones turn alerts on');
 eq([(await post(tp('push/sub'), { code: CODES.Ana, dev: 'devana002', endpoint: 'https://evil.test/collect' })).s, (await post(tp('push/sub'), { code: CODES.Ana, dev: 'devana002', endpoint: 'http://fcm.googleapis.com/x' })).s, (await post(tp('push/sub'), { code: CODES.Ana, dev: '../x', endpoint: EA })).s, (await post(tp('push/sub'), { code: 'NOPE-NOPE', dev: 'devana002', endpoint: EA })).s], [400, 400, 400, 403], 'an alert address must be a real push service\'s; the service never calls an address a phone made up');
 OUT.push.length = 0; r = await sync('Sam', [['n:update0002', { x: 'Dinner moved to 7. Meet on the deck.' }, 0]]); await settle();
 eq(OUT.push.map(p => p.url).sort(), [EA, EM].sort(), 'a leader posts an update: every other phone with alerts on is nudged, the leader\'s own is not');
@@ -435,7 +440,7 @@ eq([(await post(tp('push/latest'), { endpoint: 'https://web.push.apple.com/guess
 OUT.push.length = 0; OUT.pushStatus[EA] = 410; await post(tp('save'), { code: LEAD, dev: 'devsam001', trip: plan, note: 'Bring a jacket tonight', base: plan.rev }); await settle();
 ok(OUT.push.length === 2 && !('devana001' in (await kv.get('t:' + ID + ':push', 'json'))), 'a plan change with a note nudges phones too; a phone whose address has gone is forgotten');
 OUT.push.length = 0; await sync('Ana', [['ck:groc:5', 1, 0], ['m:chatline0009', { x: 'hello' }, 0]]); await settle(); eq(OUT.push.length, 0, 'checkmarks and chat do not nudge anyone');
-eq([(await post(tp('push/off'), { code: CODES.Max, dev: 'devmax001' })).s, Object.keys(await kv.get('t:' + ID + ':push', 'json')).filter(d => d[0] !== '~')], [200, ['devsam001']], 'a phone turns alerts off');
+eq([(await post(tp('push/off'), { code: CODES.Nana, dev: 'devmax001' })).s, Object.keys(await kv.get('t:' + ID + ':push', 'json')).filter(d => d[0] !== '~')], [200, ['devsam001']], 'a phone turns alerts off');
 const v = await vapid(env), auth = await vapidAuth(v, EM, ORIGIN, Date.now());
 ok(auth.startsWith('vapid t=') && (await pushSend(env, ID, ORIGIN, [{ to: null, x: 'x', by: 'Sam' }], plan.people, 'devsam001')) === 0, 'with nobody else subscribed, nothing is sent');
 // giving someone a job, and hearing back. By now Sam and Ana lead the trip; Gus is on it.
@@ -455,6 +460,93 @@ eq(OUT.push.map(p => p.url).sort(), [EA, ES].sort(), 'Gus checks it off: both tr
 eq((await post(tp('push/latest'), { endpoint: ES })).j.x, 'Gus checked off: Bring the big cooler', 'and are told what he did');
 OUT.push.length = 0; await syncAs(codes2.Gus, 'devgus001', [['ck:jobs:job000000001', 0, 0]]); await syncAs(codes2.Gus, 'devgus001', [['ck:jobs:job000000001', 1, 0]]); await settle();
 eq(OUT.push.length, 0, 'unchecking and checking again within two minutes does not nudge them twice');
+
+/* ============================== children ============================== */
+const fam = { v: 1, name: 'Park Christmas', dates: ['2026-12-24', '2026-12-26'], kind: 'gather', hol: 'xmas', theme: { key: 'xmas', pk: ['deer'] }, days: [], people: [{ n: 'Dana', r: 'lead', about: 'Bad knee' }, { n: 'Kim', r: 'crew' }, { n: 'Rosa', r: 'home' }, { n: 'Theo', r: 'kid', lvl: 'early', ok: 'Theo', okAt: 5, about: 'Naps at 1' }, { n: 'Mia', r: 'kid', lvl: 'big' }], lists: [{ id: 'bring', t: 'Who’s bringing what', items: ['Rolls', 'Pie'] }] };
+eq(cleanTrip(fam, null).people.map(p => p.ok || ''), ['', '', '', '', ''], 'a parent\'s OK cannot be slipped in with the trip file');
+r = await post('/api/trips', { key: 'early-bird-77', trip: fam, agree: true, kidsOk: ['Mia', 'Kim'] });
+const F = r.j.id, fp = p => '/t/' + F + '/' + p, dana = r.j.code; r = await post(fp('codes'), { code: dana });
+const FC = Object.fromEntries(r.j.people.map(p => [p.n, p.code]));
+let ft = await kv.get('t:' + F + ':trip', 'json');
+eq(ft.people.map(p => p.n + ':' + (p.ok || '-')), ['Dana:-', 'Kim:-', 'Rosa:-', 'Theo:-', 'Mia:Dana'], 'the leader says OK for her own child when making it live; a grown-up needs none, and the other child waits');
+eq([ft.kind, ft.hol], ['gather', 'xmas'], 'a holiday gathering is a kind of trip');
+const fsync = (who, ch, dev) => post(fp('sync'), { v: 2, code: FC[who], dev: dev || 'dev' + who.toLowerCase() + '001', since: 0, ch: ch || [], rev: 1 });
+eq([(await post(fp('join'), { code: FC.Theo })).j, (await fsync('Theo')).s, (await post(fp('trip'), { code: FC.Theo, rev: 0 })).s, (await post(fp('album/list'), { code: FC.Theo })).s, (await post(fp('album/get'), { code: FC.Theo, id: 'photo0000001' })).s, (await post(fp('kid'), { code: FC.Theo, kid: 'Theo', ok: true, parent: true })).s], [{ error: 'parent', name: 'Park Christmas' }, 403, 403, 403, 403, 403], 'a child with no OK yet can open nothing, and cannot say OK for himself');
+eq((await post(fp('join'), { code: FC.Mia })).s, 200, 'a child whose parent said OK opens hers');
+eq([(await post(fp('kid'), { code: FC.Mia, kid: 'Theo', ok: true, parent: true })).s, (await post(fp('kid'), { code: FC.Kim, kid: 'Theo', ok: true })).s, (await post(fp('kid'), { code: FC.Kim, kid: 'Rosa', ok: true, parent: true })).s, (await post(fp('kid'), { code: 'NOPE-NOPE', kid: 'Theo', ok: true, parent: true })).s], [403, 400, 400, 403], 'another child cannot say OK; a grown-up must say they are the parent; only a child needs it; a stranger cannot');
+r = await post(fp('kid'), { code: FC.Kim, kid: 'Theo', ok: true, parent: true });
+ok(r.s === 200 && r.j.trip.people.find(p => p.n === 'Theo').ok === 'Kim' && r.j.trip.people.find(p => p.n === 'Theo').okAt > 1e12 && r.j.trip.rev === 2, 'a parent on the trip says OK from their own phone: it is kept with their name and the time, and phones are told');
+eq((await post(fp('join'), { code: FC.Theo })).s, 200, 'now the child\'s code opens');
+r = await post(fp('join'), { code: FC.Kim }); eq(r.j.trip.people.map(p => p.about || ''), ['', '', '', '', ''], 'the notes a leader typed about people reach nobody else');
+r = await post(fp('join'), { code: dana }); eq(r.j.trip.people.map(p => p.about || ''), ['Bad knee', '', '', 'Naps at 1', ''], 'the leader keeps them');
+eq(r.j.trip.until, '2027-02-20', 'every phone is told the day the trip deletes itself, eight weeks after it ends');
+r = await fsync('Theo', [['m:chatline0001', { x: 'hi' }, 0], ['st:Theo', { x: 'Here' }, 0], ['sg:song0000001', { x: 'Song' }, 0], ['hs:dare00000001', { x: 'Dare' }, 0], ['li:line0000001', { l: 'bring', x: 'Candy' }, 0], ['w:wish0000001', { o: 'Theo', x: 'A pony' }, 0], ['al:devtheo001', { n: 1 }, 0], ['x:home', { a: 'x' }, 0], ['n:abc123', { x: 'x' }, 0]]);
+ok(Object.values(r.j.res).length === 9 && Object.values(r.j.res).every(x => x === 'no'), 'a child\'s phone can save no words: no chat, status, songs, dares, list lines or wishes');
+r = await fsync('Theo', [['hu:h1:Theo', 1, 0], ['bg:Theo', { m: '1'.repeat(25) }, 0], ['pk:Theo', 3, 0], ['or:Theo:20261224', { k: 3, x: 500, y: 400 }, 0], ['nn:Theo', { b: 99, v: 1, r: 2 }, 0], ['ck:pack:abc:Theo', 1, 0], ['ck:bring:def', 1, 0]]);
+ok(Object.values(r.j.res).length === 7 && Object.values(r.j.res).every(x => x === 'ok'), 'only taps and scores');
+eq([(await post(fp('push/key'), { code: FC.Theo })).s, (await post(fp('push/sub'), { code: FC.Theo, dev: 'devtheo001', endpoint: 'https://web.push.apple.com/theo' })).s], [403, 403], 'a child\'s phone is never sent alerts');
+let fplan = await kv.get('t:' + F + ':trip', 'json'), sv = clone(fplan); sv.people.find(p => p.n === 'Theo').ok = 'Dana'; sv.people.find(p => p.n === 'Mia').ok = ''; sv.people.push({ n: 'Leo', r: 'kid', ok: 'Dana', okAt: 1 }); sv.kind = 'hotel';
+r = await post(fp('save'), { code: dana, trip: sv, base: fplan.rev });
+eq([r.j.trip.people.map(p => p.n + ':' + (p.ok || '-')).slice(3), r.j.trip.kind], [['Theo:Kim', 'Mia:Dana', 'Leo:-'], 'gather'], 'saving the plan cannot give, change or take away a parent\'s OK; a gathering stays a gathering');
+eq((await post(fp('kid'), { code: FC.Rosa, kid: 'Theo', ok: false })).s, 403, 'someone else cannot take back a parent\'s OK');
+r = await post(fp('kid'), { code: FC.Kim, kid: 'Theo', ok: false }); ok(r.s === 200 && !r.j.trip.people.find(p => p.n === 'Theo').ok, 'the parent takes it back');
+let fs = await kv.get('t:' + F + ':state', 'json');
+eq([(await fsync('Theo')).j, ['hu:h1:Theo', 'bg:Theo', 'pk:Theo', 'or:Theo:20261224', 'nn:Theo', 'ck:pack:abc:Theo'].map(k => fs[k][0]), fs['ck:bring:def'][0]], [{ error: 'parent', name: 'Park Christmas' }, [null, null, null, null, null, null], 1], 'the child\'s phone is shut out at once and what it saved is cleared (a tick on a group list stays)');
+eq([(await post(fp('kid'), { code: dana, kid: 'Theo', ok: true, parent: true })).j, (await post(fp('kid'), { code: FC.Kim, kid: 'Theo', ok: true, parent: true })).s], [{ error: 'taken back', by: 'Kim' }, 200], 'once a parent has said no, not even a trip leader can overrule it; the parent can');
+eq((await post(fp('kid'), { code: dana, kid: 'Theo', ok: false })).s, 200, 'a trip leader can always shut a child\'s phone out');
+
+/* ============================== One Holiday: wish lists, who is secretly getting what, saying "I've got it" ============================== */
+r = await fsync('Kim', [['w:wish0000001', { o: 'Kim', x: 'Wool socks', u: 'https://shop.test/socks', p: '$18', n: 'Size 8' }, 0], ['w:wish0000002', { o: 'Mia', x: 'A telescope', u: 'javascript:alert(1)' }, 0], ['w:wish0000003', { o: 'Dana', x: 'Not hers to add' }, 0], ['w:wish0000004', { o: 'Nobody', x: 'x' }, 0]]);
+eq(r.j.res, { 'w:wish0000001': 'ok', 'w:wish0000002': 'ok', 'w:wish0000003': 'no', 'w:wish0000004': 'no' }, 'a grown-up adds to their own wish list or a child\'s, not to another grown-up\'s');
+eq(r.j.ents['w:wish0000002'][0], { o: 'Mia', x: 'A telescope', b: 'Kim' }, 'only a plain https link is kept');
+r = await fsync('Dana', [['wc:wish0000001', { b: 'whoever' }, 0], ['wc:wish0000002', { b: 1 }, 0]]);
+eq([r.j.res['wc:wish0000001'], r.j.ents['wc:wish0000001'][0]], ['ok', { o: 'Kim', b: 'Dana' }], 'someone claims a present; the service signs it');
+r = await fsync('Kim'); ok(!('wc:wish0000001' in r.j.ents) && 'wc:wish0000002' in r.j.ents && JSON.stringify(r.j).indexOf('"o":"Kim","b":"Dana"') < 0, 'the person it is for is never sent the claim; a parent does see who is getting their child\'s');
+let sumOk = Object.values(r.j.ents).reduce((s, e) => (s + e[2] % 1000000007) % 1000000007, 0); eq([r.j.n, r.j.sum], [Object.keys(r.j.ents).length, sumOk], 'and their phone\'s count still adds up, so it does not keep asking');
+eq((await fsync('Kim', [['wc:wish0000001', { b: 1 }, 0]])).j.res, { 'wc:wish0000001': 'no' }, 'you cannot claim (or find out about) your own present');
+r = await fsync('Rosa', [['wc:wish0000001', { b: 1 }, 0]]); eq([r.j.res, r.j.ents['wc:wish0000001'][0].b], [{ 'wc:wish0000001': 'taken' }, 'Dana'], 'the first to claim it has it; the next is told who');
+eq((await fsync('Rosa', [['wc:wish0000001', { b: '' }, 0]])).j.res, { 'wc:wish0000001': 'taken' }, 'nobody else can let it go');
+await fsync('Dana', [['wc:wish0000001', { b: '' }, 0]]); r = await fsync('Kim', [['w:wish0000001', null, 0]]); ok(!('wc:wish0000001' in r.j.ents) && r.j.ents['w:wish0000001'][0] === null, 'letting it go, or the line coming off the list, gives nothing away either');
+r = await fsync('Mia'); ok(!Object.keys(r.j.ents).some(k => /^wc?:/.test(k)), 'a child\'s phone is sent no wish lists at all');
+r = await fsync('Dana', [['li:line0000009', { l: 'bring', x: 'A salad' }, 0]]);
+eq((await fsync('Kim', [['li:line0000009', { l: 'bring', x: 'changed', to: 'Kim' }, 0]])).j.ents['li:line0000009'][0], { l: 'bring', x: 'A salad', b: 'Dana', to: 'Kim', self: 1 }, 'anyone coming can say "I\'ve got it" to a line nobody has, without changing its words');
+ft = await kv.get('t:' + F + ':trip', 'json'); sv = clone(ft); sv.people.push({ n: 'Ben', r: 'crew' }); await post(fp('save'), { code: dana, trip: sv, base: ft.rev }); FC.Ben = (await post(fp('codes'), { code: dana })).j.people.find(p => p.n === 'Ben').code;
+eq([(await fsync('Ben', [['li:line0000009', { l: 'bring', x: 'A salad', to: 'Ben' }, 0]])).j.res, (await fsync('Ben', [['li:line0000009', { l: 'bring', x: 'A salad' }, 0]])).j.res], [{ 'li:line0000009': 'no' }, { 'li:line0000009': 'no' }], 'a line somebody has cannot be taken or freed by another');
+eq((await fsync('Kim', [['li:line0000009', { l: 'bring', x: 'A salad' }, 0]])).j.ents['li:line0000009'][0], { l: 'bring', x: 'A salad', b: 'Dana' }, 'whoever took it can hand it back');
+eq(rule('or:Nana June:20261224', { k: 1, x: 2, y: 3 }, { n: 'Nana June', r: 'home' }, null, [], {})[0], 'ok', 'a two-word name can hang an ornament'); ok(okKey('or:Nana June:20261224') && !okKey('or:<b>:20261224') && !okKey('~m'), 'and the service takes the entry\'s name');
+r = await fsync('Dana', [['or:Dana:20261224', { k: 16, x: 1, y: 1 }, 0], ['or:Kim:20261224', { k: 1, x: 1, y: 1 }, 0], ['or:Dana:xmas', { k: 1, x: 1, y: 1 }, 0], ['nn:Kim', { b: 1, v: 1, r: 1 }, 0], ['nn:Dana', { b: 101, v: 1, r: 1 }, 0]]);
+eq(Object.values(r.j.res), ['bad', 'no', 'bad', 'no', 'bad'], 'ornaments and the scanner: your own, and only sensible numbers');
+let hp = await (await get('/t/' + F + '/')).text(); ok(hp.includes('<!--holiday-->') && hp.includes('Park Christmas'), 'a gathering is served the app in One Holiday\'s words');
+ok(!(await (await get('/t/' + ID + '/')).text()).includes('<!--holiday-->'), 'a trip is not');
+ok((await (await get('/t/gather/')).text()).includes('"hol":1'), 'a gathering\'s first draft has its own address');
+eq([(await (await worker.fetch(new Request('https://oneholiday.app/'), env, ctx)).text()).includes('One Holiday'), (await (await get('/')).text()).includes('One Holiday'), (await get('/privacy/')).status], [true, false, 200], 'oneholiday.app opens on its own front page; the privacy page is there');
+
+/* ============================== the end of a trip ============================== */
+eq(lastDay({ dates: ['2026-12-24', '2026-12-26'] }), '2027-02-20', 'eight weeks after the last day');
+const far = clone(fam); far.dates = ['2031-01-01', '2031-01-02']; eq((await post('/api/trips', { key: 'early-bird-77', trip: far, agree: true })).j, { error: 'bad trip' }, 'a trip cannot be kept for years by dating it years away');
+const oldT = clone(fam); oldT.dates = ['2026-01-01', '2026-01-02']; eq((await post('/api/trips', { key: 'early-bird-77', trip: oldT, agree: true })).j, { error: 'bad trip' }, 'nor made when it is already past its time');
+await post(fp('album/add'), photo(dana, 'photo00000f1', th, fu));
+eq([await cleanUp(env, Date.parse('2027-02-20T20:00:00Z')), !!(await kv.get('t:' + F + ':trip'))], [0, true], 'the clean-up leaves a trip alone through its last day');
+// move its dates into the past, as if the weeks had gone by
+ft = await kv.get('t:' + F + ':trip', 'json'); ft.dates = ['2026-09-01', '2026-09-03']; await kv.put('t:' + F + ':trip', JSON.stringify(ft));
+r = await fsync('Kim'); eq([r.s, r.j], [410, { error: 'over' }], 'a trip past its time opens for nobody'); await settle();
+eq([...kv.m.keys()].filter(k => k.startsWith('t:' + F + ':')), [], 'and opening it deletes every entry, photos included');
+const left = await kv.get('gone:' + F, 'json'); ok(left && left.people === 7 && !/Dana|Kim|Theo|Park/.test(JSON.stringify(left)) && (await kv.list({ prefix: 'end:' + F })).keys[0].metadata.e === '2000-01-01', 'what stays is a few numbers with no names');
+eq([(await post(fp('join'), { code: FC.Kim })).j, (await post(fp('album/list'), { code: 'AAAA-AAAA' })).s], [{ error: 'over' }, 410], 'a phone that comes back later is told it is over, not that its code is wrong');
+hp = await (await get('/t/' + F + '/')).text(); ok(hp.includes('"over":1') && !hp.includes('Park'), 'its address says only that it has been put away');
+// the daily run, with nobody opening it
+r = await post('/api/trips', { key: 'early-bird-77', trip: fam, agree: true }); const G = r.j.id, gl = r.j.code;
+for (let i = 0; i < 30; i++) { await kv.put('t:' + G + ':af:p' + i, 'x'); await kv.put('t:' + G + ':at:p' + i, 'x'); }
+await worker.scheduled({}, env, ctx); await settle(); ok(await kv.get('t:' + G + ':trip'), 'today\'s run leaves it');
+let pg = await purge(env, G, Date.now(), 40); ok(!pg.done && !(await kv.get('t:' + G + ':trip')) && !(await kv.get('t:' + G + ':codes')) && (await kv.get('end:' + G)), 'a run that reaches its limit takes the words first, and stays on the list');
+await kv.put('t:' + F + ':state', '{"late":1}');
+eq([await cleanUp(env, Date.parse('2026-12-31T20:00:00Z')), [...kv.m.keys()].filter(k => k.startsWith('t:' + G + ':') || k.startsWith('t:' + F + ':')).length, await kv.get('end:' + G), await kv.get('end:' + F)], [2, 0, null, null], 'the next run finishes the job, sweeps up a save that landed late, and then forgets both');
+// a leader deletes it
+r = await post('/api/trips', { key: 'early-bird-77', trip: fam, agree: true }); const H = r.j.id, hl = r.j.code, hk = (await post('/t/' + H + '/codes', { code: hl })).j.people.find(p => p.n === 'Kim').code;
+eq([(await post('/t/' + H + '/end', { code: hk, name: 'Park Christmas' })).s, (await post('/t/' + H + '/end', { code: hl, name: 'Park' })).j], [403, { error: 'name' }], 'only a trip leader can delete a trip, and only by typing its name');
+eq([(await post('/t/' + H + '/end', { code: hl, name: ' park christmas ' })).j, [...kv.m.keys()].filter(k => k.startsWith('t:' + H + ':')).length, (await post('/t/' + H + '/join', { code: hl })).s], [{ ok: true }, 0, 410], 'then it is gone');
+ok(await kv.get('t:' + ID + ':trip'), 'other trips are untouched');
+await kv.delete('end:' + ID); await post(tp('join'), { code: LEAD }); ok(await kv.get('end:' + ID), 'a trip made before the clean-up existed is put on its list the next time someone joins');
 
 console.log((fails ? 'FAILED ' + fails + ' of ' : 'all ') + n + ' checks' + (fails ? '' : ' passed'));
 process.exit(fails ? 1 : 0);

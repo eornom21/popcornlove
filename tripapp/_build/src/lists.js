@@ -16,7 +16,7 @@ var LS = { edit: '', fresh: {}, to: {} };
 function liKey(x) { var s = String(x), h = 2166136261, i; for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return 'i' + ('000000' + (h >>> 0).toString(36)).slice(-7); }   /* always 8 letters and digits; build.py makes the same key for a sample's pretend entries */
 function listOf(id) { var L = T.lists || [], i; for (i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
 function liAdded(lid) {
-  var a = []; each('li:', function (k, v, t) { if (v && v.l === lid && v.x) a.push({ k: k.slice(3), x: String(v.x), by: v.b || '', to: v.to || '', t: t, li: 1 }); });
+  var a = []; each('li:', function (k, v, t) { if (v && v.l === lid && v.x) a.push({ k: k.slice(3), x: String(v.x), by: v.b || '', to: v.to || '', self: v.self || 0, t: t, li: 1 }); });
   a.sort(function (p, q) { return p.t - q.t || (p.k < q.k ? -1 : 1); }); return a;
 }
 function liCount() { var n = 0; each('li:', function () { n++; }); return n; }
@@ -24,7 +24,7 @@ function liCount() { var n = 0; each('li:', function () { n++; }); return n; }
 function listItems(L, who) {
   var by = {}, added = liAdded(L.id), a;
   added.forEach(function (it) { by[it.k] = it; });
-  a = (L.items || []).map(function (x) { var k = liKey(x), s = by[k]; if (s) s.used = 1; return { k: k, x: x, to: s && !L.per ? s.to : '', by: s && !L.per ? s.by : '' }; });
+  a = (L.items || []).map(function (x) { var k = liKey(x), s = by[k]; if (s) s.used = 1; return { k: k, x: x, to: s && !L.per ? s.to : '', by: s && !L.per ? s.by : '', self: s && s.self || 0 }; });
   added.forEach(function (it) { if (!it.used && (!L.per || !it.to || it.to === who)) a.push(it); });
   return a;
 }
@@ -33,7 +33,7 @@ function listDone(L, who) { var a = listItems(L, who), n = 0; a.forEach(function
 /* Everything someone else gave this person, on any list. */
 function myJobs(who) {
   var a = [];
-  (T.lists || []).forEach(function (L) { liAdded(L.id).forEach(function (it) { if (it.to === who && it.by !== who) { var k = ckKey(L, it, who); a.push({ L: L, it: it, k: k, done: !!val(k) }); } }); });
+  (T.lists || []).forEach(function (L) { liAdded(L.id).forEach(function (it) { if (it.to === who && (it.by !== who || !L.per)) { var k = ckKey(L, it, who); a.push({ L: L, it: it, k: k, done: !!val(k) }); } }); });
   return a;
 }
 function myCooking(who) { var a = [], td = today(); (T.eat || []).forEach(function (s) { if (s['in'] && s.crew && s.crew.indexOf(who) >= 0 && (!s.d || s.d >= td)) a.push(s); }); return a; }
@@ -51,12 +51,13 @@ function liBin(act, it, extra) { return '<button class="mu-x" data-act="' + act 
 function listBodyHtml(L) {
   var w = me(), per = !!L.per, lead = isLead(), edit = lead && LS.edit === L.id, items = listItems(L, w), pr = listDone(L, w), h = '';
   h += (per ? '<div class="small">' + esc(shown(w)) + '’s own list</div>' : '') + '<div class="prog"><i style="width:' + (pr.all ? Math.round(100 * pr.done / pr.all) : 0) + '%"></i></div><div class="small">' + pr.done + ' of ' + pr.all + ' done' + (L.note ? ' · ' + esc(L.note) : '') + '</div>';
-  if (!items.length) h += '<p class="small" style="margin:10px 0 0">Nothing on this list yet.' + (isHome() ? '' : ' Add the first thing below.') + '</p>';
+  if (!items.length) h += '<p class="small" style="margin:10px 0 0">Nothing on this list yet.' + (isHome() || !canType() ? '' : ' Add the first thing below.') + '</p>';
   h += '<ul class="ck">' + items.map(function (it) {
     var sub = '', tail = '';
     if (per) sub = !it.li ? '' : it.to && it.by && it.by !== w ? 'From ' + esc(shown(it.by)) : it.by && it.by !== w ? 'Added by ' + esc(shown(it.by)) : '';
-    else sub = it.to ? (it.to === w ? 'Yours' + (it.by && it.by !== w ? ', from ' + esc(shown(it.by)) : '') : esc(shown(it.to)) + ' is on it') : it.li && it.by && it.by !== w ? 'Added by ' + esc(shown(it.by)) : '';
+    else sub = it.to ? (it.to === w ? 'Yours' + (it.by && it.by !== w && !it.self ? ', from ' + esc(shown(it.by)) : '') : esc(shown(it.to)) + ' is on it') : it.li && it.by && it.by !== w ? 'Added by ' + esc(shown(it.by)) : '';
     if (lead && !per) tail += '<button class="mu-x" data-act="liwho" data-l="' + esc(L.id) + '" data-k="' + esc(it.k) + '" aria-label="Give ' + esc(it.x) + ' to someone">' + ico('people') + '</button>';
+    if (!per && !isHome() && canType() && L.id !== 'book') { if (!it.to) tail = '<button class="btn sm li-got" data-act="ligot" data-l="' + esc(L.id) + '" data-k="' + esc(it.k) + '">I’ve got it</button>' + tail; else if (it.to === w && (it.self || it.by === w)) tail = '<button class="btn sm line li-got" data-act="ligot" data-l="' + esc(L.id) + '" data-k="' + esc(it.k) + '" data-off="1">Not me</button>' + tail; }
     if (it.li) { if (it.by === w || lead) tail += liBin('lidel', it); }
     else if (edit) tail += liBin('lsdrop', it, ' data-l="' + esc(L.id) + '"');
     return liRow(L, it, w, { sub: sub, tail: tail, ro: isHome() });
@@ -73,7 +74,7 @@ function listHtml(L) {
   var w = me(), per = !!L.per, lead = isLead(), edit = lead && LS.edit === L.id;
   if (isHome() && per) return '<div class="card"><p class="small" style="margin:0">A list for each traveller. You’re following from home, so nothing to pack.</p></div>';
   var h = '<div class="card"><div id="li-b-' + esc(L.id) + '">' + listBodyHtml(L) + '</div>';
-  if (!isHome()) {
+  if (!isHome() && canType()) {
     h += '<form class="ch-in li-add" data-l="' + esc(L.id) + '"><input class="li-x" type="text" maxlength="120" placeholder="' + (per ? (lead ? 'Something to pack' : 'Add to my list') : 'Add to this list') + '" autocomplete="off" enterkeyhint="done" aria-label="Add to ' + esc(L.t) + '"><button type="submit" aria-label="Add it">' + ico('plus') + '</button></form>';
     if (lead) {
       var cur = LS.to[L.id] || '';
@@ -121,6 +122,15 @@ ACT.liwhoset = function (el) {
   put('li:' + k, !to && !it.li ? null : o, true);          /* a starter line that is nobody's again needs no entry of its own */
   closeSheet(); liDraw(); toast(to ? (to === me() ? 'It is yours' : 'Given to ' + shown(to) + '. It is on their list') : 'Anyone can take it');
 };
+/* "I've got it": anyone coming takes a line nobody has, or hands theirs back. A starter line gets its own entry; an added line keeps the words and whose idea it was. */
+ACT.ligot = function (el) {
+  if (!connected()) { ACT.family(); return; }
+  var lid = el.getAttribute('data-l'), k = el.getAttribute('data-k'), it = liFind(lid, k), off = el.getAttribute('data-off'), w = me(); if (!it) return;
+  var cur = val('li:' + k);
+  if (off) put('li:' + k, cur && !it.li ? null : { l: lid, x: it.x, b: it.by || w }, true);
+  else { var o = { l: lid, x: it.x, b: cur && cur.b || w, to: w }; if (cur && cur.b && cur.b !== w) o.self = 1; put('li:' + k, o, true); }
+  liDraw(lid); toast(off ? 'Back on the list for anyone' : 'It’s yours. It’s on your list on Today');
+};
 ACT.lsedit = function (el) { var id = el.getAttribute('data-l'); LS.edit = LS.edit === id ? '' : id; render(); };
 ACT.lsdrop = function (el) {      /* a starter line comes off the list (trip leaders); the plan is saved */
   var L = listOf(el.getAttribute('data-l')), k = el.getAttribute('data-k'); if (!L || !isLead()) return;
@@ -160,7 +170,7 @@ function myListHtml() {
   if (open.length) {
     h += '<ul class="ck">' + open.map(function (j) {
       var sk = w + '|' + j.it.k; if (!seen[sk]) { seen[sk] = 1; ch = true; LS.fresh[sk] = 1; }       /* "New" shows until the app is next opened */
-      return liRow(j.L, j.it, w, { sub: (j.it.by ? 'From ' + esc(shown(j.it.by)) + ' · ' : '') + esc(j.L.t), fresh: !!LS.fresh[sk] });
+      return liRow(j.L, j.it, w, { sub: (j.it.by && j.it.by !== w && !j.it.self ? 'From ' + esc(shown(j.it.by)) + ' · ' : '') + esc(j.L.t), fresh: !!LS.fresh[sk] });
     }).join('') + '</ul>';
     if (ch) set('seen', seen);
   }

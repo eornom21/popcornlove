@@ -319,10 +319,100 @@ a.mu-t:active{opacity:.6}
 .kz-say{margin-top:8px;min-height:44px;border-radius:22px;background:var(--tint);color:var(--deep);font-size:15px;font-weight:800;padding:6px 14px;display:inline-flex;gap:6px;align-items:center}
 
 /* ---------- night themes: only the page turns dark; cards stay pale ---------- */
+/* ---------- a parent's OK (kd-), and the line at the bottom of every trip (mk) ---------- */
+.kd-box{background:var(--tint);border-radius:14px;padding:12px;margin:12px 0 0}
+.kd-box p{margin:4px 0 8px}
+.kd-ck{display:flex;gap:12px;align-items:center;min-height:48px;padding:6px 0;font-weight:600;line-height:1.3}
+.kd-ck input{width:26px;height:26px;flex:none;accent-color:var(--deep)}
+.kd-l{margin:8px 0;padding-left:20px}.kd-l li{margin:6px 0}
+.kd-box summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--deep)}
+.kd-w{display:inline!important;color:var(--accent)}
+.mk{display:flex;flex-direction:column;align-items:center;gap:0;text-align:center;font-size:13.5px;color:var(--onp2);margin:24px 4px 0;padding-top:14px;border-top:1px dashed var(--line)}
+.mk a{display:inline-block;padding:13px 10px;font-weight:800;font-size:15.5px;color:var(--onp)}
+.ck button.li-got{flex:none;width:auto;white-space:nowrap;min-height:44px;padding:5px 12px;font-size:14px;justify-content:center}
+.kd-box .btn.sm{min-height:44px;flex:none}
+.hol{position:fixed;inset:0;z-index:115;display:none;overflow-y:auto;background:#141a3a;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 8px) 14px calc(26px + var(--sab))}
+.hol.on{display:block}
+/* ---------- One Holiday (hl-, ft-, gi-, nn-, tk-, sa-, cd-) ---------- */
+.hol{z-index:95}
+.hl-bar{display:flex;align-items:center;max-width:720px;margin:0 auto 8px}
+.hl-bar h2{flex:1;font-size:31px;color:#fff}
+.hl-x{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center}
+#hl-b{max-width:720px;margin:0 auto}
+.hl-say{font-weight:700;font-size:17px;margin:10px 2px 4px}
+.hl-small{font-size:14.5px;color:#c9d2ee;margin:8px 2px}
+.hol .card{color:var(--ink)}
+.hol.hl-nn{background:radial-gradient(ellipse at 50% 30%,#4a1019,#1c0509 75%)}
+.pk.side{right:0}.pk.side.l{right:auto;left:0}.pk.side:not(.l) img{transform:scaleX(-1)}
+.snowb{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2;width:44px;height:44px;border-radius:50%;background:rgba(255,253,246,.94);color:var(--deep);display:flex;align-items:center;justify-content:center;font-size:22px}
+.snowb[aria-pressed="true"]{background:var(--deep);color:#fff}
+#snow{position:fixed;inset:0;z-index:58;pointer-events:none}
+.ft-card{display:flex;width:100%;gap:14px;align-items:stretch;background:linear-gradient(135deg,#36449a,#141a3a);color:#fff;border-radius:18px;padding:12px;margin:0 0 12px;border:1px solid rgba(255,255,255,.18)}
+.ft-art{display:block;flex:0 0 112px;border-radius:12px;overflow:hidden;box-shadow:0 0 0 1.5px rgba(233,185,78,.6)}
+.ft-tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.ft-tx b{font:400 25px/1.05 Kaushan,cursive}.ft-tx span{font-size:14.5px;line-height:1.3;color:#d5daf0}
+.ft-tx em{font-style:normal;align-self:flex-start;background:var(--gold);color:#3a2a08;font-weight:800;font-size:14.5px;border-radius:12px;padding:9px 12px}
+.ft-room{display:block;position:relative;aspect-ratio:1050/1406;width:min(100%,calc((100vh - 260px)*.747));margin:0 auto;border-radius:16px;background:#3a2a1c url(../../img/hol/room.jpg) 50% 50%/cover;overflow:hidden;touch-action:manipulation}
+.ft-room.mini{width:100%;height:100%;min-height:146px;aspect-ratio:auto;border-radius:0;background-size:185% auto;background-position:42% 60%}
+.ft-box{position:absolute;left:12%;top:12.4%;width:76%;aspect-ratio:900/1238}
+.ft-room.mini .ft-box{left:50%;top:auto;bottom:4%;width:auto;height:92%;transform:translateX(-50%)}
+.ft-t{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;-webkit-user-select:none;user-select:none}
+.orn{position:absolute;display:block;width:10.5%;aspect-ratio:1;transform:translate(-50%,-50%);background:url(../../img/hol/orns.webp) 0 0/400% 400% no-repeat;pointer-events:none;filter:drop-shadow(0 1px 1.5px rgba(0,0,0,.4))}
+.orn.pend{animation:ftpend 1s ease-in-out infinite}
+.orn.topper{width:17%;filter:drop-shadow(0 0 10px rgba(255,214,110,.95))}
+@keyframes ftpend{50%{transform:translate(-50%,-50%) scale(1.18)}}
+.orn.swing{animation:ftswing 1s ease-in-out;transform-origin:50% 0}
+@keyframes ftswing{25%{transform:translate(-50%,-50%) rotate(14deg)}60%{transform:translate(-50%,-50%) rotate(-9deg)}}
+.otag{position:absolute;z-index:3;transform:translate(-50%,calc(-100% - 22px));background:rgba(20,26,58,.94);color:#fff;font-size:12.5px;font-weight:600;line-height:1.25;padding:7px 10px;border-radius:12px;white-space:nowrap;pointer-events:none}
+.otag b{display:block;font-size:15px;color:var(--gold)}
+.otag.l{transform:translate(-18%,calc(-100% - 22px))}.otag.r{transform:translate(-82%,calc(-100% - 22px))}
+.ft-tray{margin-top:8px}
+.ft-o{flex:0 0 66px;height:66px;border-radius:16px;background:#fff;border:1.5px solid var(--line);position:relative}
+.ft-o .orn{left:50%;top:50%;width:52px}
+.gi-it b{font-size:17px}
+.gi-gone{opacity:.85}
+.gi-by{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-weight:700;color:var(--ok)}
+.nn-say{font-weight:700;font-size:17px;text-align:center;min-height:25px;margin:4px 0 10px}
+.nn{position:relative;width:min(100%,calc((100vh - 240px)*.7464));min-width:240px;aspect-ratio:1080/1447;margin:0 auto 14px;border-radius:18px;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.nn-p{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.nn-n{position:absolute;top:11.85%;width:1.9%;height:6%;margin-left:-.95%;transform-origin:50% 100%;transform:rotate(-62deg);background:#c4243a;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.nn-cap{position:absolute;top:17.85%;width:3.6%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c0,#d2a23f 45%,#7a5417)}
+.nn-lamp{position:absolute;top:17.64%;width:10.5%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;opacity:0;mix-blend-mode:screen;pointer-events:none}
+.nn-lamp.a{background:radial-gradient(closest-side,#fff,#ff5136 38%,rgba(255,60,30,0) 72%)}.nn-lamp.b{background:radial-gradient(closest-side,#fff,#3fe36a 38%,rgba(50,230,100,0) 72%)}.nn-lamp.c{background:radial-gradient(closest-side,#fff,#56a8ff 38%,rgba(70,150,255,0) 72%)}
+.nn.l1 .nn-lamp.a,.nn.l2 .nn-lamp.b,.nn.l3 .nn-lamp.c{opacity:1}
+.nn-pad{position:absolute;left:27.35%;top:29.2%;width:44.72%;height:35.1%;border-radius:50%;overflow:hidden;touch-action:none}
+.nn-pad::after{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.6),rgba(120,200,255,0) 80%);animation:nnglow 2.2s ease-in-out infinite}
+@keyframes nnglow{50%{opacity:.3}}
+.nn-fp{position:absolute;inset:8%;width:84%;height:84%;fill:none;stroke:rgba(18,84,140,.6);stroke-width:1.5;stroke-dasharray:14 5;opacity:0}
+.nn.scan .nn-fp{opacity:1}
+.nn-beam{position:absolute;left:0;right:0;top:0;height:12%;opacity:0;background:linear-gradient(rgba(120,255,225,0),#fff 50%,rgba(120,255,225,0))}
+.nn.scan .nn-beam{opacity:1;animation:nnbeam .85s ease-in-out infinite alternate}
+@keyframes nnbeam{to{top:88%}}
+.nn-card{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:5%;background:rgba(30,4,10,.6)}
+.nn.card2 .nn-card{display:flex}
+.tk{width:100%;max-width:330px;background:#fffdf5;color:#2a2118;border-radius:10px;padding:14px 16px;text-align:center}
+.tk p{margin:8px 0 0;font-size:15px}.tk p span,.tk-h{font-weight:800;color:#75664f}.tk .tk-h{font-size:12.5px;margin:0}
+.tk h4{font:400 28px/1.1 Kaushan,cursive;margin:8px 0;overflow-wrap:anywhere}
+.tk-s{display:inline-block;font:400 29px/1 Kaushan,cursive;padding:7px 16px 9px;border:3.5px solid;border-radius:10px;transform:rotate(-5deg);margin:4px 0 8px}
+.tk-s.nice{color:#1f7a44}.tk-s.gold{color:#8a5f06}.tk-s.ish{color:#c4243a}
+.tk .btns{justify-content:center}
+.sa-sl{display:block;width:min(78%,320px);margin:14px auto;padding:76px 34px;background:radial-gradient(circle,#fff6d8 0,#ffe9ae 88px,rgba(255,226,150,.28) 90px,rgba(255,226,150,0) 112px) 50% 50% no-repeat}
+.sa-sl.fly{animation:safly 5s ease-in-out infinite}
+@keyframes safly{50%{transform:translateY(-12px) rotate(-3deg)}}
+.sa-cd{display:flex;gap:8px;margin:12px 0}
+.sa-cd div{flex:1;background:rgba(255,255,255,.1);border-radius:14px;text-align:center;padding:10px 2px;font-size:13px}
+.sa-cd b{display:block;font:400 34px/1.1 Kaushan,cursive}
+.cd-m{width:100%;margin:0 0 10px}.cd-e{font-size:36px}
+.cd-c{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px}
+.cd-c p{margin:0}.cd-w{font:400 36px/1.15 Kaushan,cursive;color:var(--deep)}.cd-q{font-size:20px;font-weight:700}.cd-em{font-size:54px}.cd-t{font-size:26px;font-weight:800;color:var(--accent)}
+.cd-a.yes{background:#d9f2e2;color:#12502b}.cd-a.no{background:#fbe0e0;color:#8c1d1d}
 html.night .wrap>.pane>h2,html.night .al-day{color:var(--onp)}
+.top.slim .snowb{display:none}
+html.night .wrap>.pane>.chips>.chip.on,.hol .chips>.chip.on{background:var(--gold);border-color:var(--gold);color:#3a2a08}
+html.night .wrap>.pane>.chips>span.chip{color:var(--onp2)}
 
 @media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}.top{height:360px}.top .scene{object-position:50% 58%}.al-grid{grid-template-columns:repeat(5,1fr)}.pk{width:130px}}
-@media (prefers-reduced-motion:reduce){.boot img{animation:none}.sheet-c{animation:none}.pk{transition:none}}
+@media (prefers-reduced-motion:reduce){.boot img{animation:none}.sheet-c{animation:none}.pk{transition:none}.orn.pend,.sa-sl.fly,.nn-pad::after{animation:none}}
 
 </style>
 </head>
@@ -360,6 +450,7 @@ html.night .wrap>.pane>h2,html.night .al-day{color:var(--onp)}
 <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 4.4h8v5.1a4 4 0 0 1-8 0V4.4Z"/><path d="M8 6H5.3c0 2.5 1 4 2.9 4.5M16 6h2.7c0 2.5-1 4-2.9 4.5"/><path d="M12 13.5v3.3M8.8 19.6h6.4M10 16.8h4"/></symbol>
 <symbol id="i-bag" viewBox="0 0 24 24"><rect x="4.4" y="8" width="15.2" height="11.6" rx="2.2"/><path d="M9 8V6.2a1.8 1.8 0 0 1 1.8-1.8h2.4A1.8 1.8 0 0 1 15 6.2V8M4.4 13h15.2"/></symbol>
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9.4 7h10M9.4 12h10M9.4 17h10"/><path d="M4.6 6.6l1 1 1.8-2M4.6 11.6l1 1 1.8-2M4.6 16.6l1 1 1.8-2"/></symbol>
+<symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="4" rx="1"/><path d="M5.4 13v7h13.2v-7M12 9v11"/><path d="M12 9C8 9 6.6 7.6 7 6s3-1.6 5 3c2-4.6 4.6-4.6 5-3s-1 3-5 3Z"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 6.2 12 6.2 21.2 12 21.2 12 17.8 17.8 12 17.8 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
 </svg>
 
@@ -392,6 +483,7 @@ html.night .wrap>.pane>h2,html.night .al-day{color:var(--onp)}
 
 <div class="sheet" id="sheet"><div class="sheet-c" id="sheet-c" role="dialog" aria-modal="true"></div></div>
 <div class="kidz" id="kidz" role="dialog" aria-modal="true"></div>
+<div class="hol" id="hol" role="dialog" aria-modal="true"></div>
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Photo"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <button class="pk" id="pk" data-act="pk" hidden aria-label="A visitor! Tap to catch it"><img id="pkimg" alt=""></button>
@@ -412,7 +504,8 @@ var THEMES = {
   wine:   { page: '#fbf4e4', deep: '#4a3a23', accent: '#b9462f', gold: '#e9b04a', tint: '#f0ead6', line: '#e8dcc0', mood: 'Slow days and long tables' },
   road:   { page: '#f8f4ea', deep: '#27475a', accent: '#cf5a3a', gold: '#efb44c', tint: '#e4eef0', line: '#e6dece', mood: 'Windows down, snacks up front' },
   camp:   { page: '#172048', deep: '#243a6b', accent: '#e0683f', gold: '#f5c35a', tint: '#e7ecf6', line: '#dde3ee', night: 1, mood: 'Campfires and a sky full of stars' },
-  cruise: { page: '#f8f3ea', deep: '#1d4268', accent: '#dd5a43', gold: '#f1b54b', tint: '#e3edf5', line: '#e5dccc', mood: 'Sea days and new ports' }
+  cruise: { page: '#f8f3ea', deep: '#1d4268', accent: '#dd5a43', gold: '#f1b54b', tint: '#e3edf5', line: '#e5dccc', mood: 'Sea days and new ports' },
+  xmas:   { page: '#1e2654', deep: '#27356f', accent: '#c4243a', gold: '#e9b94e', tint: '#e9edf8', line: '#dfe4f1', night: 1, mood: 'All together, all in one place' }       /* One Holiday's Christmas */
 };
 
 /* ====================================================================
@@ -423,11 +516,12 @@ var THEMES = {
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v4';
+var BUILD = 'ta-v5';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
-var TKEY = LIVE ? String(BOOT.id) : PREVIEW ? 'preview' : 'sample-' + (location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop() || 'x');
+var DRAFT = BOOT.hol ? 'ta.hdraft' : 'ta.draft', ANSWERS = BOOT.hol ? 'ta.hanswers' : 'ta.answers';   /* a trip's first draft and a gathering's are kept apart */
+var TKEY = LIVE ? String(BOOT.id) : PREVIEW ? (BOOT.hol ? 'gather' : 'preview') : 'sample-' + (location.pathname.replace(/\/(index\.html)?$/, '').split('/').pop() || 'x');
 var API = LIVE ? (BOOT.api || '.') : '';        /* the trip's own address on the service: ./sync, ./album/… */
 function $(id) { return document.getElementById(id); }
 function A(p) { return /^(https:|data:|blob:)/.test(p) ? p : '../../' + p; }
@@ -481,6 +575,12 @@ function leads() { return T.people.filter(function (p) { return p.r === 'lead'; 
 function aLeader(cap) { var L = leads(); return L.length === 1 ? shown(L[0].n) : cap ? 'A trip leader' : 'a trip leader'; }   /* "Jo", or "a trip leader" when there are several */
 function isKidMe() { return myRole() === 'kid'; }
 function isHome() { return myRole() === 'home'; }
+function canType() { return !isKidMe(); }                        /* a child's version takes taps, never words, photos or alerts (the service refuses them too) */
+var KEEP_DAYS = 56;                              /* a trip deletes itself this long after its last day (the same number is in worker.js) */
+function lastDayText() { var d = dateOf(addDays(T.dates[1], KEEP_DAYS)); return MO[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear(); }
+function GA() { return !!T && T.kind === 'gather'; }              /* One Holiday: a family's gathering at somebody's house */
+function atHouse() { return T.kind === 'house' || GA(); }
+function siteUrl(p) { return '../../' + (p || ''); }              /* the front page, the privacy page, the questions: two folders up from any trip */
 function shown(n) { var p = person(n); return p && p.as || n; }
 function travelers() { return T.people.filter(function (p) { return p.r !== 'home'; }); }
 function kids() { return T.people.filter(function (p) { return p.r === 'kid'; }); }
@@ -515,7 +615,7 @@ function openSheet(h, form) {
 }
 function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; SHEET = ''; if (!overlayUp()) lockPage(false); focOut('sheet'); }
 function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
-function overlayUp() { return sheetOpen() || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
+function overlayUp() { return sheetOpen() || $('hol').className.indexOf('on') > 0 || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
 var SHEET = '';                                 /* which sheet is up, so shared changes can redraw it */
 
 /* ---------- themes (themes.js): each trip type has a painting and colours taken from it ---------- */
@@ -564,8 +664,8 @@ function renderWho() {
 }
 function renderRibbon() {
   var r = $('ribbon'), h = '';
-  if (SAMPLE) h = '<span>Sample trip. The Calloways are made up.</span><a href="../../start/">Make yours</a>';
-  else if (PREVIEW) h = '<span>Your first draft. It lives on this phone only.</span><a href="../../start/">Change answers</a>';
+  if (SAMPLE) h = '<span>' + (GA() ? 'A sample. The Winslows are made up.' : 'Sample trip. The Calloways are made up.') + '</span><a href="' + siteUrl(GA() ? 'gather/' : 'start/') + '">Make yours</a>';
+  else if (PREVIEW) h = '<span>Your first draft. It lives on this phone only.</span><a href="' + siteUrl(GA() ? 'gather/' : 'start/') + '">Change answers</a>';
   if (!h) { r.hidden = true; return; }
   r.hidden = false; draw(r, h);
 }
@@ -636,6 +736,8 @@ function syncNow(cb) {
   for (i = 0; i < ks.length; i++) { k = ks[i]; if (ch.length >= 200) { if (!S.pend[k].ok) S.dirty = true; break; } ch.push([k, S.pend[k].v, Math.max(0, now - S.pend[k].at)]); sent[k] = canon(S.pend[k].v); }
   post('sync', { v: 2, code: S.cfg.code, dev: devId(), since: S.needFull ? 0 : S.since || 0, ch: ch, rev: T ? T.rev || 0 : 0 }, function (s, j) {
     S.busy = false;
+    if (s === 410) { tripOver(); return; }
+    if (s === 403 && j && j.error === 'parent') { kidShut(); return; }
     if (s === 403) S.err = 'code'; else if (s !== 200 || !j || j.v !== 2) S.err = 'net';
     else { S.err = ''; S.last = Date.now(); set('last', S.last); safely(function () { syncApply(j, sent); }); if (j.rev && T && j.rev > (T.rev || 0)) tripRefresh(); }
     renderWho();
@@ -651,6 +753,7 @@ function syncApply(j, sent) {
     if (r === 'ok' || r === 'same') { if (p && sent[k] === canon(p.v) && !p.ok) p.ok = now; }
     else if (r !== 'retry') {
       if (p && sent[k] === canon(p.v)) delete S.pend[k];
+      if (r === 'taken') { ch = true; NEWS.note = 'Somebody already has that one'; }
       if (r === 'no') { delete S.map[k]; ch = true; toast('That one is for a trip leader to change'); }
       else if (r === 'bad' || r === 'full') { S.needFull = true; toast(r === 'full' ? 'The shared copy is full. That wasn’t shared' : 'That couldn’t be shared'); }
     }
@@ -685,6 +788,7 @@ function onShared() {
   if (TAB === 'info') liDraw();                   /* and for a list's "add" box */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
+  if (GA() && HOL.id) safely(holShared);
   var y = window.pageYOffset;
   if (SHEET && SHEETS[SHEET] && SHEET !== 'chat') safely(SHEETS[SHEET]);
   if ($('kidz').className.indexOf('on') > 0) safely(kzDraw);
@@ -706,10 +810,12 @@ function joinWith(code, done) {
   code = normCode(code);
   if (code.length < 6) { done('short'); return; }
   post('join', { code: code, dev: devId() }, function (s, j) {
+    if (s === 410) { done('over'); return; }
+    if (s === 403 && j && j.error === 'parent') { set('kidcode', code); done('parent'); return; }
     if (s === 403) { done('code'); return; }
     if (s !== 200 || !j || !j.trip) { done('net'); return; }
     S.cfg = { code: code, who: j.who, role: j.role }; set('cfg', S.cfg);
-    T = j.trip; set('trip', T); S.needFull = true;
+    T = j.trip; set('trip', T); S.needFull = true; del('kidcode');
     done('');
   });
 }
@@ -719,9 +825,21 @@ function tripRefresh() {
   post('trip', { code: S.cfg.code, rev: T ? T.rev || 0 : 0 }, function (s, j) {
     tripRefresh.busy = false;
     if (s === 200 && j && j.trip) { T = j.trip; set('trip', T); applyTheme(); renderHeader(); if (!overlayUp() && !typing()) render(); else onShared.wait = true; }
+    else if (s === 410) tripOver();
+    else if (s === 403 && j && j.error === 'parent') kidShut();
     else if (s === 403) { S.err = 'code'; renderWho(); }
   });
 }
+/* The trip has deleted itself (or a trip leader deleted it): this phone lets go of its copy too. */
+function tripOver() {
+  var name = T && T.name; leaveTrip(); try { pushStop(); } catch (e) {}
+  var dead = [], i, k; try { for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (k && k.indexOf('ta.' + TKEY + '.') === 0) dead.push(k); } dead.forEach(function (x) { localStorage.removeItem(x); }); } catch (e) {}
+  mem = {}; putAway(name);
+}
+function putAway(name) { hideAll(); bootMsg((name ? '<b>' + esc(name) + '</b> has been put away.' : 'This trip has been put away.') + '<br>Trips delete themselves a while after they end, photos and all.', '<br><a class="btn pri" href="' + siteUrl(BOOT.hol || GA() ? 'holiday/' : '') + '">Make one for your trip</a>'); }
+function hideAll() { if (sheetOpen()) closeSheet(); $('kidz').className = 'kidz'; $('hol').className = 'hol'; $('viewer').className = 'viewer'; lockPage(false); ['top', 'main', 'tabs', 'ribbon', 'pk'].forEach(function (x) { $(x).hidden = true; }); $('boot').style.top = '0'; }
+/* A parent has taken back their OK: the child's phone closes, and keeps only the code it would need to come back. */
+function kidShut() { var c = S.cfg && S.cfg.code; leaveTrip(); if (c) set('kidcode', c); hideAll(); welcome('parent'); }
 function leaveTrip() { S.cfg = null; del('cfg'); S.map = {}; S.pend = {}; S.since = 0; set('sync', {}); set('pend', {}); set('since', 0); del('trip'); albWipe(); }
 
 /* ---------- who is this phone? ---------- */
@@ -740,7 +858,7 @@ ACT.family = function () {
     }
     openSheet(h, !connected()); SHEET = 'family'; return;
   }
-  h = '<h2>Who are you?</h2><p>' + (SAMPLE ? 'Everyone on a trip gets their own version. Pick a Calloway and look around as them.' : 'Pick anyone to see the app the way they will.') + '</p>';
+  h = '<h2>Who are you?</h2><p>' + (SAMPLE ? 'Everyone on a trip gets their own version. Pick anyone and look around as them.' : 'Pick anyone to see the app the way they will.') + '</p>';
   var grp = { lead: [], crew: [], kid: [], home: [] };
   T.people.forEach(function (p) { (grp[p.r || 'crew'] || grp.crew).push(p); });
   [['lead', grp.lead.length > 1 ? 'Trip leaders' : 'Trip leader'], ['crew', 'On the trip'], ['kid', 'Kids'], ['home', 'Following from home']].forEach(function (g) {
@@ -759,7 +877,7 @@ ACT.join = function () {
   var inp = $('fam-code'), er = $('fam-err'); if (!inp) return;
   er.textContent = 'Checking…';
   joinWith(inp.value, function (e) {
-    if (e) { er.textContent = e === 'code' ? 'That code didn’t match. Check the text from your trip leader.' : e === 'short' ? 'The code is 8 letters and numbers.' : 'Couldn’t reach the trip. Check the signal and try again.'; return; }
+    if (e) { er.textContent = e === 'code' ? 'That code didn’t match. Check the text from your trip leader.' : e === 'parent' ? KID_WAIT : e === 'over' ? 'This trip has been put away.' : e === 'short' ? 'The code is 8 letters and numbers.' : 'Couldn’t reach the trip. Check the signal and try again.'; return; }
     closeSheet(); start(); toast('Welcome, ' + shown(me()));
   });
 };
@@ -856,8 +974,8 @@ function albPump() {
 }
 function albHtml() {
   if (!connected()) return lockCard('The trip album');
-  var canAdd = !isHome() || S.local, h = '<div class="card">';
-  h += '<div class="btns" style="margin-top:0">' + (canAdd ? '<button class="btn pri" data-act="addphoto">' + ico('camera') + 'Add photos</button>' : '') + (S.local ? '' : '<button class="btn" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button>') + '</div>' +
+  var canAdd = (!isHome() || S.local) && canType(), h = '<div class="card">';
+  h += '<div class="btns" style="margin-top:0">' + (canAdd ? '<button class="btn pri" data-act="addphoto">' + ico('camera') + 'Add photos</button>' : '') + (S.local ? '' : '<button class="btn" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button>') + (ALB.items.length && canType() ? '<button class="btn line" data-act="albsave">' + ico('share') + 'Save them all</button>' : '') + '</div>' +
     '<p class="small" style="margin:8px 0 0">' + ico('lock', 'sm') + ' ' + (S.local ? 'In a real trip, only people with a code see these, including family following from home. Here they stay on this phone.' : 'Only people with a code for this trip can see these.') + '</p>';
   if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
   var day = '', list = ALB.items;
@@ -897,6 +1015,29 @@ ACT.albshare = function () {
       else { var a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); }
     });
   });
+};
+/* Save every photo to this phone, twenty at a time: a phone's own share sheet takes that many at once ("Save 20 Images"), and each batch needs its own tap. */
+var SV = { i: 0, busy: false };
+ACT.albsave = function () { SV.i = 0; svSheet(); };
+function svSheet() {
+  var L = ALB.items, n = L.length, a = SV.i, b = Math.min(n, a + 20);
+  openSheet('<h2>Save the photos</h2>' + (a >= n ? '<p>That’s all ' + n + '. They’re yours now.</p><div class="btns"><button class="btn pri wide big" data-act="sheetclose">Done</button></div>' :
+    '<p>' + (n > 20 ? 'Your phone saves twenty at a time. These are ' + (a + 1) + ' to ' + b + ' of ' + n + '.' : 'All ' + n + ' of them.') + ' When the list comes up, tap <b>Save ' + (b - a === 1 ? 'Image' : (b - a) + ' Images') + '</b>.</p><p class="small" id="sv-st"></p><div class="btns"><button class="btn pri wide big" data-act="svget">Get ' + (n > 20 ? 'these ' + (b - a) : b - a === 1 ? 'it' : 'all ' + (b - a)) + ' ready</button></div>'));
+}
+ACT.svget = function (el) {
+  if (SV.busy) return; SV.busy = true; el.disabled = true;
+  var list = ALB.items.slice(SV.i, SV.i + 20), files = [], st = $('sv-st');
+  (function next(k) {
+    if (k >= list.length) { SV.busy = false; el.disabled = false; if (!files.length) { if (st) st.textContent = 'None of these would load. Check the signal and try again.'; return; } SV.files = files; el.textContent = 'Save ' + (files.length === 1 ? 'it' : 'these ' + files.length); el.setAttribute('data-act', 'svgo'); if (st) st.textContent = files.length < list.length ? (list.length - files.length) + ' didn’t load.' : 'Ready.'; return; }
+    if (st) st.textContent = 'Getting ' + (k + 1) + ' of ' + list.length + '…';
+    albSrc('f', list[k].id, function (u) { if (!u) { next(k + 1); return; } fetch(u).then(function (r) { return r.blob(); }).then(function (bl) { files.push(new File([bl], 'photo-' + ymd(new Date(list[k].t)) + '-' + (SV.i + k + 1) + '.jpg', { type: 'image/jpeg' })); next(k + 1); }, function () { next(k + 1); }); });
+  })(0);
+};
+ACT.svgo = function () {
+  var f = SV.files || []; function on() { SV.i += 20; svSheet(); }
+  if (navigator.canShare && navigator.canShare({ files: f })) { navigator.share({ files: f }).then(on, function (e) { if (e && e.name !== 'AbortError') toast('This phone wouldn’t save them'); }); return; }
+  f.forEach(function (x, i) { setTimeout(function () { var u = URL.createObjectURL(x), a = document.createElement('a'); a.href = u; a.download = x.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }, i * 250); });
+  setTimeout(on, f.length * 250 + 400);
 };
 ACT.albdel = function (el) {
   var x = ALB.items[ALB.view]; if (!x) return;
@@ -940,7 +1081,7 @@ function forMe(d) {             /* the lines written just for this person, for o
   return out;
 }
 var SPOTS = { house: ['At the house', 'On the beach', 'At the pool', 'Out for a walk', 'Gone for food', 'Napping'], other: ['At the hotel', 'Out exploring', 'At dinner', 'Heading back', 'Shopping', 'Resting'] };
-function spots() { return T.spots || SPOTS[T.kind === 'house' ? 'house' : 'other']; }
+function spots() { return T.spots || SPOTS[atHouse() ? 'house' : 'other']; }
 function whereHtml() {
   if (!connected()) return lockCard('Where is everybody?');
   var h = '<div class="card">', any = false, mine = val('st:' + me());
@@ -951,7 +1092,7 @@ function whereHtml() {
     h += '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc((p.as || p.n).slice(0, 1)) + '</div><div><b>' + esc(p.as || p.n) + '</b><span>' + esc(v.x) + ' · ' + ago(t) + '</span></div></div>';
   });
   if (!any) h += '<p class="small" style="margin:0">Nobody has said yet. Tap where you are and the whole group sees it.</p>';
-  if (!isHome()) h += '<div class="chips" style="margin-top:10px;padding-bottom:0">' + spots().map(function (s) { return '<button class="chip sm' + (mine && mine.x === s ? ' on' : '') + '" data-act="spot" data-x="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '<button class="chip sm" data-act="spotother">Somewhere else…</button></div>';
+  if (!isHome() && canType()) h += '<div class="chips" style="margin-top:10px;padding-bottom:0">' + spots().map(function (s) { return '<button class="chip sm' + (mine && mine.x === s ? ' on' : '') + '" data-act="spot" data-x="' + esc(s) + '">' + esc(s) + '</button>'; }).join('') + '<button class="chip sm" data-act="spotother">Somewhere else…</button></div>';
   return h + '</div>';
 }
 function jumpHtml() {
@@ -966,16 +1107,16 @@ function renderToday() {
   var ph = phase(), h = jumpHtml(), w = me(), nn, nw = latestNews(), mineT = forMe(today());
   /* the count */
   h += '<div class="card navy"><div class="count">';
-  if (ph === 'before') { var n = sleeps(); h += '<div class="num' + (n > 99 ? ' n3' : '') + '">' + n + '</div><div><b>' + (n === 1 ? 'sleep' : 'sleeps') + ' until ' + esc(T.short || T.name) + '</b><span class="small">' + esc(greet()) + '. ' + (isHome() ? 'They leave ' : 'You leave ') + esc(dayLabel(T.dates[0], 1)) + '.</span></div>'; }
+  if (ph === 'before') { var n = sleeps(); h += '<div class="num' + (n > 99 ? ' n3' : '') + '">' + n + '</div><div><b>' + (n === 1 ? 'sleep' : 'sleeps') + ' until ' + esc(T.short || T.name) + '</b><span class="small">' + esc(greet()) + '. ' + (GA() ? 'It starts ' : isHome() ? 'They leave ' : 'You leave ') + esc(dayLabel(T.dates[0], 1)) + '.</span></div>'; }
   else if (ph === 'during') { var dd = itemsOn(today()); h += '<div class="num">' + dayNo() + '</div><div><b>Day ' + dayNo() + ' of ' + tripDays().length + (dd && dd.t ? ' · ' + esc(dd.t) : '') + '</b><span class="small">' + esc(greet()) + '. ' + esc(dayLabel(today(), 1)) + '.</span></div>'; }
-  else h += '<div class="num">♡</div><div><b>That was ' + esc(T.short || T.name) + '</b><span class="small">Home again. See how it went.</span><div class="btns"><button class="btn gold" data-act="goto" data-tab="fun" data-fold="wrapped">Trip Wrapped</button></div></div>';
+  else h += '<div class="num">♡</div><div><b>That was ' + esc(T.short || T.name) + '</b><span class="small">' + (GA() ? 'What a year. See how it went.' : 'Home again. See how it went.') + '</span><div class="btns"><button class="btn gold" data-act="goto" data-tab="fun" data-fold="wrapped">Trip Wrapped</button></div></div>';
   h += '</div></div>' + leadStartHtml();
   /* the leader's latest word */
   if (nw || isLead()) {
     h += '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1">' + (nw ? '<b>' + esc(nw.x) + '</b><span class="small">From ' + (nw.b && person(nw.b) ? esc(shown(nw.b)) : 'your trip leader') + ' · ' + ago(nw.t) + '</span>' : '<b>No updates yet</b><span class="small">Post one and every phone on the trip sees it.</span>') + '</div></div>' +
       (isLead() ? '<div class="btns"><button class="btn" data-act="postnews">' + ico('pencil') + 'Post an update</button></div>' : '') + '</div>';
   }
-  h += doneCardHtml() + pushCardHtml();
+  h += kidCardHtml() + endCardHtml() + doneCardHtml() + pushCardHtml();
   /* now and next */
   if (ph === 'during') {
     nn = nowNext();
@@ -990,20 +1131,22 @@ function renderToday() {
   h += myListHtml();            /* what was given to me, what I am cooking, and (before the trip) my packing */
   /* the big buttons */
   var hp = homePlace(), tl = [];
-  if (isHome()) tl = [['goto', 'photos', 'The album', 'See their photos', 'fun', 'album'], ['chat', 'postcard', 'Family chat', 'Say hello from home'], ['goto', 'camera', 'Photo hunt', 'Send them a dare', 'fun', 'hunt'], ['tab', 'cal', 'The plan', 'What they’re up to', 'plan']];
+  if (GA()) { h += holTodayHtml(); tl = holTiles(); }
+  else if (isHome()) tl = [['goto', 'photos', 'The album', 'See their photos', 'fun', 'album'], ['chat', 'postcard', 'Family chat', 'Say hello from home'], ['goto', 'camera', 'Photo hunt', 'Send them a dare', 'fun', 'hunt'], ['tab', 'cal', 'The plan', 'What they’re up to', 'plan']];
   else tl = [['home', 'home', 'Take us home', hp.n], ['driver', 'compass', 'Show the driver', 'Our address, big'], ['tab', 'picnic', 'Where to eat', 'Picks and votes', 'eat'], ['chat', 'postcard', 'Family chat', chatLine()], ['goto', 'camera', 'Photo hunt', huntLine(), 'fun', 'hunt'], ['goto', 'photos', 'The album', ALB.items.length ? ALB.items.length + ' photos' : 'Add the first photo', 'fun', 'album'], ['tab', 'pack', 'Lists', 'Packing and more', 'info'], ['mykid', 'sun', 'For the kids', kids().map(function (p) { return p.n; }).slice(0, 3).join(', ') || 'Kid pages']];
   h += '<div class="tiles">' + tl.map(function (t) {
     if (t[0] === 'mykid' && !kids().length) return '';
+    if (t[0] === 'hol') return '<button class="tile" data-act="hol" data-hol="' + t[4] + '"><img src="' + tile(t[1]) + '" alt=""><span>' + esc(t[2]) + '<small>' + esc(t[3] || '') + '</small></span></button>';
     var inner = '<img src="' + tile(t[1]) + '" alt=""><span>' + esc(t[2]) + '<small>' + esc(t[3] || '') + '</small></span>';
     if (t[0] === 'home') return '<a class="tile" href="' + esc(dirTo(hp)) + '" target="_blank" rel="noopener">' + inner + '</a>';
     return '<button class="tile" data-act="' + (t[0] === 'tab' ? 'tab' : t[0]) + '"' + (t[4] ? ' data-tab="' + t[4] + '"' : '') + (t[5] ? ' data-fold="' + t[5] + '"' : '') + '>' + inner + '</button>';
   }).join('') + '</div>';
-  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p>' + (SVC || get('live', null) ? '' : '<p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p>') + '<div class="btns"><a class="btn dark" href="../../start/#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>' + liveCardHtml();
+  if (PREVIEW) h += '<div class="card tint"><h3 style="font-size:22px">This is your first draft</h3><p style="margin:6px 0 0">Built on this phone from your answers. Tap around. On the Plan tab, open a stop and tap Change. Tap your name at the top to see someone else’s version.</p>' + (SVC || get('live', null) ? '' : '<p class="small" style="margin:8px 0 0">The finished app adds real places picked for your group, a painted title, a private code for each person and for family at home, and the shared album, chat and updates.</p>') + '<div class="btns"><a class="btn dark" href="' + siteUrl(GA() ? 'gather/' : 'start/') + '#where">Change my answers</a><button class="btn line" data-act="sharedraft">' + ico('share') + 'Text this draft to someone</button></div></div>' + liveCardHtml();
   /* where is everybody */
   h += '<h2 class="sec"><img src="' + tile('map') + '" alt="">Where is everybody?</h2>' + whereHtml();
   /* weather */
-  h += '<h2 class="sec"><img src="' + tile('sun') + '" alt="">Weather<small id="wx-src"></small></h2><div class="card" id="wx">' + wxHtml() + '</div>';
-  h += installHtml();
+  if (!GA() || (T.geo && T.geo.us)) h += '<h2 class="sec"><img src="' + tile('sun') + '" alt="">Weather<small id="wx-src"></small></h2><div class="card" id="wx">' + wxHtml() + '</div>';
+  h += installHtml() + makeOneHtml();
   draw('p-today', h);
   wxLoad();
 }
@@ -1015,10 +1158,10 @@ function installHtml() {
 }
 /* A first draft can be texted: the link carries the answers (not the built trip), and the other phone builds the same draft. */
 ACT.sharedraft = function () {
-  var a = ''; try { a = localStorage.getItem('ta.answers') || ''; } catch (e) {}
+  var a = ''; try { a = localStorage.getItem(ANSWERS) || ''; } catch (e) {}
   if (!a) { toast('Nothing to send yet'); return; }
   var b = btoa(unescape(encodeURIComponent(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  var link = location.origin + location.pathname.replace(/t\/preview\/(index\.html)?$/, 'start/') + '#a=' + b, msg = 'Here is a first draft of an app for ' + T.name + '. Tap to open it: ' + link;
+  var link = location.origin + location.pathname.replace(/t\/(preview|gather)\/(index\.html)?$/, GA() ? 'gather/' : 'start/') + '#a=' + b, msg = 'Here is a first draft of an app for ' + T.name + '. Tap to open it: ' + link;
   openSheet('<h2>Text this draft</h2><p>They get the draft the way your answers built it. Changes you made by hand stay on this phone.</p><p class="small">The link holds your answers, first names included. Send it only to people you would tell about the trip.</p><div class="btns"><a class="btn pri big" style="flex:1" href="' + esc(smsHref(msg)) + '">' + ico('send') + 'Text it</a><button class="btn big" data-act="copy" data-x="' + esc(link) + '">Copy the link</button></div>');
 };
 ACT.instx = function () { set('instx', 1); render(); };
@@ -1085,7 +1228,7 @@ function rowHtml(x, d, st) {
   if (x.who && x.who.length) h += '<p class="small">Who: ' + x.who.map(shown).map(esc).join(', ') + '</p>';
   if (mine) h += '<div class="pl-for"><b>Just for ' + esc(shown(w)) + ':</b> ' + esc(mine) + '</div>';
   var b = '';
-  if (pl) b += '<a class="btn" href="' + esc(dirTo(pl)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Directions</a>' + (T.kind !== 'house' || x.ub ? '<a class="btn line" href="' + esc(uberTo(pl)) + '" target="_blank" rel="noopener">' + ico('car') + 'Uber there</a>' : '');
+  if (pl) b += '<a class="btn" href="' + esc(dirTo(pl)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Directions</a>' + (!atHouse() || x.ub ? '<a class="btn line" href="' + esc(uberTo(pl)) + '" target="_blank" rel="noopener">' + ico('car') + 'Uber there</a>' : '');
   if (x.tel) b += '<a class="btn line" href="tel:' + esc(String(x.tel).replace(/[^0-9+]/g, '')) + '">' + ico('phone') + 'Call</a>';
   (x.links || []).forEach(function (l) { var u = safeUrl(l[1]); if (u) b += '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; });
   if (x.kid && kids().length) b += '<button class="btn line" data-act="mykid" data-d="' + esc(d) + '">' + (kids().length === 1 ? 'For ' + esc(kids()[0].n) : 'For the kids') + '</button>';
@@ -1153,7 +1296,7 @@ function saveTrip(note, done) {
     });
     return;
   }
-  if (PREVIEW) { try { localStorage.setItem('ta.draft', JSON.stringify(T)); } catch (e) {} } else set('edit', T);
+  if (PREVIEW) { try { localStorage.setItem(DRAFT, JSON.stringify(T)); } catch (e) {} } else set('edit', T);
   if (note) put('n:' + uid(), { x: note, b: me() });
   if (done) done(true);
 }
@@ -1163,7 +1306,7 @@ function icsText() {
   function z(n) { return ('0' + n).slice(-2); }
   function stamp(d, m) { var p = d.split('-'); return p[0] + p[1] + p[2] + 'T' + z(Math.floor(m / 60)) + z(m % 60) + '00'; }
   function tx(s) { return String(s || '').replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replace(/([,;])/g, '\\$1'); }
-  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//One Suitcase//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + tx(T.name)];
+  var L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//' + (GA() ? 'One Holiday' : 'One Suitcase') + '//EN', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + tx(T.name)];
   T.days.forEach(function (d) {
     var list = timed(d);
     list.forEach(function (o, i) {
@@ -1227,7 +1370,7 @@ function renderEat() {
   slots.forEach(function (s) { var d = s.d || ''; if (!days[d]) { days[d] = []; order.push(d); } days[d].push(s); });
   order.sort();
   var first = order.indexOf(td) >= 0 ? td : order.filter(function (d) { return d >= td; })[0] || order[0];
-  h += '<p class="small" style="margin:0 2px 10px;color:var(--onp2)">' + (isHome() ? 'Where they are eating, and how the votes are going.' : ico('heart', 'sm') + ' Tap “Pick this” on the place you want. Everyone sees the votes.') + '</p>';
+  if (slots.some(function (s) { return (s.opts || []).length > 1; })) h += '<p class="small" style="margin:0 2px 10px;color:var(--onp2)">' + (isHome() ? 'Where they are eating, and how the votes are going.' : ico('heart', 'sm') + ' Tap “Pick this” on the place you want. Everyone sees the votes.') + '</p>';
   order.forEach(function (d) {
     var open = d in ET.open ? ET.open[d] : d === first, body = days[d].map(slotHtml).join('');
     h += '<button class="sec" data-act="etday" data-d="' + esc(d) + '" aria-expanded="' + (open ? 'true' : 'false') + '"><span>' + (d ? esc(dayLabel(d, 1)) : 'Any day') + '</span><small>' + days[d].length + (days[d].length === 1 ? ' meal' : ' meals') + (d === td ? ' · today' : '') + '</small>' + ico('chev', 'chev') + '</button><div class="secb' + (open ? '' : ' folded') + '">' + body + '</div>';
@@ -1246,7 +1389,7 @@ ACT.etpick = function (el) {
 /* ---------- a trip leader plans the meals by hand: a night in (what, and who cooks) or places to vote on ---------- */
 function etSlot(id) { var a = T.eat || [], i; for (i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
 function etSheet(id) {
-  var s = id ? etSlot(id) : null, x = s || { d: (T.eat || []).length ? '' : T.dates[0], meal: 'Dinner', at: '6:30 PM', 'in': T.kind === 'house' }, td = today();
+  var s = id ? etSlot(id) : null, x = s || { d: (T.eat || []).length ? '' : T.dates[0], meal: 'Dinner', at: '6:30 PM', 'in': atHouse() }, td = today();
   var d0 = x.d || (td >= T.dates[0] && td <= T.dates[1] ? td : T.dates[0]), isIn = !!x['in'], crew = x.crew || [];
   openSheet('<h2>' + (s ? 'Change this meal' : 'Add a meal') + '</h2>' +
     '<label class="field"><span>Day</span><select id="et-d">' + tripDays().map(function (d) { return '<option value="' + d + '"' + (d === d0 ? ' selected' : '') + '>' + esc(dayLabel(d, 1)) + '</option>'; }).join('') + '</select></label>' +
@@ -1314,14 +1457,14 @@ function chatLine() { var n = connected() ? chatNew() : 0; return n ? n + ' new'
 function chatDraw() {
   var box = $('ch-box'); if (!box) return;
   var L = chatList(), h = L.map(function (m) { var p = person(m.b), cls = m.b === me() ? ' me' : p && p.r === 'home' ? ' home' : ''; return '<div class="ch-m' + cls + '">' + (m.b === me() ? '' : '<b>' + esc(shown(m.b)) + (p && p.r === 'home' ? ' · at home' : '') + '</b>') + esc(m.x) + '<small>' + ago(m.t) + '</small></div>'; }).join('');
-  if (!L.length) h = '<div class="empty"><p>Nobody has said anything yet.<br>Go first.</p></div>';
+  if (!L.length) h = '<div class="empty"><p>Nobody has said anything yet.' + (canType() ? '<br>Go first.' : '') + '</p></div>';
   var atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 60;
   if (box._h !== h) { box._h = h; box.innerHTML = h; if (atEnd || !box._once) { box.scrollTop = box.scrollHeight; box._once = 1; } }
   if (L.length) set('chatSeen', L[L.length - 1].t);
 }
 ACT.chat = function () {
   if (!connected()) { ACT.family(); return; }
-  openSheet('<h2>Family chat</h2><p class="small">Everyone on the trip, plus family and friends following from home.</p><div class="ch-box" id="ch-box"></div><form class="ch-in" id="ch-form"><input id="ch-x" type="text" maxlength="400" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send">' + ico('send') + '</button></form>', true);
+  openSheet('<h2>Family chat</h2><p class="small">Everyone on the trip, plus family and friends following from home.</p><div class="ch-box" id="ch-box"></div>' + (canType() ? '' : '<p class="small">You can read along here. Tell a grown-up what you want to say.</p>') + '<form class="ch-in" id="ch-form"' + (canType() ? '' : ' hidden') + '><input id="ch-x" type="text" maxlength="400" placeholder="Say something" autocomplete="off" enterkeyhint="send"><button type="submit" aria-label="Send">' + ico('send') + '</button></form>', true);
   SHEET = 'chat'; S.fast = Date.now() + 10 * 60000; chatDraw();
   $('ch-form').addEventListener('submit', function (e) { e.preventDefault(); var i = $('ch-x'), v = (i.value || '').trim(); if (!v) return; i.value = ''; put('m:' + uid(), { x: v.slice(0, 400), b: me() }, true); chatDraw(); });
   if (!S.local) syncNow();
@@ -1342,7 +1485,7 @@ function huntHtml() {
     h += '<div class="hu-item' + (mine ? ' done' : '') + '"><div class="pts">' + (mine ? ico('check') : x.p) + '</div><div class="tx">' + esc(x.t) + '<small>' + (x.by ? 'A dare from ' + esc(shown(x.by)) + (who.length ? ' · ' : '') : '') + (who.length ? 'Found by ' + who.map(shown).map(esc).join(', ') : '') + '</small></div>' +
       (mine ? '<img class="th" data-hu="' + esc(x.id) + '" alt="">' : isHome() ? '' : '<button class="btn" data-act="hugot" data-id="' + esc(x.id) + '">Got it</button>') + '</div>';
   });
-  h += '<div class="btns"><button class="btn line" data-act="hudare">' + ico('plus') + (isHome() ? 'Send a dare' : 'Add one') + '</button></div>';
+  if (canType()) h += '<div class="btns"><button class="btn line" data-act="hudare">' + ico('plus') + (isHome() ? 'Send a dare' : 'Add one') + '</button></div>';
   return h + '</div>';
 }
 var HUPICK = '';
@@ -1356,7 +1499,7 @@ function huPhoto(file) {
     if (!r) { toast('Points! (The photo couldn’t be read)'); return; }
     albDbPut('h', id + ':' + me(), r.thumb.buffer); delete ALB.urls['h' + id + ':' + me()];
     render();
-    toastDo('Points! Add it to the album too?', 'Add', function () { albAdd([file]); });
+    if (canType()) toastDo('Points! Add it to the album too?', 'Add', function () { albAdd([file]); }); else toast('Points!');          /* a child's photo stays on that phone */
   });
 }
 ACT.hudare = function () { openSheet('<h2>' + (isHome() ? 'Dare them' : 'Add to the hunt') + '</h2><p class="small">One point for whoever finds it.</p><label class="field"><span>Find and photograph…</span><input id="hs-x" type="text" maxlength="80" placeholder="Pop asleep in a beach chair"></label><div class="btns"><button class="btn pri wide big" data-act="hssave">Add it</button></div>', true); };
@@ -1405,7 +1548,7 @@ function wrappedHtml() {
   for (k in hs) { finds += hs[k]; if (!top || hs[k] > hs[top]) top = k; }
   each('ck:', function (k2, v) { if (v) checks++; }); each('pk:', function (k2, v) { pkn += +v || 0; });
   (T.treats || []).forEach(function (t, i) { var s = 0, n = 0; each('tr:' + i + ':', function (k2, v) { if (v > 0) { s += +v; n++; } }); if (n && s / n > bestAvg) { bestAvg = s / n; best = t; } });
-  return '<div class="card navy wrapd"><div class="big">' + esc(T.short || T.name) + '</div><div class="small">' + tripDays().length + ' days · ' + travelers().length + ' travellers' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' cheering from home' : '') + '</div>' +
+  return '<div class="card navy wrapd"><div class="big">' + esc(T.short || T.name) + '</div><div class="small">' + tripDays().length + (tripDays().length === 1 ? ' day · ' : ' days · ') + travelers().length + (GA() ? ' of us' : ' travellers') + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' cheering from home' : '') + '</div>' +
     '<div class="grid"><div><b>' + ALB.items.length + '</b>photos</div><div><b>' + finds + '</b>hunt points</div><div><b>' + msgs + '</b>chat messages</div><div><b>' + pkn + '</b>peekers caught</div></div>' +
     (songs().length ? '<p style="margin:12px 0 0">🎵 ' + songs().length + (songs().length === 1 ? ' song' : ' songs') + ' on the trip playlist</p>' : '') +
     (top ? '<p style="margin:' + (songs().length ? '6px' : '12px') + ' 0 0">🏆 Top hunter: <b>' + esc(shown(top)) + '</b></p>' : '') + (best ? '<p style="margin:6px 0 0">🍦 Best treat: <b>' + esc(best) + '</b> (' + bestAvg.toFixed(1) + ')</p>' : '') +
@@ -1416,6 +1559,7 @@ function renderFun() {
   var h = '', j = jokeToday(), n = connected() ? chatNew() : 0;
   h += '<button class="tile" data-act="chat" style="width:100%;margin-bottom:10px"><img src="' + tile('postcard') + '" alt=""><span>Family chat<small>' + (n ? n + ' new message' + (n === 1 ? '' : 's') : 'Everyone on the trip, and everyone following from home') + '</small></span></button>';
   if (j) h += '<div class="card joke"><span class="small">Joke of the day</span><br>' + esc(j[0]) + '<b hidden>' + esc(j[1]) + '</b><div class="btns"><button class="btn sm" data-act="joke">Tell me</button></div></div>';
+  if (GA()) h += '<div class="tiles">' + [['nn', 'medal', 'Naughty or nice?'], ['cards', 'bingo', 'Party games']].map(function (t) { return '<button class="tile" data-act="hol" data-hol="' + t[0] + '"><img src="' + tile(t[1]) + '" alt=""><span>' + t[2] + '</span></button>'; }).join('') + '</div>';
   h += fold('hunt', 'Photo hunt', 'camera', huntHtml(), huntItems().length + ' to find');
   h += fold('album', 'The album', 'photos', albHtml(), ALB.items.length ? ALB.items.length + ' photos' : '');
   var sgN = connected() ? songs().length : 0;
@@ -1437,7 +1581,7 @@ function kidText(x, p) { var k = x.kid; if (!k) return ''; if (typeof k === 'str
 function kzOpen(w, d) { KZ.who = w; KZ.d = d || (itemsOn(today()) ? today() : T.days.length ? T.days[0].d : ''); $('kidz').className = 'kidz on'; lockPage(true); kzDraw(); $('kidz').scrollTop = 0; focIn($('kidz'), 'kidz'); }
 function kzDraw() {
   var p = person(KZ.who) || { n: KZ.who }, ph = phase(), day = itemsOn(KZ.d), early = p.lvl !== 'big', j = jokeToday(), pk = (T.theme && T.theme.pk || ['case'])[0], h;
-  h = '<div class="kz-top"><img src="' + A('img/mascot.webp') + '" alt=""><h2>' + esc(p.n) + '’s<br>' + esc(T.short || T.name) + '</h2><button class="kz-x" data-act="kidclose" aria-label="Close">' + ico('x') + '</button></div>';
+  h = '<div class="kz-top"><img src="' + A(GA() ? 'img/pk/snowman.webp' : 'img/mascot.webp') + '" alt=""><h2>' + esc(p.n) + '’s<br>' + esc(T.short || T.name) + '</h2><button class="kz-x" data-act="kidclose" aria-label="Close">' + ico('x') + '</button></div>';
   if (ph === 'before') h += '<div class="kz-big">' + sleeps() + (sleeps() === 1 ? ' more sleep!' : ' more sleeps!') + '</div>';
   else if (ph === 'during') h += '<div class="kz-big">It’s day ' + dayNo() + '!</div>';
   h += '<div class="chips">' + T.days.map(function (d) { var dt = dateOf(d.d); return '<button class="chip sm' + (d.d === KZ.d ? ' on' : '') + '" data-act="kidday" data-d="' + d.d + '">' + WD[dt.getDay()] + '</button>'; }).join('') + '</div>';
@@ -1450,6 +1594,7 @@ function kzDraw() {
   if (!any) h += '<div class="kz-card"><span class="em">🌤️</span><span class="kz-t">' + (day ? 'A free day. What do you want to do?' : 'The plan is coming soon!') + '</span></div>';
   if (j) h += '<div class="kz-big">Joke time</div><div class="kz-card"><span class="kz-t">' + esc(j[0]) + ' … ' + esc(j[1]) + '</span><br><button class="kz-say" data-act="say">' + ico('say') + 'Read it to me</button></div>';
   h += '<div class="btns"><button class="btn pri big" data-act="kidhunt">' + ico('camera') + 'My photo hunt</button><button class="btn big" data-act="kidclose">Back to the grown-up app</button></div>';
+  if (GA()) h += holKidHtml();
   if (early) h = h.replace(/kz-card"/g, 'kz-card" style="font-size:24px"');
   draw('kidz', h);
 }
@@ -1470,7 +1615,7 @@ function pkShow() {
   var b = $('pk'), list = T && T.theme && T.theme.pk && T.theme.pk.length ? T.theme.pk : ['case'];
   if (!pkCan()) { PK.t = setTimeout(pkShow, 15000); return; }
   var im = $('pkimg'), name = list[PK.n++ % list.length];
-  im.onload = function () { b.hidden = false; b.className = 'pk' + (Math.random() < .5 ? ' l' : ''); void b.offsetWidth; b.classList.add('on'); PK.on = true; PK.t = setTimeout(pkHide, 5200); };
+  im.onload = function () { b.hidden = false; b.className = 'pk' + (Math.random() < .5 ? ' l' : '') + (/deer|snowman|elf/.test(name) ? ' side' : ''); void b.offsetWidth; b.classList.add('on'); PK.on = true; PK.t = setTimeout(pkHide, 5200); };
   im.onerror = function () { PK.t = setTimeout(pkShow, 60000); };
   im.src = A('img/pk/' + name + '.webp');
 }
@@ -1536,7 +1681,7 @@ function musicHtml() {
   if (url && app) h += '<a class="btn pri big wide" href="' + esc(url) + '" target="_blank" rel="noopener">▶&nbsp; Play the trip playlist</a><p class="small" style="margin:8px 0 0">On ' + app.n + '. ' + (n ? n + (n === 1 ? ' song' : ' songs') + ' from the group so far.' : 'Add the first song below.') + (lead ? ' <button class="chip sm" data-act="musicset" style="margin-left:4px">Change</button>' : '') + '</p>';
   else if (lead) h += '<div class="note">' + (app ? 'Your group is on ' + app.n + '. Paste the link to your playlist there and everyone gets a Play button.' : 'Pick the music app your group uses and paste the link to your playlist there. Then everyone gets a Play button.') + '</div><div class="btns"><button class="btn dark" data-act="musicset">' + ico('pencil') + 'Set up the playlist</button></div>';
   else h += '<p class="small" style="margin:0">' + esc(aLeader(1)) + ' has not linked the playlist yet. Add your songs now and they will be waiting.</p>';
-  h += '<form class="ch-in mu-add" id="mu-form"><input id="mu-x" type="text" maxlength="100" placeholder="Song and artist" autocomplete="off" enterkeyhint="done" aria-label="A song for the trip playlist"><button type="submit" aria-label="Add the song">' + ico('plus') + '</button></form>';
+  if (canType()) h += '<form class="ch-in mu-add" id="mu-form"><input id="mu-x" type="text" maxlength="100" placeholder="Song and artist" autocomplete="off" enterkeyhint="done" aria-label="A song for the trip playlist"><button type="submit" aria-label="Add the song">' + ico('plus') + '</button></form>';
   return h + '<div id="mu-list">' + muListHtml() + '</div></div>';
 }
 document.addEventListener('submit', function (e) { if (e.target && e.target.id === 'mu-form') { e.preventDefault(); safely(ACT.muadd); } });
@@ -1593,7 +1738,7 @@ var LS = { edit: '', fresh: {}, to: {} };
 function liKey(x) { var s = String(x), h = 2166136261, i; for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return 'i' + ('000000' + (h >>> 0).toString(36)).slice(-7); }   /* always 8 letters and digits; build.py makes the same key for a sample's pretend entries */
 function listOf(id) { var L = T.lists || [], i; for (i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
 function liAdded(lid) {
-  var a = []; each('li:', function (k, v, t) { if (v && v.l === lid && v.x) a.push({ k: k.slice(3), x: String(v.x), by: v.b || '', to: v.to || '', t: t, li: 1 }); });
+  var a = []; each('li:', function (k, v, t) { if (v && v.l === lid && v.x) a.push({ k: k.slice(3), x: String(v.x), by: v.b || '', to: v.to || '', self: v.self || 0, t: t, li: 1 }); });
   a.sort(function (p, q) { return p.t - q.t || (p.k < q.k ? -1 : 1); }); return a;
 }
 function liCount() { var n = 0; each('li:', function () { n++; }); return n; }
@@ -1601,7 +1746,7 @@ function liCount() { var n = 0; each('li:', function () { n++; }); return n; }
 function listItems(L, who) {
   var by = {}, added = liAdded(L.id), a;
   added.forEach(function (it) { by[it.k] = it; });
-  a = (L.items || []).map(function (x) { var k = liKey(x), s = by[k]; if (s) s.used = 1; return { k: k, x: x, to: s && !L.per ? s.to : '', by: s && !L.per ? s.by : '' }; });
+  a = (L.items || []).map(function (x) { var k = liKey(x), s = by[k]; if (s) s.used = 1; return { k: k, x: x, to: s && !L.per ? s.to : '', by: s && !L.per ? s.by : '', self: s && s.self || 0 }; });
   added.forEach(function (it) { if (!it.used && (!L.per || !it.to || it.to === who)) a.push(it); });
   return a;
 }
@@ -1610,7 +1755,7 @@ function listDone(L, who) { var a = listItems(L, who), n = 0; a.forEach(function
 /* Everything someone else gave this person, on any list. */
 function myJobs(who) {
   var a = [];
-  (T.lists || []).forEach(function (L) { liAdded(L.id).forEach(function (it) { if (it.to === who && it.by !== who) { var k = ckKey(L, it, who); a.push({ L: L, it: it, k: k, done: !!val(k) }); } }); });
+  (T.lists || []).forEach(function (L) { liAdded(L.id).forEach(function (it) { if (it.to === who && (it.by !== who || !L.per)) { var k = ckKey(L, it, who); a.push({ L: L, it: it, k: k, done: !!val(k) }); } }); });
   return a;
 }
 function myCooking(who) { var a = [], td = today(); (T.eat || []).forEach(function (s) { if (s['in'] && s.crew && s.crew.indexOf(who) >= 0 && (!s.d || s.d >= td)) a.push(s); }); return a; }
@@ -1628,12 +1773,13 @@ function liBin(act, it, extra) { return '<button class="mu-x" data-act="' + act 
 function listBodyHtml(L) {
   var w = me(), per = !!L.per, lead = isLead(), edit = lead && LS.edit === L.id, items = listItems(L, w), pr = listDone(L, w), h = '';
   h += (per ? '<div class="small">' + esc(shown(w)) + '’s own list</div>' : '') + '<div class="prog"><i style="width:' + (pr.all ? Math.round(100 * pr.done / pr.all) : 0) + '%"></i></div><div class="small">' + pr.done + ' of ' + pr.all + ' done' + (L.note ? ' · ' + esc(L.note) : '') + '</div>';
-  if (!items.length) h += '<p class="small" style="margin:10px 0 0">Nothing on this list yet.' + (isHome() ? '' : ' Add the first thing below.') + '</p>';
+  if (!items.length) h += '<p class="small" style="margin:10px 0 0">Nothing on this list yet.' + (isHome() || !canType() ? '' : ' Add the first thing below.') + '</p>';
   h += '<ul class="ck">' + items.map(function (it) {
     var sub = '', tail = '';
     if (per) sub = !it.li ? '' : it.to && it.by && it.by !== w ? 'From ' + esc(shown(it.by)) : it.by && it.by !== w ? 'Added by ' + esc(shown(it.by)) : '';
-    else sub = it.to ? (it.to === w ? 'Yours' + (it.by && it.by !== w ? ', from ' + esc(shown(it.by)) : '') : esc(shown(it.to)) + ' is on it') : it.li && it.by && it.by !== w ? 'Added by ' + esc(shown(it.by)) : '';
+    else sub = it.to ? (it.to === w ? 'Yours' + (it.by && it.by !== w && !it.self ? ', from ' + esc(shown(it.by)) : '') : esc(shown(it.to)) + ' is on it') : it.li && it.by && it.by !== w ? 'Added by ' + esc(shown(it.by)) : '';
     if (lead && !per) tail += '<button class="mu-x" data-act="liwho" data-l="' + esc(L.id) + '" data-k="' + esc(it.k) + '" aria-label="Give ' + esc(it.x) + ' to someone">' + ico('people') + '</button>';
+    if (!per && !isHome() && canType() && L.id !== 'book') { if (!it.to) tail = '<button class="btn sm li-got" data-act="ligot" data-l="' + esc(L.id) + '" data-k="' + esc(it.k) + '">I’ve got it</button>' + tail; else if (it.to === w && (it.self || it.by === w)) tail = '<button class="btn sm line li-got" data-act="ligot" data-l="' + esc(L.id) + '" data-k="' + esc(it.k) + '" data-off="1">Not me</button>' + tail; }
     if (it.li) { if (it.by === w || lead) tail += liBin('lidel', it); }
     else if (edit) tail += liBin('lsdrop', it, ' data-l="' + esc(L.id) + '"');
     return liRow(L, it, w, { sub: sub, tail: tail, ro: isHome() });
@@ -1650,7 +1796,7 @@ function listHtml(L) {
   var w = me(), per = !!L.per, lead = isLead(), edit = lead && LS.edit === L.id;
   if (isHome() && per) return '<div class="card"><p class="small" style="margin:0">A list for each traveller. You’re following from home, so nothing to pack.</p></div>';
   var h = '<div class="card"><div id="li-b-' + esc(L.id) + '">' + listBodyHtml(L) + '</div>';
-  if (!isHome()) {
+  if (!isHome() && canType()) {
     h += '<form class="ch-in li-add" data-l="' + esc(L.id) + '"><input class="li-x" type="text" maxlength="120" placeholder="' + (per ? (lead ? 'Something to pack' : 'Add to my list') : 'Add to this list') + '" autocomplete="off" enterkeyhint="done" aria-label="Add to ' + esc(L.t) + '"><button type="submit" aria-label="Add it">' + ico('plus') + '</button></form>';
     if (lead) {
       var cur = LS.to[L.id] || '';
@@ -1698,6 +1844,15 @@ ACT.liwhoset = function (el) {
   put('li:' + k, !to && !it.li ? null : o, true);          /* a starter line that is nobody's again needs no entry of its own */
   closeSheet(); liDraw(); toast(to ? (to === me() ? 'It is yours' : 'Given to ' + shown(to) + '. It is on their list') : 'Anyone can take it');
 };
+/* "I've got it": anyone coming takes a line nobody has, or hands theirs back. A starter line gets its own entry; an added line keeps the words and whose idea it was. */
+ACT.ligot = function (el) {
+  if (!connected()) { ACT.family(); return; }
+  var lid = el.getAttribute('data-l'), k = el.getAttribute('data-k'), it = liFind(lid, k), off = el.getAttribute('data-off'), w = me(); if (!it) return;
+  var cur = val('li:' + k);
+  if (off) put('li:' + k, cur && !it.li ? null : { l: lid, x: it.x, b: it.by || w }, true);
+  else { var o = { l: lid, x: it.x, b: cur && cur.b || w, to: w }; if (cur && cur.b && cur.b !== w) o.self = 1; put('li:' + k, o, true); }
+  liDraw(lid); toast(off ? 'Back on the list for anyone' : 'It’s yours. It’s on your list on Today');
+};
 ACT.lsedit = function (el) { var id = el.getAttribute('data-l'); LS.edit = LS.edit === id ? '' : id; render(); };
 ACT.lsdrop = function (el) {      /* a starter line comes off the list (trip leaders); the plan is saved */
   var L = listOf(el.getAttribute('data-l')), k = el.getAttribute('data-k'); if (!L || !isLead()) return;
@@ -1737,7 +1892,7 @@ function myListHtml() {
   if (open.length) {
     h += '<ul class="ck">' + open.map(function (j) {
       var sk = w + '|' + j.it.k; if (!seen[sk]) { seen[sk] = 1; ch = true; LS.fresh[sk] = 1; }       /* "New" shows until the app is next opened */
-      return liRow(j.L, j.it, w, { sub: (j.it.by ? 'From ' + esc(shown(j.it.by)) + ' · ' : '') + esc(j.L.t), fresh: !!LS.fresh[sk] });
+      return liRow(j.L, j.it, w, { sub: (j.it.by && j.it.by !== w && !j.it.self ? 'From ' + esc(shown(j.it.by)) + ' · ' : '') + esc(j.L.t), fresh: !!LS.fresh[sk] });
     }).join('') + '</ul>';
     if (ch) set('seen', seen);
   }
@@ -1781,7 +1936,7 @@ function rowsHtml(rows) { return '<table class="rows">' + rows.map(function (r) 
 function houseHtml() {
   var hm = T.home || {}, x = val('x:home'), h = '<div class="card">', rows = [];
   if (hm.n) rows.push(['Where', hm.n + (hm.a ? ', ' + hm.a : '')]);
-  if (hm['in']) rows.push(['Check-in', hm['in']]); if (hm.out) rows.push(['Check-out', hm.out]);
+  if (hm['in']) rows.push([GA() ? 'Come' : 'Check-in', hm['in']]); if (hm.out) rows.push([GA() ? 'Wraps up' : 'Check-out', hm.out]);
   if (rows.length) h += rowsHtml(rows);
   if (hm.lines && hm.lines.length) h += '<ul style="margin:10px 0 0;padding-left:20px">' + hm.lines.map(function (l) { return '<li>' + esc(l) + '</li>'; }).join('') + '</ul>';
   var g = safeUrl(hm.guide); if (g) h += '<div class="btns"><a class="btn" href="' + esc(g) + '" target="_blank" rel="noopener">' + ico('open') + 'House guide</a></div>';
@@ -1809,7 +1964,7 @@ function peopleHtml() {
   grp.forEach(function (g) { var L = T.people.filter(function (p) { return (p.r || 'crew') === g[0]; }); if (L.length) h += '<p style="margin:0 0 8px"><span class="small">' + g[1] + '</span><br><b>' + L.map(function (p) { return esc(p.as || p.n); }).join(', ') + '</b></p>'; });
   if (isLead()) h += '<div class="btns">' + (LIVE ? '<button class="btn dark" data-act="codes">' + ico('send') + 'Everyone’s codes and links</button>' : '') + '<button class="btn" data-act="ppl">' + ico('people') + 'Add or change people</button></div>';
   if (!LIVE) h += '<p class="small" style="margin:6px 0 0">In a live trip everyone gets their own code by text. The code tells the app who they are, so each person opens their own version, and family at home can follow along.</p>';
-  return h + '</div>';
+  return h + kidRowsHtml() + '</div>';
 }
 ACT.codes = function () {
   openSheet('<h2>Codes and links</h2><p class="small">One for each person. Text each link to its owner; it opens their own version of the app.</p><div id="codes-b"><p class="small">Loading…</p></div>'); SHEET = 'codes';
@@ -1818,8 +1973,8 @@ ACT.codes = function () {
     if (s !== 200 || !j || !j.people) { b.innerHTML = '<p class="note">Couldn’t load them. Check the signal.</p>'; return; }
     var base = location.origin + location.pathname.replace(/index\.html$/, '');
     b.innerHTML = j.people.map(function (p) {
-      var link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link + ' (if it asks, your code is ' + p.code + ')';
-      return '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc(p.n.slice(0, 1)) + '</div><div style="flex:1"><b>' + esc(shown(p.n)) + '</b><span>' + esc(ROLE_LINE[p.r] || 'On the trip') + ' · ' + esc(p.code) + '</span></div><a class="btn sm" href="' + esc(smsHref(msg)) + '">Text it</a><button class="btn line" data-act="copy" data-x="' + esc(link) + '" aria-label="Copy the link">' + ico('share') + '</button></div>';
+      var kp = p.r === 'kid' && person(p.n), wait = kp && !kp.ok, link = base + '#' + p.code, msg = 'Here is our ' + T.name + ' app, made just for you: ' + link + ' (if it asks, your code is ' + p.code + ')';
+      return '<div class="stat"><div class="av' + (p.r === 'home' ? ' home' : '') + '">' + esc(p.n.slice(0, 1)) + '</div><div style="flex:1"><b>' + esc(shown(p.n)) + '</b><span>' + esc(ROLE_LINE[p.r] || 'On the trip') + ' · ' + esc(p.code) + (wait ? '<br><b class="kd-w">Opens once a parent says OK</b>' : '') + '</span></div><a class="btn sm" href="' + esc(smsHref(msg)) + '">Text it</a><button class="btn line" data-act="copy" data-x="' + esc(link) + '" aria-label="Copy the link">' + ico('share') + '</button></div>';
     }).join('');
   });
 };
@@ -1858,9 +2013,9 @@ ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothin
 function settingsHtml() {
   var mp = mapPref(), pk = get('pkon', 1);
   return '<div class="card"><div class="field" style="margin-top:0"><span>Open directions in</span><div class="chips wrapc"><button class="chip' + (mp === 'apple' ? ' on' : '') + '" data-act="setmap" data-v="apple">Apple Maps</button><button class="chip' + (mp === 'google' ? ' on' : '') + '" data-act="setmap" data-v="google">Google Maps</button></div></div>' +
-    pushSetHtml() + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
+    pushSetHtml() + endSetHtml() + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
     (!LIVE ? '<div class="btns"><button class="btn line" data-act="resetdemo">' + ico('refresh') + 'Start this ' + (SAMPLE ? 'sample' : 'preview') + ' fresh</button></div>' : '<div class="btns"><button class="btn line" data-act="update">' + ico('refresh') + 'Check for the latest version</button></div>') +
-    '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + '</p></div>';
+    '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + ' · ' + privacyLink('Privacy') + '</p></div>';
 }
 ACT.setmap = function (el) { set('map', el.getAttribute('data-v')); render(); };
 ACT.setpk = function (el) { set('pkon', +el.getAttribute('data-v')); render(); };
@@ -1872,7 +2027,7 @@ ACT.update = function () { checkUpdate(true); };
 
 function renderInfo() {
   var h = '';
-  if (T.home) h += fold('house', T.kind === 'house' ? 'The house' : 'Where we’re staying', 'home', houseHtml(), '');
+  if (T.home) h += fold('house', GA() ? 'Where to be' : T.kind === 'house' ? 'The house' : 'Where we’re staying', 'home', houseHtml(), '');
   (T.info || []).forEach(function (s, i) {
     var b = '<div class="card">' + (s.body ? '<p style="margin:0 0 8px">' + esc(s.body) + '</p>' : '') + (s.rows ? rowsHtml(s.rows) : '') + (s.lines ? '<ul style="margin:' + (s.rows ? '10px' : '0') + ' 0 0;padding-left:20px">' + s.lines.map(function (l) { return '<li style="margin:4px 0">' + esc(l) + '</li>'; }).join('') + '</ul>' : '');
     (s.links || []).forEach(function (l, j) { var u = safeUrl(l[1]); if (u) b += (j ? '' : '<div class="btns">') + '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; }); if ((s.links || []).length) b += '</div>';
@@ -1883,7 +2038,7 @@ function renderInfo() {
   h += fold('people', 'Who’s coming', 'medal', peopleHtml(), travelers().length + ' going' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' at home' : ''));
   if (isLead()) h += '<button class="tile" data-act="desk" style="width:100%;margin-top:10px"><img src="' + tile('compass') + '" alt=""><span>Trip desk<small>Change the plan in plain words. Only you see this</small></span></button>';
   h += fold('set', 'Settings', '', settingsHtml(), '');
-  h += '<div class="ad" style="justify-content:center;text-align:center;flex-direction:column;gap:2px"><span>' + (T.madeWith ? 'Made with ' + esc(T.madeWith) : 'Made with One Suitcase') + '</span>' + (SAMPLE || PREVIEW ? '<a href="../../" style="font-weight:800">Make one for your trip</a>' : '') + '</div>';
+  h += makeOneHtml();
   draw('p-info', h);
 }
 
@@ -1910,17 +2065,19 @@ function liveCardHtml() {
 ACT.golive = function () {
   openSheet('<h2>Make it live</h2><p>Everyone on your trip gets a link of their own. You can keep changing the plan afterwards.</p>' +
     '<label class="field"><span>Early access key</span><input id="lv-key" type="text" maxlength="60" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off"></label>' +
-    '<p class="small">Live trips are in early access. Your key came with your invitation.</p><p class="small" id="lv-err" role="alert" style="color:#b3261e;font-weight:700;min-height:18px"></p>' +
+    '<p class="small">Live trips are in early access. Your key came with your invitation. No key yet? Ask whoever told you about us.</p>' + agreeHtml() + '<p class="small" id="lv-err" role="alert" style="color:#b3261e;font-weight:700;min-height:18px"></p>' +
     '<div class="btns"><button class="btn pri wide big" data-act="golivego" id="lv-go">Make it live</button></div>', true);
   SHEET = 'golive';
 };
 ACT.golivego = function () {
   var key = ($('lv-key').value || '').trim(), er = $('lv-err'), go = $('lv-go');
   if (!key) { er.textContent = 'Type your early access key.'; return; }
+  if (!$('lv-agree').checked) { er.textContent = 'Tick the box that says you’re 18 or older.'; return; }
+  var kidsOk = Array.prototype.filter.call(document.querySelectorAll('.lv-kid'), function (b) { return b.checked; }).map(function (b) { return b.getAttribute('data-who'); });
   if (go.disabled) return;
   var trip = JSON.parse(JSON.stringify(T)); delete trip.demo;          /* the pretend entries of a draft are not part of a real trip */
   go.disabled = true; er.textContent = ''; go.textContent = 'Making your trip…';
-  post('api/trips', { key: key, trip: trip }, function (s, j) {
+  post('api/trips', { key: key, trip: trip, agree: true, kidsOk: kidsOk }, function (s, j) {
     go.disabled = false; go.textContent = 'Make it live';
     if (s === 200 && j && j.url && j.code) {
       set('live', { id: j.id, url: j.url, code: j.code, at: Date.now() });
@@ -1942,15 +2099,93 @@ function leadStartHtml() {
 }
 ACT.sentx = function () { set('sent', 1); render(); };
 
+/* ---------- children. Anyone marked as a kid is treated as under 13: their version opens only after a parent or
+   guardian says OK, from a grown-up's own phone, and it never takes words, photos or alerts. The service enforces both. ---------- */
+function privacyLink(words) { return '<a href="' + siteUrl('privacy/') + '" target="_blank" rel="noopener">' + words + '</a>'; }
+function kidDoes(n) {
+  return '<ul class="kd-l"><li><b>What ' + n + ' gets:</b> the plan in kid words, the photos, the chat to read, and the games.</li>' +
+    '<li><b>What it keeps:</b> ' + n + '’s first name, and what ' + n + ' taps (checkmarks, votes and game scores). The phone also gets a random number so it can stay signed in.</li>' +
+    '<li><b>What it can’t do:</b> type anything, send a photo, or get alerts. No ads, nothing is sold, and the AI is for trip leaders only.</li>' +
+    '<li><b>Who sees it:</b> only people with a code for this trip.</li>' +
+    '<li><b>When it ends:</b> everything is deleted eight weeks after the trip. You can take back your OK any time, under Info, Who’s coming.</li></ul>';
+}
+function agreeHtml() {
+  var k = kids(), h = '';
+  if (k.length) h += '<div class="kd-box"><b>The kids on this trip</b><p class="small">A kid’s version opens only after their parent or guardian says OK. Tick the ones that are yours. Other parents can say OK on their own phones.</p>' +
+    k.map(function (p) { return '<label class="kd-ck"><input type="checkbox" class="lv-kid" data-who="' + esc(p.n) + '"><span>I’m <b>' + esc(p.n) + '</b>’s parent or guardian, and it’s OK</span></label>'; }).join('') +
+    '<details class="small"><summary>What a kid’s version does and keeps</summary>' + kidDoes('your child') + '</details></div>';
+  return h + '<label class="kd-ck"><input type="checkbox" id="lv-agree"><span>I’m 18 or older, and everyone under 13 is marked as a kid</span></label><p class="small">' + privacyLink('How we handle your family’s information') + '</p>';
+}
+function kidsWaiting() { return LIVE && connected() && !isKidMe() ? kids().filter(function (p) { return !p.ok; }) : []; }
+function kidCardHtml() {               /* on every grown-up's Today until each child has an OK */
+  var k = kidsWaiting().filter(function (p) { return !p.no && !get('kidx', {})[p.n]; }); if (!k.length) return '';
+  return '<div class="card" id="kd-card"><div class="news">' + ico('people') + '<div style="flex:1"><b>' + (k.length === 1 ? esc(k[0].n) + ' needs a parent’s OK' : 'Some kids need a parent’s OK') + '</b><span class="small">A kid’s version stays closed until their parent or guardian says OK. If that’s you, tap their name.</span></div></div><div class="btns">' +
+    k.map(function (p) { return '<button class="btn dark" data-act="kidok" data-who="' + esc(p.n) + '">' + esc(p.n) + ' is mine</button>'; }).join('') + '<button class="btn line" data-act="kidnotmine">Not mine</button></div></div>';
+}
+ACT.kidnotmine = function () { var x = get('kidx', {}); kidsWaiting().forEach(function (p) { x[p.n] = 1; }); set('kidx', x); render(); };
+ACT.kidok = function (el) {
+  var n = el.getAttribute('data-who'), p = person(n); if (!p) return;
+  openSheet('<h2>Is it OK for ' + esc(n) + '?</h2>' + kidDoes(esc(n)) + '<p class="small">' + privacyLink('The whole privacy page') + '</p>' +
+    '<label class="kd-ck"><input type="checkbox" id="kd-p"><span>I’m <b>' + esc(n) + '</b>’s parent or guardian</span></label><p class="small" id="kd-err" role="alert" style="color:#b3261e;font-weight:700;min-height:18px"></p>' +
+    '<div class="btns"><button class="btn pri big" style="flex:1" data-act="kidyes" data-who="' + esc(n) + '">Yes, it’s OK</button><button class="btn line big" data-act="kidno" data-who="' + esc(n) + '">No</button></div>', true);
+};
+function kidSend(n, ok) {
+  post('kid', { code: S.cfg.code, kid: n, ok: ok, parent: ok }, function (s, j) {
+    if (s === 200 && j && j.trip) { T = j.trip; set('trip', T); closeSheet(); render(); toast(ok ? n + ' is all set. Their code works now' : n + '’s version is closed'); return; }
+    var m = s === 403 && j && j.by ? shown(j.by) + ' is the one who can change that' : 'That didn’t go through. Check the signal and try again'; var er = $('kd-err'); if (er) er.textContent = m; else toast(m);
+  });
+}
+ACT.kidyes = function (el) { if (!$('kd-p').checked) { $('kd-err').textContent = 'Tick the box that says you’re their parent or guardian.'; return; } kidSend(el.getAttribute('data-who'), true); };
+ACT.kidno = function (el) { kidSend(el.getAttribute('data-who'), false); };
+function kidRowsHtml() {               /* under Who's coming: each child, who said OK, and how to change it */
+  if (!LIVE || !connected() || isKidMe() || !kids().length) return '';
+  return '<div class="kd-box"><b>Kids and their parents’ OK</b>' + kids().map(function (p) {
+    var st = p.ok ? 'OK from ' + shown(p.ok) : p.no ? shown(p.no) + ' said not for now' : 'Waiting for a parent’s OK', b = '';
+    if (p.ok) { if (p.ok === me() || isLead()) b = '<button class="btn sm line" data-act="kidoff" data-who="' + esc(p.n) + '">Take back</button>'; }
+    else if (!p.no || p.no === me() || !person(p.no)) b = '<button class="btn sm" data-act="kidok" data-who="' + esc(p.n) + '">I’m the parent</button>';
+    return '<div class="stat"><div class="av">' + esc(p.n.slice(0, 1)) + '</div><div style="flex:1"><b>' + esc(shown(p.n)) + '</b><span>' + esc(st) + '</span></div>' + b + '</div>';
+  }).join('') + '</div>';
+}
+ACT.kidoff = function (el) {
+  var n = el.getAttribute('data-who');
+  if (!el._arm) { el._arm = 1; el.textContent = 'Tap again'; toast('This closes ' + n + '’s version and clears what it saved'); setTimeout(function () { el._arm = 0; el.textContent = 'Take back'; }, 4000); return; }
+  kidSend(n, false);
+};
+
+/* ---------- the end of a trip: photos saved, then everything deletes itself ---------- */
+function endCardHtml() {               /* on a grown-up's Today once the trip is over */
+  if (!LIVE || !connected() || isKidMe() || phase() !== 'after') return '';
+  return '<div class="card" id="end-card"><div class="news">' + ico('camera') + '<div style="flex:1"><b>Save your photos by ' + esc(lastDayText()) + '</b><span class="small">That is when this trip deletes itself, so nobody’s photos or plans stay online for good.</span></div></div>' + (ALB.items.length ? '<div class="btns"><button class="btn dark" data-act="albsave">' + ico('share') + 'Save all ' + ALB.items.length + (ALB.items.length === 1 ? ' photo' : ' photos') + '</button></div>' : '') + '</div>';
+}
+function endSetHtml() {                /* in Settings */
+  if (!LIVE || !connected()) return '';
+  return '<div class="field"><span>When it ends</span><p class="small" style="margin:4px 0 0">This trip deletes itself on ' + esc(lastDayText()) + ', photos and all.' + (isLead() ? ' You can delete it sooner.' : '') + '</p>' + (isLead() ? '<div class="btns"><button class="btn line" data-act="endask">' + ico('trash') + 'Delete this trip</button></div>' : '') + '</div>';
+}
+ACT.endask = function () {
+  openSheet('<h2>Delete this trip?</h2><p>This deletes the plan, the chat, the lists and ' + (ALB.items.length > 1 ? 'all ' + ALB.items.length + ' photos' : 'every photo') + ', for everyone, right now. It can’t be undone.</p><label class="field"><span>Type the name to be sure: <b>' + esc(T.name) + '</b></span><input id="end-n" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><p class="small" id="end-err" role="alert" style="color:#b3261e;font-weight:700;min-height:18px"></p><div class="btns"><button class="btn pri wide big" data-act="endgo">Delete it for everyone</button></div>', true);
+};
+ACT.endgo = function (el) {
+  var v = ($('end-n').value || '').replace(/\s+/g, ' ').trim(), er = $('end-err');
+  if (v.toLowerCase() !== T.name.toLowerCase()) { er.textContent = 'That isn’t the name.'; return; }
+  if (el.disabled) return; el.disabled = true;
+  post('end', { code: S.cfg.code, name: v }, function (s) { el.disabled = false; if (s === 200) tripOver(); else er.textContent = 'That didn’t go through. Check the signal and try again.'; }, 'up');
+};
+
+/* ---------- "Make one for your trip": at the bottom of every trip (never a child's version) ---------- */
+function makeOneHtml() {
+  if (isKidMe()) return '';
+  return '<div class="mk"><span>Made with ' + esc(T.madeWith || (GA() ? 'One Holiday' : 'One Suitcase')) + '</span><a href="' + siteUrl(GA() ? 'holiday/' : '') + '"' + (LIVE ? ' target="_blank" rel="noopener"' : '') + '>Make one for your trip</a></div>';
+}
+
 /* ---------- alerts ---------- */
-function pushCan() { return LIVE && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
+function pushCan() { return LIVE && canType() && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
 function pushOn() { return !!get('push', 0) && pushCan() && Notification.permission === 'granted'; }
 function pushCardHtml() {            /* on Today, once: most people never open Settings */
   if (!LIVE || !connected() || isLead() && T.people.length < 2 || get('pushx', 0) || pushOn() || !pushCan() || Notification.permission === 'denied') return '';
   return '<div class="card"><div class="news">' + ico('bell') + '<div style="flex:1"><b>Get alerts on this phone</b><span class="small">' + (isLead() ? 'When someone checks off a job you gave them, or another trip leader posts an update.' : 'When ' + esc(aLeader()) + ' posts an update or gives you something to do.') + '</span></div></div><div class="btns"><button class="btn dark" data-act="pushon">Turn on alerts</button><button class="btn line" data-act="pushx">Not now</button></div></div>';
 }
 function pushSetHtml() {             /* in Settings, always */
-  if (!LIVE) return '';
+  if (!LIVE || !canType()) return '';
   var h = '<div class="field"><span>Alerts on this phone <span class="small">(updates, and jobs given or checked off)</span></span>';
   if (!pushCan()) return h + '<p class="small" style="margin:4px 0 0">' + (isIOS() && !standalone() ? 'On an iPhone, alerts work once this app is on your Home Screen and opened from there.' : 'This browser can’t show alerts.') + '</p></div>';
   if (Notification.permission === 'denied') return h + '<p class="small" style="margin:4px 0 0">Alerts are switched off for this app in your phone’s settings.</p></div>';
@@ -2006,7 +2241,7 @@ function pplDraw() {
 }
 ACT.ppl = function () {
   PPL = JSON.parse(JSON.stringify(T.people));
-  openSheet('<h2>Who’s on the trip</h2><p class="small">' + (LIVE ? 'Someone new gets a code of their own. Someone taken off loses theirs.' : 'Add someone, take someone off, or change what they are.') + '</p><div id="ppl-b"></div>' +
+  openSheet('<h2>Who’s on the trip</h2><p class="small">Anyone under 13 should be marked as a kid. ' + (LIVE ? 'A kid’s version opens once their parent says OK. ' : '') + (LIVE ? 'Someone new gets a code of their own. Someone taken off loses theirs.' : 'Add someone, take someone off, or change what they are.') + '</p><div id="ppl-b"></div>' +
     '<form class="ch-in" id="ppl-f" style="margin-top:14px"><input id="ppl-n" type="text" maxlength="24" placeholder="Add a first name" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="A first name to add"><button type="submit" aria-label="Add this person">' + ico('plus') + '</button></form>' +
     '<p class="small" id="ppl-err" role="alert" style="color:#b3261e;font-weight:700;min-height:18px"></p><div class="btns"><button class="btn pri wide big" data-act="pplsave">Save</button></div>', true);
   SHEET = 'ppl'; pplDraw();
@@ -2061,6 +2296,7 @@ function start() {
   var h = (location.hash || '').replace('#', ''), t = h in TITLES ? h : get('tab', 'today');
   showTab(t);
   pkReset();
+  if (GA()) safely(snowStart);
   if (LIVE && connected()) { syncNow(); albRefresh(); }
   if (SAMPLE && !me() && !get('asked', 0)) { set('asked', 1); setTimeout(function () { if (!overlayUp()) ACT.family(); }, 900); }
 }
@@ -2069,42 +2305,48 @@ function seedDemo() {            /* a sample starts with a little pretend family
   var now = Date.now();
   T.demo.forEach(function (e, i) { S.map[e[0]] = [e[1], now - (e[2] || 0) * 60000, i + 1]; });
   set('sync', S.map); set('seeded', 1);
-  if (SAMPLE && T.days.length > 2 && get('jump', undefined) === undefined) set('jump', { d: T.days[2].d, m: 10 * 60 + 20 });   /* a sample opens mid-trip, where there is the most to see */
+  if (SAMPLE && GA() && get('jump', undefined) === undefined) set('jump', { d: T.days[0].d, m: 15 * 60 + 10 });
+  else if (SAMPLE && T.days.length > 2 && get('jump', undefined) === undefined) set('jump', { d: T.days[2].d, m: 10 * 60 + 20 });   /* a sample opens mid-trip, where there is the most to see */
 }
 function boot() {
-  $('bootm').src = A('img/mascot.webp');
+  $('bootm').src = A(BOOT.hol ? 'img/pk/snowman.webp' : 'img/mascot.webp');
   if (SAMPLE) {
     var ed = get('edit', null);
     fetch('trip.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (j) { T = ed && ed.id === j.id && (ed.rev || 0) > (j.rev || 0) ? ed : j; seedDemo(); start(); })['catch'](function () { if (ed) { T = ed; start(); } else bootMsg('This sample didn’t load. Check the signal and try again.'); });
     return;
   }
   if (PREVIEW) {
-    var d = null; try { d = JSON.parse(localStorage.getItem('ta.draft')); } catch (e) {}
-    if (!d || !d.days) { bootMsg('No draft on this phone yet.', '<br><a class="btn pri" href="../../start/">Answer the questions</a>'); return; }
+    var d = null; try { d = JSON.parse(localStorage.getItem(DRAFT)); } catch (e) {}
+    if (!d || !d.days) { bootMsg('No draft on this phone yet.', '<br><a class="btn pri" href="' + siteUrl(BOOT.hol ? 'gather/' : 'start/') + '">Answer the questions</a>'); return; }
     T = d;
     var lead = T.people.filter(function (p) { return p.r === 'lead'; })[0];
     if (!S.cfg && lead) { S.cfg = { who: lead.n }; set('cfg', S.cfg); }
     seedDemo(); start(); return;
   }
   /* a live trip */
+  if (BOOT.over) { tripOver(); return; }
   var hash = (location.hash || '').replace(/^#/, ''), code = /^[A-Za-z0-9]{4}-?[A-Za-z0-9]{4}$/.test(hash) && !(hash in TITLES) ? hash : '';
   if (code) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }   /* the code never stays in the address bar */
   var cached = get('trip', null);
   if (code && (!S.cfg || normCode(code) !== S.cfg.code)) {
     bootMsg('Opening your trip…');
-    joinWith(code, function (e) { if (!e) { start(); toast('Welcome, ' + shown(me())); } else if (cached && S.cfg) { T = cached; start(); } else welcome(e); });
+    joinWith(code, function (e) { if (!e) { start(); toast('Welcome, ' + shown(me())); } else if (e === 'over') tripOver(); else if (cached && S.cfg) { T = cached; start(); } else welcome(e); });
     return;
   }
   if (S.cfg && cached) { T = cached; start(); tripRefresh(); return; }
+  if (get('kidcode', '')) { bootMsg('Opening your trip…'); ACT.kidtry(); return; }
   welcome('');
 }
 function welcome(err) {          /* a phone with no code yet: the trip's name and painting, and a place to type the code */
   fetch(API + '/public').then(function (r) { return r.json(); }).then(function (p) {
     if (p && p.name) { T = { name: p.name, short: p.short, theme: p.theme || {}, dates: ['2000-01-01', '2000-01-01'], people: [], days: [] }; applyTheme(); $('top').hidden = false; $('ttt').textContent = p.name; renderWho(); }
-    bootMsg(err === 'code' ? 'That link’s code didn’t match. Type the code from your trip leader.' : 'This trip is private. Open the link your trip leader texted you, or type your code.', '<br><button class="btn pri" data-act="family">Enter my code</button>');
+    if (err === 'parent') bootMsg(KID_WAIT, '<br><button class="btn pri" data-act="kidtry">Try again</button>');
+    else bootMsg(err === 'code' ? 'That link’s code didn’t match. Type the code from your trip leader.' : 'This trip is private. Open the link your trip leader texted you, or type your code.', '<br><button class="btn pri" data-act="family">Enter my code</button>');
     $('boot').style.top = $('top').hidden ? '0' : $('top').offsetHeight + 'px';
   })['catch'](function () { bootMsg('Couldn’t reach this trip. Check the signal and try again.'); });
 }
+var KID_WAIT = 'Almost there! Your parent or guardian has to say OK first, on their own phone. Go ask them.';
+ACT.kidtry = function () { var c = get('kidcode', ''); if (!c) { welcome(''); return; } joinWith(c, function (e) { if (!e) { start(); toast('Welcome, ' + shown(me())); if (isKidMe()) kzOpen(me()); } else if (e === 'over') tripOver(); else if (e === 'code') { del('kidcode'); welcome('code'); } else { welcome(e); if (e === 'parent') toast('Not yet. Ask a grown-up to say OK'); } }); };
 
 /* ---------- taps ---------- */
 document.addEventListener('click', function (e) {
@@ -2114,7 +2356,7 @@ document.addEventListener('click', function (e) {
   if (el.hasAttribute('data-fold')) { var id = el.getAttribute('data-fold'), was = !!FOLD[id]; FOLD = {}; if (!was) FOLD[id] = 1; render(); if (!was) { var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'start' }); } return; }
   if (el.hasAttribute('data-tab')) showTab(el.getAttribute('data-tab'));
 });
-document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if ($('viewer').className.indexOf('on') > 0) ACT.viewclose(); else if (sheetOpen()) closeSheet(); else if ($('kidz').className.indexOf('on') > 0) ACT.kidclose(); });
+document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if ($('viewer').className.indexOf('on') > 0) ACT.viewclose(); else if (sheetOpen()) closeSheet(); else if ($('hol').className.indexOf('on') > 0) holClose(); else if ($('kidz').className.indexOf('on') > 0) ACT.kidclose(); });
 $('pickphoto').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
 $('pickone').addEventListener('change', function () { if (this.files && this.files[0]) huPhoto(this.files[0]); this.value = ''; });
 
@@ -2145,6 +2387,7 @@ function swWarm() {
   (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
   ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);
   if (th.title) add(th.title);
+  if (GA()) ['tree.webp', 'room.jpg', 'orns.webp', 'scanner.jpg', 'sleigh.webp'].forEach(function (p) { add('img/hol/' + p); });
   (th.pk && th.pk.length ? th.pk : ['case']).forEach(function (p) { add('img/pk/' + p + '.webp'); });
   Object.keys(tl).forEach(function (t) { add('img/tiles/' + t + '.webp'); });
   ['manifest.webmanifest', 'icon-180.png', 'icon-192.png'].concat(SAMPLE ? ['trip.json'] : []).forEach(function (f) { try { u[new URL(f, location.href.split('#')[0]).href] = 1; } catch (e) {} });

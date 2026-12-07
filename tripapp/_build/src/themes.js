@@ -11,5 +11,6 @@ var THEMES = {
   wine:   { page: '#fbf4e4', deep: '#4a3a23', accent: '#b9462f', gold: '#e9b04a', tint: '#f0ead6', line: '#e8dcc0', mood: 'Slow days and long tables' },
   road:   { page: '#f8f4ea', deep: '#27475a', accent: '#cf5a3a', gold: '#efb44c', tint: '#e4eef0', line: '#e6dece', mood: 'Windows down, snacks up front' },
   camp:   { page: '#172048', deep: '#243a6b', accent: '#e0683f', gold: '#f5c35a', tint: '#e7ecf6', line: '#dde3ee', night: 1, mood: 'Campfires and a sky full of stars' },
-  cruise: { page: '#f8f3ea', deep: '#1d4268', accent: '#dd5a43', gold: '#f1b54b', tint: '#e3edf5', line: '#e5dccc', mood: 'Sea days and new ports' }
+  cruise: { page: '#f8f3ea', deep: '#1d4268', accent: '#dd5a43', gold: '#f1b54b', tint: '#e3edf5', line: '#e5dccc', mood: 'Sea days and new ports' },
+  xmas:   { page: '#1e2654', deep: '#27356f', accent: '#c4243a', gold: '#e9b94e', tint: '#e9edf8', line: '#dfe4f1', night: 1, mood: 'All together, all in one place' }       /* One Holiday's Christmas */
 };

@@ -83,8 +83,8 @@ function albPump() {
 }
 function albHtml() {
   if (!connected()) return lockCard('The trip album');
-  var canAdd = !isHome() || S.local, h = '<div class="card">';
-  h += '<div class="btns" style="margin-top:0">' + (canAdd ? '<button class="btn pri" data-act="addphoto">' + ico('camera') + 'Add photos</button>' : '') + (S.local ? '' : '<button class="btn" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button>') + '</div>' +
+  var canAdd = (!isHome() || S.local) && canType(), h = '<div class="card">';
+  h += '<div class="btns" style="margin-top:0">' + (canAdd ? '<button class="btn pri" data-act="addphoto">' + ico('camera') + 'Add photos</button>' : '') + (S.local ? '' : '<button class="btn" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button>') + (ALB.items.length && canType() ? '<button class="btn line" data-act="albsave">' + ico('share') + 'Save them all</button>' : '') + '</div>' +
     '<p class="small" style="margin:8px 0 0">' + ico('lock', 'sm') + ' ' + (S.local ? 'In a real trip, only people with a code see these, including family following from home. Here they stay on this phone.' : 'Only people with a code for this trip can see these.') + '</p>';
   if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
   var day = '', list = ALB.items;
@@ -124,6 +124,29 @@ ACT.albshare = function () {
       else { var a = document.createElement('a'); a.href = u; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); }
     });
   });
+};
+/* Save every photo to this phone, twenty at a time: a phone's own share sheet takes that many at once ("Save 20 Images"), and each batch needs its own tap. */
+var SV = { i: 0, busy: false };
+ACT.albsave = function () { SV.i = 0; svSheet(); };
+function svSheet() {
+  var L = ALB.items, n = L.length, a = SV.i, b = Math.min(n, a + 20);
+  openSheet('<h2>Save the photos</h2>' + (a >= n ? '<p>That’s all ' + n + '. They’re yours now.</p><div class="btns"><button class="btn pri wide big" data-act="sheetclose">Done</button></div>' :
+    '<p>' + (n > 20 ? 'Your phone saves twenty at a time. These are ' + (a + 1) + ' to ' + b + ' of ' + n + '.' : 'All ' + n + ' of them.') + ' When the list comes up, tap <b>Save ' + (b - a === 1 ? 'Image' : (b - a) + ' Images') + '</b>.</p><p class="small" id="sv-st"></p><div class="btns"><button class="btn pri wide big" data-act="svget">Get ' + (n > 20 ? 'these ' + (b - a) : b - a === 1 ? 'it' : 'all ' + (b - a)) + ' ready</button></div>'));
+}
+ACT.svget = function (el) {
+  if (SV.busy) return; SV.busy = true; el.disabled = true;
+  var list = ALB.items.slice(SV.i, SV.i + 20), files = [], st = $('sv-st');
+  (function next(k) {
+    if (k >= list.length) { SV.busy = false; el.disabled = false; if (!files.length) { if (st) st.textContent = 'None of these would load. Check the signal and try again.'; return; } SV.files = files; el.textContent = 'Save ' + (files.length === 1 ? 'it' : 'these ' + files.length); el.setAttribute('data-act', 'svgo'); if (st) st.textContent = files.length < list.length ? (list.length - files.length) + ' didn’t load.' : 'Ready.'; return; }
+    if (st) st.textContent = 'Getting ' + (k + 1) + ' of ' + list.length + '…';
+    albSrc('f', list[k].id, function (u) { if (!u) { next(k + 1); return; } fetch(u).then(function (r) { return r.blob(); }).then(function (bl) { files.push(new File([bl], 'photo-' + ymd(new Date(list[k].t)) + '-' + (SV.i + k + 1) + '.jpg', { type: 'image/jpeg' })); next(k + 1); }, function () { next(k + 1); }); });
+  })(0);
+};
+ACT.svgo = function () {
+  var f = SV.files || []; function on() { SV.i += 20; svSheet(); }
+  if (navigator.canShare && navigator.canShare({ files: f })) { navigator.share({ files: f }).then(on, function (e) { if (e && e.name !== 'AbortError') toast('This phone wouldn’t save them'); }); return; }
+  f.forEach(function (x, i) { setTimeout(function () { var u = URL.createObjectURL(x), a = document.createElement('a'); a.href = u; a.download = x.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }, i * 250); });
+  setTimeout(on, f.length * 250 + 400);
 };
 ACT.albdel = function (el) {
   var x = ALB.items[ALB.view]; if (!x) return;
