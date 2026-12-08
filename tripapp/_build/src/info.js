@@ -84,7 +84,7 @@ ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothin
 function settingsHtml() {
   var mp = mapPref(), pk = get('pkon', 1);
   return '<div class="card"><div class="field" style="margin-top:0"><span>Open directions in</span><div class="chips wrapc"><button class="chip' + (mp === 'apple' ? ' on' : '') + '" data-act="setmap" data-v="apple">Apple Maps</button><button class="chip' + (mp === 'google' ? ' on' : '') + '" data-act="setmap" data-v="google">Google Maps</button></div></div>' +
-    pushSetHtml() + endSetHtml() + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
+    pushSetHtml() + endSetHtml() + (GA() ? holSetHtml() : '') + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
     (!LIVE ? '<div class="btns"><button class="btn line" data-act="resetdemo">' + ico('refresh') + 'Start this ' + (SAMPLE ? 'sample' : 'preview') + ' fresh</button></div>' : '<div class="btns"><button class="btn line" data-act="update">' + ico('refresh') + 'Check for the latest version</button></div>') +
     '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + ' · ' + privacyLink('Privacy') + '</p></div>';
 }
@@ -92,7 +92,7 @@ ACT.setmap = function (el) { set('map', el.getAttribute('data-v')); render(); };
 ACT.setpk = function (el) { set('pkon', +el.getAttribute('data-v')); render(); };
 ACT.resetdemo = function (el) {
   if (!el._arm) { el._arm = 1; el.lastChild.textContent = 'Tap again to clear what you tried'; return; }
-  ['sync', 'pend', 'since', 'seeded', 'edit', 'jump', 'alb', 'cfg', 'chatSeen', 'asked', 'tab'].forEach(del); albWipe(); location.reload();
+  ['sync', 'pend', 'since', 'seeded', 'edit', 'jump', 'alb', 'cfg', 'chatSeen', 'asked', 'tab', 'sbp', 'nbseen', 'cot', 'cotdone', 'deck'].forEach(del); albWipe(); location.reload();
 };
 ACT.update = function () { checkUpdate(true); };
 

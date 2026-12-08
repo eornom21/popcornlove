@@ -57,6 +57,7 @@ const ALB_FULL = 900 * 1024, ALB_THUMB = 90 * 1024, ALB_META = 700, ALB_TOTAL = 
 const KEEP_DAYS = 56;         // eight weeks: a trip deletes itself this long after its last day
 const MAX_AHEAD = 730;        // a trip's last day can be at most this many days away, so nothing is kept by pushing its date out
 const PURGE_OPS = 850;        // entries deleted in one go (a Worker run has a limit of 1,000 storage calls); the daily clean-up carries on from there
+const MAX_NOTES = 150;        // notes on the board; older ones come down
 const MAX_WISHES = 400;       // wish-list lines, per gathering
 const OVERLAP = 15000, TOMB = 30 * 86400000, MAX_AGE = 30 * 86400000, MOD = 1000000007;
 
@@ -252,7 +253,7 @@ export const okKey = k => typeof k === 'string' && k.length > 2 && k.length <= M
 const int = (v, lo, hi) => typeof v === 'number' && Number.isInteger(v) && v >= lo && v <= hi;
 // May this person save this? Returns [answer, the value as it will be kept].
 //   ok   yes          no   not theirs to change (the phone puts back what it showed)          bad   not something the service keeps
-const KID_MAY = new Set(['ck', 'ep', 'hu', 'tr', 'bg', 'pk', 'or', 'nn']);      // a child's phone saves taps and scores, never words
+const KID_MAY = new Set(['ck', 'ep', 'hu', 'tr', 'bg', 'pk', 'or', 'nn', 'sb', 'sv', 'sd', 'mb']);      // a child's phone saves taps and scores, never words
 export function rule(k, v, me, cur, roster, state) {
   const p = k.split(':'), h = p[0], lead = me.r === 'lead', home = me.r === 'home', kid = me.r === 'kid', mine = n => n === me.n;
   if (kid && !KID_MAY.has(h)) return ['no'];
@@ -306,6 +307,18 @@ export function rule(k, v, me, cur, roster, state) {
     return v && typeof v === 'object' && int(v.k, 0, 15) && int(v.x, 0, 1000) && int(v.y, 0, 1000) ? ['ok', { k: v.k, x: v.x, y: v.y }] : ['bad'];
   }
   if (h === 'nn') return p.length !== 2 || !mine(p[1]) ? ['no'] : v && typeof v === 'object' && int(v.b, 0, 100) && int(v.v, 0, 2) && int(v.r, 0, 99) ? ['ok', { b: v.b, v: v.v, r: v.r }] : ['bad'];
+  if (h === 'sb') return p.length !== 3 || !mine(p[1]) || mine(p[2]) ? ['no'] : roster && roster.some(q => q.n === p[2]) && int(v, 0, 100000) ? ['ok', v] : ['bad'];      // snowballs I have thrown at someone, ever
+  if (h === 'sv') return p.length !== 3 || !mine(p[1]) ? ['no'] : roster && roster.some(q => q.n === p[2]) && int(v, 0, 100000) ? ['ok', v] : ['bad'];                        // how many of theirs I have seen land
+  if (h === 'sd') return p.length !== 3 || !mine(p[1]) ? ['no'] : /^\d{8}$/.test(p[2]) && int(v, 0, 100000) ? ['ok', v] : ['bad'];                                            // thrown that day
+  if (h === 'mb') {                          // a note on the board: signed by the service. A child's is one of the app's ready-made ones (q), never typed
+    if (p.length !== 2 || !/^[a-z0-9]{6,24}$/.test(p[1])) return ['bad'];
+    const by = cur && cur[0] && cur[0].b;
+    if (by && by !== me.n && !(lead && v === null)) return ['no'];
+    if (v === null) return cur ? ['ok', null] : ['bad'];
+    const o = { b: me.n }; if (!v || typeof v !== 'object' || !int(v.k, 0, 5) || !int(v.px, 0, 1000) || !int(v.py, 0, 1000) || !int(v.r, -90, 90)) return ['bad'];
+    if (int(v.q, 0, 40)) o.q = v.q; else if (kid) return ['no']; else { o.x = txt(v, 160); if (!o.x) return ['bad']; }
+    return ['ok', Object.assign(o, { k: v.k, px: v.px, py: v.py, r: v.r })];
+  }
   if (h === 'w') {                           // a line on somebody's wish list: your own list, or a child's
     if (p.length !== 2 || !/^[a-z0-9]{6,24}$/.test(p[1])) return ['bad'];
     const was = cur && cur[0], may = o => o === me.n || !!(roster && roster.some(q => q.n === o && q.r === 'kid'));
@@ -326,7 +339,7 @@ export function rule(k, v, me, cur, roster, state) {
   if (h === 'al') return p.length === 2 && okDev(p[1]) && v && typeof v === 'object' && int(v.n, 0, 100000) ? ['ok', { n: v.n }] : ['bad'];
   return ['bad'];
 }
-const GROW = k => k[0] === 'p' && k[1] === 'k' && k[2] === ':';       // peekers caught: the count only goes up
+const GROW = k => /^(pk|sb|sv|sd):/.test(k);                           // peekers caught, snowballs: the count only goes up
 // What one person is never sent: the address (people following from home), any wish list (children), who is getting a present (the person it is for).
 const hidden = (k, me, v) => (k[0] === 'x' && k[1] === ':' && me.r === 'home') || (k[0] === 'w' && (k[1] === ':' || k[1] === 'c') && (me.r === 'kid' || (k[1] === 'c' && !!v && v.o === me.n)));
 // events: who should be nudged about what just changed. {to: null} everyone, {to: [names]} those people, {to: 'leads'} the trip leaders.
@@ -353,6 +366,7 @@ export function apply(state, b, me, now, roster) {
     state[k] = [v, cur ? Math.max(t, cur[1]) : t, stampNext(m, now)];
     res[k] = 'ok'; changed = true;
     if (k[0] === 'n' && k[1] === ':' && v) { news = true; events.push({ to: null, x: v.x, by: me.n }); }
+    else if (k[0] === 's' && k[1] === 'b' && k[2] === ':') events.push({ to: [k.split(':')[2]], kind: 'snow', x: '{by} hit you with a snowball!', by: me.n });
     else if (k[0] === 'l' && k[1] === 'i' && k[2] === ':' && v && v.to && v.to !== me.n && (!cur || !cur[0] || cur[0].to !== v.to)) events.push({ to: [v.to], kind: 'job', x: 'New for you from {by}: ' + v.x, by: me.n });
     else if (k[0] === 'c' && k[1] === 'k' && k[2] === ':' && v === 1 && (!cur || cur[0] !== 1)) {      // something a leader gave out was checked off: the leaders hear about it
       const it = state['li:' + k.split(':')[2]];
@@ -362,6 +376,8 @@ export function apply(state, b, me, now, roster) {
   if (changed) {                // the chat keeps its newest lines; older ones are let go, and every phone is told
     const chat = Object.keys(state).filter(k => k[0] === 'm' && k[1] === ':' && state[k][0]).sort((x, y) => state[x][1] - state[y][1]);
     for (const k of chat.slice(0, Math.max(0, chat.length - MAX_CHAT))) state[k] = [null, state[k][1], stampNext(m, now)];
+    const notes = Object.keys(state).filter(k => k[0] === 'm' && k[1] === 'b' && k[2] === ':' && state[k][0]).sort((x, y) => state[x][1] - state[y][1]);          // and so does the note board
+    for (const k of notes.slice(0, Math.max(0, notes.length - MAX_NOTES))) state[k] = [null, state[k][1], stampNext(m, now)];
     for (const k in state) { if (k[0] === '~') continue; const e = state[k]; if (e[0] === null && Math.max(+e[1] || 0, +e[2] || 0) < now - TOMB) delete state[k]; }
   }
   return { res, changed, news, events };
@@ -462,7 +478,7 @@ async function saveTrip(req, env, ctx, id) {
    The grown-up who said OK, or any trip leader, can take it back; what the child's phone saved is
    cleared then. Once a grown-up has taken it back, only that person can give it again.
    ============================================================================================ */
-const kidKey = (k, n) => { const p = k.split(':'); return p[0] === 'or' ? p[1] === n : KID_MAY.has(p[0]) && p.length > 1 && p[p.length - 1] === n && !(p[0] === 'ck' && p.length < 4); };
+const kidKey = (k, n) => { const p = k.split(':'); return p[0] === 'or' || p[0] === 'sb' || p[0] === 'sv' || p[0] === 'sd' ? p[1] === n : KID_MAY.has(p[0]) && p.length > 1 && p[p.length - 1] === n && !(p[0] === 'ck' && p.length < 4); };
 async function kidOk(req, env, ctx, id) {
   const b = await body(req, 4000);
   if (!b || b.tooBig) return reply({ error: 'bad request' }, 400);
@@ -482,7 +498,7 @@ async function kidOk(req, env, ctx, id) {
   }
   trip.rev = (trip.rev || 1) + 1;
   await env.KV.put(K(id, 'trip'), JSON.stringify(trip));
-  if (!p.ok) await change(env, id, (st, now) => { let changed = false; const m = meta(st); for (const k in st) if (k[0] !== '~' && st[k][0] !== null && kidKey(k, n)) { st[k] = [null, Math.max(now, st[k][1]), stampNext(m, now)]; changed = true; } return { changed }; });
+  if (!p.ok) await change(env, id, (st, now) => { let changed = false; const m = meta(st); for (const k in st) if (k[0] !== '~' && st[k][0] !== null && (kidKey(k, n) || (k.slice(0, 3) === 'mb:' && st[k][0].b === n))) { st[k] = [null, Math.max(now, st[k][1]), stampNext(m, now)]; changed = true; } return { changed }; });
   return reply({ trip: tripFor(trip, me) });
 }
 
@@ -826,6 +842,7 @@ export async function pushSend(env, id, origin, events, people, exceptDev) {
   const leads = new Set((people || []).filter(p => p.r === 'lead').map(p => p.n)), quiet = subs['~q'] && typeof subs['~q'] === 'object' ? subs['~q'] : {}, hit = new Set();
   for (const e of events.slice(0, 20)) {
     if (e.kind === 'done') { if (now - (+quiet[e.by] || 0) < 120000) continue; quiet[e.by] = now; }      // a run of checkmarks from one person is one nudge, not ten
+    if (e.kind === 'snow') { const q = 'snow ' + e.to[0]; if (now - (+quiet[q] || 0) < 600000) continue; quiet[q] = now; }          // a snowball fight is one nudge every ten minutes
     const text = line(e.kind ? String(e.x).replace('{by}', shown(e.by)) : e.x, 240);
     for (const d of devs) {
       const n = subs[d].n;

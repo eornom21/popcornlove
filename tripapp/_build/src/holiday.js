@@ -14,12 +14,13 @@ var HOL = { id: '', back: '' };
 var HRM = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
 function hpick(a) { return a[Math.floor(Math.random() * a.length)]; }
 function hbuzz(p) { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} }
-var HOL_TITLE = { tree: 'The Family Tree', gifts: 'Wish lists', nn: 'Naughty or Nice', santa: 'Where’s Santa?', cards: 'Party games' };
+var HOL_TITLE = { tree: 'The Family Tree', gifts: 'Wish lists', nn: 'Naughty or Nice', santa: 'Where’s Santa?', cards: 'Party games', snow: 'Snowball Fight', notes: 'The Note Board' };
 function holOpen(id) {
   if (id === 'gifts' && isKidMe()) return;
-  if ((id === 'tree' || id === 'gifts') && !connected()) { ACT.family(); return; }
+  if (id === 'deck') { deckOpen(); return; }
+  if (/^(tree|gifts|snow|notes)$/.test(id) && !connected()) { ACT.family(); return; }
   HOL.back = $('kidz').className.indexOf('on') > 0 ? KZ.who : ''; if (HOL.back) $('kidz').className = 'kidz';
-  HOL.id = id; TR.pick = -1; TR.at = null; TR.tag = -1; TR.change = false; NN.st = 'idle'; CDK.k = ''; HOL.h = '';
+  HOL.id = id; TR.pick = -1; TR.at = null; TR.tag = -1; TR.change = false; NN.st = 'idle'; CDK.k = ''; HOL.h = ''; NB.h = '';
   var el = $('hol'); el.innerHTML = '<div class="hl-bar"><h2>' + HOL_TITLE[id] + '</h2><button class="hl-x" data-act="holclose" aria-label="Close">' + ico('x') + '</button></div><div id="hl-b"></div>';
   el.className = 'hol on hl-' + id; el.setAttribute('aria-label', HOL_TITLE[id]); el.scrollTop = 0; lockPage(true); holDraw(); focIn(el, 'hol');
   if (connected() && !S.local) syncNow();
@@ -31,8 +32,8 @@ function holClose() {
 ACT.holclose = function () { holClose(); };
 ACT.hol = function (el) { holOpen(el.getAttribute('data-hol')); };
 function holBody(h) { var b = $('hl-b'); if (b && HOL.h !== h) { HOL.h = h; b.innerHTML = h; } }
-function holDraw() { if (HOL.id === 'tree') trDraw(); else if (HOL.id === 'gifts') giDraw(); else if (HOL.id === 'nn') nnDraw(); else if (HOL.id === 'santa') saDraw(); else if (HOL.id === 'cards') cdDraw(); }
-function holShared() { if (HOL.id === 'tree' && TR.pick < 0) trDraw(); else if (HOL.id === 'gifts') giDraw(); else if (HOL.id === 'nn' && NN.st === 'idle') nnDraw(); }
+function holDraw() { if (HOL.id === 'tree') trDraw(); else if (HOL.id === 'gifts') giDraw(); else if (HOL.id === 'nn') nnDraw(); else if (HOL.id === 'santa') saDraw(); else if (HOL.id === 'cards') cdDraw(); else if (HOL_X[HOL.id]) HOL_X[HOL.id](); }
+function holShared() { if (HOL.id === 'tree' && TR.pick < 0) trDraw(); else if (HOL.id === 'gifts') giDraw(); else if (HOL.id === 'nn' && NN.st === 'idle') nnDraw(); else if (HOL_X[HOL.id]) HOL_X[HOL.id](); }
 
 /* ---------- the family tree ---------- */
 var TR = { pick: -1, at: null, tag: -1, t: 0, change: false };
@@ -187,7 +188,7 @@ var CD = { act: ['🎭', 'Charades', 'Act it out. No talking.'], draw: ['✏️'
 function cdShuffle(n) { var a = [], i, j, t; for (i = 0; i < n; i++) a.push(i); for (i = n - 1; i > 0; i--) { j = Math.floor(Math.random() * (i + 1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 function cdDraw() {
   var k = CDK.k, h, id = CDK.o[CDK.i];
-  if (!k) h = '<p class="hl-small">One phone, the whole room.</p>' + Object.keys(CD).map(function (x) { return '<button class="tile cd-m" data-act="cdgo" data-k="' + x + '"><span class="cd-e" aria-hidden="true">' + CD[x][0] + '</span><span>' + CD[x][1] + '<small>' + CD[x][2] + '</small></span></button>'; }).join('');
+  if (!k) h = '<p class="hl-small">One phone, the whole room.</p>' + '<div class="cdg">' + Object.keys(CD).map(function (x) { return '<button class="hg cd-m" data-act="cdgo" data-k="' + x + '"><img src="' + A('img/hol/g/' + (x === 'act' ? 'char' : x) + '.webp') + '" alt=""><span><b>' + CD[x][1] + '</b><small>' + CD[x][2] + '</small></span></button>'; }).join('') + '</div>';
   else if (CDK.i >= CDK.o.length) h = '<div class="card cd-c"><p class="cd-w">' + (k === 'triv' ? CDK.score + ' out of ' + CDK.o.length + '!' : 'That’s the whole deck!') + '</p></div><div class="btns"><button class="btn gold big" data-act="cdgo" data-k="' + k + '">Again</button><button class="btn big" data-act="cdmenu">Another game</button></div>';
   else if (k === 'triv') { var q = HD.trivia[id]; h = '<p class="hl-small">Question ' + (CDK.i + 1) + ' of ' + CDK.o.length + '</p><div class="card cd-c"><p class="cd-q">' + esc(q.q) + '</p>' + CDK.ch.map(function (c) { var st = CDK.pick < 0 ? '' : c === 0 ? ' yes' : c === CDK.pick ? ' no' : ''; return '<button class="btn wide cd-a' + st + '" data-act="cdans" data-c="' + c + '">' + (st === ' yes' ? '✓ ' : st === ' no' ? '✗ ' : '') + esc(q.a[c]) + '</button>'; }).join('') + '</div><div class="btns">' + (CDK.pick >= 0 ? '<button class="btn gold big" data-act="cdnext">Next</button>' : '') + '<button class="btn" data-act="cdmenu">Another game</button></div>'; }
   else if (k === 'emoji') h = '<div class="card cd-c"><p class="cd-em">' + HD.emoji[id][0] + '</p>' + (CDK.show ? '<p class="cd-w">' + esc(HD.emoji[id][1]) + '</p>' : '') + '</div><div class="btns">' + (CDK.show ? '<button class="btn gold big" data-act="cdnext">Next</button>' : '<button class="btn gold big" data-act="cdshow">Show the answer</button>') + '<button class="btn" data-act="cdmenu">Another game</button></div>';
@@ -205,20 +206,19 @@ function cdStop() { clearInterval(CDK.t); CDK.t = 0; }
 /* ---------- where it all shows: Today, Fun, the kids' pages ---------- */
 function holTodayHtml() {
   var n = connected() ? trAll().length : 0, mine = trMine();
-  return '<button class="ft-card" data-act="hol" data-hol="tree"><span class="ft-art"><span class="ft-room mini">' + trBox(true) + '</span></span><span class="ft-tx"><b>The Family Tree</b><span>' + (n ? n + (n === 1 ? ' ornament' : ' ornaments') + ' so far. ' + (mine ? 'Yours is up for today.' : 'Yours isn’t up yet today.') : 'One tree for all of us. Hang an ornament a day.') + '</span><em>' + (mine ? 'See the tree' : 'Hang today’s ornament') + '</em></span></button>';
+  return '<button class="ft-card" data-act="hol" data-hol="tree"><span class="ft-art"><span class="ft-room mini">' + trBox(true) + '</span></span><span class="ft-tx"><b>The Family Tree</b><span>' + (n ? n + (n === 1 ? ' ornament' : ' ornaments') + ' so far. ' + (mine ? 'Yours is up for today.' : 'Yours isn’t up yet today.') : 'One tree for all of us. Hang an ornament a day.') + '</span><em>' + (mine ? 'See the tree' : 'Hang today’s ornament') + '</em></span></button>' + hgTiles(['snow', 'deck']);
 }
 function holTiles() {
   var br = listOf('bring'), d = br ? listDone(br, me()) : null, open = br ? listItems(br, me()).filter(function (it) { return !it.to; }).length : 0, g = giAll().length, tl = [];
   if (!isKidMe()) tl.push(['hol', 'gift', 'Wish lists', g ? g + (g === 1 ? ' wish' : ' wishes') : 'Start yours', 'gifts']);
   if (br && !isHome()) tl.push(['goto', 'picnic', 'Who’s bringing what', open ? open + ' still open' : 'All covered', 'info', 'l-bring']);
-  tl.push(['chat', 'postcard', 'Family chat', chatLine()], ['goto', 'photos', 'The album', ALB.items.length ? ALB.items.length + ' photos' : isHome() || isKidMe() ? 'See the photos' : 'Add the first photo', 'fun', 'album'], ['goto', 'camera', 'Photo hunt', isHome() ? 'Send them a dare' : huntLine(), 'fun', 'hunt']);
+  tl.push(['hol', 'jobs', 'The note board', connected() ? nbLine() : 'Pin one up', 'notes'], ['chat', 'postcard', 'Family chat', chatLine()], ['goto', 'photos', 'The album', ALB.items.length ? ALB.items.length + ' photos' : isHome() || isKidMe() ? 'See the photos' : 'Add the first photo', 'fun', 'album'], ['goto', 'camera', 'Photo hunt', isHome() ? 'Send them a dare' : huntLine(), 'fun', 'hunt']);
   if (!isHome()) tl.push(['home', 'home', 'Directions', homePlace().n]);
-  tl.push(['hol', 'medal', 'Naughty or nice?', 'Ask the scanner', 'nn'], ['hol', 'bingo', 'Party games', 'One phone, whole room', 'cards']);
   if (now().getMonth() === 11 && now().getDate() <= 25) tl.push(['hol', 'map', 'Where’s Santa?', saLine(), 'santa']);
   if (kids().length) tl.push(['mykid', 'sun', 'For the kids', kids().map(function (p) { return p.n; }).slice(0, 3).join(', ')]);
   return tl;
 }
-function holKidHtml() { return '<div class="kz-big">Christmas fun</div><div class="tiles">' + [['tree', 'gift', 'Hang an ornament'], ['nn', 'medal', 'Naughty or nice?'], ['santa', 'map', 'Where’s Santa?']].map(function (t) { return '<button class="tile" data-act="hol" data-hol="' + t[0] + '"><img src="' + tile(t[1]) + '" alt=""><span>' + t[2] + '</span></button>'; }).join('') + '</div>'; }
+function holKidHtml() { return '<div class="kz-big">Christmas fun</div>' + hgTiles(['deck', 'snow', 'notes', 'nn']) + '<div class="tiles">' + [['tree', 'gift', 'Hang an ornament'], ['santa', 'map', 'Where’s Santa?']].map(function (t) { return '<button class="tile" data-act="hol" data-hol="' + t[0] + '"><img src="' + tile(t[1]) + '" alt=""><span>' + t[2] + '</span></button>'; }).join('') + '</div>'; }
 
 /* ---------- let it snow: the button in the corner of the header ---------- */
 var SN = { cv: null, f: [], raf: 0, on: get('snow', HRM ? 0 : 1) };

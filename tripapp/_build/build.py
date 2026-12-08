@@ -15,7 +15,7 @@ What it writes (never edit these by hand):
   privacy/index.html      the privacy page, for both names
 
 One Holiday (a family's gathering is a kind of trip) is the same app in a host's words:
-  app/holiday.html        the app with holiday.js and holdata.js added and its words changed by HOL_WORDS below
+  app/holiday.html        the app with holiday.js, holplay.js, deck.js, holdata.js and holplay.css added and its words changed by HOL_WORDS below
   t/gather/               a gathering's first draft;  a sample whose kind is "gather" is built from the same page
   gather/index.html       the host's questions (start.html with gbuild.js)
   holiday/index.html      One Holiday's front page
@@ -100,13 +100,13 @@ def hol_words(t):
     for a, b in HOL_WORDS:
         t = re.sub(a, b, t)
     return t
-hol_js = '\n'.join(no_close_tag(read(SRC, f), f) for f in APP_JS[:-1] + ['holdata.js', 'holiday.js', 'main.js'])
+hol_js = '\n'.join(no_close_tag(read(SRC, f), f) for f in APP_JS[:-1] + ['holdata.js', 'holiday.js', 'holplay.js', 'deck.js', 'main.js'])
 shell = read(SRC, 'shell.html')
 for mark in ('/*CSS*/', '/*JS*/', '/*BOOT*/{}/*END*/'):
     if shell.count(mark) != 1:
         sys.exit('shell.html must contain %s exactly once' % mark)
 page = shell.replace('/*CSS*/', css).replace('/*JS*/', js)
-hol_page = hol_words(shell.replace('/*CSS*/', css).replace('/*JS*/', hol_js)).replace('content="#1c4a63"', 'content="#27356f"')
+hol_page = hol_words(shell.replace('/*CSS*/', css + '\n' + read(SRC, 'holplay.css')).replace('/*JS*/', hol_js)).replace('content="#1c4a63"', 'content="#27356f"')
 
 sw = read(SRC, 'sw.js')
 if "var VERSION = 'ta-v" not in sw:

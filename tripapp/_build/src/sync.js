@@ -14,6 +14,7 @@
           tr:<i>:<who>  a treat score                  bg:<who>  a bingo card's marks
           sg:<id>  a song for the trip playlist {x, b, in}
           pk:<who>  peekers caught (only goes up)      n:<id>  an update from a trip leader {x, b}
+          a gathering's own keys are listed in holiday.js and holplay.js
           x:home  the address, door code and wifi (leader writes; never sent to people following from home)
    ==================================================================== */
 var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', lastTry: 0, ls: 0,
@@ -23,7 +24,7 @@ function devId() { var d = get('dev', ''); if (!d) { d = 'd' + uid(); set('dev',
 function val(k) { var e = S.map[k]; return e ? e[0] : undefined; }
 function when(k) { var e = S.map[k]; return e ? e[1] : 0; }
 function each(prefix, fn) { for (var k in S.map) if (k.indexOf(prefix) === 0 && S.map[k][0] !== null && S.map[k][0] !== undefined) fn(k, S.map[k][0], S.map[k][1]); }
-function growOnly(k) { return k.slice(0, 3) === 'pk:'; }
+function growOnly(k) { return /^(pk|sb|sv|sd):/.test(k); }
 function canon(v) { if (!v || typeof v !== 'object') return JSON.stringify(v); var ks = Object.keys(v).sort(), o = {}, i; for (i = 0; i < ks.length; i++) o[ks[i]] = v[ks[i]]; return JSON.stringify(o); }
 function waitingCount() { var n = 0, k; for (k in S.pend) if (!S.pend[k].ok) n++; return n; }
 function waitingLong(k) { var p = S.pend[k]; return !!(p && !p.ok && (S.err || Date.now() - p.at > 4000)); }
@@ -155,7 +156,7 @@ function tripOver() {
   mem = {}; putAway(name);
 }
 function putAway(name) { hideAll(); bootMsg((name ? '<b>' + esc(name) + '</b> has been put away.' : 'This trip has been put away.') + '<br>Trips delete themselves a while after they end, photos and all.', '<br><a class="btn pri" href="' + siteUrl(BOOT.hol || GA() ? 'holiday/' : '') + '">Make one for your trip</a>'); }
-function hideAll() { if (sheetOpen()) closeSheet(); $('kidz').className = 'kidz'; $('hol').className = 'hol'; $('viewer').className = 'viewer'; lockPage(false); ['top', 'main', 'tabs', 'ribbon', 'pk'].forEach(function (x) { $(x).hidden = true; }); $('boot').style.top = '0'; }
+function hideAll() { if (sheetOpen()) closeSheet(); $('kidz').className = 'kidz'; $('hol').className = 'hol'; $('viewer').className = 'viewer'; if ($('deck')) { DK.open = false; $('deck').className = 'deck'; } if ($('splat')) $('splat').parentNode.removeChild($('splat')); lockPage(false); ['top', 'main', 'tabs', 'ribbon', 'pk'].forEach(function (x) { $(x).hidden = true; }); $('boot').style.top = '0'; }
 /* A parent has taken back their OK: the child's phone closes, and keeps only the code it would need to come back. */
 function kidShut() { var c = S.cfg && S.cfg.code; leaveTrip(); if (c) set('kidcode', c); hideAll(); welcome('parent'); }
 function leaveTrip() { S.cfg = null; del('cfg'); S.map = {}; S.pend = {}; S.since = 0; set('sync', {}); set('pend', {}); set('since', 0); del('trip'); albWipe(); }

@@ -8,7 +8,7 @@ function start() {
   var h = (location.hash || '').replace('#', ''), t = h in TITLES ? h : get('tab', 'today');
   showTab(t);
   pkReset();
-  if (GA()) safely(snowStart);
+  if (GA()) { safely(cotInit); safely(snowStart); }
   if (LIVE && connected()) { syncNow(); albRefresh(); }
   if (SAMPLE && !me() && !get('asked', 0)) { set('asked', 1); setTimeout(function () { if (!overlayUp()) ACT.family(); }, 900); }
 }
@@ -68,7 +68,7 @@ document.addEventListener('click', function (e) {
   if (el.hasAttribute('data-fold')) { var id = el.getAttribute('data-fold'), was = !!FOLD[id]; FOLD = {}; if (!was) FOLD[id] = 1; render(); if (!was) { var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'start' }); } return; }
   if (el.hasAttribute('data-tab')) showTab(el.getAttribute('data-tab'));
 });
-document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if ($('viewer').className.indexOf('on') > 0) ACT.viewclose(); else if (sheetOpen()) closeSheet(); else if ($('hol').className.indexOf('on') > 0) holClose(); else if ($('kidz').className.indexOf('on') > 0) ACT.kidclose(); });
+document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if ($('splat')) ACT.sbwipe(); else if ($('viewer').className.indexOf('on') > 0) ACT.viewclose(); else if (sheetOpen()) closeSheet(); else if ($('hol').className.indexOf('on') > 0) holClose(); else if ($('kidz').className.indexOf('on') > 0) ACT.kidclose(); });
 $('pickphoto').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
 $('pickone').addEventListener('change', function () { if (this.files && this.files[0]) huPhoto(this.files[0]); this.value = ''; });
 
@@ -99,7 +99,7 @@ function swWarm() {
   (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
   ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);
   if (th.title) add(th.title);
-  if (GA()) ['tree.webp', 'room.jpg', 'orns.webp', 'scanner.jpg', 'sleigh.webp'].forEach(function (p) { add('img/hol/' + p); });
+  if (GA()) { ['tree.webp', 'room.jpg', 'orns.webp', 'scanner.jpg', 'sleigh.webp', 'snowball.webp', 'splat.webp', 'cot/off.jpg', 'cot/lit.jpg', 'cot/lit-win.webp', 'cot/lit-lamp.webp', 'cot/lit-tree.webp', 'notes/cork.jpg', 'notes/garland.webp'].concat(['sb', 'deck', 'notes', 'nn', 'char', 'draw', 'emoji', 'triv'].map(function (g) { return 'g/' + g + '.webp'; }), MB_P.map(function (p) { return 'notes/' + p.f + '.webp'; })).forEach(function (p) { add('img/hol/' + p); }); add('fonts/caveat.woff2'); }
   (th.pk && th.pk.length ? th.pk : ['case']).forEach(function (p) { add('img/pk/' + p + '.webp'); });
   Object.keys(tl).forEach(function (t) { add('img/tiles/' + t + '.webp'); });
   ['manifest.webmanifest', 'icon-180.png', 'icon-192.png'].concat(SAMPLE ? ['trip.json'] : []).forEach(function (f) { try { u[new URL(f, location.href.split('#')[0]).href] = 1; } catch (e) {} });

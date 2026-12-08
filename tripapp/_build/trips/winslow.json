@@ -609,6 +609,13 @@
  },
  "madeWith": "One Holiday",
  "demo": [
+  ["sb:Owen:June", 2, 30], ["sb:Owen:Becca", 1, 28], ["sb:Owen:Walt", 1, 26], ["sb:Owen:Priya", 1, 24], ["sb:Owen:Carol", 1, 22], ["sb:Owen:Lottie", 2, 20], ["sb:Lottie:Owen", 1, 18], ["sb:Priya:Marcus", 3, 16], ["sb:Marcus:Priya", 2, 14],
+  ["sd:Owen:20261224", 8, 20], ["sd:Priya:20261224", 2, 16], ["sd:Lottie:20261224", 1, 18],
+  ["mb:note01", {"x": "Tamales at 4. First come, first stuffed.", "b": "June", "k": 2, "px": 60, "py": 40, "r": -25}, 900],
+  ["mb:note02", {"x": "Who hid the good ornament box? I know it was you, Marcus.", "b": "Becca", "k": 1, "px": 900, "py": 120, "r": 40}, 700],
+  ["mb:note03", {"q": 5, "b": "Lottie", "k": 3, "px": 420, "py": 430, "r": -45}, 400],
+  ["mb:note04", {"x": "Wish I was there! Hug everybody twice for me.", "b": "Carol", "k": 0, "px": 40, "py": 760, "r": 30}, 300],
+  ["mb:note05", {"x": "Santa, if you’re reading this: the decaf is on the left.", "b": "Walt", "k": 4, "px": 920, "py": 800, "r": -30}, 60],
   [
    "n:n1",
    {

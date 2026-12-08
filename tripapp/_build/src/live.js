@@ -60,7 +60,7 @@ ACT.sentx = function () { set('sent', 1); render(); };
 function privacyLink(words) { return '<a href="' + siteUrl('privacy/') + '" target="_blank" rel="noopener">' + words + '</a>'; }
 function kidDoes(n) {
   return '<ul class="kd-l"><li><b>What ' + n + ' gets:</b> the plan in kid words, the photos, the chat to read, and the games.</li>' +
-    '<li><b>What it keeps:</b> ' + n + '’s first name, and what ' + n + ' taps (checkmarks, votes and game scores). The phone also gets a random number so it can stay signed in.</li>' +
+    '<li><b>What it keeps:</b> ' + n + '’s first name, and what ' + n + ' taps (checkmarks, votes, games and ready-made notes). The phone also gets a random number so it can stay signed in.</li>' +
     '<li><b>What it can’t do:</b> type anything, send a photo, or get alerts. No ads, nothing is sold, and the AI is for trip leaders only.</li>' +
     '<li><b>Who sees it:</b> only people with a code for this trip.</li>' +
     '<li><b>When it ends:</b> everything is deleted eight weeks after the trip. You can take back your OK any time, under Info, Who’s coming.</li></ul>';

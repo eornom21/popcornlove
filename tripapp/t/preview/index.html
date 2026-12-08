@@ -452,6 +452,14 @@ html.night .wrap>.pane>.chips>span.chip{color:var(--onp2)}
 <symbol id="i-list" viewBox="0 0 24 24"><path d="M9.4 7h10M9.4 12h10M9.4 17h10"/><path d="M4.6 6.6l1 1 1.8-2M4.6 11.6l1 1 1.8-2M4.6 16.6l1 1 1.8-2"/></symbol>
 <symbol id="i-gift" viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="4" rx="1"/><path d="M5.4 13v7h13.2v-7M12 9v11"/><path d="M12 9C8 9 6.6 7.6 7 6s3-1.6 5 3c2-4.6 4.6-4.6 5-3s-1 3-5 3Z"/></symbol>
 <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.8 12S6.2 6.2 12 6.2 21.2 12 21.2 12 17.8 17.8 12 17.8 2.8 12 2.8 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+<symbol id="i-wall" viewBox="0 0 24 24"><rect x="3.6" y="5" width="16.8" height="14" rx="1.6"/><path d="M3.6 9.7h16.8M3.6 14.3h16.8M9.2 5v4.7M14.8 9.7v4.6M9.2 14.3V19"/></symbol>
+<symbol id="i-candle" viewBox="0 0 24 24"><path d="M9.4 20v-8.6h5.2V20M7.2 20h9.6"/><path d="M12 4.2c1.4 1.7 1.9 2.6 1.9 3.5a1.9 1.9 0 0 1-3.8 0c0-.9.5-1.8 1.9-3.5Z"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M12 4v16"/><path d="M8.6 8.2 4.8 12l3.8 3.8M15.4 8.2l3.8 3.8-3.8 3.8"/></symbol>
+<symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19.5V4.8M6.2 10.6 12 4.8l5.8 5.8"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4.5v14.7M6.2 13.4l5.8 5.8 5.8-5.8"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.4" y="8.4" width="11.2" height="11.2" rx="2.2"/><path d="M15.6 8.4V6.6a2.2 2.2 0 0 0-2.2-2.2H6.6a2.2 2.2 0 0 0-2.2 2.2v6.8a2.2 2.2 0 0 0 2.2 2.2h1.8"/></symbol>
+<symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
 </svg>
 
 <div id="boot" class="boot"><img id="bootm" alt="" width="120" height="120"><p id="boott">Opening your trip…</p></div>
@@ -516,7 +524,7 @@ var THEMES = {
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v5';
+var BUILD = 'ta-v6';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
@@ -615,7 +623,7 @@ function openSheet(h, form) {
 }
 function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; SHEET = ''; if (!overlayUp()) lockPage(false); focOut('sheet'); }
 function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
-function overlayUp() { return sheetOpen() || $('hol').className.indexOf('on') > 0 || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
+function overlayUp() { var dk = $('deck'); return sheetOpen() || !!$('splat') || !!(dk && dk.className.indexOf('on') > 0) || $('hol').className.indexOf('on') > 0 || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
 var SHEET = '';                                 /* which sheet is up, so shared changes can redraw it */
 
 /* ---------- themes (themes.js): each trip type has a painting and colours taken from it ---------- */
@@ -628,6 +636,7 @@ function applyTheme() {
   $('hero').src = A(th.hero || 'img/themes/' + k + '.jpg');
   var ti = $('ttli');
   if (th.title) { ti.addEventListener('load', function () { if (ti.naturalWidth) $('ttl').classList.add('pic'); }); ti.src = A(th.title); }
+  if (GA() && $('sco')) cotApply();
   document.title = T.name;
 }
 
@@ -696,6 +705,7 @@ function lockCard(what) {
           tr:<i>:<who>  a treat score                  bg:<who>  a bingo card's marks
           sg:<id>  a song for the trip playlist {x, b, in}
           pk:<who>  peekers caught (only goes up)      n:<id>  an update from a trip leader {x, b}
+          a gathering's own keys are listed in holiday.js and holplay.js
           x:home  the address, door code and wifi (leader writes; never sent to people following from home)
    ==================================================================== */
 var S = { map: get('sync', {}), cfg: get('cfg', null), busy: false, dirty: false, last: get('last', 0), err: '', lastTry: 0, ls: 0,
@@ -705,7 +715,7 @@ function devId() { var d = get('dev', ''); if (!d) { d = 'd' + uid(); set('dev',
 function val(k) { var e = S.map[k]; return e ? e[0] : undefined; }
 function when(k) { var e = S.map[k]; return e ? e[1] : 0; }
 function each(prefix, fn) { for (var k in S.map) if (k.indexOf(prefix) === 0 && S.map[k][0] !== null && S.map[k][0] !== undefined) fn(k, S.map[k][0], S.map[k][1]); }
-function growOnly(k) { return k.slice(0, 3) === 'pk:'; }
+function growOnly(k) { return /^(pk|sb|sv|sd):/.test(k); }
 function canon(v) { if (!v || typeof v !== 'object') return JSON.stringify(v); var ks = Object.keys(v).sort(), o = {}, i; for (i = 0; i < ks.length; i++) o[ks[i]] = v[ks[i]]; return JSON.stringify(o); }
 function waitingCount() { var n = 0, k; for (k in S.pend) if (!S.pend[k].ok) n++; return n; }
 function waitingLong(k) { var p = S.pend[k]; return !!(p && !p.ok && (S.err || Date.now() - p.at > 4000)); }
@@ -837,7 +847,7 @@ function tripOver() {
   mem = {}; putAway(name);
 }
 function putAway(name) { hideAll(); bootMsg((name ? '<b>' + esc(name) + '</b> has been put away.' : 'This trip has been put away.') + '<br>Trips delete themselves a while after they end, photos and all.', '<br><a class="btn pri" href="' + siteUrl(BOOT.hol || GA() ? 'holiday/' : '') + '">Make one for your trip</a>'); }
-function hideAll() { if (sheetOpen()) closeSheet(); $('kidz').className = 'kidz'; $('hol').className = 'hol'; $('viewer').className = 'viewer'; lockPage(false); ['top', 'main', 'tabs', 'ribbon', 'pk'].forEach(function (x) { $(x).hidden = true; }); $('boot').style.top = '0'; }
+function hideAll() { if (sheetOpen()) closeSheet(); $('kidz').className = 'kidz'; $('hol').className = 'hol'; $('viewer').className = 'viewer'; if ($('deck')) { DK.open = false; $('deck').className = 'deck'; } if ($('splat')) $('splat').parentNode.removeChild($('splat')); lockPage(false); ['top', 'main', 'tabs', 'ribbon', 'pk'].forEach(function (x) { $(x).hidden = true; }); $('boot').style.top = '0'; }
 /* A parent has taken back their OK: the child's phone closes, and keeps only the code it would need to come back. */
 function kidShut() { var c = S.cfg && S.cfg.code; leaveTrip(); if (c) set('kidcode', c); hideAll(); welcome('parent'); }
 function leaveTrip() { S.cfg = null; del('cfg'); S.map = {}; S.pend = {}; S.since = 0; set('sync', {}); set('pend', {}); set('since', 0); del('trip'); albWipe(); }
@@ -1559,7 +1569,7 @@ function renderFun() {
   var h = '', j = jokeToday(), n = connected() ? chatNew() : 0;
   h += '<button class="tile" data-act="chat" style="width:100%;margin-bottom:10px"><img src="' + tile('postcard') + '" alt=""><span>Family chat<small>' + (n ? n + ' new message' + (n === 1 ? '' : 's') : 'Everyone on the trip, and everyone following from home') + '</small></span></button>';
   if (j) h += '<div class="card joke"><span class="small">Joke of the day</span><br>' + esc(j[0]) + '<b hidden>' + esc(j[1]) + '</b><div class="btns"><button class="btn sm" data-act="joke">Tell me</button></div></div>';
-  if (GA()) h += '<div class="tiles">' + [['nn', 'medal', 'Naughty or nice?'], ['cards', 'bingo', 'Party games']].map(function (t) { return '<button class="tile" data-act="hol" data-hol="' + t[0] + '"><img src="' + tile(t[1]) + '" alt=""><span>' + t[2] + '</span></button>'; }).join('') + '</div>';
+  if (GA()) h += hgTiles(['snow', 'deck', 'notes', 'nn', 'cards']);
   h += fold('hunt', 'Photo hunt', 'camera', huntHtml(), huntItems().length + ' to find');
   h += fold('album', 'The album', 'photos', albHtml(), ALB.items.length ? ALB.items.length + ' photos' : '');
   var sgN = connected() ? songs().length : 0;
@@ -2013,7 +2023,7 @@ ACT.deskdrop = function () { DESK.draft = null; DESK.log.push({ x: 'Okay, nothin
 function settingsHtml() {
   var mp = mapPref(), pk = get('pkon', 1);
   return '<div class="card"><div class="field" style="margin-top:0"><span>Open directions in</span><div class="chips wrapc"><button class="chip' + (mp === 'apple' ? ' on' : '') + '" data-act="setmap" data-v="apple">Apple Maps</button><button class="chip' + (mp === 'google' ? ' on' : '') + '" data-act="setmap" data-v="google">Google Maps</button></div></div>' +
-    pushSetHtml() + endSetHtml() + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
+    pushSetHtml() + endSetHtml() + (GA() ? holSetHtml() : '') + '<div class="field"><span>Peekers (the little visitors in the corner)</span><div class="chips wrapc"><button class="chip' + (pk ? ' on' : '') + '" data-act="setpk" data-v="1">On</button><button class="chip' + (!pk ? ' on' : '') + '" data-act="setpk" data-v="0">Off</button></div></div>' +
     (!LIVE ? '<div class="btns"><button class="btn line" data-act="resetdemo">' + ico('refresh') + 'Start this ' + (SAMPLE ? 'sample' : 'preview') + ' fresh</button></div>' : '<div class="btns"><button class="btn line" data-act="update">' + ico('refresh') + 'Check for the latest version</button></div>') +
     '<p class="small" style="margin:10px 0 0">Version ' + BUILD.replace('ta-v', '') + (T.rev ? ' · plan ' + T.rev : '') + ' · ' + privacyLink('Privacy') + '</p></div>';
 }
@@ -2021,7 +2031,7 @@ ACT.setmap = function (el) { set('map', el.getAttribute('data-v')); render(); };
 ACT.setpk = function (el) { set('pkon', +el.getAttribute('data-v')); render(); };
 ACT.resetdemo = function (el) {
   if (!el._arm) { el._arm = 1; el.lastChild.textContent = 'Tap again to clear what you tried'; return; }
-  ['sync', 'pend', 'since', 'seeded', 'edit', 'jump', 'alb', 'cfg', 'chatSeen', 'asked', 'tab'].forEach(del); albWipe(); location.reload();
+  ['sync', 'pend', 'since', 'seeded', 'edit', 'jump', 'alb', 'cfg', 'chatSeen', 'asked', 'tab', 'sbp', 'nbseen', 'cot', 'cotdone', 'deck'].forEach(del); albWipe(); location.reload();
 };
 ACT.update = function () { checkUpdate(true); };
 
@@ -2104,7 +2114,7 @@ ACT.sentx = function () { set('sent', 1); render(); };
 function privacyLink(words) { return '<a href="' + siteUrl('privacy/') + '" target="_blank" rel="noopener">' + words + '</a>'; }
 function kidDoes(n) {
   return '<ul class="kd-l"><li><b>What ' + n + ' gets:</b> the plan in kid words, the photos, the chat to read, and the games.</li>' +
-    '<li><b>What it keeps:</b> ' + n + '’s first name, and what ' + n + ' taps (checkmarks, votes and game scores). The phone also gets a random number so it can stay signed in.</li>' +
+    '<li><b>What it keeps:</b> ' + n + '’s first name, and what ' + n + ' taps (checkmarks, votes, games and ready-made notes). The phone also gets a random number so it can stay signed in.</li>' +
     '<li><b>What it can’t do:</b> type anything, send a photo, or get alerts. No ads, nothing is sold, and the AI is for trip leaders only.</li>' +
     '<li><b>Who sees it:</b> only people with a code for this trip.</li>' +
     '<li><b>When it ends:</b> everything is deleted eight weeks after the trip. You can take back your OK any time, under Info, Who’s coming.</li></ul>';
@@ -2296,7 +2306,7 @@ function start() {
   var h = (location.hash || '').replace('#', ''), t = h in TITLES ? h : get('tab', 'today');
   showTab(t);
   pkReset();
-  if (GA()) safely(snowStart);
+  if (GA()) { safely(cotInit); safely(snowStart); }
   if (LIVE && connected()) { syncNow(); albRefresh(); }
   if (SAMPLE && !me() && !get('asked', 0)) { set('asked', 1); setTimeout(function () { if (!overlayUp()) ACT.family(); }, 900); }
 }
@@ -2356,7 +2366,7 @@ document.addEventListener('click', function (e) {
   if (el.hasAttribute('data-fold')) { var id = el.getAttribute('data-fold'), was = !!FOLD[id]; FOLD = {}; if (!was) FOLD[id] = 1; render(); if (!was) { var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b && b.getBoundingClientRect().top < 0) b.scrollIntoView({ block: 'start' }); } return; }
   if (el.hasAttribute('data-tab')) showTab(el.getAttribute('data-tab'));
 });
-document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if ($('viewer').className.indexOf('on') > 0) ACT.viewclose(); else if (sheetOpen()) closeSheet(); else if ($('hol').className.indexOf('on') > 0) holClose(); else if ($('kidz').className.indexOf('on') > 0) ACT.kidclose(); });
+document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') return; if ($('splat')) ACT.sbwipe(); else if ($('viewer').className.indexOf('on') > 0) ACT.viewclose(); else if (sheetOpen()) closeSheet(); else if ($('hol').className.indexOf('on') > 0) holClose(); else if ($('kidz').className.indexOf('on') > 0) ACT.kidclose(); });
 $('pickphoto').addEventListener('change', function () { albAdd(this.files); this.value = ''; });
 $('pickone').addEventListener('change', function () { if (this.files && this.files[0]) huPhoto(this.files[0]); this.value = ''; });
 
@@ -2387,7 +2397,7 @@ function swWarm() {
   (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
   ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);
   if (th.title) add(th.title);
-  if (GA()) ['tree.webp', 'room.jpg', 'orns.webp', 'scanner.jpg', 'sleigh.webp'].forEach(function (p) { add('img/hol/' + p); });
+  if (GA()) { ['tree.webp', 'room.jpg', 'orns.webp', 'scanner.jpg', 'sleigh.webp', 'snowball.webp', 'splat.webp', 'cot/off.jpg', 'cot/lit.jpg', 'cot/lit-win.webp', 'cot/lit-lamp.webp', 'cot/lit-tree.webp', 'notes/cork.jpg', 'notes/garland.webp'].concat(['sb', 'deck', 'notes', 'nn', 'char', 'draw', 'emoji', 'triv'].map(function (g) { return 'g/' + g + '.webp'; }), MB_P.map(function (p) { return 'notes/' + p.f + '.webp'; })).forEach(function (p) { add('img/hol/' + p); }); add('fonts/caveat.woff2'); }
   (th.pk && th.pk.length ? th.pk : ['case']).forEach(function (p) { add('img/pk/' + p + '.webp'); });
   Object.keys(tl).forEach(function (t) { add('img/tiles/' + t + '.webp'); });
   ['manifest.webmanifest', 'icon-180.png', 'icon-192.png'].concat(SAMPLE ? ['trip.json'] : []).forEach(function (f) { try { u[new URL(f, location.href.split('#')[0]).href] = 1; } catch (e) {} });

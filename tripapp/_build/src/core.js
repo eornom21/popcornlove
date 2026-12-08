@@ -6,7 +6,7 @@
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v5';
+var BUILD = 'ta-v6';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
@@ -105,7 +105,7 @@ function openSheet(h, form) {
 }
 function closeSheet() { $('sheet').className = 'sheet'; $('sheet-c').innerHTML = ''; SHEET = ''; if (!overlayUp()) lockPage(false); focOut('sheet'); }
 function sheetOpen() { return $('sheet').className.indexOf('on') > 0; }
-function overlayUp() { return sheetOpen() || $('hol').className.indexOf('on') > 0 || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
+function overlayUp() { var dk = $('deck'); return sheetOpen() || !!$('splat') || !!(dk && dk.className.indexOf('on') > 0) || $('hol').className.indexOf('on') > 0 || $('kidz').className.indexOf('on') > 0 || $('viewer').className.indexOf('on') > 0; }
 var SHEET = '';                                 /* which sheet is up, so shared changes can redraw it */
 
 /* ---------- themes (themes.js): each trip type has a painting and colours taken from it ---------- */
@@ -118,6 +118,7 @@ function applyTheme() {
   $('hero').src = A(th.hero || 'img/themes/' + k + '.jpg');
   var ti = $('ttli');
   if (th.title) { ti.addEventListener('load', function () { if (ti.naturalWidth) $('ttl').classList.add('pic'); }); ti.src = A(th.title); }
+  if (GA() && $('sco')) cotApply();
   document.title = T.name;
 }
 
