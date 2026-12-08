@@ -60,7 +60,7 @@ ACT.etpick = function (el) {
 function etSlot(id) { var a = T.eat || [], i; for (i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
 function etSheet(id) {
   var s = id ? etSlot(id) : null, x = s || { d: (T.eat || []).length ? '' : T.dates[0], meal: 'Dinner', at: '6:30 PM', 'in': atHouse() }, td = today();
-  var d0 = x.d || (td >= T.dates[0] && td <= T.dates[1] ? td : T.dates[0]), isIn = !!x['in'], crew = x.crew || [];
+  var d0 = x.d || (GA() && itemsOn(PL.day) ? PL.day : '') || (td >= T.dates[0] && td <= T.dates[1] ? td : T.dates[0]), isIn = !!x['in'], crew = x.crew || [];
   openSheet('<h2>' + (s ? 'Change this meal' : 'Add a meal') + '</h2>' +
     '<label class="field"><span>Day</span><select id="et-d">' + tripDays().map(function (d) { return '<option value="' + d + '"' + (d === d0 ? ' selected' : '') + '>' + esc(dayLabel(d, 1)) + '</option>'; }).join('') + '</select></label>' +
     '<div style="display:flex;gap:10px"><label class="field" style="flex:1.4"><span>Meal</span><input id="et-meal" type="text" maxlength="30" value="' + esc(x.meal || '') + '" placeholder="Dinner"></label><label class="field" style="flex:1"><span>Time</span><input id="et-at" type="text" maxlength="20" value="' + esc(x.at || '') + '" placeholder="6:30 PM"></label></div>' +

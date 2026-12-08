@@ -5,7 +5,7 @@
    3. Pictures and fonts are fetched fresh from the host, never from the browser's own short-lived copy.
    The page and the trip file come from the host when it answers within 3.5 seconds, else from the saved copy.
    4. Once it is in charge, the page sends "warm" with the pictures and fonts this trip uses, so the whole app opens with no signal. */
-var VERSION = 'ta-v7';
+var VERSION = 'ta-v8';
 function whole(res, loose) {
   return res.arrayBuffer().then(function (buf) {
     var want = +res.headers.get('Content-Length');

@@ -42,7 +42,8 @@ ACT.setsnd = function (el) { set('snd', +el.getAttribute('data-v')); render(); }
 function holSetHtml() { var s = get('snd', 1); return '<div class="field"><span>Sounds</span><div class="chips wrapc"><button class="chip' + (s ? ' on' : '') + '" data-act="setsnd" data-v="1">On</button><button class="chip' + (!s ? ' on' : '') + '" data-act="setsnd" data-v="0">Off</button></div></div>'; }
 
 /* ---------- the painted game tiles: Today, Fun, the kids' pages ---------- */
-var HG = { snow: ['sb', 'Snowball fight', 'Pick someone. Let it fly.'], deck: ['deck', 'Deck the wall', 'Hang it all your way.'], notes: ['notes', 'The note board', 'Pin one up.'], nn: ['nn', 'Naughty or nice?', 'Ask the scanner.'], cards: ['char', 'Party games', 'One phone, whole room.'] };
+var HG = {                                /* on Home and the kids' pages; the Games tab is a bookcase (holtabs.js) */
+  snow: ['sb', 'Snowball fight', 'Pick someone. Let it fly.'], deck: ['deck', 'Deck the wall', 'Hang it all your way.'], notes: ['notes', 'The note board', 'Pin one up.'], nn: ['nn', 'Naughty or nice?', 'Ask the scanner.'], cards: ['char', 'Party games', 'One phone, whole room.'] };
 function hgTile(id, line) { var g = HG[id]; return '<button class="hg" data-act="hol" data-hol="' + id + '"><img src="' + A('img/hol/g/' + g[0] + '.webp') + '" alt="" width="540" height="360"><span><b>' + g[1] + '</b><small>' + esc(line || g[2]) + '</small></span></button>'; }
 function hgTiles(ids) { return '<div class="hgs">' + ids.map(function (id) { return hgTile(id, id === 'notes' && connected() ? nbLine() : id === 'snow' && connected() && sbWaiting().length ? 'Duck!' : ''); }).join('') + '</div>'; }
 
@@ -140,15 +141,21 @@ function nbNote(n, big, i, fresh) {
   return '<' + tag + ' class="mb-n' + (big ? ' mb-big' : '') + (fresh ? ' mb-new' : '') + '"' + (big ? '' : ' data-act="nbopen" data-id="' + esc(n.id) + '" style="--x:' + n.px.toFixed(3) + ';--y:' + n.py.toFixed(3) + ';--r:' + n.r.toFixed(1) + 'deg;--ar:' + p.ar + ';z-index:' + (NB.top[n.id] || i + 1) + (fresh ? ';animation-delay:' + (fresh * .14).toFixed(2) + 's' : '') + '" aria-label="' + esc('Note from ' + shown(n.b) + ': ' + n.x) + '"') + '>' +
     '<span class="mb-p" style="aspect-ratio:1/' + p.ar + '"><img src="' + A('img/hol/notes/' + p.f + '.webp') + '" alt="" draggable="false"><span class="mb-in" style="left:' + p.b[0] * 100 + '%;top:' + p.b[1] * 100 + '%;right:' + (100 - p.b[2] * 100).toFixed(1) + '%;bottom:' + (100 - p.b[3] * 100).toFixed(1) + '%;color:' + p.ink + '"><span class="mb-t" style="font-size:' + nbFont(n.x, n.k) + 'cqw">' + esc(n.x) + '</span><span class="mb-s"><b>' + esc(n.b ? shown(n.b) : '') + '</b>' + (n.t ? ' ' + esc(nbWhen(n.t)) : '') + (n.id && waitingLong('mb:' + n.id) ? ' (not shared yet)' : '') + '</span></span></span></' + tag + '>';
 }
-function nbDraw() {
+function nbBar(photos) { return '<div class="mb-bar"><div class="mb-seg" role="group" aria-label="Show">' + [['board', 'Board'], ['list', photos ? 'List' : 'Every note']].concat(photos ? [['photos', 'Photos']] : []).map(function (v) { return '<button data-act="nbview" data-v="' + v[0] + '" aria-pressed="' + (NB.view === v[0]) + '" class="' + (NB.view === v[0] ? 'on' : '') + '">' + v[1] + '</button>'; }).join('') + '</div>' + (photos && NB.view === 'photos' ? '' : '<button class="btn gold mb-w" data-act="nbwrite">' + ico('pencil') + '<span>Pin a note</span></button>') + '</div>'; }
+function nbBare(h) { return h.replace(/ mb-new"/g, '"').replace(/;animation-delay:[\d.]+s/g, ''); }
+function nbHtml() {
   var all = nbAll(), seen = get('nbseen', 0), m = me(), first = !NB.shown, f = 0, mx = seen, h;
   if (first) NB.shown = {};
-  h = '<div class="mb-bar"><div class="mb-seg" role="group" aria-label="Show">' + [['board', 'Board'], ['list', 'Every note']].map(function (v) { return '<button data-act="nbview" data-v="' + v[0] + '" aria-pressed="' + (NB.view === v[0]) + '" class="' + (NB.view === v[0] ? 'on' : '') + '">' + v[1] + '</button>'; }).join('') + '</div><button class="btn gold mb-w" data-act="nbwrite">' + ico('pencil') + '<span>Pin a note</span></button></div>';
-  if (NB.view === 'list') h += all.length ? '<ul class="mb-l">' + all.slice().reverse().map(function (n) { return '<li><button class="mb-li mb-c' + n.k + '" data-act="nbopen" data-id="' + esc(n.id) + '" style="color:' + MB_P[n.k].ink + '"><span class="mb-lt">' + esc(n.x) + '</span><span class="mb-ls"><b>' + esc(shown(n.b)) + '</b> ' + esc(nbWhen(n.t)) + '</span></button></li>'; }).join('') + '</ul>' : '<p class="mb-lk">No notes yet. Pin the first one.</p>';
-  else h += '<div class="mb-wrap"><div class="mb-frame"><div class="mb-board">' + (all.length ? all.map(function (n, i) { var nu = !HRM && f < 8 && (first ? n.t > seen && n.b !== m : !NB.shown[n.id]) ? ++f : 0; return nbNote(n, false, i, nu); }).join('') : '<div class="mb-hint">' + nbNote({ id: '', x: 'Nobody has pinned a note yet. Be the first!', b: '', k: 0, t: 0 }, true) + '</div>') + '</div></div><img class="mb-gar" src="' + A('img/hol/notes/garland.webp') + '" alt="" draggable="false"></div>';
+  if (NB.view === 'list') h = all.length ? '<ul class="mb-l">' + all.slice().reverse().map(function (n) { return '<li><button class="mb-li mb-c' + n.k + '" data-act="nbopen" data-id="' + esc(n.id) + '" style="color:' + MB_P[n.k].ink + '"><span class="mb-lt">' + esc(n.x) + '</span><span class="mb-ls"><b>' + esc(shown(n.b)) + '</b> ' + esc(nbWhen(n.t)) + '</span></button></li>'; }).join('') + '</ul>' : '<p class="mb-lk">No notes yet. Pin the first one.</p>';
+  else h = '<div class="mb-wrap"><div class="mb-frame"><div class="mb-board">' + (all.length ? all.map(function (n, i) { var nu = !HRM && f < 8 && (first ? n.t > seen && n.b !== m : !NB.shown[n.id]) ? ++f : 0; return nbNote(n, false, i, nu); }).join('') : '<div class="mb-hint">' + nbNote({ id: '', x: 'Nobody has pinned a note yet. Be the first!', b: '', k: 0, t: 0 }, true) + '</div>') + '</div></div><img class="mb-gar" src="' + A('img/hol/notes/garland.webp') + '" alt="" draggable="false"></div>';
   all.forEach(function (n) { NB.shown[n.id] = 1; if (n.t > mx) mx = n.t; }); if (mx > seen) set('nbseen', mx);
-  var bare = h.replace(/ mb-new"/g, '"').replace(/;animation-delay:[\d.]+s/g, '');      /* a slap that has been seen is not a reason to draw the board again */
-  if (NB.h === bare && HOL.h) return; NB.h = bare; var y = $('hol').scrollTop; HOL.h = ''; holBody(h); $('hol').scrollTop = y;
+  return h;
+}
+function nbDraw() {           /* on the Family tab, or (from a kid's page) over everything */
+  if (HOL.id !== 'notes') { if (TAB === 'board') render(); return; }
+  if (NB.view === 'photos') NB.view = 'board';
+  var h = nbBar() + nbHtml(), bare = nbBare(h), y = $('hol').scrollTop; if (NB.h === bare && HOL.h) return;
+  NB.h = bare; HOL.h = ''; holBody(h); $('hol').scrollTop = y;
 }
 ACT.nbview = function (el) { NB.view = el.getAttribute('data-v'); set('nbv', NB.view); NB.h = ''; nbDraw(); };
 function nbSpot() {          /* where a new note goes: the spot that covers the least, newer notes counting more */
@@ -179,7 +186,7 @@ ACT.nbpost = function () {
   var t = nbWords(), at = nbSpot(), id = uid(), o; if (!t) { toast('Write something first'); return; }
   o = { b: me(), k: NB.k, px: Math.round(at[0] * 1000), py: Math.round(at[1] * 1000), r: Math.round(Math.random() * 120 - 60) }; if (canType()) o.x = t; else o.q = NB.q;
   closeSheet(); NB.view = 'board'; set('nbv', 'board'); NB.h = ''; put('mb:' + id, o, true);
-  if (HOL.id !== 'notes') holOpen('notes'); else nbDraw();
+  if (HOL.id !== 'notes' && TAB !== 'board') holOpen('notes'); else nbDraw();
   var el = document.querySelector('.mb-n[data-id="' + id + '"]'); if (el) try { el.scrollIntoView({ block: 'center', behavior: HRM ? 'auto' : 'smooth' }); } catch (e) {}
   hSfx.click(); hbuzz(12); toast('Pinned to the board');
 };
@@ -188,7 +195,7 @@ ACT.nbopen = function (el) {
   NB.top[id] = 1000 + (++NB.z); if (el.className.indexOf('mb-n') === 0) el.style.zIndex = NB.top[id];
   openSheet('<h2>From ' + esc(shown(n.b)) + '</h2><div class="mb-cork mb-rd">' + nbNote(n, true) + '</div><div class="btns"><button class="btn pri big" data-act="nbwrite">Pin a note</button>' + (n.b === me() || isLead() ? '<button class="btn line big" data-act="nbdel" data-id="' + esc(id) + '">' + ico('trash') + 'Take it down</button>' : '') + '</div>');
 };
-ACT.nbdel = function (el) { var k = 'mb:' + el.getAttribute('data-id'), v = val(k); closeSheet(); if (!v) return; put(k, null, true); if (HOL.id === 'notes') nbDraw(); if (v.b === me()) toastDo('Taken down', 'Undo', function () { put(k, v, true); if (HOL.id === 'notes') nbDraw(); }); else toast('Taken down'); };
+ACT.nbdel = function (el) { var k = 'mb:' + el.getAttribute('data-id'), v = val(k); closeSheet(); if (!v) return; put(k, null, true); nbDraw(); if (v.b === me()) toastDo('Taken down', 'Undo', function () { put(k, v, true); nbDraw(); }); else toast('Taken down'); };
 
 /* ---------- the cottage in the header: tap the windows, the lamppost, the tree or the chimney and that one wakes up.
    The header starts as the unlit painting; each light is a cut-out of the lit one laid over it. All four: a sleigh crosses the sky. ---------- */

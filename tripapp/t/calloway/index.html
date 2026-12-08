@@ -524,7 +524,7 @@ var THEMES = {
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v7';
+var BUILD = 'ta-v8';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
@@ -641,8 +641,9 @@ function applyTheme() {
 }
 
 /* ---------- tabs and the header ---------- */
-var TAB = 'today', TITLES = { today: '', plan: 'The Plan', eat: 'Eat', fun: 'Fun', info: 'Info' };
+var TAB = 'today', TITLES = { today: '', plan: 'The Plan', eat: 'Eat', fun: 'Fun', info: 'Info' }, TAB_ALIAS = {};                 /* One Holiday has its own (holtabs.js) */
 function showTab(t, keepScroll) {
+  t = TAB_ALIAS[t] || t;
   if (!(t in TITLES)) t = 'today';
   TAB = t;
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { var on = b.getAttribute('data-tab') === t; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -654,10 +655,11 @@ function showTab(t, keepScroll) {
   set('tab', t);
   try { history.replaceState(null, '', '#' + t); } catch (e) {}
 }
+var RENDER = { today: function () { renderToday(); }, plan: function () { renderPlan(); }, eat: function () { renderEat(); }, fun: function () { renderFun(); }, info: function () { renderInfo(); } };
 function render() {
   safely(function () {
-    if (TAB === 'today') renderToday(); else if (TAB === 'plan') renderPlan(); else if (TAB === 'eat') renderEat(); else if (TAB === 'fun') renderFun(); else renderInfo();
-    renderWho(); renderRibbon();
+    (RENDER[TAB] || RENDER.today)();
+    renderWho(); renderRibbon(); if (GA()) holDots();
   });
 }
 function renderHeader() {
@@ -794,8 +796,8 @@ function onShared() {
   if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; NEWS.note = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
   else if (NEWS.note) { toast(String(NEWS.note).slice(0, 110)); NEWS.note = ''; }
   if (SHEET === 'chat') { chatDraw(); }           /* the chat keeps what is being typed: only its list is redrawn */
-  if (TAB === 'fun') muDraw();                    /* the same for the playlist's song box */
-  if (TAB === 'info') liDraw();                   /* and for a list's "add" box */
+  if (TAB === 'fun' || TAB === 'board') muDraw();                    /* the same for the playlist's song box */
+  if (TAB === 'info' || TAB === 'lists') liDraw();                   /* and for a list's "add" box */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   if (GA() && HOL.id) safely(holShared);
@@ -927,7 +929,7 @@ function albRefresh(cb) {
   post('album/list', { code: S.cfg.code }, function (s, j) {
     ALB.loading = false;
     if (s === 200 && j && j.items) { ALB.items = j.items; ALB.at = Date.now(); ALB.err = ''; set('alb', j.items); } else ALB.err = s === 403 ? 'code' : 'net';
-    if (TAB === 'fun' && !typing()) render();
+    if ((TAB === 'fun' || TAB === 'board') && !typing()) render();
     if (cb) cb();
   });
 }
@@ -1177,7 +1179,7 @@ ACT.sharedraft = function () {
 ACT.instx = function () { set('instx', 1); render(); };
 ACT.tab = function (el) { showTab(el.getAttribute('data-tab')); };
 ACT.goto = function (el) { secGo(el.getAttribute('data-tab'), el.getAttribute('data-fold')); };
-function secGo(tab, id) { FOLD = {}; FOLD[id] = 1; showTab(tab); var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b) setTimeout(function () { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+function secGo(tab, id) { if (GA()) tab = holSec(tab, id); FOLD = {}; FOLD[id] = 1; showTab(tab); var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b) setTimeout(function () { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
 ACT.goplan = function (el) { PL.day = el.getAttribute('data-d'); showTab('plan'); };
 ACT.jump = function (el) { var d = el.getAttribute('data-d'); if (d) set('jump', { d: d, m: 10 * 60 + 20 }); else del('jump'); PL.day = ''; render(); };
 ACT.driver = function () { var p = homePlace(); openSheet('<h2>Show the driver</h2><div class="addr">' + esc(p.n) + (p.a ? '<br><span style="font-weight:600;font-size:22px">' + esc(p.a) + '</span>' : '') + '</div>' + (val('x:home') ? '' : '<p class="small">The trip leader can add the street address under Info. It is only ever shown to people on the trip.</p>') + '<div class="btns"><a class="btn pri wide big" href="' + esc(dirTo(p)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Open in Maps</a></div>'); };
@@ -1257,6 +1259,7 @@ function renderPlan() {
   h += list.map(function (x) { var mm = mins(x.at), st = cur.d < td ? 'past' : isToday && x.id === nowId ? 'now' : isToday && mm >= 0 && mm < m ? 'past' : ''; return rowHtml(x, cur.d, st); }).join('');
   if (!list.length) h += '<div class="card empty"><p>A free day. Nothing on the clock.</p></div>';
   h += '<div class="btns">' + (isLead() ? '<button class="btn dark" data-act="pladd" data-d="' + esc(cur.d) + '">' + ico('plus') + 'Add a stop</button>' : '') + '<button class="btn" data-act="ics">' + ico('cal') + 'Add the trip to my calendar</button></div>';
+  if (GA()) h += holFoodHtml(cur.d);
   if (isLead()) h += '<p class="small" style="margin:10px 2px 0">You lead this trip: open any stop and tap Change. Everyone’s app updates.</p>';
   draw('p-plan', h);
 }
@@ -1400,7 +1403,7 @@ ACT.etpick = function (el) {
 function etSlot(id) { var a = T.eat || [], i; for (i = 0; i < a.length; i++) if (a[i].id === id) return a[i]; return null; }
 function etSheet(id) {
   var s = id ? etSlot(id) : null, x = s || { d: (T.eat || []).length ? '' : T.dates[0], meal: 'Dinner', at: '6:30 PM', 'in': atHouse() }, td = today();
-  var d0 = x.d || (td >= T.dates[0] && td <= T.dates[1] ? td : T.dates[0]), isIn = !!x['in'], crew = x.crew || [];
+  var d0 = x.d || (GA() && itemsOn(PL.day) ? PL.day : '') || (td >= T.dates[0] && td <= T.dates[1] ? td : T.dates[0]), isIn = !!x['in'], crew = x.crew || [];
   openSheet('<h2>' + (s ? 'Change this meal' : 'Add a meal') + '</h2>' +
     '<label class="field"><span>Day</span><select id="et-d">' + tripDays().map(function (d) { return '<option value="' + d + '"' + (d === d0 ? ' selected' : '') + '>' + esc(dayLabel(d, 1)) + '</option>'; }).join('') + '</select></label>' +
     '<div style="display:flex;gap:10px"><label class="field" style="flex:1.4"><span>Meal</span><input id="et-meal" type="text" maxlength="30" value="' + esc(x.meal || '') + '" placeholder="Dinner"></label><label class="field" style="flex:1"><span>Time</span><input id="et-at" type="text" maxlength="20" value="' + esc(x.at || '') + '" placeholder="6:30 PM"></label></div>' +
@@ -1569,7 +1572,6 @@ function renderFun() {
   var h = '', j = jokeToday(), n = connected() ? chatNew() : 0;
   h += '<button class="tile" data-act="chat" style="width:100%;margin-bottom:10px"><img src="' + tile('postcard') + '" alt=""><span>Family chat<small>' + (n ? n + ' new message' + (n === 1 ? '' : 's') : 'Everyone on the trip, and everyone following from home') + '</small></span></button>';
   if (j) h += '<div class="card joke"><span class="small">Joke of the day</span><br>' + esc(j[0]) + '<b hidden>' + esc(j[1]) + '</b><div class="btns"><button class="btn sm" data-act="joke">Tell me</button></div></div>';
-  if (GA()) h += hgTiles(['snow', 'deck', 'notes', 'nn', 'cards']);
   h += fold('hunt', 'Photo hunt', 'camera', huntHtml(), huntItems().length + ' to find');
   h += fold('album', 'The album', 'photos', albHtml(), ALB.items.length ? ALB.items.length + ' photos' : '');
   var sgN = connected() ? songs().length : 0;
@@ -1822,7 +1824,7 @@ function liDraw(id) {            /* redraw only a list's lines, so what is being
 }
 function listsFootHtml() { return isLead() ? '<div class="btns" style="margin:0 0 12px"><button class="btn" data-act="lsadd">' + ico('plus') + 'Add a list</button></div>' : ''; }
 
-ACT.ck = function (el) { var k = el.getAttribute('data-k'); if (!connected()) { ACT.family(); return; } put(k, val(k) ? 0 : 1); if (TAB === 'info') liDraw(); };
+ACT.ck = function (el) { var k = el.getAttribute('data-k'); if (!connected()) { ACT.family(); return; } put(k, val(k) ? 0 : 1); if (TAB === 'info' || TAB === 'lists') liDraw(); };
 document.addEventListener('submit', function (e) { var f = e.target; if (f && f.classList && f.classList.contains('li-add')) { e.preventDefault(); safely(function () { liAdd(f); }); } });
 document.addEventListener('change', function (e) { var s = e.target; if (s && s.classList && s.classList.contains('li-to')) LS.to[s.getAttribute('data-l')] = s.value; });
 function liAdd(f) {
@@ -1838,8 +1840,8 @@ function liAdd(f) {
 }
 ACT.lidel = function (el) {
   var k = 'li:' + el.getAttribute('data-k'), v = val(k); if (!v) return;
-  put(k, null, true); if (TAB === 'info') liDraw(); else render();
-  toastDo('Removed “' + String(v.x).slice(0, 40) + '”', 'Undo', function () { put(k, v, true); if (TAB === 'info') liDraw(); else render(); });
+  put(k, null, true); if (TAB === 'info' || TAB === 'lists') liDraw(); else render();
+  toastDo('Removed “' + String(v.x).slice(0, 40) + '”', 'Undo', function () { put(k, v, true); if (TAB === 'info' || TAB === 'lists') liDraw(); else render(); });
 };
 function liFind(lid, k) { var L = listOf(lid), a = L ? listItems(L, me()) : [], i; for (i = 0; i < a.length; i++) if (a[i].k === k) return a[i]; return null; }
 ACT.liwho = function (el) {       /* a trip leader gives a line on a group list to one person, or takes it back */
@@ -2036,15 +2038,15 @@ ACT.resetdemo = function (el) {
 ACT.update = function () { checkUpdate(true); };
 
 function renderInfo() {
-  var h = '';
+  var h = GA() ? holMeHtml() : '';
   if (T.home) h += fold('house', GA() ? 'Where to be' : T.kind === 'house' ? 'The house' : 'Where we’re staying', 'home', houseHtml(), '');
   (T.info || []).forEach(function (s, i) {
     var b = '<div class="card">' + (s.body ? '<p style="margin:0 0 8px">' + esc(s.body) + '</p>' : '') + (s.rows ? rowsHtml(s.rows) : '') + (s.lines ? '<ul style="margin:' + (s.rows ? '10px' : '0') + ' 0 0;padding-left:20px">' + s.lines.map(function (l) { return '<li style="margin:4px 0">' + esc(l) + '</li>'; }).join('') + '</ul>' : '');
     (s.links || []).forEach(function (l, j) { var u = safeUrl(l[1]); if (u) b += (j ? '' : '<div class="btns">') + '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; }); if ((s.links || []).length) b += '</div>';
     h += fold('i-' + (s.id || i), s.t, s.art || '', b + '</div>', '');
   });
-  (T.lists || []).forEach(function (L) { var d = connected() && !(isHome() && L.per) ? listDone(L, me()) : null; h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), d ? d.done + '/' + d.all : ''); });
-  h += listsFootHtml();
+  if (!GA()) (T.lists || []).forEach(function (L) { var d = connected() && !(isHome() && L.per) ? listDone(L, me()) : null; h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), d ? d.done + '/' + d.all : ''); });
+  if (!GA()) h += listsFootHtml();
   h += fold('people', 'Who’s coming', 'medal', peopleHtml(), travelers().length + ' going' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' at home' : ''));
   if (isLead()) h += '<button class="tile" data-act="desk" style="width:100%;margin-top:10px"><img src="' + tile('compass') + '" alt=""><span>Trip desk<small>Change the plan in plain words. Only you see this</small></span></button>';
   h += fold('set', 'Settings', '', settingsHtml(), '');
@@ -2397,7 +2399,7 @@ function swWarm() {
   (T.days || []).forEach(function (d) { if (d.art) tl[d.art] = 1; }); (T.lists || []).concat(T.info || []).forEach(function (x) { if (x.art) tl[x.art] = 1; });
   ['fonts/kaushan.woff2', 'fonts/figtree.woff2', 'img/mascot.webp', th.hero || 'img/themes/' + (THEMES[th.key] ? th.key : 'beach') + '.jpg'].forEach(add);
   if (th.title) add(th.title);
-  if (GA()) { ['tree.webp', 'room.jpg', 'orns.webp', 'scanner.jpg', 'sleigh.webp', 'snowball.webp', 'splat.webp', 'cot/off.jpg', 'cot/lit.jpg', 'cot/lit-win.webp', 'cot/lit-lamp.webp', 'cot/lit-tree.webp', 'notes/cork.jpg', 'notes/garland.webp'].concat(['sb', 'deck', 'notes', 'nn', 'char', 'draw', 'emoji', 'triv'].map(function (g) { return 'g/' + g + '.webp'; }), MB_P.map(function (p) { return 'notes/' + p.f + '.webp'; })).forEach(function (p) { add('img/hol/' + p); }); add('fonts/caveat.woff2'); }
+  if (GA()) { ['tree.webp', 'room.jpg', 'orns.webp', 'scanner.jpg', 'sleigh.webp', 'snowball.webp', 'splat.webp', 'cot/off.jpg', 'cot/lit.jpg', 'cot/lit-win.webp', 'cot/lit-lamp.webp', 'cot/lit-tree.webp', 'notes/cork.jpg', 'notes/garland.webp'].concat(['sb', 'deck', 'notes', 'nn', 'char', 'draw', 'emoji', 'triv'].map(function (g) { return 'g/' + g + '.webp'; }), MB_P.map(function (p) { return 'notes/' + p.f + '.webp'; }), ['a', 'b', 'c', 'p-nutcracker', 'p-snowglobe', 'p-tabletree', 'p-lantern'].map(function (p) { return 'shelf/' + p + '.webp'; })).forEach(function (p) { add('img/hol/' + p); }); add('fonts/caveat.woff2'); }
   (th.pk && th.pk.length ? th.pk : ['case']).forEach(function (p) { add('img/pk/' + p + '.webp'); });
   Object.keys(tl).forEach(function (t) { add('img/tiles/' + t + '.webp'); });
   ['manifest.webmanifest', 'icon-180.png', 'icon-192.png'].concat(SAMPLE ? ['trip.json'] : []).forEach(function (f) { try { u[new URL(f, location.href.split('#')[0]).href] = 1; } catch (e) {} });

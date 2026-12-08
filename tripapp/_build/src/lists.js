@@ -90,7 +90,7 @@ function liDraw(id) {            /* redraw only a list's lines, so what is being
 }
 function listsFootHtml() { return isLead() ? '<div class="btns" style="margin:0 0 12px"><button class="btn" data-act="lsadd">' + ico('plus') + 'Add a list</button></div>' : ''; }
 
-ACT.ck = function (el) { var k = el.getAttribute('data-k'); if (!connected()) { ACT.family(); return; } put(k, val(k) ? 0 : 1); if (TAB === 'info') liDraw(); };
+ACT.ck = function (el) { var k = el.getAttribute('data-k'); if (!connected()) { ACT.family(); return; } put(k, val(k) ? 0 : 1); if (TAB === 'info' || TAB === 'lists') liDraw(); };
 document.addEventListener('submit', function (e) { var f = e.target; if (f && f.classList && f.classList.contains('li-add')) { e.preventDefault(); safely(function () { liAdd(f); }); } });
 document.addEventListener('change', function (e) { var s = e.target; if (s && s.classList && s.classList.contains('li-to')) LS.to[s.getAttribute('data-l')] = s.value; });
 function liAdd(f) {
@@ -106,8 +106,8 @@ function liAdd(f) {
 }
 ACT.lidel = function (el) {
   var k = 'li:' + el.getAttribute('data-k'), v = val(k); if (!v) return;
-  put(k, null, true); if (TAB === 'info') liDraw(); else render();
-  toastDo('Removed “' + String(v.x).slice(0, 40) + '”', 'Undo', function () { put(k, v, true); if (TAB === 'info') liDraw(); else render(); });
+  put(k, null, true); if (TAB === 'info' || TAB === 'lists') liDraw(); else render();
+  toastDo('Removed “' + String(v.x).slice(0, 40) + '”', 'Undo', function () { put(k, v, true); if (TAB === 'info' || TAB === 'lists') liDraw(); else render(); });
 };
 function liFind(lid, k) { var L = listOf(lid), a = L ? listItems(L, me()) : [], i; for (i = 0; i < a.length; i++) if (a[i].k === k) return a[i]; return null; }
 ACT.liwho = function (el) {       /* a trip leader gives a line on a group list to one person, or takes it back */

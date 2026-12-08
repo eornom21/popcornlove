@@ -87,7 +87,7 @@
      "at": "2:00 PM",
      "ic": "🏠",
      "tt": "Everyone comes to Nana June’s house",
-     "sb": "Doors open. Shoes off, coats on the bed. The address is under Info.",
+     "sb": "Doors open. Shoes off, coats on the bed. Tap your name for the address.",
      "home": 1,
      "kid": {
       "e": "We are here! Give everyone a hug.",
@@ -136,7 +136,7 @@
      "at": "5:45 PM",
      "ic": "🍽️",
      "tt": "Christmas Eve dinner",
-     "sb": "Who’s bringing what is under Info.",
+     "sb": "Who’s bringing what is on the Lists tab.",
      "kid": {
       "e": "Time to eat! Wash your hands.",
       "b": "Time to eat. Help set the table."
@@ -147,7 +147,7 @@
      "at": "6:30 PM",
      "ic": "🎲",
      "tt": "Game time",
-     "sb": "There are party games in this app, under Fun.",
+     "sb": "The party games are on the Games tab.",
      "kid": {
       "e": "Game time! You pick first.",
       "b": "Games. Charades is in the app."
@@ -236,7 +236,7 @@
      "at": "10:00 AM",
      "ic": "🍽️",
      "tt": "Christmas breakfast",
-     "sb": "Who’s bringing what is under Info.",
+     "sb": "Who’s bringing what is on the Lists tab.",
      "kid": {
       "e": "Time to eat! Wash your hands.",
       "b": "Time to eat. Help set the table."
@@ -270,7 +270,7 @@
      "at": "3:00 PM",
      "ic": "🍽️",
      "tt": "Christmas dinner",
-     "sb": "Who’s bringing what is under Info.",
+     "sb": "Who’s bringing what is on the Lists tab.",
      "kid": {
       "e": "Time to eat! Wash your hands.",
       "b": "Time to eat. Help set the table."
@@ -299,7 +299,7 @@
    "at": "5:45 PM",
    "in": true,
    "what": "Tamales and posole",
-   "note": "See who’s bringing what, under Info.",
+   "note": "Who’s bringing what is on the Lists tab.",
    "crew": [
     "Marcus",
     "Walt"
@@ -312,7 +312,7 @@
    "at": "10:00 AM",
    "in": true,
    "what": "Christmas breakfast",
-   "note": "See who’s bringing what, under Info."
+   "note": "Who’s bringing what is on the Lists tab."
   },
   {
    "id": "e3",
@@ -321,7 +321,7 @@
    "at": "3:00 PM",
    "in": true,
    "what": "Ham and all the sides",
-   "note": "See who’s bringing what, under Info.",
+   "note": "Who’s bringing what is on the Lists tab.",
    "crew": [
     "June"
    ]

@@ -18,6 +18,8 @@ var HOL_TITLE = { tree: 'The Family Tree', gifts: 'Wish lists', nn: 'Naughty or 
 function holOpen(id) {
   if (id === 'gifts' && isKidMe()) return;
   if (id === 'deck') { deckOpen(); return; }
+  if (id === 'gifts') { HT.ls = 'gifts'; showTab('lists'); return; }
+  if (id === 'notes' && $('kidz').className.indexOf('on') < 0) { NB.view = 'board'; showTab('board'); return; }          /* a kid's page opens the board over itself */
   if (/^(tree|gifts|snow|notes)$/.test(id) && !connected()) { ACT.family(); return; }
   HOL.back = $('kidz').className.indexOf('on') > 0 ? KZ.who : ''; if (HOL.back) $('kidz').className = 'kidz';
   HOL.id = id; TR.pick = -1; TR.at = null; TR.tag = -1; TR.change = false; NN.st = 'idle'; CDK.k = ''; HOL.h = ''; NB.h = '';
@@ -32,8 +34,8 @@ function holClose() {
 ACT.holclose = function () { holClose(); };
 ACT.hol = function (el) { holOpen(el.getAttribute('data-hol')); };
 function holBody(h) { var b = $('hl-b'); if (b && HOL.h !== h) { HOL.h = h; b.innerHTML = h; } }
-function holDraw() { if (HOL.id === 'tree') trDraw(); else if (HOL.id === 'gifts') giDraw(); else if (HOL.id === 'nn') nnDraw(); else if (HOL.id === 'santa') saDraw(); else if (HOL.id === 'cards') cdDraw(); else if (HOL_X[HOL.id]) HOL_X[HOL.id](); }
-function holShared() { if (HOL.id === 'tree' && TR.pick < 0) trDraw(); else if (HOL.id === 'gifts') giDraw(); else if (HOL.id === 'nn' && NN.st === 'idle') nnDraw(); else if (HOL_X[HOL.id]) HOL_X[HOL.id](); }
+function holDraw() { if (HOL.id === 'tree') trDraw(); else if (HOL.id === 'nn') nnDraw(); else if (HOL.id === 'santa') saDraw(); else if (HOL.id === 'cards') cdDraw(); else if (HOL_X[HOL.id]) HOL_X[HOL.id](); }
+function holShared() { if (HOL.id === 'tree' && TR.pick < 0) trDraw(); else if (HOL.id === 'nn' && NN.st === 'idle') nnDraw(); else if (HOL_X[HOL.id]) HOL_X[HOL.id](); }
 
 /* ---------- the family tree ---------- */
 var TR = { pick: -1, at: null, tag: -1, t: 0, change: false };
@@ -90,7 +92,7 @@ function giRow(it, o) {
   if (giMay(it.o)) b += '<button class="btn line" data-act="giedit" data-id="' + esc(it.id) + '" aria-label="Change ' + esc(it.x) + '">' + ico('pencil') + '</button>';
   return '<div class="card gi-it' + (by && by !== w ? ' gi-gone' : '') + '"><b>' + esc(it.x) + '</b>' + (it.p ? ' <span class="small">' + esc(it.p) + '</span>' : '') + (o ? '<div class="small">For ' + esc(shown(it.o)) + '</div>' : '') + (it.n ? '<p class="small" style="margin:4px 0 0">' + esc(it.n) + '</p>' : '') + (b ? '<div class="btns">' + b + '</div>' : '') + '</div>';
 }
-function giDraw() {
+function giHtml() {
   var w = me(), all = giAll(), got = giMine(), who = GI.who || w, h = '<div class="chips">', cnt = {};
   all.forEach(function (it) { cnt[it.o] = (cnt[it.o] || 0) + 1; });
   h += [w].concat(T.people.map(function (p) { return p.n; }).filter(function (n) { return n !== w; })).map(function (n) { return '<button class="chip' + (who === n ? ' on' : '') + '" data-act="giwho" data-who="' + esc(n) + '">' + (n === w ? 'My list' : esc(shown(n))) + (cnt[n] ? ' <small>' + cnt[n] + '</small>' : '') + '</button>'; }).join('') + '<button class="chip' + (who === '#' ? ' on' : '') + '" data-act="giwho" data-who="#">' + ico('gift', 'sm') + 'I’m getting <small>' + got.length + '</small></button></div>';
@@ -101,9 +103,10 @@ function giDraw() {
     h += L.map(function (it) { return giRow(it); }).join('') || '<div class="card empty"><img src="' + tile('gift') + '" alt=""><p>' + (who === w ? 'What would you love this year?' : esc(shown(who)) + (kid ? ' has nothing here yet. Add what you know they want.' : ' hasn’t added anything yet.')) + '</p></div>';
     if (giMay(who)) h += '<div class="btns"><button class="btn gold big wide" data-act="giadd">' + ico('plus') + (who === w ? 'Add something' : 'Add something for ' + esc(shown(who))) + '</button></div>';
   }
-  var y = $('hol').scrollTop; holBody(h); $('hol').scrollTop = y;
+  return h;
 }
-ACT.giwho = function (el) { GI.who = el.getAttribute('data-who'); giDraw(); $('hol').scrollTop = 0; };
+function giDraw() { if (TAB === 'lists') render(); }
+ACT.giwho = function (el) { GI.who = el.getAttribute('data-who'); giDraw(); };
 function giSheet(it) {
   GI.edit = it ? it.id : '';
   openSheet('<h2>' + (it ? 'Change it' : 'Add to ' + ((GI.who || me()) === me() ? 'my list' : esc(shown(GI.who)) + '’s list')) + '</h2><label class="field"><span>What is it?</span><input id="gi-x" type="text" maxlength="100" value="' + esc(it ? it.x : '') + '" placeholder="Wool socks"></label>' +
@@ -208,14 +211,12 @@ function holTodayHtml() {
   var n = connected() ? trAll().length : 0, mine = trMine();
   return '<button class="ft-card" data-act="hol" data-hol="tree"><span class="ft-art"><span class="ft-room mini">' + trBox(true) + '</span></span><span class="ft-tx"><b>The Family Tree</b><span>' + (n ? n + (n === 1 ? ' ornament' : ' ornaments') + ' so far. ' + (mine ? 'Yours is up for today.' : 'Yours isn’t up yet today.') : 'One tree for all of us. Hang an ornament a day.') + '</span><em>' + (mine ? 'See the tree' : 'Hang today’s ornament') + '</em></span></button>' + hgTiles(['snow', 'deck']);
 }
-function holTiles() {
-  var br = listOf('bring'), d = br ? listDone(br, me()) : null, open = br ? listItems(br, me()).filter(function (it) { return !it.to; }).length : 0, g = giAll().length, tl = [];
-  if (!isKidMe()) tl.push(['hol', 'gift', 'Wish lists', g ? g + (g === 1 ? ' wish' : ' wishes') : 'Start yours', 'gifts']);
-  if (br && !isHome()) tl.push(['goto', 'picnic', 'Who’s bringing what', open ? open + ' still open' : 'All covered', 'info', 'l-bring']);
-  tl.push(['hol', 'jobs', 'The note board', connected() ? nbLine() : 'Pin one up', 'notes'], ['chat', 'postcard', 'Family chat', chatLine()], ['goto', 'photos', 'The album', ALB.items.length ? ALB.items.length + ' photos' : isHome() || isKidMe() ? 'See the photos' : 'Add the first photo', 'fun', 'album'], ['goto', 'camera', 'Photo hunt', isHome() ? 'Send them a dare' : huntLine(), 'fun', 'hunt']);
+function holTiles() {           /* Home's small buttons: only what is not a tab of its own */
+  var tl = [['chat', 'postcard', 'Family chat', chatLine()]];
   if (!isHome()) tl.push(['home', 'home', 'Directions', homePlace().n]);
   if (now().getMonth() === 11 && now().getDate() <= 25) tl.push(['hol', 'map', 'Where’s Santa?', saLine(), 'santa']);
   if (kids().length) tl.push(['mykid', 'sun', 'For the kids', kids().map(function (p) { return p.n; }).slice(0, 3).join(', ')]);
+  tl.push(['tab', 'compass', 'The details', isLead() ? 'Address, codes, settings' : 'Address, people, settings', 'info']);
   return tl;
 }
 function holKidHtml() { return '<div class="kz-big">Christmas fun</div>' + hgTiles(['deck', 'snow', 'notes', 'nn']) + '<div class="tiles">' + [['tree', 'gift', 'Hang an ornament'], ['santa', 'map', 'Where’s Santa?']].map(function (t) { return '<button class="tile" data-act="hol" data-hol="' + t[0] + '"><img src="' + tile(t[1]) + '" alt=""><span>' + t[2] + '</span></button>'; }).join('') + '</div>'; }

@@ -103,8 +103,8 @@ function onShared() {
   if (NEWS.fresh) { var nv = val(NEWS.fresh); NEWS.fresh = ''; NEWS.note = ''; if (nv && nv.x) toast('Update: ' + String(nv.x).slice(0, 90)); }
   else if (NEWS.note) { toast(String(NEWS.note).slice(0, 110)); NEWS.note = ''; }
   if (SHEET === 'chat') { chatDraw(); }           /* the chat keeps what is being typed: only its list is redrawn */
-  if (TAB === 'fun') muDraw();                    /* the same for the playlist's song box */
-  if (TAB === 'info') liDraw();                   /* and for a list's "add" box */
+  if (TAB === 'fun' || TAB === 'board') muDraw();                    /* the same for the playlist's song box */
+  if (TAB === 'info' || TAB === 'lists') liDraw();                   /* and for a list's "add" box */
   if (typing()) { onShared.wait = true; return; }
   onShared.wait = false;
   if (GA() && HOL.id) safely(holShared);

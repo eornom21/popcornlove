@@ -114,7 +114,7 @@ ACT.sharedraft = function () {
 ACT.instx = function () { set('instx', 1); render(); };
 ACT.tab = function (el) { showTab(el.getAttribute('data-tab')); };
 ACT.goto = function (el) { secGo(el.getAttribute('data-tab'), el.getAttribute('data-fold')); };
-function secGo(tab, id) { FOLD = {}; FOLD[id] = 1; showTab(tab); var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b) setTimeout(function () { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
+function secGo(tab, id) { if (GA()) tab = holSec(tab, id); FOLD = {}; FOLD[id] = 1; showTab(tab); var b = document.querySelector('button.sec[data-fold="' + id + '"]'); if (b) setTimeout(function () { b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60); }
 ACT.goplan = function (el) { PL.day = el.getAttribute('data-d'); showTab('plan'); };
 ACT.jump = function (el) { var d = el.getAttribute('data-d'); if (d) set('jump', { d: d, m: 10 * 60 + 20 }); else del('jump'); PL.day = ''; render(); };
 ACT.driver = function () { var p = homePlace(); openSheet('<h2>Show the driver</h2><div class="addr">' + esc(p.n) + (p.a ? '<br><span style="font-weight:600;font-size:22px">' + esc(p.a) + '</span>' : '') + '</div>' + (val('x:home') ? '' : '<p class="small">The trip leader can add the street address under Info. It is only ever shown to people on the trip.</p>') + '<div class="btns"><a class="btn pri wide big" href="' + esc(dirTo(p)) + '" target="_blank" rel="noopener">' + ico('pin') + 'Open in Maps</a></div>'); };

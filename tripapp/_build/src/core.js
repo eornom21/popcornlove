@@ -6,7 +6,7 @@
      {preview:1} the draft a trip leader just built on this phone (start/ page)
      {live:1,id} a real trip kept by the service (worker.js); people join with their own code
    ==================================================================== */
-var BUILD = 'ta-v7';
+var BUILD = 'ta-v8';
 var ACT = {};                                  /* what a tap does: every button carries data-act="name" */
 var T = null;                                  /* the trip */
 var LIVE = !!BOOT.live, SAMPLE = !!BOOT.sample, PREVIEW = !!BOOT.preview;
@@ -123,8 +123,9 @@ function applyTheme() {
 }
 
 /* ---------- tabs and the header ---------- */
-var TAB = 'today', TITLES = { today: '', plan: 'The Plan', eat: 'Eat', fun: 'Fun', info: 'Info' };
+var TAB = 'today', TITLES = { today: '', plan: 'The Plan', eat: 'Eat', fun: 'Fun', info: 'Info' }, TAB_ALIAS = {};                 /* One Holiday has its own (holtabs.js) */
 function showTab(t, keepScroll) {
+  t = TAB_ALIAS[t] || t;
   if (!(t in TITLES)) t = 'today';
   TAB = t;
   Array.prototype.forEach.call(document.querySelectorAll('nav.tabs button'), function (b) { var on = b.getAttribute('data-tab') === t; b.className = on ? 'on' : ''; if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -136,10 +137,11 @@ function showTab(t, keepScroll) {
   set('tab', t);
   try { history.replaceState(null, '', '#' + t); } catch (e) {}
 }
+var RENDER = { today: function () { renderToday(); }, plan: function () { renderPlan(); }, eat: function () { renderEat(); }, fun: function () { renderFun(); }, info: function () { renderInfo(); } };
 function render() {
   safely(function () {
-    if (TAB === 'today') renderToday(); else if (TAB === 'plan') renderPlan(); else if (TAB === 'eat') renderEat(); else if (TAB === 'fun') renderFun(); else renderInfo();
-    renderWho(); renderRibbon();
+    (RENDER[TAB] || RENDER.today)();
+    renderWho(); renderRibbon(); if (GA()) holDots();
   });
 }
 function renderHeader() {

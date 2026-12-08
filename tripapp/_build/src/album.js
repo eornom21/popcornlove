@@ -26,7 +26,7 @@ function albRefresh(cb) {
   post('album/list', { code: S.cfg.code }, function (s, j) {
     ALB.loading = false;
     if (s === 200 && j && j.items) { ALB.items = j.items; ALB.at = Date.now(); ALB.err = ''; set('alb', j.items); } else ALB.err = s === 403 ? 'code' : 'net';
-    if (TAB === 'fun' && !typing()) render();
+    if ((TAB === 'fun' || TAB === 'board') && !typing()) render();
     if (cb) cb();
   });
 }

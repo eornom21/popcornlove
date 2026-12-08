@@ -113,7 +113,6 @@ function renderFun() {
   var h = '', j = jokeToday(), n = connected() ? chatNew() : 0;
   h += '<button class="tile" data-act="chat" style="width:100%;margin-bottom:10px"><img src="' + tile('postcard') + '" alt=""><span>Family chat<small>' + (n ? n + ' new message' + (n === 1 ? '' : 's') : 'Everyone on the trip, and everyone following from home') + '</small></span></button>';
   if (j) h += '<div class="card joke"><span class="small">Joke of the day</span><br>' + esc(j[0]) + '<b hidden>' + esc(j[1]) + '</b><div class="btns"><button class="btn sm" data-act="joke">Tell me</button></div></div>';
-  if (GA()) h += hgTiles(['snow', 'deck', 'notes', 'nn', 'cards']);
   h += fold('hunt', 'Photo hunt', 'camera', huntHtml(), huntItems().length + ' to find');
   h += fold('album', 'The album', 'photos', albHtml(), ALB.items.length ? ALB.items.length + ' photos' : '');
   var sgN = connected() ? songs().length : 0;

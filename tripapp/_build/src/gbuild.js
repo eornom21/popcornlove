@@ -27,7 +27,7 @@ var TRAD = {
   photo:    { lbl: '📸 The family picture', when: 'day', at: '1:00 PM', ic: '📸', tt: 'The family picture', sb: 'Before anyone spills. Set the timer and run.', star: 1, e: 'Smile for the picture!', b: 'Family picture. Everyone says the same silly word.' },
   call:     { lbl: '📞 Call who can’t come', when: 'day', at: '1:30 PM', ic: '📞', tt: 'Call everyone who couldn’t come', sb: 'Pass the phone around. Yes, everybody.', h: 1, e: 'We call our family far away. Say hi!', b: 'Phone call time. Tell them your favorite present.' },
   walk:     { lbl: '🚶 A walk after dinner', when: 'day', at: '5:00 PM', ic: '🚶', tt: 'The walk after dinner', sb: 'Around the block counts.', e: 'We go for a walk. Jump in the puddles!', b: 'A walk. Count the snowmen.' },
-  games:    { lbl: '🎲 Games', when: 'any', at: '5:30 PM', ic: '🎲', tt: 'Game time', sb: 'There are party games in this app, under Fun.', e: 'Game time! You pick first.', b: 'Games. Charades is in the app.' },
+  games:    { lbl: '🎲 Games', when: 'any', at: '5:30 PM', ic: '🎲', tt: 'Game time', sb: 'The party games are on the Games tab.', e: 'Game time! You pick first.', b: 'Games. Charades is in the app.' },
   puzzle:   { lbl: '🧩 The big puzzle', when: 'first', at: '3:30 PM', ic: '🧩', tt: 'Start the puzzle', sb: 'Edges first. Nobody hides the last piece.', e: 'Help with the puzzle!', b: 'The big puzzle. Find the corners.' },
   snow:     { lbl: '⛄ Play outside', when: 'any', at: '11:00 AM', ic: '⛄', tt: 'Everybody outside', sb: 'Snow if there is any. Football if there is not.', e: 'Go outside and play!', b: 'Outside. Bundle up.' },
   give:     { lbl: '💝 Give something back', when: 'first', at: '11:00 AM', ic: '💝', tt: 'Give something back', sb: 'Drop off cookies for a neighbor, or a bag at the food bank.', e: 'We give a present to someone else.', b: 'Pick something good to give away.' }
@@ -83,7 +83,7 @@ function buildGather(a) {
     o.at = hm(m); days[i].items.push(stop(o));
   }
   var where = clean(a.dest, 50) || host.n + '’s house', town = clean(a.town, 60), arr = tm(a.arrive) >= 0 ? tm(a.arrive) : 840;
-  days[0].items.push(stop({ at: hm(arr), ic: '🏠', tt: 'Everyone comes to ' + where, sb: 'Doors open. Shoes off, coats on the bed. The address is under Info.', home: 1, kid: kidsL.length ? { e: 'We are here! Give everyone a hug.', b: 'We made it. Go find your cousins.' } : undefined }));
+  days[0].items.push(stop({ at: hm(arr), ic: '🏠', tt: 'Everyone comes to ' + where, sb: 'Doors open. Shoes off, coats on the bed. Tap your name in the app for the address.', home: 1, kid: kidsL.length ? { e: 'We are here! Give everyone a hug.', b: 'We made it. Go find your cousins.' } : undefined }));
   /* what the host typed, at the time they said, comes before anything we suggest */
   var eat = [], share = a.share === 'host' ? 'host' : 'bring';
   lines(a.musts, 14).forEach(function (m) {
@@ -95,7 +95,7 @@ function buildGather(a) {
     put(i < 0 ? (realEve ? eveI : 0) : i, { at: at >= 0 ? hm(at) : hm(Math.max(arr + 60, 960)), ic: '⭐', tt: t, sb: '', star: 1, kid: kidsL.length ? { e: t + '!', b: t + '.' } : undefined });
   });
   var meals = (Array.isArray(a.meals) ? a.meals : []).filter(function (k) { return MEALS[k]; }); if (!meals.length) meals = realEve && realDay ? ['evedin', 'din'] : ['din'];
-  function meal(i, at, name) { var m = tm(at); if (i === 0 && m < arr) m = Math.min(1170, arr + 120); if (eat.some(function (s) { return s.d === dates[i] && Math.abs(tm(s.at) - m) < 60; })) return; at = hm(m); eat.push({ id: 'e' + (eat.length + 1), d: dates[i], meal: name, at: at, 'in': true, what: name, note: share === 'bring' ? 'See who’s bringing what, under Info.' : '' }); put(i, { at: at, ic: '🍽️', tt: name, sb: share === 'bring' ? 'Who’s bringing what is under Info.' : 'Come hungry.', kid: kidsL.length ? { e: 'Time to eat! Wash your hands.', b: 'Time to eat. Help set the table.' } : undefined }); }
+  function meal(i, at, name) { var m = tm(at); if (i === 0 && m < arr) m = Math.min(1170, arr + 120); if (eat.some(function (s) { return s.d === dates[i] && Math.abs(tm(s.at) - m) < 60; })) return; at = hm(m); eat.push({ id: 'e' + (eat.length + 1), d: dates[i], meal: name, at: at, 'in': true, what: name, note: share === 'bring' ? 'Who’s bringing what is on the Lists tab.' : '' }); put(i, { at: at, ic: '🍽️', tt: name, sb: share === 'bring' ? 'Who’s bringing what is under Info.' : 'Come hungry.', kid: kidsL.length ? { e: 'Time to eat! Wash your hands.', b: 'Time to eat. Help set the table.' } : undefined }); }
   meals.forEach(function (k) { var M = MEALS[k], eve = M[1] === 'eve'; meal(eve ? eveI : dayI, M[2], eve ? (realEve ? M[3] : 'Dinner') : realDay ? M[3] : k === 'brk' ? 'Breakfast' : k === 'lunch' ? 'Lunch' : 'The big dinner'); });
   days.forEach(function (x, i) { if (i !== eveI && i !== dayI) meal(i, '6:00 PM', 'Dinner'); });
   var trad = (Array.isArray(a.trad) ? a.trad : []).filter(function (k) { return TRAD[k]; }); if (!trad.length) trad = ['cookies', 'movie', 'gifts', 'photo'].concat(kidsL.length ? ['santa'] : []);

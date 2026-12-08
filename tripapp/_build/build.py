@@ -83,7 +83,7 @@ HBRAND = 'One Holiday'
 HOL_WORDS = [
     (r'Trip leaders', 'Hosts'), (r'Trip leader', 'Host'), (r'trip leaders', 'hosts'), (r'trip leader', 'host'),
     (r'Make one for your trip', 'Make one for your family'), (r'You lead this trip: open', 'You’re hosting: open'),
-    (r'Join the trip', 'Come on in'), (r'Everyone on your trip gets', 'Everyone who’s coming gets'), (r'Everyone on a trip gets', 'Everyone gets'),
+    (r'under Info', 'under your name at the top'), (r'under Fun', 'on the Family tab'), (r'Join the trip', 'Come on in'), (r'Everyone on your trip gets', 'Everyone who’s coming gets'), (r'Everyone on a trip gets', 'Everyone gets'),
     (r'every phone on the trip', 'every phone'), (r'Who’s on the trip', 'Who’s coming'), (r'The kids on this trip', 'The kids who are coming'),
     (r'(?<=[a-z] )people on the trip', 'people who are coming'), (r'Everyone on the trip', 'Everyone who’s coming'), (r'on this trip each have', 'who are coming each have'), (r'person on this trip has', 'person has'),
     (r'On the trip', 'Coming'), (r'off the trip', 'off the list'), (r'is on this trip', 'is'), (r'(?<=[a-z] )on the trip\b(?! playlist)', 'who are coming'),
@@ -100,13 +100,18 @@ def hol_words(t):
     for a, b in HOL_WORDS:
         t = re.sub(a, b, t)
     return t
-hol_js = '\n'.join(no_close_tag(read(SRC, f), f) for f in APP_JS[:-1] + ['holdata.js', 'holiday.js', 'holplay.js', 'deck.js', 'main.js'])
+hol_js = '\n'.join(no_close_tag(read(SRC, f), f) for f in APP_JS[:-1] + ['holdata.js', 'holiday.js', 'holplay.js', 'deck.js', 'holtabs.js', 'main.js'])
 shell = read(SRC, 'shell.html')
 for mark in ('/*CSS*/', '/*JS*/', '/*BOOT*/{}/*END*/'):
     if shell.count(mark) != 1:
         sys.exit('shell.html must contain %s exactly once' % mark)
 page = shell.replace('/*CSS*/', css).replace('/*JS*/', js)
-hol_page = hol_words(shell.replace('/*CSS*/', css + '\n' + read(SRC, 'holplay.css')).replace('/*JS*/', hol_js)).replace('content="#1c4a63"', 'content="#27356f"')
+HOL_NAV = [('today', 'home', 'Home'), ('plan', 'cal', 'Plan'), ('fun', 'trophy', 'Games'), ('board', 'chat', 'Family'), ('lists', 'gift', 'Lists')]      # One Holiday's own tabs (src/holtabs.js)
+hol_shell = re.sub(r'(<nav class="tabs"[^>]*>).*?(</nav>)', lambda m: m.group(1) + ''.join('<button data-tab="%s"><svg class="ic" aria-hidden="true"><use href="#i-%s"/></svg><span>%s</span></button>' % t for t in HOL_NAV) + m.group(2), shell, flags=re.S)
+hol_shell = hol_shell.replace('<section class="pane" id="p-info"></section>', '<section class="pane" id="p-info"></section>\n  <section class="pane" id="p-board"></section>\n  <section class="pane" id="p-lists"></section>')
+if hol_shell.count('<button data-tab=') != 5 or 'id="p-lists"' not in hol_shell:
+    sys.exit('the holiday page did not get its tabs')
+hol_page = hol_words(hol_shell.replace('/*CSS*/', css + '\n' + read(SRC, 'holplay.css')).replace('/*JS*/', hol_js)).replace('content="#1c4a63"', 'content="#27356f"')
 
 sw = read(SRC, 'sw.js')
 if "var VERSION = 'ta-v" not in sw:

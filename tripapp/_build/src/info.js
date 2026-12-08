@@ -97,15 +97,15 @@ ACT.resetdemo = function (el) {
 ACT.update = function () { checkUpdate(true); };
 
 function renderInfo() {
-  var h = '';
+  var h = GA() ? holMeHtml() : '';
   if (T.home) h += fold('house', GA() ? 'Where to be' : T.kind === 'house' ? 'The house' : 'Where we’re staying', 'home', houseHtml(), '');
   (T.info || []).forEach(function (s, i) {
     var b = '<div class="card">' + (s.body ? '<p style="margin:0 0 8px">' + esc(s.body) + '</p>' : '') + (s.rows ? rowsHtml(s.rows) : '') + (s.lines ? '<ul style="margin:' + (s.rows ? '10px' : '0') + ' 0 0;padding-left:20px">' + s.lines.map(function (l) { return '<li style="margin:4px 0">' + esc(l) + '</li>'; }).join('') + '</ul>' : '');
     (s.links || []).forEach(function (l, j) { var u = safeUrl(l[1]); if (u) b += (j ? '' : '<div class="btns">') + '<a class="btn line" href="' + esc(u) + '" target="_blank" rel="noopener">' + ico('open') + esc(l[0]) + '</a>'; }); if ((s.links || []).length) b += '</div>';
     h += fold('i-' + (s.id || i), s.t, s.art || '', b + '</div>', '');
   });
-  (T.lists || []).forEach(function (L) { var d = connected() && !(isHome() && L.per) ? listDone(L, me()) : null; h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), d ? d.done + '/' + d.all : ''); });
-  h += listsFootHtml();
+  if (!GA()) (T.lists || []).forEach(function (L) { var d = connected() && !(isHome() && L.per) ? listDone(L, me()) : null; h += fold('l-' + L.id, L.t, L.art || 'pack', listHtml(L), d ? d.done + '/' + d.all : ''); });
+  if (!GA()) h += listsFootHtml();
   h += fold('people', 'Who’s coming', 'medal', peopleHtml(), travelers().length + ' going' + (T.people.length > travelers().length ? ' · ' + (T.people.length - travelers().length) + ' at home' : ''));
   if (isLead()) h += '<button class="tile" data-act="desk" style="width:100%;margin-top:10px"><img src="' + tile('compass') + '" alt=""><span>Trip desk<small>Change the plan in plain words. Only you see this</small></span></button>';
   h += fold('set', 'Settings', '', settingsHtml(), '');

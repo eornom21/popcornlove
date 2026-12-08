@@ -38,6 +38,7 @@ function renderPlan() {
   h += list.map(function (x) { var mm = mins(x.at), st = cur.d < td ? 'past' : isToday && x.id === nowId ? 'now' : isToday && mm >= 0 && mm < m ? 'past' : ''; return rowHtml(x, cur.d, st); }).join('');
   if (!list.length) h += '<div class="card empty"><p>A free day. Nothing on the clock.</p></div>';
   h += '<div class="btns">' + (isLead() ? '<button class="btn dark" data-act="pladd" data-d="' + esc(cur.d) + '">' + ico('plus') + 'Add a stop</button>' : '') + '<button class="btn" data-act="ics">' + ico('cal') + 'Add the trip to my calendar</button></div>';
+  if (GA()) h += holFoodHtml(cur.d);
   if (isLead()) h += '<p class="small" style="margin:10px 2px 0">You lead this trip: open any stop and tap Change. Everyone’s app updates.</p>';
   draw('p-plan', h);
 }
