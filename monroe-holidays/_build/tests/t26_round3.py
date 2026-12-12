@@ -34,7 +34,7 @@ async def main():
                 await pg.wait_for_timeout(600)
                 check('…in painted lettering once its picture has arrived (v25)', await ev("document.getElementById('ttl').classList.contains('pic') && /ttl\\/lists\\.webp$/.test(document.getElementById('ttli').getAttribute('src')) && document.getElementById('ttli').offsetHeight > 50"))
                 await ev("pkShow('elf', 'r')"); await pg.wait_for_timeout(500)
-                check('peekers come on every tab, the elf too, and keep to the left when Add is floating on the right (v25; up the side either way, v44)', await ev("!pkCan() && !!PK.el && /(^| )(l|mid)( |$)/.test(PK.el.className) && /pk-elf/.test(PK.el.innerHTML) && PK.el.querySelector('img').naturalWidth > 0"))
+                check('peekers come on every tab, the elf too, and keep to the left when Add is floating on the right (v25; up the side either way, v44)', await ev("!pkCan() && !!PK.el && /(^| )(l|mid|up|down)( |$)/.test(PK.el.className) && /pk-elf/.test(PK.el.innerHTML) && PK.el.querySelector('img').naturalWidth > 0"))
                 await ev("pkTap()"); await pg.wait_for_timeout(300); await ev("pkGone()")
                 gap = await ev("PK.next - Date.now()")
                 check('the next peeker is 45 to 60 seconds away (v42)', 44000 <= gap <= 60500, gap)

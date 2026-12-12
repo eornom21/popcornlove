@@ -360,14 +360,14 @@ function pkShow(kind, side) {
   /* v44 (Nate): anywhere up either side, not only the bottom corners. Up the side, his lower half fades
      out (.pk.mid), so he seems to lean out from behind the edge of the screen. */
   var navh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--navh')) || 64,
-    ph = Math.min(innerWidth * 0.41, 178) * 1.2, room = innerHeight - navh - ph - 130, up = 0;
+    ph = Math.min(innerWidth * 0.40, 166) * 1.2, room = innerHeight - navh - ph - 130, up = 0;
   if (way === 'side' && room > 60 && Math.random() < 0.7) up = Math.round(40 + Math.random() * (room - 40));
   var fb = $('fab'), fab = fb && !fb.hidden;
   if (way === 'side' && !up && fab) side = 'l';   /* the floating Add button has the right-hand corner */
   var e = document.createElement('div'); e.className = 'pk ' + (way === 'side' ? side : way) + ' ' + kind + (up ? ' mid' : '');
   if (up) e.style.bottom = 'calc(var(--navh, 64px) - 3px + ' + up + 'px)';
   if (way !== 'side') {   /* across the bottom edge (above the tab bar) or the top edge, anywhere along it */
-    var w = kind === 'santa' ? Math.min(innerWidth * 0.46, 200) : Math.min(innerWidth * 0.41, 178);
+    var w = kind === 'santa' ? Math.min(innerWidth * 0.52, 220) : Math.min(innerWidth * 0.40, 166);
     var hi = innerWidth - w - 8; if (way === 'up' && fab) hi = Math.min(hi, innerWidth * 0.5 - w * 0.2);
     e.style.left = Math.round(rnd(8, Math.max(9, hi))) + 'px';
   }
@@ -381,7 +381,7 @@ function pkShow(kind, side) {
   /* a picture that fails is asked for again by main.js; give it nine seconds, and if it still has not come, try again soon, not in two minutes */
   if (img.complete && img.naturalWidth) go(); else { img.addEventListener('load', function () { if (img.naturalWidth) go(); }); setTimeout(function () { if (!gone && PK.el === e) { gone = true; pkGone(); PK.next = Date.now() + rnd(20000, 40000); PK.miss = (PK.miss || 0) + 1; } }, 9000); }
 }
-function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); PK.out = 1; e.classList.add('out'); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) pkGone(); }, 170); }   /* once he ducks, a tap no longer counts */
+function pkHide() { var e = PK.el; if (!e) return; clearTimeout(PK.hideT); e.classList.add('out'); e.classList.remove('in'); setTimeout(function () { if (PK.el === e) PK.out = 1; }, 220); setTimeout(function () { if (PK.el === e) pkGone(); }, 260); }   /* v47: a tap still counts for a moment after he starts to duck (Nate: the grown-ups' fingers need it) */
 function pkGone() { if (PK.el && PK.el.parentNode) PK.el.parentNode.removeChild(PK.el); PK.el = null; PK.next = Date.now() + rnd(45000, 60000); }   /* the first one comes 9 to 16 seconds after opening, then one every minute to minute and a half, on every tab (Nate, 12/5) */
 /* Catches made on this phone are ADDED to the person's shared count (st.up = how many of this phone's catches are
    already in it). Until v33 the phone sent its own total and only if that was larger, so after the app was added

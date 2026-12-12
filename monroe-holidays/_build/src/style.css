@@ -950,3 +950,9 @@ nav.tabs button{position:relative}
 .agrid img{width:100%;height:auto;aspect-ratio:var(--ar,1);object-fit:cover}
 @media (min-width:600px){.agrid{--arh:170px}}
 .aday{color:var(--onp2)}   /* the day headings sit straight on the night-sky page */
+
+/* ---------- v47 (Nate, 12/12: "the target area on the peekers is too small… make the peekers about 30% bigger, and the target area bigger than it is"): 30% bigger, and every peeker catches a tap up to 34 px outside his picture ---------- */
+.pk{width:min(40vw,166px)}
+.pk.santa{width:min(52vw,220px)}
+.pkb{position:relative}
+.pkb::after{content:'';position:absolute;inset:-34px;border-radius:40px}

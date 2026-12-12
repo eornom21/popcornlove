@@ -54,8 +54,11 @@ async def main():
                 gone = await ev("new Promise(function (r) { var iv = setInterval(function () { if (!PK.el) { clearInterval(iv); r(Date.now()); } }, 50); })")
                 check('a peeker is gone within about four seconds', (gone - t0) < 4500, gone - t0)
                 await ev("pkShow('snow', 'l')"); await amy.wait_for_timeout(400)
-                n0 = await ev("PK.st.n"); await ev("pkHide(); pkTap()")
-                check('a tap after he ducks does not count', await ev("PK.st.n") == n0)
+                n0 = await ev("PK.st.n"); await ev("pkHide()"); await amy.wait_for_timeout(100); await ev("pkTap()")
+                check('a tap just after he starts to duck still counts (v47)', await ev("PK.st.n") == n0 + 1)
+                await amy.wait_for_timeout(1700); await ev("pkShow('snow', 'l')"); await amy.wait_for_timeout(400)
+                n0 = await ev("PK.st.n"); await ev("pkHide()"); await amy.wait_for_timeout(240); await ev("pkTap()")
+                check('a tap once he is gone does not count', await ev("PK.st.n") == n0)
                 for pg, nm in ((amy, 'Amy'), (will, 'Will')): check('no script errors on %s\'s phone' % nm, not pg.errs, pg.errs)
             await b.close()
     finally:
