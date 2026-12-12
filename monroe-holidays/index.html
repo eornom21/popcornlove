@@ -962,6 +962,15 @@ nav.tabs button{position:relative}
 @keyframes pkplus{0%{opacity:0;transform:translateY(10px) scale(.6)}18%{opacity:1;transform:translateY(-6px) scale(1.15)}100%{opacity:0;transform:translateY(-90px) scale(1)}}
 @media (prefers-reduced-motion:reduce){.pk-plus{animation:pkplus 1.4s linear forwards}}
 
+/* ---------- Photos keep their own shape (v46). Each button grows in proportion to its picture's width over
+   height, so a row fills the width and nothing is cropped; the ::after keeps a short last row from stretching. ---------- */
+.agrid{--arh:118px;display:flex;flex-wrap:wrap;gap:4px}
+.agrid::after{content:'';flex-grow:999999}
+.agrid button{aspect-ratio:auto;flex:var(--ar,1) 1 calc(var(--ar,1) * var(--arh));min-width:0;border-radius:6px}
+.agrid img{width:100%;height:auto;aspect-ratio:var(--ar,1);object-fit:cover}
+@media (min-width:600px){.agrid{--arh:170px}}
+.aday{color:var(--onp2)}   /* the day headings sit straight on the night-sky page */
+
 </style>
 </head>
 <body>
@@ -1033,7 +1042,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v45';
+var BUILD = 'mh-v46';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -2004,14 +2013,18 @@ function renderPhotos() {
   var c = $('photos');
   if (!connected()) { c.innerHTML = lockCard('The family photo album'); return; }
   var h = '<div class="btns ptop"><button class="btn pri big" data-act="addphoto">' + ico('camera') + 'Add photos</button><button class="btn big" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button></div>' +
-    '<p class="lhint">' + ico('lock') + '<span>Only phones with the family code can see these.</span></p>';
+    '<p class="lhint">' + ico('lock') + '<span>Only phones with the family code can see these.</span></p>' +
+    (ALB.items.length ? '<p class="lhint">' + ico('fit') + '<span>Tap or click a photo to see it full size.</span></p>' : '');   /* Uncle Dave, 12/12 */
   if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
   if (ALB.err === 'net' && !ALB.items.length) h += '<p class="note" style="margin-top:10px">Can’t reach the album right now. Check the signal.</p>';
   var day = '', list = ALB.items;
   if (!list.length && !ALB.q.length) h += '<div class="box center empty">' + ico('camera', 'big') + '<p><b>No photos yet</b></p><p class="note">Add the first one. Everyone with the family code will see it.</p></div>';
   list.forEach(function (x, i) {
     var d = albDayLabel(x.t); if (d !== day) { if (day) h += '</div>'; day = d; h += '<div class="aday">' + esc(d) + '</div><div class="agrid">'; }
-    h += '<button data-albv="' + i + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + x.id + '" alt=""></button>';
+    /* v46 (Uncle Dave, 12/12: "show the full aspect ratio of the thumbnails"): each photo keeps its own shape;
+       rows are filled edge to edge by giving each one a share of the row as wide as its shape (.agrid flex) */
+    var ar = x.w > 0 && x.h > 0 ? Math.max(0.4, Math.min(3, x.w / x.h)) : 1;
+    h += '<button data-albv="' + i + '" style="--ar:' + ar.toFixed(3) + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + x.id + '" alt=""></button>';
   });
   if (day) h += '</div>';
   h += '<p class="small" style="margin-top:14px">Photos are made smaller before they go up, so keep your originals. Videos don’t fit.</p>';

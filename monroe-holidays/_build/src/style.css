@@ -941,3 +941,12 @@ nav.tabs button{position:relative}
 .pk-plus.big{font-size:62px;color:#ffd35a;text-shadow:0 2px 0 #8a5a00,0 0 14px rgba(255,214,90,.8),0 4px 10px rgba(0,0,0,.5)}
 @keyframes pkplus{0%{opacity:0;transform:translateY(10px) scale(.6)}18%{opacity:1;transform:translateY(-6px) scale(1.15)}100%{opacity:0;transform:translateY(-90px) scale(1)}}
 @media (prefers-reduced-motion:reduce){.pk-plus{animation:pkplus 1.4s linear forwards}}
+
+/* ---------- Photos keep their own shape (v46). Each button grows in proportion to its picture's width over
+   height, so a row fills the width and nothing is cropped; the ::after keeps a short last row from stretching. ---------- */
+.agrid{--arh:118px;display:flex;flex-wrap:wrap;gap:4px}
+.agrid::after{content:'';flex-grow:999999}
+.agrid button{aspect-ratio:auto;flex:var(--ar,1) 1 calc(var(--ar,1) * var(--arh));min-width:0;border-radius:6px}
+.agrid img{width:100%;height:auto;aspect-ratio:var(--ar,1);object-fit:cover}
+@media (min-width:600px){.agrid{--arh:170px}}
+.aday{color:var(--onp2)}   /* the day headings sit straight on the night-sky page */

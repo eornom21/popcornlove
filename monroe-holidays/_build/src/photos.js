@@ -52,14 +52,18 @@ function renderPhotos() {
   var c = $('photos');
   if (!connected()) { c.innerHTML = lockCard('The family photo album'); return; }
   var h = '<div class="btns ptop"><button class="btn pri big" data-act="addphoto">' + ico('camera') + 'Add photos</button><button class="btn big" data-act="albrefresh" aria-label="Check for new photos">' + ico('refresh') + '</button></div>' +
-    '<p class="lhint">' + ico('lock') + '<span>Only phones with the family code can see these.</span></p>';
+    '<p class="lhint">' + ico('lock') + '<span>Only phones with the family code can see these.</span></p>' +
+    (ALB.items.length ? '<p class="lhint">' + ico('fit') + '<span>Tap or click a photo to see it full size.</span></p>' : '');   /* Uncle Dave, 12/12 */
   if (ALB.q.length) h += '<p class="note" style="margin-top:10px">' + (ALB.paused ? esc(ALB.paused) + '. <button class="chip sm" data-act="albgo">Try now</button>' : 'Adding ' + ALB.q.length + (ALB.q.length === 1 ? ' photo' : ' photos') + '…') + '</p>';
   if (ALB.err === 'net' && !ALB.items.length) h += '<p class="note" style="margin-top:10px">Can’t reach the album right now. Check the signal.</p>';
   var day = '', list = ALB.items;
   if (!list.length && !ALB.q.length) h += '<div class="box center empty">' + ico('camera', 'big') + '<p><b>No photos yet</b></p><p class="note">Add the first one. Everyone with the family code will see it.</p></div>';
   list.forEach(function (x, i) {
     var d = albDayLabel(x.t); if (d !== day) { if (day) h += '</div>'; day = d; h += '<div class="aday">' + esc(d) + '</div><div class="agrid">'; }
-    h += '<button data-albv="' + i + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + x.id + '" alt=""></button>';
+    /* v46 (Uncle Dave, 12/12: "show the full aspect ratio of the thumbnails"): each photo keeps its own shape;
+       rows are filled edge to edge by giving each one a share of the row as wide as its shape (.agrid flex) */
+    var ar = x.w > 0 && x.h > 0 ? Math.max(0.4, Math.min(3, x.w / x.h)) : 1;
+    h += '<button data-albv="' + i + '" style="--ar:' + ar.toFixed(3) + '" aria-label="Photo from ' + esc(x.by) + '"><img data-th="' + x.id + '" alt=""></button>';
   });
   if (day) h += '</div>';
   h += '<p class="small" style="margin-top:14px">Photos are made smaller before they go up, so keep your originals. Videos don’t fit.</p>';
