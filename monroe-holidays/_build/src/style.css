@@ -956,3 +956,15 @@ nav.tabs button{position:relative}
 .pk.santa{width:min(52vw,220px)}
 .pkb{position:relative}
 .pkb::after{content:'';position:absolute;inset:-34px;border-radius:40px}
+
+/* Uncle Dave's Trivia Cards (v48) */
+.tc-score{display:flex;justify-content:center;gap:22px;margin:2px 0 6px;font-weight:700;color:var(--deep)}
+.tc-score b{font:400 24px/1 var(--disp);margin-left:6px}
+.tc-dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.tc-dot.r{background:#D8263F}.tc-dot.g{background:#1F8A4C}
+.tc-card{background:#FFFDF6;border:2px solid #C9A24A;border-radius:18px;padding:20px 18px;margin:8px 0 14px;box-shadow:inset 0 0 0 5px #FFFDF6,inset 0 0 0 6px #E5CF97}
+.tc-q{font-size:21px;line-height:1.38;margin:0;color:var(--ink);text-align:center}
+.tc-a{font:400 25px/1.25 var(--disp);color:#8C1F2D;text-align:center;margin:16px 0 0;padding-top:14px;border-top:1px dashed #C9A24A}
+.tc-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tc-who .btn{color:#fff;border-color:transparent}
+.tc-who .tc-red{background:#B21F35}.tc-who .tc-green{background:#1B7A43}

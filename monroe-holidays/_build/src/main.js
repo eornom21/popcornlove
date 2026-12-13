@@ -119,6 +119,7 @@ document.addEventListener('click', function (e) {
     case 'chmenu': stopClock(); chMenu(); break;
     case 'emshow': EM.show = true; emShow(); break;
     case 'emnext': EM.n++; EM.show = false; emShow(); break;
+    case 'tcgo': case 'tcnew': case 'tcshow': case 'tcr': case 'tcg': case 'tcx': case 'tcskip': tcAct(v); break;
   }
 });
 function drawClear() {}

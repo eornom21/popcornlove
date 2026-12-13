@@ -71,7 +71,7 @@ async def main():
                 # ---- Games ----
                 await ev("showTab('games')"); await pg.wait_for_timeout(1500)
                 tiles = await ev("Array.prototype.map.call(document.querySelectorAll('#games .bx img'), function (i) { return i.complete && i.naturalWidth > 0; })")
-                check('ten game boxes, every picture loaded', len(tiles) == 10 and all(tiles), tiles)
+                check('eleven game boxes, every picture loaded', len(tiles) == 11 and all(tiles), tiles)
                 check('two bookcases of two shelves, every shelf picture and prop loaded (v26)', await ev("document.querySelectorAll('#games .bkc').length === 2 && document.querySelectorAll('#games .bkc-row').length === 4 && Array.prototype.every.call(document.querySelectorAll('#games .bkc-bg, #games .bkc-p'), function (i) { return i.complete && i.naturalWidth > 0; })"))
                 stand = await ev("Array.prototype.map.call(document.querySelectorAll('#games .bkc-row'), function (r) { var R = r.getBoundingClientRect(); return Array.prototype.map.call(r.querySelectorAll('.bx, .bkc-p'), function (x) { var q = x.getBoundingClientRect(); return [Math.round((q.bottom - R.top) / R.height * 100), Math.round((q.top - R.top) / R.height * 100), q.left >= R.left && q.right <= R.right]; }); })")
                 check('every box and prop stands on its shelf board, under the garland and inside the case', all(84 <= x[0] <= 93 and x[1] >= 18 and x[2] for r in stand for x in r), stand)

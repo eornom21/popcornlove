@@ -35,6 +35,7 @@ var GAMES = [
   ['draw', 'Sketch-Off', 'One draws on the big screen. Teams guess.', 't'],
   ['char', 'Charades', 'Secret cards and a timer.', 't'],
   ['emoji', 'Emoji Guess', 'Name the movie or song.', 't'],
+  ['tc', 'Uncle Dave’s Trivia Cards', 'One reads, two teams shout. 98 cards.', 't'],
   ['deck', 'Deck the Wall', 'A bare fireplace wall. Hang the stockings, the garland and the rest your way.', 's'],
   ['triv', 'Christmas Trivia', 'Ten questions. Beat the family.', 's'],
   ['rank', 'Family Favorites', 'Rank your top ten movies and songs.', 's'],
@@ -49,10 +50,10 @@ function gameTile(id, big) {
    two shelves a case; a shelf is a painted picture (img/shelf/a-d.webp) and the boxes stand on its board.
    BOX: the box's colour and its darker edge. SHELVES: which picture, then what stands on it, left to right
    (a game id, or p-<name> for a decoration from img/shelf/). */
-var BOX = { bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'],
+var BOX = { bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
   deck: ['#7A3A1C', '#48200D'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
 var SHELVES = [
-  ['t', 'Play together', [['a', ['bd', 'ff', 'draw']], ['b', ['char', 'emoji', 'p-nutcracker', 'p-snowglobe']]]],
+  ['t', 'Play together', [['a', ['bd', 'ff', 'draw']], ['b', ['char', 'emoji', 'tc']]]],
   ['s', 'On your own', [['c', ['deck', 'triv', 'rank']], ['d', ['p-tabletree', 'sb', 'nn', 'p-lantern']]]]
 ];
 function gameBox(id, n) {
@@ -404,6 +405,46 @@ function emShow() {
     '<div class="btns"><button class="btn pri big wide" data-act="emnext">Next one</button></div>');
 }
 
+/* ---------- Uncle Dave's Trivia Cards (v48) ----------
+   His paper decks, read from photos: TRIVIA_CARDS in data.js, [question, answer]. One phone reads; two teams
+   (red and green) shout answers. Where the game stands is kept per phone (mh.tc): order, card, red, green, shown. */
+function tcState() {
+  var s = get('tc', null);
+  if (!s || !s.o || s.o.length !== TRIVIA_CARDS.length) s = { o: shuffle(TRIVIA_CARDS.map(function (x, i) { return i; })), n: 0, r: 0, g: 0, sh: false, st: false };
+  return s;
+}
+function tcScore(s) {
+  return '<div class="tc-score"><span><i class="tc-dot r"></i>Red <b>' + s.r + '</b></span><span><i class="tc-dot g"></i>Green <b>' + s.g + '</b></span></div>';
+}
+function tcShow() {
+  var s = tcState(), N = TRIVIA_CARDS.length;
+  if (!s.st) {
+    body('<ul class="rules"><li>Split into two teams, Red and Green. One person holds the phone and reads.</li><li>Read the card out loud. First team to shout the right answer gets the point.</li><li>Tap Show the answer, then tap who got it.</li></ul>' +
+      '<p class="center small">' + N + ' cards from Uncle Dave’s Christmas trivia decks.</p>' +
+      (s.n ? tcScore(s) + '<p class="center small">Card ' + (s.n + 1) + ' of ' + N + ' is next.</p>' : '') +
+      '<div class="btns"><button class="btn pri big wide" data-act="tcgo">' + (s.n ? 'Keep going' : 'Deal the first card') + '</button>' + (s.n ? '<button class="btn wide" data-act="tcnew">New game</button>' : '') + '</div>');
+    return;
+  }
+  if (s.n >= N) {
+    cheer(true);
+    body('<p class="gbig">' + (s.r === s.g ? 'A tie!' : (s.r > s.g ? 'Red' : 'Green') + ' team wins!') + '</p>' + tcScore(s) + '<p class="center lead">That’s every card in the deck.</p><div class="btns" style="justify-content:center"><button class="btn pri big" data-act="tcnew">Shuffle and play again</button></div>');
+    return;
+  }
+  var c = TRIVIA_CARDS[s.o[s.n]];
+  body(tcScore(s) + '<p class="center note">Card ' + (s.n + 1) + ' of ' + N + '</p><div class="tc-card"><p class="tc-q">' + esc(c[0]) + '</p>' +
+    (s.sh ? '<p class="tc-a">' + esc(c[1]) + '</p>' : '') + '</div>' +
+    (s.sh ? '<div class="btns tc-who"><button class="btn big tc-red" data-act="tcr">Red got it</button><button class="btn big tc-green" data-act="tcg">Green got it</button></div><div class="btns"><button class="btn wide" data-act="tcx">Nobody · next card</button></div>'
+      : '<div class="btns"><button class="btn dark big wide" data-act="tcshow">Show the answer</button></div><div class="btns"><button class="btn wide" data-act="tcskip">Skip this card</button></div>'));
+}
+function tcAct(a) {
+  var s = tcState();
+  if (a === 'tcgo') s.st = true;
+  else if (a === 'tcnew') { del('tc'); s = tcState(); s.st = true; }
+  else if (a === 'tcshow') s.sh = true;
+  else { if (a === 'tcr') s.r++; if (a === 'tcg') s.g++; if (a === 'tcr' || a === 'tcg') sfx.ding(); s.n++; s.sh = false; }
+  set('tc', s); tcShow(); $('layer-b').scrollTop = 0;
+}
+
 /* ---------- press-and-hold cards ---------- */
 function holdOn(el) {
   if (!el) return;
@@ -429,6 +470,7 @@ function openGame(id) {
   else if (id === 'deck') { deckOpen(); }
   else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
+  else if (id === 'tc') { openLayer('Uncle Dave’s Trivia Cards', 'tc'); var s = tcState(); s.st = false; s.sh = false; set('tc', s); tcShow(); }
   else if (id === 'tree') treeOpen();
   else if (id === 'nn') nnOpen();
   else if (id === 'sb') sbSheet();
