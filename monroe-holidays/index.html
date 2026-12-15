@@ -1159,6 +1159,8 @@ nav.tabs button{position:relative}
 .jg-name{display:block;padding:8px 10px 4px;font-weight:800;font-size:14.5px;line-height:1.25;min-height:44px}
 .jg-mark{margin:4px 8px 8px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--deep);font-weight:700;font-size:13.5px}
 .jg-card.done .jg-mark{background:#fff;color:var(--sub)}
+/* v55, from Uncle Dave on his PC: with a mouse there is no swipe, so chip rows wrap onto more lines instead of sliding off the side. Phones and tablets without a mouse keep the sliding row. */
+@media (hover:hover) and (pointer:fine){.scroller{flex-wrap:wrap;overflow-x:visible;row-gap:8px}}
 
 </style>
 </head>
@@ -1231,7 +1233,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v54';
+var BUILD = 'mh-v55';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
