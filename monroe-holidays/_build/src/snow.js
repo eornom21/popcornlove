@@ -40,7 +40,7 @@ function snCenter() {
   var st = $('dkstage'), rm = $('dkroom');
   return st && rm && rm.clientWidth ? Math.max(.12, Math.min(.88, (st.clientWidth / 2 - rm.offsetLeft) / rm.clientWidth)) : .5;
 }
-function snPut(o) { o.x = Math.max(.02, Math.min(.98, o.x)); o.y = Math.max(.02, Math.min(.98, o.y)); o.f = !!o.f; o.r = o.r || 0; DK.items.push(o); DK.sel = DK.items.length - 1; dkSave(); dkRender(); return true; }
+function snPut(o) { o.x = Math.max(.02, Math.min(.98, o.x)); o.y = Math.max(.02, Math.min(.98, o.y)); o.f = !!o.f; o.r = o.r || 0; DK.items.push(o); DK.sel = DK.items.length - 1; dkSave(); dkRender(); dkTip(); return true; }
 /* a thing from the tray goes straight to where it belongs on the snowman (it can still be dragged anywhere) */
 function snAdd(it) {
   var b = snBalls(); if (!b.length) return false;

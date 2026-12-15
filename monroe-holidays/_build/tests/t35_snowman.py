@@ -59,6 +59,27 @@ async def main():
                 g = await ev("(function(){var o={},b=snBalls();DK.items.forEach(function(x){o[x.id]=x});return {eyes:o['eyes-coal'].y<o['nose-carrot'].y&&o['nose-carrot'].y<o['mouth-coal'].y, onhead:Math.abs(o['eyes-coal'].y-b[0].y)<snHalf(b[0]), hat:o['hat-bobble'].y<b[0].y-snHalf(b[0])*.5 && o['hat-bobble'].y-snHalf(o['hat-bobble'])>0, scarf:o['scarf-plaid'].y>b[0].y, arms:o['arm-stick'].x>b[1].x&&o['arm-mitten'].x<b[1].x&&o['arm-mitten'].f===true, dog:Math.abs(o['dog'].y+snHalf(o['dog'])-(b[2].y+snHalf(b[2])))<.02, front:DK.items.slice(0,3).every(snIsBall)}})()")
                 check(tag + 'face, hat, scarf, arms and dog land where they belong', all(g.values()), g)
                 check(tag + 'all on the screen', await ev("Array.prototype.every.call(document.querySelectorAll('.dki'),function(e){return e.naturalWidth>0})"))
+                # v52: the stuck piece. Pick the eyes by touching them: the same picture must still be under the finger
+                pick = await ev("""(function(){
+                  DK.sel=-1; dkRender();
+                  var i=DK.items.findIndex(function(x){return x.id==='eyes-coal'}), el=document.querySelector('[data-dki="'+i+'"]'), r=el.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
+                  function pe(t,id,x,y,prim){ (t==='pointerdown'?el:document).dispatchEvent(new PointerEvent(t,{bubbles:true,cancelable:true,pointerId:id,isPrimary:prim,clientX:x,clientY:y,pointerType:'touch'})); }
+                  pe('pointerdown',41,cx,cy,true);
+                  var same=document.querySelector('[data-dki="'+i+'"]')===el && el.isConnected;
+                  /* an iPhone that never says the finger lifted: no pointerup for 41. Then a fresh touch drags. */
+                  var x0=DK.items[i].x, y0=DK.items[i].y;
+                  pe('pointerdown',42,cx,cy,true); pe('pointermove',42,cx+40,cy+30,true); pe('pointerup',42,cx+40,cy+30,true);
+                  return [same, DK.items[i].x>x0, DK.items[i].y>y0, Object.keys(DKP).length, DK.drag===null, i];
+                })()""")
+                check(tag + 'touching a piece keeps the same picture under the finger (v52)', pick[0], pick)
+                check(tag + 'after a finger the phone never reported lifting, the next touch still drags (v52)', pick[1] and pick[2] and pick[3] == 0 and pick[4], pick)
+                await ev("DKP={}; DK.drag=null; DKP[77]={x:1,y:1}; window.dispatchEvent(new TouchEvent('touchend',{touches:[]}))")
+                check(tag + 'a screen with no fingers on it holds nothing (v52)', await ev("Object.keys(DKP).length===0"))
+                bar = await ev("""(function(){ dkSel(DK.items.findIndex(function(x){return x.id==='eyes-coal'})); var w=innerWidth, out=[]; ['dkdel','dkdone','dkflip','dkcopy'].forEach(function(a){ var b=document.querySelector('#dkedit [data-act='+a+']'), r=b.getBoundingClientRect(); out.push(r.right<=w+1 && r.left>=0 && r.height>=40); }); return out; })()""")
+                check(tag + 'Remove, Done, Flip and Copy are all on the screen (v52)', all(bar), bar)
+                await ev("document.querySelector('#dkedit [data-act=dkdel]').click()"); await pg.wait_for_timeout(100)
+                check(tag + 'Remove takes the eyes off', await ev("!DK.items.some(function(x){return x.id==='eyes-coal'})"))
+                await ev("dkAdd('eyes-coal')"); await pg.wait_for_timeout(100)
                 await ev("dkSel(DK.items.length-1)"); await pg.wait_for_timeout(100)
                 await ev("(function(){var t=document.getElementById('dktilt');t.value=30;t.dispatchEvent(new Event('input',{bubbles:true}))})()")
                 check(tag + 'Tilt turns the picked thing', 'rotate(30deg)' in await ev("document.querySelector('.dki.sel').getAttribute('style')"))

@@ -110,9 +110,10 @@ function dkEditBar() {
   var e = $('dkedit'), x = DK.items[DK.sel]; if (!e) return;
   if (!x) { e.className = 'dkedit'; e.innerHTML = ''; return; }
   e.className = 'dkedit on';
-  e.innerHTML = '<span class="dkn">' + esc(dkItem(x.id)[1]) + '</span><label class="dks">Size <input type="range" id="dksize" min="' + (dkM().snow ? 1 : 2) + '" max="70" step=".5" value="' + (x.w * 100).toFixed(1) + '"></label>' +
+  /* v52: Remove and Done come first and the bar wraps, so nothing is off the edge of a phone; one line says how to move it */
+  e.innerHTML = '<div class="dke-top"><span class="dkn">' + esc(dkItem(x.id)[1]) + '</span><span class="dke-how">Drag to move it, pinch to resize</span><button class="dkb" data-act="dkdel">' + ico('trash') + 'Remove</button><button class="dkb gold" data-act="dkdone">' + ico('check') + 'Done</button></div><label class="dks">Size <input type="range" id="dksize" min="' + (dkM().snow ? 1 : 2) + '" max="70" step=".5" value="' + (x.w * 100).toFixed(1) + '"></label>' +
     (dkM().snow ? '<label class="dks">Tilt <input type="range" id="dktilt" min="-180" max="180" step="1" value="' + (x.r || 0) + '"></label>' : '') +
-    '<button class="dkb" data-act="dkflip">' + ico('flip') + 'Flip</button><button class="dkb" data-act="dkfront">' + ico('up') + 'Front</button><button class="dkb" data-act="dkback">' + ico('down') + 'Back</button><button class="dkb" data-act="dkcopy">' + ico('copy') + 'Copy</button><button class="dkb" data-act="dkdel">' + ico('trash') + 'Remove</button><button class="dkb" data-act="dkdone">Done</button>';
+    '<button class="dkb" data-act="dkflip">' + ico('flip') + 'Flip</button><button class="dkb" data-act="dkfront">' + ico('up') + 'Front</button><button class="dkb" data-act="dkback">' + ico('down') + 'Back</button><button class="dkb" data-act="dkcopy">' + ico('copy') + 'Copy</button>';
 }
 function dkAdd(id) {
   var it = dkItem(id); if (!it) return;
@@ -123,9 +124,18 @@ function dkAdd(id) {
   if (st && rm && rm.clientWidth) { cx = (st.clientWidth / 2 - rm.offsetLeft) / rm.clientWidth; cy = (st.clientHeight * .45 - rm.offsetTop) / rm.clientHeight; }
   var n = DK.items.filter(function (x) { return x.id === id; }).length;
   DK.items.push({ id: id, x: Math.max(.05, Math.min(.95, cx + n * .04)), y: Math.max(.05, Math.min(.95, cy + (n % 3) * .03)), w: it[3], f: false });
-  DK.sel = DK.items.length - 1; dkSave(); dkRender();
+  DK.sel = DK.items.length - 1; dkSave(); dkRender(); dkTip();
 }
+function dkTip() {}   /* the how-to now lives in the edit bar itself (v52), where a message can't cover Remove */
 function dkSel(i) { DK.sel = i; dkRender(); }
+/* v52: picking a piece only moves the dashed box and opens the edit bar. Redrawing every piece here took away the very
+   picture under the finger, and an iPhone then never says that finger lifted: every later touch looked like a second
+   finger (a pinch), so nothing could be dragged again. */
+function dkMark() {
+  var els = document.querySelectorAll('#dkitems .dki');
+  for (var k = 0; k < els.length; k++) els[k].classList.toggle('sel', +els[k].getAttribute('data-dki') === DK.sel);
+  dkEditBar();
+}
 /* touch: one finger on a decoration moves it, two resize it; one finger on the empty wall looks around (a tap there
    lets go of the picked decoration), two zoom the wall */
 var DKP = {};
@@ -133,10 +143,12 @@ function dkDist() { var ids = Object.keys(DKP), a = DKP[ids[0]], b = DKP[ids[1]]
 function dkDown(e) {
   var rm = $('dkroom'); if (!rm) return;
   e.preventDefault();
+  /* a first finger starts afresh: any finger the browser never said had lifted is forgotten (v52) */
+  if (e.isPrimary !== false && !DKP[e.pointerId] && Object.keys(DKP).length) { if (DK.drag && (DK.drag.m === 'move' || DK.drag.m === 'size')) dkSave(); DKP = {}; DK.drag = null; }
   DKP[e.pointerId] = { x: e.clientX, y: e.clientY };
   var ids = Object.keys(DKP), t = e.target.closest && e.target.closest('[data-dki]');
   if (ids.length === 1) {
-    if (t) { var i = +t.getAttribute('data-dki'), x = DK.items[i]; if (DK.sel !== i) { DK.sel = i; dkRender(); } DK.drag = { m: 'move', i: i, sx: e.clientX, sy: e.clientY, ox: x.x, oy: x.y }; }
+    if (t) { var i = +t.getAttribute('data-dki'), x = DK.items[i]; if (DK.sel !== i) { DK.sel = i; dkMark(); } DK.drag = { m: 'move', i: i, sx: e.clientX, sy: e.clientY, ox: x.x, oy: x.y }; }
     else DK.drag = { m: 'pan', sx: e.clientX, sy: e.clientY, opx: DK.v.px, opy: DK.v.py, moved: false };
   } else if (ids.length === 2 && DK.drag) {
     if (DK.drag.m === 'move' || DK.drag.m === 'size') DK.drag = { m: 'size', i: DK.drag.i, d0: dkDist(), ow: DK.items[DK.drag.i].w };
@@ -168,6 +180,11 @@ function dkUp(e) {
 document.addEventListener('pointerdown', function (e) { if (DK.open && !DK.fin && !DK.roll && e.target.closest && e.target.closest('#dkroom')) dkDown(e); });
 document.addEventListener('pointermove', function (e) { if (DK.open) dkMove(e); }, { passive: false });
 ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function (e) { if (DK.open) dkUp(e); }); });
+/* and when the screen has no fingers on it at all, nothing is still held (v52) */
+['touchend', 'touchcancel'].forEach(function (t) { window.addEventListener(t, function (e) {
+  if (!DK.open || (e.touches && e.touches.length) || !Object.keys(DKP).length) return;
+  var d = DK.drag; DKP = {}; DK.drag = null; if (d && (d.m === 'move' || d.m === 'size')) dkSave();
+}, true); });
 document.addEventListener('input', function (e) {
   if (e.target.id === 'dksig') { DK.sig = e.target.value.replace(/\s+/g, ' ').slice(0, 44); dkFinChips(); clearTimeout(dkPrev.t); dkPrev.t = setTimeout(dkPrev, 350); clearTimeout(dkSave.t); dkSave.t = setTimeout(dkSave, 600); return; }
   if (e.target.id !== 'dksize' && e.target.id !== 'dktilt') return;
