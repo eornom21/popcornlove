@@ -1,7 +1,7 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v52';
+var BUILD = 'mh-v53';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -233,6 +233,15 @@ var TRIVIA_CARDS = [
   ['Sing the next line: “Dashing through the snow, in a one-horse open sleigh…”', '“O’er the fields we go, laughing all the way”'],
   ['What sweet, hot drink is most often served to Christmas carolers?', 'Cocoa (hot chocolate)'],
   ['Name a tasty treat often added to hot cocoa.', 'Marshmallows']
+];
+/* Uncle Dave's Christmas jigsaw puzzles on Jigidi (v53, 12/15; Dave sent the list through Nate): [title, Jigidi id].
+   Each card's picture is painted for the app (img/jig/<n>.webp), not taken from Jigidi. */
+var JIGSAWS = [
+  ['Christmas Skaters', 'od0r2t6f'], ['Santa in Spectacles', 'jlwt0xbf'], ['Grandma’s Christmas Cookie Tin', 'o91mp660'],
+  ['Santa’s Steampunk Goose', 'lh9dubsi'], ['Holiday Express over the Bridge', 'oolggcpb'], ['Christmas Train on the Viaduct', '60r48pge'],
+  ['Santa and Mrs. Claus Sharing Cocoa', 't17d1x52'], ['Christmas Train over the Bridge', 'uozpjb9v'], ['Elf Checking on the Reindeer', 'mlyv3x1d'],
+  ['Polar Bear Cubs Building a Snowman', '0i6vd2in'], ['Yule Goat in the Snowy Village', 'jc9oz1cf'], ['Hanukkah Dinner Table', 'tp737gtj'],
+  ['Teddy Bears at the Toy Shop Window', 'nxy6emb2'], ['Christmas Baking by the Tree', '85wgapcj'], ['Snowy Cottage by the Stream', '0g5xl1xl']
 ];
 var EMOJI = [
   ['🏠😱🧒', 'Home Alone'], ['⛄🎩✨', 'Frosty the Snowman'], ['🧝🍝🍁', 'Elf'], ['🚂❄️🎫', 'The Polar Express'],

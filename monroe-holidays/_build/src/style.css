@@ -1120,3 +1120,18 @@ nav.tabs button{position:relative}
   .deck .dkzoom{right:6px;gap:6px}
   .deck .dkzoom button{width:40px;height:40px}
 }
+
+/* Uncle Dave's Jigsaw Puzzles (v53) */
+.jg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.jg-card{display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(20,30,70,.16);border:1.5px solid var(--line)}
+.jg-card.done{border-color:var(--gilt)}
+.jg-open{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}
+.jg-pic{position:relative;display:block;aspect-ratio:4/3;background:var(--tint)}
+.jg-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.jg-num{position:absolute;left:8px;top:8px;min-width:28px;height:28px;border-radius:14px;background:rgba(15,20,50,.72);color:#fff;font:400 15px/28px var(--disp);text-align:center;font-style:normal}
+.jg-tick{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px;background:var(--gilt);color:var(--night);font-size:12.5px;font-weight:800;padding:3px 9px 3px 6px;border-radius:12px}
+.jg-tick .ic{width:15px;height:15px;stroke-width:3}
+.jg-card.done .jg-pic img{filter:saturate(.8)}
+.jg-name{display:block;padding:8px 10px 4px;font-weight:800;font-size:14.5px;line-height:1.25;min-height:44px}
+.jg-mark{margin:4px 8px 8px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--deep);font-weight:700;font-size:13.5px}
+.jg-card.done .jg-mark{background:#fff;color:var(--sub)}

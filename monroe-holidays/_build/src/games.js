@@ -37,6 +37,7 @@ var GAMES = [
   ['char', 'Charades', 'Secret cards and a timer.', 't'],
   ['emoji', 'Emoji Guess', 'Name the movie or song.', 't'],
   ['tc', 'Uncle Dave’s Trivia Cards', 'One reads, two teams shout. 98 cards.', 't'],
+  ['jig', 'Uncle Dave’s Jigsaw Puzzles', 'Fifteen Christmas jigsaws to put together online.', 't'],
   ['deck', 'Deck the Wall', 'A bare fireplace wall. Hang the stockings, the garland and the rest your way.', 's'],
   ['snow', 'Build a Snowman', 'Roll the snowballs, stack them up and dress him your way.', 's'],
   ['triv', 'Christmas Trivia', 'Ten questions. Beat the family.', 's'],
@@ -52,10 +53,10 @@ function gameTile(id, big) {
    two shelves a case; a shelf is a painted picture (img/shelf/a-d.webp) and the boxes stand on its board.
    BOX: the box's colour and its darker edge. SHELVES: which picture, then what stands on it, left to right
    (a game id, or p-<name> for a decoration from img/shelf/). */
-var BOX = { fort: ['#1E5E8C', '#0E3554'], bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
+var BOX = { jig: ['#2D5A6B', '#173540'], fort: ['#1E5E8C', '#0E3554'], bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
   deck: ['#7A3A1C', '#48200D'], snow: ['#2A4F8F', '#152B57'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
 var SHELVES = [
-  ['t', 'Play together', [['a', ['fort', 'bd', 'ff']], ['b', ['draw', 'char', 'emoji']], ['c', ['tc', 'p-nutcracker', 'p-snowglobe']]]],
+  ['t', 'Play together', [['a', ['fort', 'bd', 'ff']], ['b', ['draw', 'char', 'emoji']], ['c', ['tc', 'jig', 'p-snowglobe']]]],
   ['s', 'On your own', [['d', ['deck', 'snow', 'triv']], ['a', ['rank', 'sb', 'nn', 'p-lantern']]]]
 ];
 function gameBox(id, n) {
@@ -407,6 +408,27 @@ function emShow() {
     '<div class="btns"><button class="btn pri big wide" data-act="emnext">Next one</button></div>');
 }
 
+/* ---------- Uncle Dave's Jigsaw Puzzles (v53) ----------
+   A page of painted cards; each opens Dave's puzzle on Jigidi in the browser. Done marks are kept per phone (mh.jig). */
+function jgShow() {
+  var done = get('jig', null) || {}, n = JIGSAWS.filter(function (j) { return done[j[1]]; }).length;
+  body('<p class="lead">Fifteen Christmas jigsaw puzzles Uncle Dave made. Tap one to open it on Jigidi. It may ask you to show you’re a real person first.</p>' +
+    (n ? '<p class="small center">' + n + ' of ' + JIGSAWS.length + ' done on this phone.</p>' : '') +
+    '<div class="jg-grid">' + JIGSAWS.map(function (j, i) {
+      var d = !!done[j[1]];
+      return '<div class="jg-card' + (d ? ' done' : '') + '"><a class="jg-open" href="https://www.jigidi.com/created.php?id=' + encodeURIComponent(j[1]) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(j[0]) + ' on Jigidi">' +
+        '<span class="jg-pic"><img src="img/jig/' + (i + 1) + '.webp" alt="" loading="lazy"><i class="jg-num">' + (i + 1) + '</i>' + (d ? '<b class="jg-tick">' + ico('check') + 'Done</b>' : '') + '</span>' +
+        '<span class="jg-name">' + esc(j[0]) + '</span></a>' +
+        '<button class="jg-mark" data-jig="' + esc(j[1]) + '" aria-pressed="' + d + '">' + (d ? 'Not done yet' : 'Mark done') + '</button></div>';
+    }).join('') + '</div>');
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-jig]'); if (!b) return;
+  var done = get('jig', null) || {}, id = b.getAttribute('data-jig');
+  if (done[id]) delete done[id]; else { done[id] = 1; sfx.ding(); }
+  set('jig', done); var y = $('layer-b').scrollTop; jgShow(); $('layer-b').scrollTop = y;
+});
+
 /* ---------- Uncle Dave's Trivia Cards (v48) ----------
    His paper decks, read from photos: TRIVIA_CARDS in data.js, [question, answer]. One phone reads; two teams
    (red and green) shout answers. Where the game stands is kept per phone (mh.tc): order, card, red, green, shown. */
@@ -474,6 +496,7 @@ function openGame(id) {
   else if (id === 'fort') { ftOpen(); }
   else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
+  else if (id === 'jig') { openLayer('Uncle Dave’s Jigsaw Puzzles', 'jig'); jgShow(); }
   else if (id === 'tc') { openLayer('Uncle Dave’s Trivia Cards', 'tc'); var s = tcState(); s.st = false; s.sh = false; set('tc', s); tcShow(); }
   else if (id === 'tree') treeOpen();
   else if (id === 'nn') nnOpen();

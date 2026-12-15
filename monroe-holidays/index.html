@@ -1141,6 +1141,21 @@ nav.tabs button{position:relative}
   .deck .dkzoom button{width:40px;height:40px}
 }
 
+/* Uncle Dave's Jigsaw Puzzles (v53) */
+.jg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:10px}
+.jg-card{display:flex;flex-direction:column;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 8px rgba(20,30,70,.16);border:1.5px solid var(--line)}
+.jg-card.done{border-color:var(--gilt)}
+.jg-open{display:flex;flex-direction:column;color:var(--ink);text-decoration:none}
+.jg-pic{position:relative;display:block;aspect-ratio:4/3;background:var(--tint)}
+.jg-pic img{width:100%;height:100%;object-fit:cover;display:block}
+.jg-num{position:absolute;left:8px;top:8px;min-width:28px;height:28px;border-radius:14px;background:rgba(15,20,50,.72);color:#fff;font:400 15px/28px var(--disp);text-align:center;font-style:normal}
+.jg-tick{position:absolute;right:8px;top:8px;display:flex;align-items:center;gap:4px;background:var(--gilt);color:var(--night);font-size:12.5px;font-weight:800;padding:3px 9px 3px 6px;border-radius:12px}
+.jg-tick .ic{width:15px;height:15px;stroke-width:3}
+.jg-card.done .jg-pic img{filter:saturate(.8)}
+.jg-name{display:block;padding:8px 10px 4px;font-weight:800;font-size:14.5px;line-height:1.25;min-height:44px}
+.jg-mark{margin:4px 8px 8px;min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--deep);font-weight:700;font-size:13.5px}
+.jg-card.done .jg-mark{background:#fff;color:var(--sub)}
+
 </style>
 </head>
 <body>
@@ -1212,7 +1227,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v52';
+var BUILD = 'mh-v53';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -1444,6 +1459,15 @@ var TRIVIA_CARDS = [
   ['Sing the next line: “Dashing through the snow, in a one-horse open sleigh…”', '“O’er the fields we go, laughing all the way”'],
   ['What sweet, hot drink is most often served to Christmas carolers?', 'Cocoa (hot chocolate)'],
   ['Name a tasty treat often added to hot cocoa.', 'Marshmallows']
+];
+/* Uncle Dave's Christmas jigsaw puzzles on Jigidi (v53, 12/15; Dave sent the list through Nate): [title, Jigidi id].
+   Each card's picture is painted for the app (img/jig/<n>.webp), not taken from Jigidi. */
+var JIGSAWS = [
+  ['Christmas Skaters', 'od0r2t6f'], ['Santa in Spectacles', 'jlwt0xbf'], ['Grandma’s Christmas Cookie Tin', 'o91mp660'],
+  ['Santa’s Steampunk Goose', 'lh9dubsi'], ['Holiday Express over the Bridge', 'oolggcpb'], ['Christmas Train on the Viaduct', '60r48pge'],
+  ['Santa and Mrs. Claus Sharing Cocoa', 't17d1x52'], ['Christmas Train over the Bridge', 'uozpjb9v'], ['Elf Checking on the Reindeer', 'mlyv3x1d'],
+  ['Polar Bear Cubs Building a Snowman', '0i6vd2in'], ['Yule Goat in the Snowy Village', 'jc9oz1cf'], ['Hanukkah Dinner Table', 'tp737gtj'],
+  ['Teddy Bears at the Toy Shop Window', 'nxy6emb2'], ['Christmas Baking by the Tree', '85wgapcj'], ['Snowy Cottage by the Stream', '0g5xl1xl']
 ];
 var EMOJI = [
   ['🏠😱🧒', 'Home Alone'], ['⛄🎩✨', 'Frosty the Snowman'], ['🧝🍝🍁', 'Elf'], ['🚂❄️🎫', 'The Polar Express'],
@@ -2417,6 +2441,7 @@ var GAMES = [
   ['char', 'Charades', 'Secret cards and a timer.', 't'],
   ['emoji', 'Emoji Guess', 'Name the movie or song.', 't'],
   ['tc', 'Uncle Dave’s Trivia Cards', 'One reads, two teams shout. 98 cards.', 't'],
+  ['jig', 'Uncle Dave’s Jigsaw Puzzles', 'Fifteen Christmas jigsaws to put together online.', 't'],
   ['deck', 'Deck the Wall', 'A bare fireplace wall. Hang the stockings, the garland and the rest your way.', 's'],
   ['snow', 'Build a Snowman', 'Roll the snowballs, stack them up and dress him your way.', 's'],
   ['triv', 'Christmas Trivia', 'Ten questions. Beat the family.', 's'],
@@ -2432,10 +2457,10 @@ function gameTile(id, big) {
    two shelves a case; a shelf is a painted picture (img/shelf/a-d.webp) and the boxes stand on its board.
    BOX: the box's colour and its darker edge. SHELVES: which picture, then what stands on it, left to right
    (a game id, or p-<name> for a decoration from img/shelf/). */
-var BOX = { fort: ['#1E5E8C', '#0E3554'], bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
+var BOX = { jig: ['#2D5A6B', '#173540'], fort: ['#1E5E8C', '#0E3554'], bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
   deck: ['#7A3A1C', '#48200D'], snow: ['#2A4F8F', '#152B57'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
 var SHELVES = [
-  ['t', 'Play together', [['a', ['fort', 'bd', 'ff']], ['b', ['draw', 'char', 'emoji']], ['c', ['tc', 'p-nutcracker', 'p-snowglobe']]]],
+  ['t', 'Play together', [['a', ['fort', 'bd', 'ff']], ['b', ['draw', 'char', 'emoji']], ['c', ['tc', 'jig', 'p-snowglobe']]]],
   ['s', 'On your own', [['d', ['deck', 'snow', 'triv']], ['a', ['rank', 'sb', 'nn', 'p-lantern']]]]
 ];
 function gameBox(id, n) {
@@ -2787,6 +2812,27 @@ function emShow() {
     '<div class="btns"><button class="btn pri big wide" data-act="emnext">Next one</button></div>');
 }
 
+/* ---------- Uncle Dave's Jigsaw Puzzles (v53) ----------
+   A page of painted cards; each opens Dave's puzzle on Jigidi in the browser. Done marks are kept per phone (mh.jig). */
+function jgShow() {
+  var done = get('jig', null) || {}, n = JIGSAWS.filter(function (j) { return done[j[1]]; }).length;
+  body('<p class="lead">Fifteen Christmas jigsaw puzzles Uncle Dave made. Tap one to open it on Jigidi. It may ask you to show you’re a real person first.</p>' +
+    (n ? '<p class="small center">' + n + ' of ' + JIGSAWS.length + ' done on this phone.</p>' : '') +
+    '<div class="jg-grid">' + JIGSAWS.map(function (j, i) {
+      var d = !!done[j[1]];
+      return '<div class="jg-card' + (d ? ' done' : '') + '"><a class="jg-open" href="https://www.jigidi.com/created.php?id=' + encodeURIComponent(j[1]) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(j[0]) + ' on Jigidi">' +
+        '<span class="jg-pic"><img src="img/jig/' + (i + 1) + '.webp" alt="" loading="lazy"><i class="jg-num">' + (i + 1) + '</i>' + (d ? '<b class="jg-tick">' + ico('check') + 'Done</b>' : '') + '</span>' +
+        '<span class="jg-name">' + esc(j[0]) + '</span></a>' +
+        '<button class="jg-mark" data-jig="' + esc(j[1]) + '" aria-pressed="' + d + '">' + (d ? 'Not done yet' : 'Mark done') + '</button></div>';
+    }).join('') + '</div>');
+}
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-jig]'); if (!b) return;
+  var done = get('jig', null) || {}, id = b.getAttribute('data-jig');
+  if (done[id]) delete done[id]; else { done[id] = 1; sfx.ding(); }
+  set('jig', done); var y = $('layer-b').scrollTop; jgShow(); $('layer-b').scrollTop = y;
+});
+
 /* ---------- Uncle Dave's Trivia Cards (v48) ----------
    His paper decks, read from photos: TRIVIA_CARDS in data.js, [question, answer]. One phone reads; two teams
    (red and green) shout answers. Where the game stands is kept per phone (mh.tc): order, card, red, green, shown. */
@@ -2854,6 +2900,7 @@ function openGame(id) {
   else if (id === 'fort') { ftOpen(); }
   else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
+  else if (id === 'jig') { openLayer('Uncle Dave’s Jigsaw Puzzles', 'jig'); jgShow(); }
   else if (id === 'tc') { openLayer('Uncle Dave’s Trivia Cards', 'tc'); var s = tcState(); s.st = false; s.sh = false; set('tc', s); tcShow(); }
   else if (id === 'tree') treeOpen();
   else if (id === 'nn') nnOpen();
