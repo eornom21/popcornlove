@@ -37,7 +37,7 @@ var GAMES = [
   ['char', 'Charades', 'Secret cards and a timer.', 't'],
   ['emoji', 'Emoji Guess', 'Name the movie or song.', 't'],
   ['tc', 'Uncle Dave’s Trivia Cards', 'One reads, two teams shout. 98 cards.', 't'],
-  ['jig', 'Uncle Dave’s Jigsaw Puzzles', 'Fifteen Christmas jigsaws to put together online.', 't'],
+  ['jig', 'Uncle Dave’s Jigsaw Puzzles', 'Fifteen Christmas jigsaws to put together online.', 's'],
   ['deck', 'Deck the Wall', 'A bare fireplace wall. Hang the stockings, the garland and the rest your way.', 's'],
   ['snow', 'Build a Snowman', 'Roll the snowballs, stack them up and dress him your way.', 's'],
   ['triv', 'Christmas Trivia', 'Ten questions. Beat the family.', 's'],
@@ -56,8 +56,8 @@ function gameTile(id, big) {
 var BOX = { jig: ['#2D5A6B', '#173540'], fort: ['#1E5E8C', '#0E3554'], bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
   deck: ['#7A3A1C', '#48200D'], snow: ['#2A4F8F', '#152B57'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
 var SHELVES = [
-  ['t', 'Play together', [['a', ['fort', 'bd', 'ff']], ['b', ['draw', 'char', 'emoji']], ['c', ['tc', 'jig', 'p-snowglobe']]]],
-  ['s', 'On your own', [['d', ['deck', 'snow', 'triv']], ['a', ['rank', 'sb', 'nn', 'p-lantern']]]]
+  ['t', 'Play together', [['a', ['fort', 'bd', 'ff']], ['b', ['draw', 'char', 'emoji']], ['c', ['tc', 'p-nutcracker', 'p-snowglobe']]]],
+  ['s', 'On your own', [['d', ['deck', 'snow', 'triv']], ['a', ['rank', 'sb', 'nn']], ['c', ['jig', 'p-lantern']]]]
 ];
 function gameBox(id, n) {
   var g = GAMES.filter(function (x) { return x[0] === id; })[0], c = BOX[id] || ['#252E5E', '#131838'];
@@ -417,8 +417,8 @@ function jgShow() {
     '<div class="jg-grid">' + JIGSAWS.map(function (j, i) {
       var d = !!done[j[1]];
       return '<div class="jg-card' + (d ? ' done' : '') + '"><a class="jg-open" href="https://www.jigidi.com/created.php?id=' + encodeURIComponent(j[1]) + '" target="_blank" rel="noopener" aria-label="Open ' + esc(j[0]) + ' on Jigidi">' +
-        '<span class="jg-pic"><img src="img/jig/' + (i + 1) + '.webp" alt="" loading="lazy"><i class="jg-num">' + (i + 1) + '</i>' + (d ? '<b class="jg-tick">' + ico('check') + 'Done</b>' : '') + '</span>' +
-        '<span class="jg-name">' + esc(j[0]) + '</span></a>' +
+        '<span class="jg-pic"><img class="jg-blur" src="img/jig/' + (i + 1) + '.webp" alt="" loading="lazy"><img class="jg-img" src="img/jig/' + (i + 1) + '.webp" alt="" loading="lazy"><i class="jg-num">' + (i + 1) + '</i>' + (d ? '<b class="jg-tick">' + ico('check') + 'Done</b>' : '') + '</span>' +
+        '<span class="jg-name">' + esc(j[0]) + '<small>' + j[2] + ' pieces</small></span></a>' +
         '<button class="jg-mark" data-jig="' + esc(j[1]) + '" aria-pressed="' + d + '">' + (d ? 'Not done yet' : 'Mark done') + '</button></div>';
     }).join('') + '</div>');
 }

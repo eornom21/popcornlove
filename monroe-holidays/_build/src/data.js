@@ -1,7 +1,7 @@
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v53';
+var BUILD = 'mh-v54';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -234,14 +234,15 @@ var TRIVIA_CARDS = [
   ['What sweet, hot drink is most often served to Christmas carolers?', 'Cocoa (hot chocolate)'],
   ['Name a tasty treat often added to hot cocoa.', 'Marshmallows']
 ];
-/* Uncle Dave's Christmas jigsaw puzzles on Jigidi (v53, 12/15; Dave sent the list through Nate): [title, Jigidi id].
-   Each card's picture is painted for the app (img/jig/<n>.webp), not taken from Jigidi. */
+/* Uncle Dave's Christmas jigsaw puzzles on Jigidi (v53, 12/15; Dave sent the list through Nate): [title, Jigidi id, pieces].
+   Since v54 each card shows Dave's own puzzle picture: Jigidi's thumbnail (cdn1.jigidi.com/thumbs/<ID>/l), saved as
+   img/jig/<n>.webp; the piece counts were read off the puzzle pages on 12/15. */
 var JIGSAWS = [
-  ['Christmas Skaters', 'od0r2t6f'], ['Santa in Spectacles', 'jlwt0xbf'], ['Grandma’s Christmas Cookie Tin', 'o91mp660'],
-  ['Santa’s Steampunk Goose', 'lh9dubsi'], ['Holiday Express over the Bridge', 'oolggcpb'], ['Christmas Train on the Viaduct', '60r48pge'],
-  ['Santa and Mrs. Claus Sharing Cocoa', 't17d1x52'], ['Christmas Train over the Bridge', 'uozpjb9v'], ['Elf Checking on the Reindeer', 'mlyv3x1d'],
-  ['Polar Bear Cubs Building a Snowman', '0i6vd2in'], ['Yule Goat in the Snowy Village', 'jc9oz1cf'], ['Hanukkah Dinner Table', 'tp737gtj'],
-  ['Teddy Bears at the Toy Shop Window', 'nxy6emb2'], ['Christmas Baking by the Tree', '85wgapcj'], ['Snowy Cottage by the Stream', '0g5xl1xl']
+  ['Christmas Skaters', 'od0r2t6f', 42], ['Santa in Spectacles', 'jlwt0xbf', 48], ['Grandma’s Christmas Cookie Tin', 'o91mp660', 45],
+  ['Santa’s Steampunk Goose', 'lh9dubsi', 54], ['Holiday Express over the Bridge', 'oolggcpb', 45], ['Christmas Train on the Viaduct', '60r48pge', 48],
+  ['Santa and Mrs. Claus Sharing Cocoa', 't17d1x52', 48], ['Christmas Train over the Bridge', 'uozpjb9v', 48], ['Elf Checking on the Reindeer', 'mlyv3x1d', 54],
+  ['Polar Bear Cubs Building a Snowman', '0i6vd2in', 49], ['Yule Goat in the Snowy Village', 'jc9oz1cf', 49], ['Hanukkah Dinner Table', 'tp737gtj', 45],
+  ['Teddy Bears at the Toy Shop Window', 'nxy6emb2', 48], ['Christmas Baking by the Tree', '85wgapcj', 48], ['Snowy Cottage by the Stream', '0g5xl1xl', 48]
 ];
 var EMOJI = [
   ['🏠😱🧒', 'Home Alone'], ['⛄🎩✨', 'Frosty the Snowman'], ['🧝🍝🍁', 'Elf'], ['🚂❄️🎫', 'The Polar Express'],
