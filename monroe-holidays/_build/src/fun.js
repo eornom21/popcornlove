@@ -400,6 +400,15 @@ function pkShare() {
   var add = s.n - s.up; if (add <= 0) return;
   putSlow('s:pk:' + me(), { b: b + add }); s.up = s.n; set('pk', s);
 }
+/* The number a catch message shows: the person's all-time catches on every device (the shared count, less any fresh
+   start in z:pk:), the same number as the Games scoreboard. This phone's own count (PK.st.n) is only how much of it
+   this phone has added; Uncle Dave saw 31 on his phone and 70-some on his PC (12/15). Not connected: this phone's count. */
+function pkTotal() {
+  if (!connected() || !me()) return PK.st.n;
+  pkShare(); pkShareDay();   /* add this catch to the shared count first (on this phone at once; it goes out with the next sync) */
+  var cur = val('s:pk:' + me()), b = cur && isFinite(+cur.b) ? +cur.b : 0;
+  return Math.max(0, b - pkZero(me()));
+}
 function pkShareDay() {   /* today's catches: this phone's own count for the day, added to the person's shared count for the day */
   var s = PK.st, d = scDay(); if (!connected() || !me()) return;
   if (s.dd !== d || s.dwho !== me()) { s.dd = d; s.dwho = me(); s.dn = 0; s.dup = 0; }
@@ -429,7 +438,8 @@ function pkTap() {
   buzz(25);
   var what = PK.kind === 'elf' ? pick(['Caught the elf!', 'Ding! Got the elf.', 'The elf thought nobody was looking.']) : PK.kind === 'deer' ? pick(['Caught the reindeer!', 'Jingle jingle. Got him!', 'Spotted the reindeer!']) : pick(['Hat’s off! Caught the snowman!', 'Caught the snowman!', 'He never saw it coming.']);
   if (PK.kind === 'santa') what = pick(['Ho ho ho! You caught Santa!', 'Santa! Nice catch!', 'You spotted Santa himself!']);
-  toast(PK.kind === 'santa' ? what + ' Five points. That’s ' + s.n + '.' : s.n === 1 ? 'Caught one! They peek in now and then. Tap them when you can.' : s.n % 10 === 0 ? s.n + ' catches! Sharp eyes.' : what + ' That’s ' + s.n + '.');
+  var tot = pkTotal();   /* v56: the person's count across all their devices, as the scoreboard shows it (it used to be this phone's own) */
+  toast(PK.kind === 'santa' ? what + ' Five points. That’s ' + tot + '.' : tot === pts ? 'Caught one! They peek in now and then. Tap them when you can.' : Math.floor(tot / 10) > Math.floor((tot - pts) / 10) && tot % 10 === 0 ? tot + ' catches! Sharp eyes.' : what + ' That’s ' + tot + '.');
   PK.hideT = setTimeout(pkHide, 1900);
 }
 function pkPlus(n, r) {   /* a +1 (or Santa's +5) that floats up from where he was caught */
