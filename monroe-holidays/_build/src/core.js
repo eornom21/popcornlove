@@ -20,10 +20,10 @@ function ico(n, c) { return '<svg class="ic' + (c ? ' ' + c : '') + '" aria-hidd
 var toastT;
 function toast(t) { var el = $('toast'); el.textContent = t; el.className = 'toast on'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, Math.min(6000, 2200 + String(t).length * 28)); }
 /* a message with one thing to tap, for taking back what was just done */
-function toastDo(t, label, fn) {
+function toastDo(t, label, fn, ms) {
   var el = $('toast'), b = document.createElement('button');
   el.textContent = t; b.textContent = label; b.onclick = function () { el.className = 'toast'; clearTimeout(toastT); fn(); }; el.appendChild(b);
-  el.className = 'toast on act'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, 7000);
+  el.className = 'toast on act'; clearTimeout(toastT); toastT = setTimeout(function () { el.className = 'toast'; }, ms || 7000);
 }
 function standalone() { return window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches); }
 function isIOS() { var u = navigator.userAgent || ''; return /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && 'ontouchend' in document); }

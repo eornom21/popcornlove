@@ -156,6 +156,7 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.t
 /* ---------- start ---------- */
 $('musics').innerHTML = PLAYLISTS.map(function (p) { return '<a class="music" target="_blank" rel="noopener" href="' + esc(p.url) + '"><div class="disc"></div><div><b>' + esc(p.name) + '</b><span>' + esc(p.sub) + '</span></div><span class="go">Open</span></a>'; }).join('');
 renderTop(); renderSched(); renderInstall(); renderWho(); renderHomeLive(); funInit(); mbDot(); welStart();
+if (location.hash === '#fort') setTimeout(ftGo, 400);   /* a tapped challenge opens the fight lobby (v51) */
 showTab(/^#[a-z]+$/.test(location.hash) && TITLES[location.hash.slice(1)] ? location.hash.slice(1) : get('tab', 'home') || 'home');   /* a tapped notification opens the app at its tab */
 puRender(); puWarm(); puRefresh();
 setInterval(function () { renderTop(); }, 60000);

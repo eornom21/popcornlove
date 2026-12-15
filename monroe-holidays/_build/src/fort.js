@@ -53,7 +53,7 @@ function ftLobby() {
   if (GAME !== 'fort' || FT.on) return;
   var L = ftLook(), N = FT.net, h = '';
   h += '<div class="ft-me"><div class="ft-mebox">' + ftAvatar(L, true) + '</div><p class="lead">This is who the other fort sees. Pick your look, then pick a fight.</p></div>';
-  if (N && N.st === 'calling') h += '<div class="box ft-call"><p class="gbig">Calling ' + esc(N.who) + '…</p><p class="center">Ask ' + esc(N.who) + ' to open Snow Fort Fight on their own phone or iPad and tap Join.</p><div class="btns center"><button class="btn" data-ft="cancel">Cancel</button></div></div>';
+  if (N && N.st === 'calling') h += '<div class="box ft-call"><p class="gbig">Calling ' + esc(N.who) + '…</p><p class="center">' + esc(N.who) + ' gets an alert in the app, and on their phone if they have notifications on. When they tap Join, the fight starts.</p><div class="btns center"><button class="btn" data-ft="cancel">Cancel</button></div></div>';
   else if (N && N.st === 'joining') h += '<div class="box ft-call"><p class="gbig">Joining ' + esc(N.who) + '…</p><div class="btns center"><button class="btn" data-ft="cancel">Cancel</button></div></div>';
   else {
     var inv = ftInvites();
@@ -87,7 +87,7 @@ function ftPublish(base, kind, sdp, extra) {
 }
 function ftRead(base, kind) {
   var head = val(base + ':' + kind); if (!head || typeof head !== 'object' || !(head.n > 0 && head.n < 12)) return null;
-  if (Math.abs(Date.now() - (+head.c || 0)) > 150000) return null;
+  if (Math.abs(Date.now() - (+head.c || 0)) > 200000) return null;
   for (var s = '', i = 0; i < head.n; i++) { var p = val(base + ':' + kind + i); if (!p || p.id !== head.id || typeof p.s !== 'string') return null; s += p.s; }
   return { sdp: s, id: head.id, re: head.re };
 }
@@ -105,7 +105,13 @@ function ftIceDone(pc) {
 }
 function ftWire(N, dc) {
   N.dc = dc;
-  dc.onopen = function () { if (FT.net !== N) return; N.st = 'open'; ftWipe(N.base, 'o'); ftWipe(N.base, 'a'); dc.send(JSON.stringify({ t: 'hi', look: ftLook(), name: me() })); };
+  /* once open, each side says hi (its look) until the fight has begun: a hi can be sent before the other side is
+     listening, so the one who joined keeps saying it every second and a half until the caller answers go */
+  dc.onopen = function () {
+    if (FT.net !== N || N.st === 'open') return; N.st = 'open'; ftWipe(N.base, 'o'); ftWipe(N.base, 'a');
+    var n = 0; (function hi() { if (FT.net !== N || N.dc.readyState !== 'open') return; try { dc.send(JSON.stringify({ t: 'hi', look: ftLook(), name: me() })); } catch (e) {} if (!N.host && !N.went && ++n < 12) N.hiT = setTimeout(hi, 1500); })();
+  };
+  if (dc.readyState === 'open') setTimeout(dc.onopen, 0);   /* it can already be open when it reaches the one who joined */
   dc.onmessage = function (e) { if (FT.net !== N) return; var m; try { m = JSON.parse(e.data); } catch (x) { return; } if (m && typeof m === 'object') ftRecv(m); };
   dc.onclose = function () { if (FT.net === N) ftLost(); };
 }
@@ -116,7 +122,7 @@ function ftCall(who) {
   pc.createOffer().then(function (o) { return pc.setLocalDescription(o); }).then(function () { return ftIceDone(pc); }).then(function () {
     if (FT.net !== N) return; N.oid = ftPublish(N.base, 'o', pc.localDescription.sdp);
   })['catch'](function () { ftHang('Couldn’t start the call. Try again'); });
-  N.give = setTimeout(function () { if (FT.net === N && N.st === 'calling') ftHang(who + ' didn’t pick up'); }, 120000);
+  N.give = setTimeout(function () { if (FT.net === N && N.st === 'calling') ftHang(who + ' didn’t pick up'); }, 180000);
   ftLobby();
 }
 function ftJoin(who) {
@@ -138,15 +144,40 @@ function ftHang(msg) {
   if (msg) toast(msg);
   if (FT.on) ftStop(); else ftLobby();
 }
+/* v51: a challenge for me shows wherever I am in the app (a message with a Join button, a jingle and a buzz), once per
+   challenge. Tapping the phone notification, or Join here, goes to the lobby and joins. */
+function ftAlert() {
+  if (FT.on || FT.net || GAME === 'fort') return;
+  FT.alerted = FT.alerted || {};
+  PEOPLE.forEach(function (p) {
+    if (p === me() || !connected() || !window.RTCPeerConnection) return;
+    var o = ftRead(ftBase(p, me()), 'o'); if (!o || FT.seen[o.id] || FT.alerted[o.id]) return;
+    FT.alerted[o.id] = 1;
+    if (typeof sfx === 'object') sfx.jingle(); buzz([80, 60, 80]);
+    toastDo('❄️ ' + p + ' wants a snowball fight!', 'Join', function () { ftGo(p); }, 20000);
+  });
+}
+function ftGo(who) {
+  if (FT.on) return;
+  if (DK.open) deckClose();
+  if (GAME && GAME !== 'fort') closeLayer();
+  if (GAME !== 'fort') ftOpen();
+  var inv = ftInvites();
+  if (!who && inv.length === 1) who = inv[0].who;
+  if (who && inv.some(function (v) { return v.who === who; })) ftJoin(who);
+  else FT.want = Date.now() + 30000;   /* opened from a notification before the challenge has arrived: join it when it does */
+}
 function ftLost() { var N = FT.net; if (!N) return; var was = FT.on && !FT.over; ftHang(was ? 'Lost the connection to ' + N.who : ''); }
 /* called whenever the family's copy changes */
 function ftShared() {
+  ftAlert();
   if (GAME !== 'fort') return;
   var N = FT.net;
   if (N && N.st === 'calling' && N.oid && !N.answered) {
     var a = ftRead(N.base, 'a');
     if (a && a.re === N.oid) { N.answered = true; N.pc.setRemoteDescription({ type: 'answer', sdp: a.sdp })['catch'](function () { ftHang('Couldn’t connect. Try again'); }); }
   }
+  if (!N && !FT.on && FT.want > Date.now()) { var iv = ftInvites(); if (iv.length === 1) { FT.want = 0; ftJoin(iv[0].who); return; } }
   if (!N && !FT.on) { var k = ftInvites().map(function (v) { return v.who; }).join(','); if (k !== FT.invk) { FT.invk = k; ftLobby(); } }
 }
 function ftSend(m) {
@@ -250,8 +281,8 @@ function ftPlus(n, txt) { var m = document.createElement('b'); m.className = 'ft
 /* a message from the other side (or the Snow Bot) */
 function ftRecv(m) {
   var N = FT.net, M = FT.me, F = FT.foe, now = Date.now();
-  if (m.t === 'hi') { if (N && !FT.on) { N.foeLook = m.look; if (N.host) { N.dc.send(JSON.stringify({ t: 'go' })); ftBegin(); } } return; }
-  if (m.t === 'go') { if (N && !N.host) { if (FT.on) ftStop(true); ftBegin(); } return; }
+  if (m.t === 'hi') { if (N) { N.foeLook = m.look; if (N.host && !FT.on) { N.dc.send(JSON.stringify({ t: 'go' })); ftBegin(); } else if (N.host && !FT.over) N.dc.send(JSON.stringify({ t: 'go', again: 0 })); } return; }
+  if (m.t === 'go') { if (N && !N.host) { N.went = true; clearTimeout(N.hiT); if (FT.on && m.again === 0) return; if (FT.on) ftStop(true); ftBegin(); } return; }
   if (!FT.on) return;
   if (m.t === 'st') {
     if (m.pos >= 0 && m.pos <= 2) F.pos = Math.floor(m.pos); F.up = !!m.up;

@@ -5,10 +5,10 @@
    sb a snowball hits you, mb a new note, ph new photos (once an hour at most), ev schedule
    reminders. This phone remembers its own choices in mh.push = {on: 1, k: {sb, mb, ph, ev}, who, t}.
    ==================================================================== */
-var PU_KINDS = [['ev', 'Schedule reminders'], ['sb', 'Snowballs at me'], ['mb', 'New notes'], ['ph', 'New photos']];
+var PU_KINDS = [['ev', 'Schedule reminders'], ['ft', 'Snowball fight challenges'], ['sb', 'Snowballs at me'], ['mb', 'New notes'], ['ph', 'New photos']];
 var PU = { busy: 0 };
 function puCan() { return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window; }
-function puState() { var s = get('push', null); return s && typeof s === 'object' ? s : { on: 0, k: { sb: 1, mb: 1, ph: 1, ev: 1 } }; }
+function puState() { var s = get('push', null); s = s && typeof s === 'object' ? s : { on: 0, k: { sb: 1, mb: 1, ph: 1, ev: 1 } }; s.k = s.k || {}; if (s.k.ft === undefined) s.k.ft = 1; return s; }   /* ft (v51): on unless switched off */
 function puPost(path, body) {
   body.code = S.cfg.code; body.dev = devId();
   return fetch(SYNC_URL + '/push/' + path, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j && j.error || 'busy'); return j; }); });
@@ -75,5 +75,5 @@ function puRender() {
 }
 function puTest() { puPost('test', {}).then(function (j) { toast(j.ok ? 'Sent. It should show up in a few seconds' : 'Your phone’s notification service didn’t take it'); })['catch'](function () { toast('Couldn’t send one. Try Turn off, then on again'); }); }
 /* a tap on a notification: go where it points */
-function puGo(url) { var m = /#([a-z]+)/.exec(String(url || '')); if (m && TITLES[m[1]]) showTab(m[1]); }
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.go) puGo(e.data.go); });
+function puGo(url) { var m = /#([a-z]+)/.exec(String(url || '')); if (m && m[1] === 'fort') ftGo(); else if (m && TITLES[m[1]]) showTab(m[1]); }
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.go) puGo(e.data.go); if (e.data && e.data.sync && connected()) syncNow(); });

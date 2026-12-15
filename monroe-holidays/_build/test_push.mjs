@@ -112,6 +112,21 @@ const n0 = pushCalls;
 await sync('Amy', 'devamy01', [['w:zzzz1111', { o: 'Amy', n: 'Socks' }, 0], ['c:zzzz1111', { b: 'Will' }, 0]]); await settle();
 ok(pushCalls === n0, 'list items and claims never notify anyone');
 
+// a snowball fight challenge (v51): Amy calls Will
+{ const subs = JSON.parse(store.get('push:subs').v); delete subs.devwill01.on.ft; store.set('push:subs', { v: JSON.stringify(subs) }); }   // Will's phone saved its choices before v51
+const w0 = will.got.length, a0 = amy.got.length, n1 = nate.got.length;
+await sync('Amy', 'devamy01', [['ft:Amy|Will:o0', { s: 'v=0 offer part', id: 'off1' }, 0], ['ft:Amy|Will:o', { n: 1, id: 'off1', c: Date.now() }, 0]]); await settle();
+ok(will.got.length === w0 + 1 && will.got.at(-1).tag === 'ft' && /Amy wants a snowball fight/.test(will.got.at(-1).body) && will.got.at(-1).url === '/#fort', 'Will is told Amy wants a snowball fight (his phone predates the switch)', will.got.at(-1));
+ok(amy.got.length === a0 && nate.got.length === n1, 'nobody else is told, not even Amy');
+await sync('Amy', 'devamy01', [['ft:Amy|Will:o', { n: 1, id: 'off1', c: Date.now() + 5 }, 0]]); await settle();
+ok(will.got.length === w0 + 1, 'the same challenge touched again sends nothing');
+await sync('Amy', 'devamy01', [['ft:Amy|Will:o0', null, 0], ['ft:Amy|Will:o', null, 0]]); await settle();
+ok(will.got.length === w0 + 1, 'clearing it sends nothing');
+{ const subs = JSON.parse(store.get('push:subs').v); subs.devwill01.on.ft = false; store.set('push:subs', { v: JSON.stringify(subs) }); }
+await sync('Amy', 'devamy01', [['ft:Amy|Will:o', { n: 1, id: 'off2', c: Date.now() }, 0]]); await settle();
+ok(will.got.length === w0 + 1, 'a phone that switched challenges off is not told');
+{ const subs = JSON.parse(store.get('push:subs').v); subs.devwill01.on.ft = true; store.set('push:subs', { v: JSON.stringify(subs) }); }
+
 // a phone that has gone away is dropped
 will.status = 410;
 await sync('Nate', 'devnate01', [['mb:efgh5678', { t: 'Lights tour at 7', a: 'Nate', k: 0, x: .5, y: .5, r: 0, c: Date.now() }, 0]]); await settle();

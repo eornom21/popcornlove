@@ -63,23 +63,26 @@ async def main():
         # ---- two phones, one family copy, a real data channel
         store = FakeStore(); b = await p.chromium.launch()
         async with phone(p, site, store=store, who='Abby', browser=b) as A, phone(p, site, store=store, who='Taylor', browser=b) as T:
-            await A.evaluate("set('ftlook',{f:0,h:'hat-santa',s:'scarf-green',m:'green'}); openGame('fort')"); await T.evaluate("set('ftlook',{f:1,h:'hat-beanie',s:'scarf-blue',m:'purple'}); openGame('fort')")
+            await A.evaluate("set('ftlook',{f:0,h:'hat-santa',s:'scarf-green',m:'green'}); openGame('fort')"); await T.evaluate("set('ftlook',{f:1,h:'hat-beanie',s:'scarf-blue',m:'purple'}); showTab('notes')")
             await A.wait_for_timeout(500)
             await A.evaluate("document.querySelector('[data-ft=call][data-who=Taylor]').click()")
+            await A.wait_for_timeout(1500); await T.evaluate("navigator.serviceWorker ? null : null; syncNow()")   # what the push's nudge to an open app does
             ok = False
             for i in range(30):
                 await T.wait_for_timeout(500)
-                if await T.evaluate("!!document.querySelector('[data-ft=join][data-who=Abby]')"): ok = True; break
-            check('Taylor sees Abby\'s invitation', ok, await A.evaluate("document.getElementById('layer-b').textContent.slice(0,80)"))
+                if 'Abby wants a snowball fight' in await T.evaluate("document.getElementById('toast').textContent") and await T.evaluate("!!document.querySelector('#toast.on button')"): ok = True; break
+            check('Taylor, on the Notes tab, gets an alert with a Join button (v51)', ok, await T.evaluate("document.getElementById('toast').textContent"))
+            await T.evaluate("onShared()"); await T.wait_for_timeout(200)
+            check('the alert comes once per challenge', await T.evaluate("Object.keys(FT.alerted).length") == 1)
             pieces = await A.evaluate("Object.keys(S.map).filter(function(k){return k.indexOf('ft:Abby|Taylor:o')===0 && val(k)}).map(function(k){return JSON.stringify(val(k)).length})")
             check('the offer is cut into pieces that fit an entry', len(pieces) >= 2 and max(pieces) <= 1500, pieces)
             if ok:
-                await T.evaluate("document.querySelector('[data-ft=join][data-who=Abby]').click()")
+                await T.evaluate("document.querySelector('#toast.on button').click()")
                 on = False
                 for i in range(50):
                     await A.wait_for_timeout(500)
                     if await A.evaluate("FT.on && FT.mode==='net'") and await T.evaluate("FT.on && FT.mode==='net'"): on = True; break
-                check('they connect and the fight starts on both', on, [await A.evaluate("FT.net && FT.net.st"), await T.evaluate("FT.net && FT.net.st")])
+                check('they connect and the fight starts on both', on, [await A.evaluate("[FT.net && FT.net.st, FT.on, FT.mode, GAME]"), await T.evaluate("[FT.net && FT.net.st, FT.on, FT.mode, GAME, document.getElementById('toast').textContent, Object.keys(FT.seen)]"), A.errs[:2], T.errs[:2]])
                 if on:
                     check('each sees the other\'s look and name', 'face-1' in await A.evaluate("document.querySelector('#ftfoe .ft-a1').src") and 'face-0' in await T.evaluate("document.querySelector('#ftfoe .ft-a1').src") and await A.evaluate("FT.foe.name") == 'Taylor' and await T.evaluate("FT.foe.name") == 'Abby')
                     await A.wait_for_timeout(3000)

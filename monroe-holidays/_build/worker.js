@@ -519,13 +519,16 @@ async function album(req, env, what, ctx) {
    { <device>: { who, sub: {endpoint, keys: {p256dh, auth}}, on: {sb, mb, ph, ev}, t } }.
    What is sent: a snowball that hits you (sb), a new note on the board (mb), new photos at most
    once an hour (ph), and schedule reminders (ev: 8 AM on the day, and an hour before) from
-   events.json, which build.py writes from EVENTS in data.js. Payloads are encrypted for each
+   events.json, which build.py writes from EVENTS in data.js. Since v51 also a Snow Fort Fight challenge
+   (ft): a new offer head ft:<caller>|<other>:o tells the other person, and a phone that saved its
+   choices before v51 (no ft in its list) counts as wanting it. Payloads are encrypted for each
    phone (RFC 8291, aes128gcm) and signed (RFC 8292); a phone's push service that answers 404
    or 410 has forgotten it, so it is dropped. Never put a list claim or anything private in a
    notification: they show on a locked screen. */
-const PUSHY = /^(sb:[^@]+$|mb:)/;   // changes that may notify someone (all-time snowball counts and notes)
+const PUSHY = /^(sb:[^@]+$|mb:|ft:[^:]+:o$)/;   // changes that may notify someone (all-time snowball counts, notes, fort fight challenges)
 const PUSH_HOSTS = /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
-const PUSH_KINDS = ['sb', 'mb', 'ph', 'ev'];
+const PUSH_KINDS = ['sb', 'mb', 'ph', 'ev', 'ft'];
+const PUSH_NEW = { ft: true };   // kinds added after phones first saved their choices: on unless the phone said no
 const TZ = 'America/Los_Angeles';
 const later = (ctx, p) => { if (ctx && ctx.waitUntil) ctx.waitUntil(p.catch(() => {})); else p.catch(() => {}); };
 const te = new TextEncoder();
@@ -589,7 +592,8 @@ export async function pushOut(env, kind, msg, opt) {
   const subs = await loadSubs(env), now = Date.now(), gone = [];
   const jobs = Object.keys(subs).map(async d => {
     const s = subs[d];
-    if (!s || !s.sub || !s.on || !s.on[kind]) return;
+    if (!s || !s.sub || !s.on) return;
+    if (s.on[kind] === undefined ? !PUSH_NEW[kind] : !s.on[kind]) return;
     if (opt.to && s.who !== opt.to) return;
     if (opt.skip && s.who && opt.skip.includes(s.who)) return;
     try { const st = await send1(env, s.sub, msg, now); if (st === 404 || st === 410) gone.push(d); } catch (e) {}
@@ -608,6 +612,9 @@ export async function pushForChanges(env, fresh) {
       const key = m[1] + '|' + m[2]; if (now - (sbMemo.get(key) || 0) < 45000) continue;   // a flurry is one message
       sbMemo.set(key, now);
       await pushOut(env, 'sb', { title: 'Splat! ❄️', body: cleanName(m[1]) + ' got you with a snowball. Open the app to see it.', tag: 'sb', url: '/' }, { to: m[2] });
+    } else if (k[0] === 'f') {   // ft:<caller>|<other>:o: a new snowball fight challenge
+      const m = /^ft:([^|]+)\|([^:]+):o$/.exec(k); if (!m || !nv || typeof nv !== 'object' || !nv.id || (old && old.id === nv.id)) continue;
+      await pushOut(env, 'ft', { title: 'Snowball fight! ❄️', body: cleanName(m[1]) + ' wants a snowball fight. Tap to join.', tag: 'ft', url: '/#fort' }, { to: m[2] });
     } else if (k[0] === 'm' && !old && nv && typeof nv.t === 'string') {   // a new note on the board
       const who = cleanName(nv.a), t = nv.t.replace(/\s+/g, ' ').trim();
       await pushOut(env, 'mb', { title: 'New note from ' + (who || 'the family'), body: t.length > 120 ? t.slice(0, 117) + '…' : t, tag: 'mb', url: '/#notes' }, { skip: who ? [who] : [] });
