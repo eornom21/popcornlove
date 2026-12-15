@@ -296,6 +296,7 @@ function syncApply(remote) {
 // redraw whatever shows shared things, without losing what someone is typing
 function typing() { var a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA)$/.test(a.tagName)); }
 function onShared() {
+  if (typeof ftShared === 'function') ftShared();
   if (bdOn()) bdRender();
   if (typeof fdSug === 'function') fdSug();
   if (typeof mbDot === 'function') { mbDot(); if (TAB === 'notes') renderNotes(); }   /* the board is never inside a form, so it redraws even while someone types */   /* only the list of ideas: the box someone may be typing in is left alone */

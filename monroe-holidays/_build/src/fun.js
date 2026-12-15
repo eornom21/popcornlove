@@ -841,6 +841,7 @@ function funShared() {
   sbCheck();
 }
 function funLayerClose(id) {
+  if (id === 'fort') ftLeave();
   if (id === 'nn') { humStop(); cancelAnimationFrame(NN.raf); NN.st = 'idle'; }
   if (id === 'tree') { clearTimeout(TR.tagT); funHome(); }
   fxKick();

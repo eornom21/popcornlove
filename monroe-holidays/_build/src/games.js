@@ -30,6 +30,7 @@ function saveBest(key, score) {
 /* The Games tab: two shelves of painted tiles (the first of each is the wide one), then one scoreboard card that opens on a tap.
    A tile's picture is img/tiles/<id>.webp, 540 by 360. */
 var GAMES = [
+  ['fort', 'Snow Fort Fight', 'Two forts, two phones. Knock down their wall and splat them.', 't'],
   ['bd', 'Holiday Balderdash', 'Real holiday words nobody knows. Bluff the family with a made-up meaning.', 't'],
   ['ff', 'Forehead Frenzy', 'Phone on your forehead. The room gives clues.', 't'],
   ['draw', 'Sketch-Off', 'One draws on the big screen. Teams guess.', 't'],
@@ -51,11 +52,11 @@ function gameTile(id, big) {
    two shelves a case; a shelf is a painted picture (img/shelf/a-d.webp) and the boxes stand on its board.
    BOX: the box's colour and its darker edge. SHELVES: which picture, then what stands on it, left to right
    (a game id, or p-<name> for a decoration from img/shelf/). */
-var BOX = { bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
+var BOX = { fort: ['#1E5E8C', '#0E3554'], bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
   deck: ['#7A3A1C', '#48200D'], snow: ['#2A4F8F', '#152B57'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
 var SHELVES = [
-  ['t', 'Play together', [['a', ['bd', 'ff', 'draw']], ['b', ['char', 'emoji', 'tc']]]],
-  ['s', 'On your own', [['c', ['deck', 'triv', 'rank']], ['d', ['snow', 'sb', 'nn', 'p-lantern']]]]
+  ['t', 'Play together', [['a', ['fort', 'bd', 'ff']], ['b', ['draw', 'char', 'emoji']], ['c', ['tc', 'p-nutcracker', 'p-snowglobe']]]],
+  ['s', 'On your own', [['d', ['deck', 'snow', 'triv']], ['a', ['rank', 'sb', 'nn', 'p-lantern']]]]
 ];
 function gameBox(id, n) {
   var g = GAMES.filter(function (x) { return x[0] === id; })[0], c = BOX[id] || ['#252E5E', '#131838'];
@@ -470,6 +471,7 @@ function openGame(id) {
   else if (id === 'char') { openLayer('Charades', 'char'); chMenu(); }
   else if (id === 'deck') { deckOpen(); }
   else if (id === 'snow') { deckOpen('snow'); }
+  else if (id === 'fort') { ftOpen(); }
   else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
   else if (id === 'tc') { openLayer('Uncle Dave’s Trivia Cards', 'tc'); var s = tcState(); s.st = false; s.sh = false; set('tc', s); tcShow(); }
