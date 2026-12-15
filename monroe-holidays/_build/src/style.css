@@ -968,3 +968,34 @@ nav.tabs button{position:relative}
 .tc-who{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tc-who .btn{color:#fff;border-color:transparent}
 .tc-who .tc-red{background:#B21F35}.tc-who .tc-green{background:#1B7A43}
+
+/* Build a Snowman (v49): Deck the Wall's room in a front yard; everything here is under .deck.sn or sn- */
+.deck.sn{background:#0a1030}
+.deck.sn .dkbar,.deck.sn .dktray{background:#0b1130}
+.deck.sn .dkedit{background:#131b45}
+.deck.sn .dkx,.deck.sn .dkb,.deck.sn .dkg{background:#1c2658;border-color:#303d7c}
+.deck.sn .dkb.gold,.deck.sn .dkg.on{background:var(--gilt);border-color:var(--gilt);color:var(--night)}
+.deck.sn .dkp{background:#161f4c}
+.deck.sn .dki{filter:drop-shadow(0 2px 3px rgba(10,25,70,.4))}
+.deck.sn .sn-dim .dki{filter:drop-shadow(0 2px 3px rgba(6,12,40,.5)) brightness(.8) saturate(.86)}
+.deck.sn .sn-dim .dki.glow{filter:drop-shadow(0 0 9px rgba(255,200,110,.9)) drop-shadow(0 0 20px rgba(255,170,70,.5)) brightness(1.06)}
+.sn-fall{position:absolute;inset:0;pointer-events:none;opacity:.8;background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,rgba(255,255,255,.85) 0 1.1px,transparent 1.7px),radial-gradient(circle,rgba(255,255,255,.7) 0 2.2px,transparent 3px);background-size:170px 190px,110px 130px,260px 290px;background-position:20px 0,70px 40px,130px 90px;animation:sn-fall 14s linear infinite}
+@keyframes sn-fall{to{background-position:60px 380px,40px 430px,90px 670px}}
+@media (prefers-reduced-motion:reduce){.sn-fall{animation:none}}
+.sn-roll{position:absolute;inset:0;z-index:5;display:none;background:rgba(8,14,44,.5);touch-action:none;overflow:hidden}
+.sn-roll.on{display:block}
+.sn-rollc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.sn-rollc img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(5,10,40,.55));user-select:none;-webkit-user-select:none}
+.sn-ring{position:absolute;left:50%;top:50%;width:calc(100% + 70px);height:calc(100% + 70px);transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.55);border-radius:50%;animation:sn-spin 3.2s linear infinite}
+.sn-ring i{position:absolute;left:50%;top:-13px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--gilt);box-shadow:0 0 0 5px rgba(232,197,110,.3)}
+.sn-rollc.go .sn-ring{opacity:.35}
+@keyframes sn-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.sn-tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;background:rgba(0,0,0,.62);padding:8px 14px;border-radius:12px;font-weight:700;font-size:15px;text-align:center;max-width:92%;width:max-content;pointer-events:none}
+.sn-rbtns{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:10px}
+.sn-rbtns .dkb{min-height:48px;padding:8px 18px;font-size:15.5px}
+.sn-puff{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;background:#fff;pointer-events:none;animation:sn-puff .6s ease-out forwards}
+@keyframes sn-puff{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.dkp.sn-rollb{flex:0 0 118px;background:#27357a;border:1.5px solid var(--gilt)}
+.dkp.sn-rollb span{font-weight:800;font-size:12.5px;color:#fff}
+.sn-how{flex:1 1 auto;min-width:170px;align-self:center;margin:0 6px;font-size:13.5px;line-height:1.35;color:#cfd6f5}
+.dkstage.sn-rolling .dkturn,.dkstage.sn-rolling .dkzoom{display:none}

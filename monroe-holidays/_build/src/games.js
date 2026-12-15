@@ -37,6 +37,7 @@ var GAMES = [
   ['emoji', 'Emoji Guess', 'Name the movie or song.', 't'],
   ['tc', 'Uncle Dave’s Trivia Cards', 'One reads, two teams shout. 98 cards.', 't'],
   ['deck', 'Deck the Wall', 'A bare fireplace wall. Hang the stockings, the garland and the rest your way.', 's'],
+  ['snow', 'Build a Snowman', 'Roll the snowballs, stack them up and dress him your way.', 's'],
   ['triv', 'Christmas Trivia', 'Ten questions. Beat the family.', 's'],
   ['rank', 'Family Favorites', 'Rank your top ten movies and songs.', 's'],
   ['sb', 'Snowball Fight', 'Pick someone and let it fly.', 's'],
@@ -51,10 +52,10 @@ function gameTile(id, big) {
    BOX: the box's colour and its darker edge. SHELVES: which picture, then what stands on it, left to right
    (a game id, or p-<name> for a decoration from img/shelf/). */
 var BOX = { bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
-  deck: ['#7A3A1C', '#48200D'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
+  deck: ['#7A3A1C', '#48200D'], snow: ['#2A4F8F', '#152B57'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
 var SHELVES = [
   ['t', 'Play together', [['a', ['bd', 'ff', 'draw']], ['b', ['char', 'emoji', 'tc']]]],
-  ['s', 'On your own', [['c', ['deck', 'triv', 'rank']], ['d', ['p-tabletree', 'sb', 'nn', 'p-lantern']]]]
+  ['s', 'On your own', [['c', ['deck', 'triv', 'rank']], ['d', ['snow', 'sb', 'nn', 'p-lantern']]]]
 ];
 function gameBox(id, n) {
   var g = GAMES.filter(function (x) { return x[0] === id; })[0], c = BOX[id] || ['#252E5E', '#131838'];
@@ -468,6 +469,7 @@ function openGame(id) {
   else if (id === 'draw') { openLayer('Sketch-Off', 'draw'); drawMenu(); }
   else if (id === 'char') { openLayer('Charades', 'char'); chMenu(); }
   else if (id === 'deck') { deckOpen(); }
+  else if (id === 'snow') { deckOpen('snow'); }
   else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
   else if (id === 'tc') { openLayer('Uncle Dave’s Trivia Cards', 'tc'); var s = tcState(); s.st = false; s.sh = false; set('tc', s); tcShow(); }

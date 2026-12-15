@@ -989,6 +989,37 @@ nav.tabs button{position:relative}
 .tc-who .btn{color:#fff;border-color:transparent}
 .tc-who .tc-red{background:#B21F35}.tc-who .tc-green{background:#1B7A43}
 
+/* Build a Snowman (v49): Deck the Wall's room in a front yard; everything here is under .deck.sn or sn- */
+.deck.sn{background:#0a1030}
+.deck.sn .dkbar,.deck.sn .dktray{background:#0b1130}
+.deck.sn .dkedit{background:#131b45}
+.deck.sn .dkx,.deck.sn .dkb,.deck.sn .dkg{background:#1c2658;border-color:#303d7c}
+.deck.sn .dkb.gold,.deck.sn .dkg.on{background:var(--gilt);border-color:var(--gilt);color:var(--night)}
+.deck.sn .dkp{background:#161f4c}
+.deck.sn .dki{filter:drop-shadow(0 2px 3px rgba(10,25,70,.4))}
+.deck.sn .sn-dim .dki{filter:drop-shadow(0 2px 3px rgba(6,12,40,.5)) brightness(.8) saturate(.86)}
+.deck.sn .sn-dim .dki.glow{filter:drop-shadow(0 0 9px rgba(255,200,110,.9)) drop-shadow(0 0 20px rgba(255,170,70,.5)) brightness(1.06)}
+.sn-fall{position:absolute;inset:0;pointer-events:none;opacity:.8;background-image:radial-gradient(circle,#fff 0 1.6px,transparent 2.2px),radial-gradient(circle,rgba(255,255,255,.85) 0 1.1px,transparent 1.7px),radial-gradient(circle,rgba(255,255,255,.7) 0 2.2px,transparent 3px);background-size:170px 190px,110px 130px,260px 290px;background-position:20px 0,70px 40px,130px 90px;animation:sn-fall 14s linear infinite}
+@keyframes sn-fall{to{background-position:60px 380px,40px 430px,90px 670px}}
+@media (prefers-reduced-motion:reduce){.sn-fall{animation:none}}
+.sn-roll{position:absolute;inset:0;z-index:5;display:none;background:rgba(8,14,44,.5);touch-action:none;overflow:hidden}
+.sn-roll.on{display:block}
+.sn-rollc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none}
+.sn-rollc img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(5,10,40,.55));user-select:none;-webkit-user-select:none}
+.sn-ring{position:absolute;left:50%;top:50%;width:calc(100% + 70px);height:calc(100% + 70px);transform:translate(-50%,-50%);border:3px dashed rgba(255,255,255,.55);border-radius:50%;animation:sn-spin 3.2s linear infinite}
+.sn-ring i{position:absolute;left:50%;top:-13px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--gilt);box-shadow:0 0 0 5px rgba(232,197,110,.3)}
+.sn-rollc.go .sn-ring{opacity:.35}
+@keyframes sn-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.sn-tip{position:absolute;left:50%;top:12px;transform:translateX(-50%);margin:0;background:rgba(0,0,0,.62);padding:8px 14px;border-radius:12px;font-weight:700;font-size:15px;text-align:center;max-width:92%;width:max-content;pointer-events:none}
+.sn-rbtns{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:10px}
+.sn-rbtns .dkb{min-height:48px;padding:8px 18px;font-size:15.5px}
+.sn-puff{position:absolute;width:9px;height:9px;margin:-4px;border-radius:50%;background:#fff;pointer-events:none;animation:sn-puff .6s ease-out forwards}
+@keyframes sn-puff{to{transform:translate(var(--dx),var(--dy)) scale(.3);opacity:0}}
+.dkp.sn-rollb{flex:0 0 118px;background:#27357a;border:1.5px solid var(--gilt)}
+.dkp.sn-rollb span{font-weight:800;font-size:12.5px;color:#fff}
+.sn-how{flex:1 1 auto;min-width:170px;align-self:center;margin:0 6px;font-size:13.5px;line-height:1.35;color:#cfd6f5}
+.dkstage.sn-rolling .dkturn,.dkstage.sn-rolling .dkzoom{display:none}
+
 </style>
 </head>
 <body>
@@ -1060,7 +1091,7 @@ var LAND = "M120.4 165.0L120.1 165.5L119.8 166.0L117.7 165.9L115.5 165.9L114.3 1
 /* ====================================================================
    Content. Edit here; then run python3 monroe-holidays/_build/build.py
    ==================================================================== */
-var BUILD = 'mh-v48';
+var BUILD = 'mh-v49';
 var SYNC_URL = 'https://monroe-holidays.natemonroe21.workers.dev';
 /* Nate's own picks, 52 songs chosen yes/no on Dec 4 (the list is in the project doc christmas-playlist-picks.md). Spotify's
    playlist maker takes a short request, so they are two playlists of 26. */
@@ -2264,6 +2295,7 @@ var GAMES = [
   ['emoji', 'Emoji Guess', 'Name the movie or song.', 't'],
   ['tc', 'Uncle Dave’s Trivia Cards', 'One reads, two teams shout. 98 cards.', 't'],
   ['deck', 'Deck the Wall', 'A bare fireplace wall. Hang the stockings, the garland and the rest your way.', 's'],
+  ['snow', 'Build a Snowman', 'Roll the snowballs, stack them up and dress him your way.', 's'],
   ['triv', 'Christmas Trivia', 'Ten questions. Beat the family.', 's'],
   ['rank', 'Family Favorites', 'Rank your top ten movies and songs.', 's'],
   ['sb', 'Snowball Fight', 'Pick someone and let it fly.', 's'],
@@ -2278,10 +2310,10 @@ function gameTile(id, big) {
    BOX: the box's colour and its darker edge. SHELVES: which picture, then what stands on it, left to right
    (a game id, or p-<name> for a decoration from img/shelf/). */
 var BOX = { bd: ['#8C1F2D', '#541019'], ff: ['#252E5E', '#131838'], draw: ['#1F5A3C', '#0F3322'], char: ['#855A0E', '#553805'], emoji: ['#5B2A62', '#361739'], tc: ['#9A2E3A', '#5E1520'],
-  deck: ['#7A3A1C', '#48200D'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
+  deck: ['#7A3A1C', '#48200D'], snow: ['#2A4F8F', '#152B57'], triv: ['#16595E', '#0A3538'], rank: ['#A3342B', '#641B15'], sb: ['#2C5B8A', '#173654'], nn: ['#2E6B2E', '#183F18'] };
 var SHELVES = [
   ['t', 'Play together', [['a', ['bd', 'ff', 'draw']], ['b', ['char', 'emoji', 'tc']]]],
-  ['s', 'On your own', [['c', ['deck', 'triv', 'rank']], ['d', ['p-tabletree', 'sb', 'nn', 'p-lantern']]]]
+  ['s', 'On your own', [['c', ['deck', 'triv', 'rank']], ['d', ['snow', 'sb', 'nn', 'p-lantern']]]]
 ];
 function gameBox(id, n) {
   var g = GAMES.filter(function (x) { return x[0] === id; })[0], c = BOX[id] || ['#252E5E', '#131838'];
@@ -2695,6 +2727,7 @@ function openGame(id) {
   else if (id === 'draw') { openLayer('Sketch-Off', 'draw'); drawMenu(); }
   else if (id === 'char') { openLayer('Charades', 'char'); chMenu(); }
   else if (id === 'deck') { deckOpen(); }
+  else if (id === 'snow') { deckOpen('snow'); }
   else if (id === 'rank') { openLayer('Family Favorites', 'rank'); rkRender(); if (connected()) syncNow(); }
   else if (id === 'emoji') { openLayer('Emoji Guess', 'emoji'); EM.show = false; emShow(); }
   else if (id === 'tc') { openLayer('Uncle Dave’s Trivia Cards', 'tc'); var s = tcState(); s.st = false; s.sh = false; set('tc', s); tcShow(); }
@@ -2777,22 +2810,33 @@ var DECK_ITEMS = [
   ['chair-plaid', 'Plaid wingback chair', 'Furniture', .19], ['chair-cream', 'Cozy cream chair', 'Furniture', .18], ['chair-leather', 'Leather club chair', 'Furniture', .19], ['rocker', 'Rocking chair', 'Furniture', .17],
   ['table-round', 'Round side table', 'Furniture', .1], ['table-lamp', 'Side table with lamp', 'Furniture', .1, 1], ['floorlamp', 'Floor lamp', 'Furniture', .085, 1], ['pouf', 'Knit pouf', 'Furniture', .1], ['blankets', 'Blanket basket', 'Furniture', .1], ['dogbed', 'Sleepy pup', 'Furniture', .16]
 ];
-var DK = { wall: 'white', items: [], sel: -1, drag: null, cozy: false, group: 'Stockings', imgs: {}, open: false, sig: null, v: { z: 0, px: 0, py: 0, ori: '' }, fin: false };
-function dkItem(id) { for (var i = 0; i < DECK_ITEMS.length; i++) if (DECK_ITEMS[i][0] === id) return DECK_ITEMS[i]; return null; }
-function dkLoad() { var s = get('deck', null); if (s && s.items) { DK.wall = s.wall || 'white'; DK.items = s.items.filter(function (x) { return dkItem(x.id); }); DK.cozy = !!s.cozy; DK.sig = typeof s.sig === 'string' ? s.sig : null; } }
-function dkSave() { set('deck', { wall: DK.wall, items: DK.items, cozy: DK.cozy, sig: DK.sig }); }
-function dkWall() { for (var i = 0; i < DECK_WALLS.length; i++) if (DECK_WALLS[i].id === DK.wall) return DECK_WALLS[i]; return DECK_WALLS[0]; }
-function deckOpen() {
+/* v49: the same room does two jobs. DK.m says which: 'deck' (the fireplace wall) or 'snow' (Build a Snowman, snow.js).
+   A mode names its pictures' folder, its scenes and things, where a phone keeps its design, and its words. */
+var DK_MODES = {
+  deck: { key: 'deck', dir: 'img/deck/', title: 'Deck the Wall', group: 'Stockings', wallBtn: 'Wall', cozy: true,
+    hint: 'Tap a decoration below to add it, then drag it into place. When it looks just right, tap Finish.', turn: 'Turn your phone sideways for a bigger wall',
+    empty: 'Add some decorations first', fresh: 'A fresh wall. Have fun!', clear: 'Fresh wall', clearAsk: 'Tap Start over again to take everything down',
+    finTitle: 'Sign your wall', finAlt: 'Your finished wall', finLabel: 'Words along the bottom', keep: 'Keep decorating', keepThis: 'Keep decorating this one', again: 'Start a new wall', file: 'deck-the-wall.jpg' }
+};
+DK_MODES.deck.walls = DECK_WALLS; DK_MODES.deck.items = DECK_ITEMS;
+var DK = { m: 'deck', wall: 'white', items: [], sel: -1, drag: null, cozy: false, group: 'Stockings', imgs: {}, open: false, sig: null, v: { z: 0, px: 0, py: 0, ori: '' }, fin: false };
+function dkM() { return DK_MODES[DK.m] || DK_MODES.deck; }
+function dkItem(id) { var L = dkM().items; for (var i = 0; i < L.length; i++) if (L[i][0] === id) return L[i]; return null; }
+function dkLoad() { var M = dkM(), s = get(M.key, null); DK.wall = M.walls[0].id; DK.items = []; DK.cozy = false; DK.sig = null; DK.group = M.group; if (s && s.items) { DK.wall = s.wall || M.walls[0].id; DK.items = s.items.filter(function (x) { return dkItem(x.id); }); DK.cozy = !!s.cozy; DK.sig = typeof s.sig === 'string' ? s.sig : null; } }
+function dkSave() { set(dkM().key, { wall: DK.wall, items: DK.items, cozy: DK.cozy, sig: DK.sig }); }
+function dkWall() { var L = dkM().walls; for (var i = 0; i < L.length; i++) if (L[i].id === DK.wall) return L[i]; return L[0]; }
+function deckOpen(mode) {
+  DK.m = DK_MODES[mode] ? mode : 'deck'; var M = dkM();
   dkLoad(); DK.open = true; DK.sel = -1; DK.fin = false; DK.v = { z: 0, px: 0, py: 0, ori: '' };
   var d = $('deck');
-  d.innerHTML = '<div class="dkbar"><button class="dkx" data-act="deckclose" aria-label="Close">' + ico('x') + '</button><b>Deck the Wall</b><span class="grow"></span>' +
-    '<button class="dkb" data-act="dkwall">' + ico('wall') + 'Wall</button><button class="dkb' + (DK.cozy ? ' on' : '') + '" data-act="dkcozy" aria-pressed="' + !!DK.cozy + '">' + ico('candle') + 'Cozy lights</button><button class="dkb" data-act="dkclear">Start over</button><button class="dkb gold" data-act="dkfinish">' + ico('check') + 'Finish</button></div>' +
-    '<div class="dkstage" id="dkstage"><div class="dkroom" id="dkroom"><img class="dkbg" id="dkbg" alt="" draggable="false"><div class="dkdim"></div><img class="dklive" id="dklive" alt="" draggable="false"><div class="dkfire" id="dkfire"></div><div id="dkitems"></div></div>' +
-    '<div class="dkhint" id="dkhint">Tap a decoration below to add it, then drag it into place. When it looks just right, tap Finish.</div><div class="dkturn">Turn your phone sideways for a bigger wall</div>' +
+  d.innerHTML = '<div class="dkbar"><button class="dkx" data-act="deckclose" aria-label="Close">' + ico('x') + '</button><b>' + M.title + '</b><span class="grow"></span>' +
+    '<button class="dkb" data-act="dkwall">' + ico('wall') + M.wallBtn + '</button>' + (M.cozy ? '<button class="dkb' + (DK.cozy ? ' on' : '') + '" data-act="dkcozy" aria-pressed="' + !!DK.cozy + '">' + ico('candle') + 'Cozy lights</button>' : '') + '<button class="dkb" data-act="dkclear">Start over</button><button class="dkb gold" data-act="dkfinish">' + ico('check') + 'Finish</button></div>' +
+    '<div class="dkstage" id="dkstage"><div class="dkroom" id="dkroom"><img class="dkbg" id="dkbg" alt="" draggable="false"><div class="dkdim"></div><img class="dklive" id="dklive" alt="" draggable="false"><div class="dkfire" id="dkfire"></div><div id="dkitems"></div>' + (M.snow ? '<div class="sn-fall"></div>' : '') + '</div>' +
+    '<div class="dkhint" id="dkhint">' + M.hint + '</div><div class="dkturn">' + M.turn + '</div>' + (M.snow ? '<div class="sn-roll" id="snroll"></div>' : '') +
     '<div class="dkzoom" role="group" aria-label="Zoom"><button data-act="dkzin" aria-label="Zoom in">' + ico('plus') + '</button><button data-act="dkzout" aria-label="Zoom out">' + ico('minus') + '</button><button data-act="dkzfit" aria-label="Show the whole wall">' + ico('fit') + '</button></div></div>' +
     '<div class="dkedit" id="dkedit"></div>' +
-    '<div class="dktray"><div class="dkgroups" id="dkgroups"></div><div class="dkpick" id="dkpick"></div></div><div class="dkfin" id="dkfin" role="dialog" aria-modal="true" aria-label="Finish your wall"></div>';
-  d.className = 'deck on'; focIn(d, 'deck');
+    '<div class="dktray"><div class="dkgroups" id="dkgroups"></div><div class="dkpick" id="dkpick"></div></div><div class="dkfin" id="dkfin" role="dialog" aria-modal="true" aria-label="' + M.finTitle + '"></div>';
+  d.className = 'deck on' + (M.snow ? ' sn' : ''); focIn(d, 'deck');
   $('dkbg').onload = dkLayout; $('dkbg').src = dkWall().src;
   /* v38: the wall is fitted again whenever its space changes (turning the iPad, the edit bar opening). It used to be
      measured only on a window resize, which an iPad sends before it has finished turning, so the wall kept its old
@@ -2801,12 +2845,12 @@ function deckOpen() {
   if (DK.ro) DK.ro.observe($('dkstage'));
   dkGroups(); dkRender();
 }
-function deckClose() { DK.open = false; DK.fin = false; if (DK.ro) DK.ro.disconnect(); $('deck').className = 'deck'; $('deck').innerHTML = ''; focOut('deck'); }
+function deckClose() { if (window.snRollEnd) snRollEnd(false); DK.open = false; DK.fin = false; if (DK.ro) DK.ro.disconnect(); $('deck').className = 'deck'; $('deck').innerHTML = ''; focOut('deck'); }
 function dkGroups() {
-  var gs = []; DECK_ITEMS.forEach(function (x) { if (gs.indexOf(x[2]) < 0) gs.push(x[2]); });
+  var M = dkM(), gs = []; M.items.forEach(function (x) { if (gs.indexOf(x[2]) < 0) gs.push(x[2]); });
   $('dkgroups').innerHTML = gs.map(function (g) { return '<button class="dkg' + (g === DK.group ? ' on' : '') + '" data-dkg="' + esc(g) + '">' + esc(g) + '</button>'; }).join('');
-  $('dkpick').innerHTML = DECK_ITEMS.filter(function (x) { return x[2] === DK.group; }).map(function (x) {
-    return '<button class="dkp" data-dkadd="' + x[0] + '" aria-label="Add ' + esc(x[1]) + '"><img src="img/deck/t/' + x[0] + '.webp" alt="" draggable="false"><span>' + esc(x[1]) + '</span></button>';
+  $('dkpick').innerHTML = (M.pickHead ? M.pickHead(DK.group) : '') + M.items.filter(function (x) { return x[2] === DK.group && !x[5]; }).map(function (x) {
+    return '<button class="dkp" data-dkadd="' + x[0] + '" aria-label="Add ' + esc(x[1]) + '"><img src="' + M.dir + 't/' + x[0] + '.webp" alt="" draggable="false"><span>' + esc(x[1]) + '</span></button>';
   }).join('');
 }
 /* The wall: fitted inside the stage, then zoomed (v38). Zoom 1 is the whole wall; held upright, it opens zoomed in on
@@ -2831,20 +2875,21 @@ function dkZoom(nz) { var v = DK.v, oz = v.z || 1; nz = Math.max(1, Math.min(3, 
 function dkLayout() {
   var rm = $('dkroom'); if (!rm || !$('dkbg').naturalWidth) return;
   dkPlace();
-  rm.className = 'dkroom' + (DK.cozy ? ' cozy' : '');
+  rm.className = 'dkroom' + (DK.cozy ? ' cozy' : '') + (dkWall().dim ? ' sn-dim' : '');
   /* the burning fire: a looping picture cut from the same video the wall picture is a frame of, laid over the firebox */
   var lv = dkWall().live, le = $('dklive');
+  if (le && !lv) { le.removeAttribute('src'); le.style.width = '0'; }
   if (le && lv) { if (!le.dkw) { le.dkw = 1; le.addEventListener('load', function () { DK.fire = 'ok ' + le.naturalWidth + 'x' + le.naturalHeight; }); le.addEventListener('error', function () { DK.fire = 'failed'; }); } if (le.getAttribute('src') !== lv[0]) { DK.fire = 'loading'; le.src = lv[0]; } le.style.left = lv[1] * 100 + '%'; le.style.top = lv[2] * 100 + '%'; le.style.width = lv[3] * 100 + '%'; le.style.height = lv[4] * 100 + '%'; }
   var f = dkWall().fire, fe = $('dkfire'); if (f && fe) { fe.style.left = (f[0] - f[2]) * 100 + '%'; fe.style.top = (f[1] - f[3]) * 100 + '%'; fe.style.width = f[2] * 200 + '%'; fe.style.height = f[3] * 200 + '%'; }
 }
 window.addEventListener('resize', function () { if (DK.open) dkLayout(); });
 window.addEventListener('orientationchange', function () { [60, 300, 800].forEach(function (ms) { setTimeout(function () { if (DK.open) dkLayout(); }, ms); }); });
-function dkStyle(x) { return 'left:' + (x.x * 100) + '%;top:' + (x.y * 100) + '%;width:' + (x.w * 100) + '%;transform:translate(-50%,-50%) scaleX(' + (x.f ? -1 : 1) + ')'; }
+function dkStyle(x) { return 'left:' + (x.x * 100) + '%;top:' + (x.y * 100) + '%;width:' + (x.w * 100) + '%;transform:translate(-50%,-50%)' + (x.r ? ' rotate(' + x.r + 'deg)' : '') + ' scaleX(' + (x.f ? -1 : 1) + ')'; }
 function dkRender() {
   var rm = $('dkroom'), box = $('dkitems'); if (!rm || !box) return;
   box.innerHTML = DK.items.map(function (x, i) {
-    var it = dkItem(x.id), glow = DK.cozy && it[4];
-    return '<img class="dki' + (i === DK.sel ? ' sel' : '') + (glow ? ' glow' : '') + '" data-dki="' + i + '" src="img/deck/' + x.id + '.webp" alt="" draggable="false" style="' + dkStyle(x) + '">';
+    var it = dkItem(x.id), glow = (DK.cozy || dkWall().dim) && it[4];
+    return '<img class="dki' + (i === DK.sel ? ' sel' : '') + (glow ? ' glow' : '') + '" data-dki="' + i + '" src="' + dkM().dir + x.id + '.webp" alt="" draggable="false" style="' + dkStyle(x) + '">';
   }).join('');
   $('dkhint').style.display = DK.items.length ? 'none' : 'block';
   dkEditBar();
@@ -2853,11 +2898,13 @@ function dkEditBar() {
   var e = $('dkedit'), x = DK.items[DK.sel]; if (!e) return;
   if (!x) { e.className = 'dkedit'; e.innerHTML = ''; return; }
   e.className = 'dkedit on';
-  e.innerHTML = '<span class="dkn">' + esc(dkItem(x.id)[1]) + '</span><label class="dks">Size <input type="range" id="dksize" min="2" max="70" step=".5" value="' + (x.w * 100).toFixed(1) + '"></label>' +
+  e.innerHTML = '<span class="dkn">' + esc(dkItem(x.id)[1]) + '</span><label class="dks">Size <input type="range" id="dksize" min="' + (dkM().snow ? 1 : 2) + '" max="70" step=".5" value="' + (x.w * 100).toFixed(1) + '"></label>' +
+    (dkM().snow ? '<label class="dks">Tilt <input type="range" id="dktilt" min="-180" max="180" step="1" value="' + (x.r || 0) + '"></label>' : '') +
     '<button class="dkb" data-act="dkflip">' + ico('flip') + 'Flip</button><button class="dkb" data-act="dkfront">' + ico('up') + 'Front</button><button class="dkb" data-act="dkback">' + ico('down') + 'Back</button><button class="dkb" data-act="dkcopy">' + ico('copy') + 'Copy</button><button class="dkb" data-act="dkdel">' + ico('trash') + 'Remove</button><button class="dkb" data-act="dkdone">Done</button>';
 }
 function dkAdd(id) {
   var it = dkItem(id); if (!it) return;
+  if (dkM().add && dkM().add(it)) return;
   /* a new decoration lands in the middle of what is on the screen (the wall may be zoomed in), staggered a little so a
      second stocking doesn't land on the first */
   var st = $('dkstage'), rm = $('dkroom'), cx = .5, cy = .45;
@@ -2906,13 +2953,13 @@ function dkUp(e) {
   if (!left) { if (d.m === 'pan' && !d.moved && DK.sel >= 0) { DK.sel = -1; dkRender(); } if (d.m === 'move' || d.m === 'size') dkSave(); DK.drag = null; }
   else if (d.m === 'size' || d.m === 'zoom') { if (d.m === 'size') dkSave(); DK.drag = null; }   /* one finger lifted from a pinch: stop, so nothing jumps */
 }
-document.addEventListener('pointerdown', function (e) { if (DK.open && !DK.fin && e.target.closest && e.target.closest('#dkroom')) dkDown(e); });
+document.addEventListener('pointerdown', function (e) { if (DK.open && !DK.fin && !DK.roll && e.target.closest && e.target.closest('#dkroom')) dkDown(e); });
 document.addEventListener('pointermove', function (e) { if (DK.open) dkMove(e); }, { passive: false });
 ['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function (e) { if (DK.open) dkUp(e); }); });
 document.addEventListener('input', function (e) {
   if (e.target.id === 'dksig') { DK.sig = e.target.value.replace(/\s+/g, ' ').slice(0, 44); dkFinChips(); clearTimeout(dkPrev.t); dkPrev.t = setTimeout(dkPrev, 350); clearTimeout(dkSave.t); dkSave.t = setTimeout(dkSave, 600); return; }
-  if (e.target.id !== 'dksize') return;
-  var x = DK.items[DK.sel]; if (!x) return; x.w = +e.target.value / 100;
+  if (e.target.id !== 'dksize' && e.target.id !== 'dktilt') return;
+  var x = DK.items[DK.sel]; if (!x) return; if (e.target.id === 'dktilt') x.r = Math.abs(+e.target.value) < 4 ? 0 : +e.target.value; else x.w = +e.target.value / 100;
   var el = document.querySelector('[data-dki="' + DK.sel + '"]'); if (el) el.setAttribute('style', dkStyle(x));
   clearTimeout(dkSave.t); dkSave.t = setTimeout(dkSave, 400);
 });
@@ -2924,38 +2971,38 @@ function dkAct(a) {
   if (a === 'dkfinish') { dkFinOpen(); return; }
   if (a === 'dkfinx') { dkFinClose(); return; }
   if (a === 'dkfinsave') { dkSaveAlbum(); return; }
-  if (a === 'dknew') { DK.items = []; DK.sel = -1; dkSave(); dkFinClose(); dkRender(); toast('A fresh wall. Have fun!'); return; }
+  if (a === 'dknew') { DK.items = []; DK.sel = -1; dkSave(); dkFinClose(); dkRender(); toast(dkM().fresh); return; }
   if (a === 'dkexit') { deckClose(); return; }
   if (a === 'dkflip' && x) { x.f = !x.f; }
   else if (a === 'dkfront' && x) { DK.items.splice(i, 1); DK.items.push(x); DK.sel = DK.items.length - 1; }
   else if (a === 'dkback' && x) { DK.items.splice(i, 1); DK.items.unshift(x); DK.sel = 0; }
-  else if (a === 'dkcopy' && x) { DK.items.push({ id: x.id, x: Math.min(1, x.x + .05), y: x.y, w: x.w, f: x.f }); DK.sel = DK.items.length - 1; }
+  else if (a === 'dkcopy' && x) { DK.items.push({ id: x.id, x: Math.min(1, x.x + .05), y: x.y, w: x.w, f: x.f, r: x.r || 0 }); DK.sel = DK.items.length - 1; }
   else if (a === 'dkdel' && x) { DK.items.splice(i, 1); DK.sel = -1; }
   else if (a === 'dkdone') { DK.sel = -1; }
   else if (a === 'dkcozy') { DK.cozy = !DK.cozy; var b = document.querySelector('[data-act="dkcozy"]'); if (b) b.className = 'dkb' + (DK.cozy ? ' on' : ''); $('dkroom').className = 'dkroom' + (DK.cozy ? ' cozy' : ''); }
-  else if (a === 'dkwall') { var k = 0; DECK_WALLS.forEach(function (w, n) { if (w.id === DK.wall) k = n; }); DK.wall = DECK_WALLS[(k + 1) % DECK_WALLS.length].id; $('dkbg').src = dkWall().src; toast(dkWall().name); }
-  else if (a === 'dkclear') { if (dkAct.arm) { DK.items = []; DK.sel = -1; dkAct.arm = 0; toast('Fresh wall'); } else { dkAct.arm = 1; setTimeout(function () { dkAct.arm = 0; }, 3000); toast('Tap Start over again to take everything down'); return; } }
+  else if (a === 'dkwall') { var WL = dkM().walls, k = 0; WL.forEach(function (w, n) { if (w.id === DK.wall) k = n; }); DK.wall = WL[(k + 1) % WL.length].id; $('dkbg').src = dkWall().src; toast(dkWall().name); dkSave(); dkLayout(); dkRender(); return; }
+  else if (a === 'dkclear') { if (dkAct.arm) { DK.items = []; DK.sel = -1; dkAct.arm = 0; toast(dkM().clear); } else { dkAct.arm = 1; setTimeout(function () { dkAct.arm = 0; }, 3000); toast(dkM().clearAsk); return; } }
   dkSave(); dkRender();
 }
 /* Finish (v38, Nate: "have it say Merry Xmas from Charlie… to sort of sign it before they upload to album"): a look at
    the finished picture with a line of words painted along the bottom, then Save to the family album, then make
    another or keep going. The words start as "Merry Christmas from <name>" and can be changed or left off. */
-function dkSigDefault() { var w = me(); return w ? 'Merry Christmas from ' + w : 'Merry Christmas!'; }
+function dkSigDefault() { return dkSigOpts()[0]; }
 function dkSigText() { return (DK.sig === null ? dkSigDefault() : DK.sig).trim(); }
-function dkSigOpts() { var w = me(); return w ? ['Merry Christmas from ' + w, 'Happy Holidays from ' + w, 'Love, ' + w, ''] : ['Merry Christmas!', 'Happy Holidays!', '']; }
+function dkSigOpts() { var w = me(); if (dkM().sigs) return dkM().sigs(w); return w ? ['Merry Christmas from ' + w, 'Happy Holidays from ' + w, 'Love, ' + w, ''] : ['Merry Christmas!', 'Happy Holidays!', '']; }
 function dkFinChips() {
   var c = $('dkfinc'); if (!c) return; var cur = dkSigText();
   c.innerHTML = dkSigOpts().map(function (o) { return '<button class="chip' + (o === cur ? ' on' : '') + '" data-dksig="' + esc(o) + '" aria-pressed="' + (o === cur) + '">' + esc(o || 'No words') + '</button>'; }).join('');
 }
 function dkFinOpen() {
-  if (!DK.items.length) { toast('Add some decorations first'); return; }
+  if (!DK.items.length) { toast(dkM().empty); return; }
   DK.sel = -1; dkRender(); DK.fin = true;
   var f = $('dkfin');
-  f.innerHTML = '<div class="dkfin-c"><button class="dkfin-x" data-act="dkfinx" aria-label="Back to decorating">' + ico('x') + '</button><h2>Sign your wall</h2>' +
-    '<div class="dkfin-p"><img id="dkprev" alt="Your finished wall"><span id="dkprevw">Painting your picture…</span></div>' +
-    '<label class="field"><span>Words along the bottom</span><input id="dksig" type="text" maxlength="44" autocomplete="off" enterkeyhint="done" value="' + esc(dkSigText()) + '" placeholder="Leave empty for no words"></label>' +
+  f.innerHTML = '<div class="dkfin-c"><button class="dkfin-x" data-act="dkfinx" aria-label="Back">' + ico('x') + '</button><h2>' + dkM().finTitle + '</h2>' +
+    '<div class="dkfin-p"><img id="dkprev" alt="' + dkM().finAlt + '"><span id="dkprevw">Painting your picture…</span></div>' +
+    '<label class="field"><span>' + dkM().finLabel + '</span><input id="dksig" type="text" maxlength="44" autocomplete="off" enterkeyhint="done" value="' + esc(dkSigText()) + '" placeholder="Leave empty for no words"></label>' +
     '<div class="chips dkfin-chips" id="dkfinc" role="group" aria-label="Quick picks"></div>' +
-    '<div class="btns" id="dkfinb"><button class="btn pri big" data-act="dkfinsave">' + ico('camera') + (connected() ? 'Save to the family album' : 'Save the picture') + '</button><button class="btn" data-act="dkfinx">Keep decorating</button></div></div>';
+    '<div class="btns" id="dkfinb"><button class="btn pri big" data-act="dkfinsave">' + ico('camera') + (connected() ? 'Save to the family album' : 'Save the picture') + '</button><button class="btn" data-act="dkfinx">' + dkM().keep + '</button></div></div>';
   f.className = 'dkfin on'; dkFinChips(); dkPrev();
   setTimeout(function () { var b = f.querySelector('[data-act="dkfinsave"]'); if (b) b.focus(); }, 50);
 }
@@ -2973,19 +3020,30 @@ function dkLoadImg(src) {
 function dkFont(px) { var f = px + 'px "Berkshire Swash"'; try { return document.fonts && document.fonts.load ? document.fonts.load(f).then(function () { return f; }, function () { return f; }) : Promise.resolve(f); } catch (e) { return Promise.resolve(f); } }
 function dkCompose(maxW) {
   var wall = dkWall(), sig = dkSigText();
-  return Promise.all([dkLoadImg(wall.src)].concat(DK.items.map(function (x) { return dkLoadImg('img/deck/' + x.id + '.webp'); }))).then(function (ims) {
+  var M = dkM(), tint = wall.dim ? document.createElement('canvas') : null;
+  return Promise.all([dkLoadImg(wall.src)].concat(DK.items.map(function (x) { return dkLoadImg(M.dir + x.id + '.webp'); }))).then(function (ims) {
     var bg = ims[0], W = Math.min(maxW || 1920, bg.naturalWidth), H = Math.round(W * bg.naturalHeight / bg.naturalWidth), c = document.createElement('canvas'), g = c.getContext('2d');
     c.width = W; c.height = H;
     if (DK.cozy && 'filter' in g) g.filter = 'brightness(.62) saturate(1.1)';
     g.drawImage(bg, 0, 0, W, H); g.filter = 'none';
     DK.items.forEach(function (x, n) {
       var im = ims[n + 1], w = x.w * W, h = w * im.naturalHeight / im.naturalWidth, it = dkItem(x.id);
-      g.save(); g.translate(x.x * W, x.y * H); if (x.f) g.scale(-1, 1);
+      g.save(); g.translate(x.x * W, x.y * H); if (x.r) g.rotate(x.r * Math.PI / 180); if (x.f) g.scale(-1, 1);
+      if (M.snow) {
+        /* a soft shadow under everything; in the evening scene, things that don't glow are cooled to match the light
+           (painted through a spare canvas, because an iPhone's canvas has no filters) */
+        g.shadowColor = it[4] && wall.dim ? 'rgba(255,200,110,.8)' : 'rgba(10,25,70,.38)'; g.shadowBlur = it[4] && wall.dim ? w * .14 : W * .006; g.shadowOffsetY = it[4] && wall.dim ? 0 : W * .003;
+        if (tint && !it[4]) {
+          var tw = Math.max(1, Math.round(w)), th = Math.max(1, Math.round(h)), tg; tint.width = tw; tint.height = th; tg = tint.getContext('2d');
+          tg.drawImage(im, 0, 0, tw, th); tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(22,34,92,.3)'; tg.fillRect(0, 0, tw, th);
+          g.drawImage(tint, -w / 2, -h / 2, w, h); g.restore(); return;
+        }
+      }
       if (DK.cozy) { if (it[4]) { g.shadowColor = 'rgba(255,190,90,.9)'; g.shadowBlur = w * .12; } else if ('filter' in g) g.filter = 'brightness(.72)'; }
       g.drawImage(im, -w / 2, -h / 2, w, h); g.restore();
     });
     if (!sig) return c;
-    var px = Math.round(W * .046);
+    var px = Math.round(W * (M.sigPx || .046));
     return dkFont(px).then(function (font) {
       g.font = font + ', Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       var tw = Math.min(g.measureText(sig).width, W * .86), bh = px * 1.6, bw = tw + px * 1.6, bx = (W - bw) / 2, by = H - bh - H * .035, r = bh / 2;
@@ -2999,17 +3057,17 @@ function dkCompose(maxW) {
   });
 }
 function dkSaveAlbum() {
-  if (!DK.items.length) { toast('Add some decorations first'); return; }
+  if (!DK.items.length) { toast(dkM().empty); return; }
   var b0 = document.querySelector('[data-act="dkfinsave"]'); if (b0) { b0.disabled = true; b0.lastChild.textContent = 'Saving…'; }
   function done(ok, msg) {
     var b = $('dkfinb'); if (!b) { toast(msg); return; }
     if (!ok) { if (b0) { b0.disabled = false; b0.lastChild.textContent = connected() ? 'Save to the family album' : 'Save the picture'; } toast(msg); return; }
-    b.innerHTML = '<p class="dkfin-ok">' + ico('check') + esc(msg) + '</p><button class="btn pri big" data-act="dknew">' + ico('plus') + 'Start a new wall</button><button class="btn" data-act="dkfinx">Keep decorating this one</button><button class="btn" data-act="dkexit">All done</button>';
+    b.innerHTML = '<p class="dkfin-ok">' + ico('check') + esc(msg) + '</p><button class="btn pri big" data-act="dknew">' + ico('plus') + dkM().again + '</button><button class="btn" data-act="dkfinx">' + dkM().keepThis + '</button><button class="btn" data-act="dkexit">All done</button>';
   }
   dkCompose().then(function (c) {
     c.toBlob(function (b) {
       if (!b) { done(false, 'Couldn’t make the picture'); return; }
-      var file = new File([b], 'deck-the-wall.jpg', { type: 'image/jpeg' });
+      var file = new File([b], dkM().file, { type: 'image/jpeg' });
       if (connected()) albAdd([file], function (ok) { done(true, ok ? 'It’s in the family album!' : 'Saved. It will reach the family album when there’s signal (it’s waiting on the Photos tab).'); });
       else if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file] }).then(function () { done(true, 'Saved!'); }, function () { done(false, 'Not saved'); });
       else { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); done(true, 'Saved to this device'); }
@@ -3026,6 +3084,7 @@ document.addEventListener('click', function (e) {
     var a = el.getAttribute('data-act');
     if (a === 'deckclose') { deckClose(); e.stopPropagation(); }
     else if (a === 'dksave') dkFinOpen();
+    else if (/^sn/.test(a) && window.snAct) { snAct(a); e.stopPropagation(); }
     else if (/^dk/.test(a)) { dkAct(a); e.stopPropagation(); }
   }
 }, true);
@@ -3034,6 +3093,155 @@ document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape') { dkFinClose(); e.stopImmediatePropagation(); e.preventDefault(); }
   else if (e.key === 'Enter' && e.target && e.target.id === 'dksig') { e.preventDefault(); e.target.blur(); }
 }, true);
+
+/* ====================================================================
+   Build a Snowman (v49): Deck the Wall's room (deck.js, mode 'snow') set
+   in a front yard. Roll each snowball by spinning a finger round it,
+   stack them, dress him from the trays, name him, and save the picture
+   to the family album. Pictures made in Higgsfield (img/snow/).
+   No silk top hat, pipe or broom here either: he is our own snowman.
+   ==================================================================== */
+var SNOW_WALLS = [
+  { id: 'dusk', name: 'Evening lights', src: 'img/snow/bg-dusk.jpg', dim: 1 },
+  { id: 'morning', name: 'Snowy morning', src: 'img/snow/bg-morning.jpg' }
+];
+/* id, name, group, default width (share of the scene's width), glows in the evening, 1 = not in the tray (rolled instead) */
+var SNOW_ITEMS = [
+  ['ball-1', 'Snowball', 'Snowballs', .15, 0, 1], ['ball-2', 'Snowball', 'Snowballs', .15, 0, 1], ['ball-3', 'Snowball', 'Snowballs', .15, 0, 1],
+  ['hat-bobble', 'Red bobble hat', 'Hats', .09], ['hat-beanie', 'Striped beanie', 'Hats', .09], ['hat-santa', 'Santa hat', 'Hats', .1], ['hat-trapper', 'Plaid trapper', 'Hats', .1], ['hat-cowboy', 'Cowboy hat', 'Hats', .13],
+  ['hat-earmuffs', 'Earmuffs', 'Hats', .11], ['hat-crown', 'Crown', 'Hats', .07], ['hat-bucket', 'Tin bucket', 'Hats', .07], ['hat-cap', 'Ball cap', 'Hats', .09], ['hat-party', 'Party hat', 'Hats', .05],
+  ['eyes-coal', 'Coal eyes', 'Faces', .04], ['eyes-button', 'Button eyes', 'Faces', .04], ['eyes-googly', 'Googly eyes', 'Faces', .045], ['brows', 'Twig eyebrows', 'Faces', .045],
+  ['nose-carrot', 'Carrot nose', 'Faces', .035], ['nose-stubby', 'Stubby carrot', 'Faces', .02], ['mouth-coal', 'Coal smile', 'Faces', .045], ['mouth-berry', 'Cranberry grin', 'Faces', .05],
+  ['stache', 'Pine moustache', 'Faces', .045], ['shades', 'Sunglasses', 'Faces', .065], ['hearts', 'Heart glasses', 'Faces', .065],
+  ['scarf-plaid', 'Plaid scarf', 'Scarves', .11], ['scarf-green', 'Striped scarf', 'Scarves', .11], ['scarf-blue', 'Snowflake scarf', 'Scarves', .11], ['scarf-rainbow', 'Rainbow scarf', 'Scarves', .11],
+  ['arm-stick', 'Stick arm', 'Arms', .11], ['arm-mitten', 'Mitten arm', 'Arms', .11], ['arm-wave', 'Waving arm', 'Arms', .09],
+  ['buttons-coal', 'Coal buttons', 'Outfit', .018], ['buttons-big', 'Big buttons', 'Outfit', .02], ['bowtie', 'Bow tie', 'Outfit', .045], ['necktie', 'Christmas tie', 'Outfit', .03],
+  ['lights', 'String of lights', 'Outfit', .13, 1], ['holly', 'Holly', 'Outfit', .03],
+  ['dog', 'Snow dog', 'Yard', .08], ['cat', 'Snow cat', 'Yard', .06], ['tree', 'Little tree', 'Yard', .1, 1], ['gifts', 'Presents', 'Yard', .09], ['sled', 'Sled', 'Yard', .16], ['shovel', 'Snow shovel', 'Yard', .055],
+  ['skis', 'Skis', 'Yard', .07], ['lantern', 'Lantern', 'Yard', .04, 1], ['candycane', 'Candy cane', 'Yard', .035], ['cardinal', 'Cardinal', 'Yard', .04], ['cocoa', 'Cocoa', 'Yard', .035]
+];
+/* each picture's height over its width, measured when the pictures were trimmed */
+var SN_AR = {'arm-mitten': 0.251, 'arm-stick': 0.318, 'arm-wave': 1.043, 'ball-1': 1.0, 'ball-2': 0.993, 'ball-3': 1.007, 'bowtie': 0.59, 'brows': 0.233, 'buttons-coal': 3.2, 'buttons-big': 3.013, 'candycane': 1.978, 'cardinal': 1.086, 'cat': 1.216, 'cocoa': 1.25, 'dog': 1.165, 'eyes-button': 0.487, 'eyes-coal': 0.41, 'eyes-googly': 0.493, 'gifts': 1.04, 'hat-beanie': 1.252, 'hat-bobble': 1.198, 'hat-bucket': 1.02, 'hat-cap': 0.814, 'hat-cowboy': 0.819, 'hat-crown': 0.829, 'hat-earmuffs': 0.911, 'hat-party': 1.351, 'hat-santa': 0.771, 'hat-trapper': 1.188, 'hearts': 0.547, 'holly': 1.093, 'lantern': 1.555, 'lights': 0.556, 'mouth-berry': 0.426, 'mouth-coal': 0.371, 'necktie': 3.934, 'nose-carrot': 0.581, 'nose-stubby': 1.481, 'scarf-blue': 1.589, 'scarf-green': 1.023, 'scarf-plaid': 1.417, 'scarf-rainbow': 1.229, 'shades': 0.501, 'shovel': 1.756, 'skis': 2.392, 'sled': 0.667, 'stache': 0.335, 'tree': 1.555};
+var SN_A = 16 / 9;            /* the scene's width over its height */
+var SN_GROUND = .8;          /* where a snowman's bottom rests, as a share of the scene's height */
+/* where a thing lands on a snowman that is already standing: [width as a share of the head (or body), how far down the
+   head its middle sits, in head heights from the head's middle] */
+var SN_FACE = { 'brows': [.5, -.3], 'eyes-coal': [.46, -.16], 'eyes-button': [.46, -.16], 'eyes-googly': [.5, -.16], 'shades': [.72, -.15], 'hearts': [.72, -.15],
+  'nose-carrot': [.4, .03], 'nose-stubby': [.2, .03], 'stache': [.5, .17], 'mouth-coal': [.48, .26], 'mouth-berry': [.52, .26] };
+var SN_HAT = { 'hat-bobble': [.95, .24], 'hat-beanie': [.95, .24], 'hat-santa': [1.1, .3], 'hat-trapper': [1.08, .4], 'hat-cowboy': [1.5, .3], 'hat-earmuffs': [1.3, .75], 'hat-crown': [.7, .18], 'hat-bucket': [.75, .2], 'hat-cap': [1, .3], 'hat-party': [.5, .12] };
+function snIsBall(x) { return x.id.slice(0, 5) === 'ball-'; }
+function snHalf(x) { return x.w * (SN_AR[x.id] || 1) * SN_A / 2; }      /* half a thing's height, as a share of the scene's height */
+function snBalls() { return DK.items.filter(snIsBall).sort(function (a, b) { return a.y - b.y; }); }   /* top one first */
+function snCenter() {
+  var st = $('dkstage'), rm = $('dkroom');
+  return st && rm && rm.clientWidth ? Math.max(.12, Math.min(.88, (st.clientWidth / 2 - rm.offsetLeft) / rm.clientWidth)) : .5;
+}
+function snPut(o) { o.x = Math.max(.02, Math.min(.98, o.x)); o.y = Math.max(.02, Math.min(.98, o.y)); o.f = !!o.f; o.r = o.r || 0; DK.items.push(o); DK.sel = DK.items.length - 1; dkSave(); dkRender(); return true; }
+/* a thing from the tray goes straight to where it belongs on the snowman (it can still be dragged anywhere) */
+function snAdd(it) {
+  var b = snBalls(); if (!b.length) return false;
+  var id = it[0], g = it[2], head = b[0], body = b[1] || b[0], hh = snHalf(head), bh = snHalf(body), ar = SN_AR[id] || 1, o = { id: id }, n = DK.items.filter(function (x) { return x.id === id; }).length, c;
+  function half() { return o.w * ar * SN_A / 2; }
+  if (g === 'Hats') { c = SN_HAT[id] || [1, .3]; o.w = head.w * c[0]; o.x = head.x; o.y = head.y - hh - half() + half() * 2 * c[1]; }
+  else if (g === 'Faces') { c = SN_FACE[id] || [.5, 0]; o.w = head.w * c[0]; o.x = head.x + (id === 'nose-carrot' ? head.w * .1 : 0); o.y = head.y + hh * 2 * c[1]; }
+  else if (g === 'Scarves') { o.w = head.w * 1.12; o.x = head.x; o.y = head.y + hh + half() * 2 * .38; }   /* the loop of the scarf sits at his neck, its tails hang down his front */
+  else if (g === 'Arms') {
+    var arms = DK.items.filter(function (x) { return x.id.slice(0, 4) === 'arm-'; }).length, left = arms % 2 === 1;
+    o.w = body.w * .85; o.f = left; o.x = body.x + (left ? -1 : 1) * (body.w * .4 + o.w * .42); o.y = body.y - bh * .3 - (id === 'arm-wave' ? half() * .7 : 0);
+  }
+  else if (id === 'lights') { o.w = body.w * 1.02; o.x = body.x; o.y = body.y - bh * .35; }
+  else if (id === 'bowtie') { o.w = head.w * .5; o.x = head.x; o.y = head.y + hh * .98; }
+  else if (id === 'necktie') { o.w = head.w * .3; o.x = head.x; o.y = head.y + hh * .9 + half(); }
+  else if (id === 'holly') { o.w = head.w * .34; o.x = body.x + body.w * .22; o.y = body.y - bh * .45; }
+  else if (g === 'Outfit') { o.w = body.w * .15; o.x = body.x; o.y = body.y + bh * .05; }
+  else {       /* the yard: on the snow beside him, left and right in turn */
+    var low = b[b.length - 1], yard = DK.items.filter(function (x) { var t = dkItem(x.id); return t && t[2] === 'Yard'; }).length, side = yard % 2 ? -1 : 1;
+    o.w = it[3]; o.x = low.x + side * (low.w * .62 + o.w * .5 + Math.floor(yard / 2) * .09); if (o.x < .04 || o.x > .96) o.x = .1 + (yard * .17) % .8;
+    o.y = Math.min(.97, low.y + snHalf(low)) - half() + n * .01;
+  }
+  return snPut(o);
+}
+/* a rolled ball: the first one rests on the snow in the middle of what is on the screen, each one after it sits on
+   top of the highest ball, pressed into it a little */
+function snPlaceBall(id, w) {
+  var b = snBalls(), o = { id: id, w: w, f: false, r: 0 }, h = snHalf(o), at = 0;
+  if (b.length) { o.x = b[0].x; o.y = b[0].y - snHalf(b[0]) - h * .7; }
+  else { o.x = snCenter(); o.y = SN_GROUND - h; }
+  o.y = Math.max(h * .6, o.y);
+  DK.items.forEach(function (x, i) { if (snIsBall(x)) at = i + 1; });      /* in front of the balls under it, behind everything he wears */
+  DK.items.splice(at, 0, o); DK.sel = -1; dkSave(); dkRender();
+  var n = b.length + 1;
+  if (n === 1) toast('A fine base! Roll a smaller one for his middle');
+  else if (n === 2) toast('Now roll a small one for his head');
+  else if (n === 3) { DK.group = 'Faces'; dkGroups(); toast('There he is! Now give him a face'); }
+}
+function snPickHead(g) {
+  return g === 'Snowballs' ? '<button class="dkp sn-rollb" data-act="snroll" aria-label="Roll a snowball"><img src="img/snow/t/ball-1.webp" alt="" draggable="false"><span>Roll a snowball</span></button>' +
+    '<p class="sn-how">Spin a finger round and round to roll each ball. A big one, a middle one, then a head.</p>' : '';
+}
+/* ---------- rolling: spin a finger round the ball and it grows ---------- */
+var SN_W0 = .04, SN_TURNS = 5;
+/* how big this ball may get: the first up to about a third of the scene's height, each one after it no bigger than
+   what still fits under the top of the picture with room for a hat */
+function snRollMax() { var b = snBalls(); if (!b.length) return .17; var room = b[0].y - snHalf(b[0]) - .16; return Math.max(.045, Math.min(.17, b[0].w * .8, room / (SN_A * .85))); }
+function snRollStart() {
+  var el = $('snroll'); if (!el || DK.roll) return;
+  if (snBalls().length >= 6) { toast('That’s a lot of snowballs! Take one away to roll another'); return; }
+  DK.sel = -1; dkRender(); $('dkhint').style.display = 'none'; $('dkstage').className = 'dkstage sn-rolling';
+  DK.roll = { id: 'ball-' + (1 + Math.floor(Math.random() * 3)), abs: 0, rot: 0, last: null, pid: null, tick: 0, max: snRollMax() };
+  el.innerHTML = '<div class="sn-rollc" id="snrollc"><span class="sn-ring"><i></i></span><img id="snball" src="img/snow/' + DK.roll.id + '.webp" alt="" draggable="false"></div>' +
+    '<p class="sn-tip" id="sntip">Spin your finger round and round the snowball</p>' +
+    '<div class="sn-rbtns"><button class="dkb" data-act="snrollx">Cancel</button><button class="dkb gold" data-act="snrollok">' + ico('check') + 'Big enough</button></div>';
+  el.className = 'sn-roll on'; snRollDraw();
+}
+function snRollW() { var r = DK.roll, t = Math.min(1, r.abs / (Math.PI * 2 * SN_TURNS)); return SN_W0 + (r.max - SN_W0) * Math.sqrt(t); }
+function snRollDraw() {
+  var r = DK.roll, c = $('snrollc'), rm = $('dkroom'); if (!r || !c || !rm) return;
+  /* on the screen the ball is drawn larger than it will stand in the yard, so there is something to spin a finger round */
+  var st = $('dkstage'), big = Math.min(st.clientWidth, st.clientHeight) * .6, px = Math.max(56, big * (.3 + .7 * snRollW() / .17)); c.style.width = px + 'px'; c.style.height = px + 'px';
+  $('snball').style.transform = 'rotate(' + r.rot + 'rad)';
+  if (r.abs > 1 && !r.told) { r.told = 1; $('sntip').textContent = 'Keep going! Tap Big enough when he’s the size you want'; c.className = 'sn-rollc go'; }
+  if (r.abs >= Math.PI * 2 * SN_TURNS && r.told < 2) { r.told = 2; $('sntip').textContent = 'That’s as big as they come!'; sfx.pop(); }
+}
+function snRollMove(e) {
+  var r = DK.roll, c = $('snrollc'); if (!r || !c || (r.pid !== null && e.pointerId !== r.pid)) return;
+  var b = c.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
+  if (Math.hypot(dx, dy) < 14) { r.last = null; return; }
+  var a = Math.atan2(dy, dx);
+  if (r.last !== null) {
+    var d = a - r.last; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+    if (Math.abs(d) < 1.2) {
+      r.abs += Math.abs(d); r.rot += d;
+      if (r.abs - r.tick > 1.1) { r.tick = r.abs; hiss(0.09, { type: 'lowpass', f: 1500, f2: 420, v: 0.13 }); buzz(5); snPuff(e.clientX, e.clientY); }
+      snRollDraw();
+    }
+  }
+  r.last = a;
+}
+function snPuff(x, y) {
+  var el = $('snroll'); if (!el) return; var b = el.getBoundingClientRect();
+  for (var i = 0; i < 3; i++) { var p = document.createElement('i'); p.className = 'sn-puff'; p.style.left = (x - b.left) + 'px'; p.style.top = (y - b.top) + 'px'; p.style.setProperty('--dx', (Math.random() * 60 - 30) + 'px'); p.style.setProperty('--dy', (-20 - Math.random() * 40) + 'px'); el.appendChild(p); (function (q) { setTimeout(function () { q.remove(); }, 620); })(p); }
+}
+function snRollEnd(keep) {
+  var r = DK.roll, el = $('snroll'); if (!r) return;
+  if (keep && r.abs < 2.5) { toast('Spin your finger round him a few more times first'); return; }
+  var w = snRollW();
+  DK.roll = null; if (el) { el.className = 'sn-roll'; el.innerHTML = ''; } if ($('dkstage')) $('dkstage').className = 'dkstage'; dkRender();
+  if (keep) { sfx.thud(); snPlaceBall(r.id, w); }
+}
+document.addEventListener('pointerdown', function (e) { var r = DK.roll; if (!r || !e.target.closest || !e.target.closest('#snroll') || e.target.closest('button')) return; e.preventDefault(); r.pid = e.pointerId; r.last = null; snRollMove(e); });
+document.addEventListener('pointermove', function (e) { if (DK.roll && DK.roll.pid === e.pointerId) { e.preventDefault(); snRollMove(e); } }, { passive: false });
+['pointerup', 'pointercancel'].forEach(function (t) { document.addEventListener(t, function (e) { var r = DK.roll; if (r && r.pid === e.pointerId) { r.pid = null; r.last = null; } }); });
+function snAct(a) {
+  if (a === 'snroll') snRollStart();
+  else if (a === 'snrollok') snRollEnd(true);
+  else if (a === 'snrollx') snRollEnd(false);
+}
+DK_MODES.snow = { key: 'snowman', dir: 'img/snow/', title: 'Build a Snowman', group: 'Snowballs', wallBtn: 'Scene', snow: true, walls: SNOW_WALLS, items: SNOW_ITEMS, pickHead: snPickHead, add: snAdd,
+  hint: 'Tap Roll a snowball below, then spin your finger round and round to roll it up.', turn: 'Turn your phone sideways for a bigger yard',
+  empty: 'Roll a snowball first', fresh: 'Fresh snow. Build another!', clear: 'Fresh snow', clearAsk: 'Tap Start over again to clear the yard',
+  finTitle: 'Name your snowman', finAlt: 'Your finished snowman', finLabel: 'Name tag along the bottom', keep: 'Keep building', keepThis: 'Keep working on this one', again: 'Build another snowman', file: 'snowman.jpg', sigPx: .036,
+  sigs: function (w) { return w ? [w + '’s snowman', 'Built by ' + w, 'Merry Christmas from ' + w, ''] : ['Our snowman', 'Merry Christmas!', '']; } };
 
 /* ====================================================================
    Santa tracker: a countdown to takeoff, then his night on a map. He's
