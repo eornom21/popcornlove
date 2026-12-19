@@ -8,7 +8,7 @@ for line in open(os.path.join(here, 'assets.tsv')):
     if not line.strip(): continue
     name, url = line.strip().split('\t')
     # Higgsfield's pictures, and (v54) Uncle Dave's own puzzle thumbnails from Jigidi
-    assert url.startswith(('https://d8j0ntlcm91z4.cloudfront.net/'), url
+    assert url.startswith('https://d8j0ntlcm91z4.cloudfront.net/'), url
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (Marble Derby; picture fetch)'})
     data = urllib.request.urlopen(req, timeout=60).read()
     ext = os.path.splitext(url)[1].lower() if os.path.splitext(url)[1].lower() in ('.png', '.jpg', '.mp4', '.webp', '.wav', '.mp3', '.m4a') else '.png'
