@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>/* The app lives on a host of its own (see the repo CLAUDE.md, monroe-holidays, 12/4); this address forwards there. */
+if (/(^|\.)popcornlove\.net$/.test(location.hostname)) location.replace('https://creek-crew.natemonroe21.workers.dev/' + location.hash);
+else if (location.protocol === 'http:' && !/^(localhost|127\.)/.test(location.hostname)) location.replace('https:' + location.href.slice(5));</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F6EFE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Creek Crew">
+<title>Creek Crew</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<svg class="icons" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11.2 12 4l8 7.2"/><path d="M6 10v9.5h12V10"/><path d="M10 19.5v-5h4v5"/></symbol>
+<symbol id="i-feed" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.6A4 4 0 0 1 12 8a4 4 0 0 1 7 2.4C19 15.600 12 20 12 20z"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 14-14 0 9-5 14-14 14z"/><path d="M5 19 13 11"/></symbol>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-10.500a6 6 0 0 1 12 0C18 15.400 12 21 12 21z"/><circle cx="12" cy="10.500" r="2.200"/></symbol>
+<symbol id="i-people" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3.200"/><path d="M3 19.500c.6-3.400 3-5 6-5s5.400 1.600 6 5"/><circle cx="17" cy="8" r="2.400"/><path d="M16.500 13.200c2.400.2 4 1.600 4.500 4.300"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 2h-15z"/><path d="M10 21h4"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3.500L9 6h6l1.500 2H20v11H4z"/><circle cx="12" cy="13.200" r="3.400"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.100-5"/><path d="M19 5v4.500h-4.500"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5.500" y="10.500" width="13" height="9.500" rx="2"/><path d="M8.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3.500-6.500z"/><path d="M11.500 13.500 20 4"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="7" cy="10" rx="1.700" ry="2.300"/><ellipse cx="11" cy="6.800" rx="1.700" ry="2.300"/><ellipse cx="15.500" cy="7.600" rx="1.700" ry="2.300"/><ellipse cx="18.300" cy="11.500" rx="1.600" ry="2.100"/><path d="M8.500 17.500c0-2.600 2-4.500 4.300-4.500s4.200 1.900 4.200 4.300c0 2.700-2.800 1.700-4.300 1.700s-4.200 1.100-4.200-1.500z"/></symbol>
+<symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 3c1 4 5 5.500 5 10.500a5 5 0 0 1-10 0c0-2 .8-3.200 2-4.500.2 2 1 2.800 1.800 3C10.300 9 11 6 12 3z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 4 2.400 5 5.600.7-4.100 3.800 1.100 5.500-5-2.800-5 2.800 1.100-5.500L4 9.700 9.600 9z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M5 6h14v10h-7l-4 3.500V16H5z"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></symbol>
+</svg>
+<header class="top" id="top">
+  <img class="scene" src="img/hero.jpg" alt="" width="1024" height="688" decoding="async">
+  <div class="shade"></div>
+  <h1 id="ttl"><img id="ttli" src="img/title.webp" alt="Creek Crew"><span id="ttt"></span></h1>
+  <button class="who" id="who" data-act="me" hidden></button>
+</header>
+<main class="wrap" id="main">
+  <section class="pane" id="p-home"></section>
+  <section class="pane" id="p-feed" hidden></section>
+  <section class="pane" id="p-care" hidden></section>
+  <section class="pane" id="p-trip" hidden></section>
+  <section class="pane" id="p-crew" hidden></section>
+</main>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button data-tab="home"><svg class="ic"><use href="#i-home"/></svg><span>Today</span></button>
+  <button data-tab="feed"><svg class="ic"><use href="#i-feed"/></svg><span>Feed</span></button>
+  <button class="go" data-act="checkin" aria-label="Check in"><svg class="ic"><use href="#i-plus"/></svg></button>
+  <button data-tab="care"><svg class="ic"><use href="#i-leaf"/></svg><span>Self care</span><i class="dot" id="dot-care" hidden></i></button>
+  <button data-tab="trip"><svg class="ic"><use href="#i-map"/></svg><span>Journey</span></button>
+</nav>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Details"><div class="sheet-c" id="sheet-c"></div></div>
+<div class="welc" id="welc" role="dialog" aria-modal="true" aria-label="Welcome"></div>
+<div class="pop" id="pop"></div>
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" role="status"></div>
+<input type="file" id="file" accept="image/*" hidden>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
