@@ -103,10 +103,19 @@ body:not([data-watch="1"]) .watchonly{display:none}
 #tutpic.tp-boost::after{content:'\25B2';left:85px;top:34px;width:60px;color:#ffd21c;font-size:40px;line-height:50px}
 #tutpic.tp-watch::before{left:40px;top:44px;width:30px;height:30px;border-radius:50%;background:#18a558;box-shadow:50px -14px #2a6cf0,100px 8px #c8321e}
 #tutpic.tp-watch::after{content:'Go green!';right:12px;top:10px;background:#fff;color:#14213d;border-radius:12px;padding:3px 10px;font-weight:800;font-size:14px}
+#gate{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:18px;text-align:center;background:linear-gradient(180deg,rgba(8,14,34,.55),rgba(8,14,34,.92)),url(img/hero.webp) center/cover,#14213d}
+html.locked #gate{display:grid}
+#gate h1{font-size:clamp(38px,11vw,70px);line-height:.95;color:#ffe066;text-shadow:0 4px 0 #a8321a,0 8px 0 #5a1408;transform:rotate(-3deg);margin-bottom:18px}
+#gate input{width:100%;font:700 22px system-ui,sans-serif;text-align:center;padding:14px;border-radius:14px;border:0;margin:12px 0;user-select:text;-webkit-user-select:text}
+#gmsg{min-height:22px;font-weight:700;color:#ffd0c8;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#fff;color:#14213d;border-radius:99px;padding:10px 18px;font-weight:700;display:none;z-index:10}
 </style>
 </head>
 <body>
+<script>try{if(localStorage.getItem('mb.ok')!=='1')document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
+<div id="gate"><form class="panel" id="gform"><h1>Marble<br>Derby</h1><p><b>Family only.</b> Type the family code, the same one as Monroe Xmas.</p>
+  <input id="gcode" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Family code" aria-label="Family code">
+  <button class="btn" id="ggo" type="submit">Let me in</button><p id="gmsg" role="status"></p></form></div>
 <canvas id="gl"></canvas>
 
 <section class="scr on" id="title">
@@ -156,6 +165,18 @@ import { BUILD } from './js/game.js';
 const $ = id => document.getElementById(id);
 $('vno').textContent = 'Version ' + BUILD.replace('mb-v', '');
 const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2600); };
+// the family code is checked by the Monroe Xmas service; nothing secret lives in this page
+$('gform').addEventListener('submit', async e => {
+  e.preventDefault(); const code = $('gcode').value.trim(), msg = $('gmsg'); if (!code) return;
+  $('ggo').disabled = true; msg.textContent = 'Checking…';
+  try {
+    const r = await fetch('https://monroe-holidays.natemonroe21.workers.dev/push/key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+    if (r.ok) { try { localStorage.setItem('mb.ok', '1'); } catch (e2) {} document.documentElement.classList.remove('locked'); msg.textContent = ''; }
+    else if (r.status === 403) msg.textContent = "That's not the code. Try again.";
+    else msg.textContent = "Couldn't check just now. Try again in a minute.";
+  } catch (err) { msg.textContent = "Couldn't check. Are you online?"; }
+  $('ggo').disabled = false;
+});
 let reg = null;
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => reg = r).catch(() => {});
 $('bver').addEventListener('click', async () => {
