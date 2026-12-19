@@ -108,14 +108,24 @@ html.locked #gate{display:grid}
 #gate h1{font-size:clamp(38px,11vw,70px);line-height:.95;color:#ffe066;text-shadow:0 4px 0 #a8321a,0 8px 0 #5a1408;transform:rotate(-3deg);margin-bottom:18px}
 #gate input{width:100%;font:700 22px system-ui,sans-serif;text-align:center;padding:14px;border-radius:14px;border:0;margin:12px 0;user-select:text;-webkit-user-select:text}
 #gmsg{min-height:22px;font-weight:700;color:#ffd0c8;margin-top:10px}
+#lobby{background:rgba(8,14,34,.55);pointer-events:auto;overflow-y:auto;touch-action:pan-y}#lobby h2{font-size:26px;text-align:center;text-shadow:0 3px 10px rgba(0,0,0,.7)}
+#lcourse{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}.chipb{border:0;border-radius:99px;padding:9px 14px;font:700 14px system-ui,sans-serif;background:rgba(255,255,255,.14);color:#fff;cursor:pointer;min-height:44px}.chipb.on{background:#ffe066;color:#1b1300}
+.lrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.15)}.lrow small{grid-column:2;opacity:.75}.lrow b{grid-column:2;font-size:18px}.lrow .ldot{grid-row:1/3;width:12px;height:12px;border-radius:50%;background:#667}.lrow .ldot.on{background:#3ddc6a;box-shadow:0 0 8px #3ddc6a}.lrow .btn{grid-column:3;grid-row:1/3;font-size:14px;padding:10px 14px;min-height:46px}
+.lnote{opacity:.85;font-size:14px}
+#invite{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:15;background:#14213d;border-radius:18px;padding:14px;text-align:center;box-shadow:0 0 0 3px #ffe066,0 14px 40px rgba(0,0,0,.6);display:none}#invite.on{display:block}
+#pushw{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:32%;width:12px;height:26%;border-radius:8px;background:rgba(10,16,34,.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);overflow:hidden;display:flex;align-items:flex-end}#pushm{display:block;width:100%;height:0;background:linear-gradient(#ffe066,#f07a18)}
+body[data-watch="1"] #pushw{display:none}
+#gnames{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}#gwho h2{font-size:26px;color:#ffe066;margin-bottom:6px}
+#tutpic span{font-size:46px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#fff;color:#14213d;border-radius:99px;padding:10px 18px;font-weight:700;display:none;z-index:10}
 </style>
 </head>
 <body>
-<script>try{if(localStorage.getItem('mb.ok')!=='1')document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
+<script>try{if(!localStorage.getItem('mb.code')||!localStorage.getItem('mb.who'))document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
 <div id="gate"><form class="panel" id="gform"><h1>Marble<br>Derby</h1><p><b>Family only.</b> Type the family code, the same one as Monroe Xmas.</p>
   <input id="gcode" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Family code" aria-label="Family code">
-  <button class="btn" id="ggo" type="submit">Let me in</button><p id="gmsg" role="status"></p></form></div>
+  <button class="btn" id="ggo" type="submit">Let me in</button><p id="gmsg" role="status"></p></form>
+  <div class="panel" id="gwho" hidden><h2>Who's playing?</h2><p>So the family can challenge you to a race.</p><div id="gnames"></div></div></div>
 <canvas id="gl"></canvas>
 
 <section class="scr on" id="title">
@@ -123,8 +133,9 @@ html.locked #gate{display:grid}
   <p class="by">Dreamed up by Uncle Dave</p>
   <div class="sp"></div>
   <div class="row"><button class="btn" id="bwatch">Watch a race</button><button class="btn" id="bplay">Play a race</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn" id="bchal" style="background:linear-gradient(#ff8a70,#d0261c);color:#fff;box-shadow:0 5px 0 #7a120c,0 10px 22px rgba(0,0,0,.4)">Challenge someone</button></div>
   <p class="foot" style="margin-top:10px"><button id="bhow">How to play</button></p>
-  <p class="foot"><button class="bsnd">Sound on</button> · <button id="bver">Check for the latest version</button><br><span id="vno"></span></p>
+  <p class="foot"><button class="bsnd">Sound on</button> · <button id="bver">Check for the latest version</button><br><span id="vno"></span><br><button id="bwho"></button></p>
 </section>
 
 <section class="scr" id="pick">
@@ -142,10 +153,16 @@ html.locked #gate{display:grid}
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="cback">Change marble</button></div>
 </section>
 
+<section class="scr" id="lobby">
+  <h2>Challenge someone</h2>
+  <div class="panel" style="margin-top:12px"><p class="lnote" style="margin-bottom:8px">Pick the course, then tap a name. You both race live on your own phones.</p><div id="lcourse"></div><div id="llist"></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" id="lback">Back</button></div>
+</section>
+
 <section class="scr" id="hud">
   <div class="top"><div id="hpos">1</div><div class="sp"></div><div id="htime">0.00</div><button class="btn ghost q bquit" aria-label="Quit">&#10005;</button></div>
   <div id="hbar"></div>
-  <div id="feed"></div>
+  <div id="feed"></div><div id="pushw"><i id="pushm"></i></div>
   <div class="pad"><button class="steer" id="bl" aria-label="Steer left">&#9664;</button><button class="act" id="bbrake">Brake</button><button class="act" id="bitem"><i id="biteme"></i><span id="bitemt">Item</span></button><button class="steer" id="br" aria-label="Steer right">&#9654;</button></div>
   <div class="sp"></div><div class="row watchonly"><button class="btn ghost" id="bcam">Camera: my marble</button></div>
 </section>
@@ -158,6 +175,7 @@ html.locked #gate{display:grid}
 
 <div id="tut"><div class="panel"><small id="tutn"></small><div id="tutpic"></div><h2 id="tuth"></h2><p id="tutp"></p>
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="tutskip">Skip</button><button class="btn" id="tutnext">Next</button></div></div></div>
+<div id="invite"><b id="invt"></b><div class="row" style="margin-top:8px"><button class="btn" id="invy">Race</button><button class="btn ghost" id="invn">Not now</button></div></div>
 <div id="banner"></div><div id="hint"></div><div id="count"></div><div id="load">To the start line…</div><div id="toast"></div>
 
 <script type="module">
@@ -166,12 +184,17 @@ const $ = id => document.getElementById(id);
 $('vno').textContent = 'Version ' + BUILD.replace('mb-v', '');
 const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2600); };
 // the family code is checked by the Monroe Xmas service; nothing secret lives in this page
+const PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave', 'Taylor'];
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem('mb.' + k) || ''; localStorage.setItem('mb.' + k, v); } catch (e) { return ''; } };
+const askWho = () => { $('gform').hidden = true; $('gwho').hidden = false; $('gnames').innerHTML = PEOPLE.map(p => `<button class="chipb" data-n="${p}">${p}</button>`).join(''); };
+if (ls('code') && !ls('who')) askWho();
+$('gnames').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (!b) return; ls('who', b.dataset.n); if (!ls('dev')) ls('dev', 'mb' + Math.random().toString(36).slice(2, 12)); location.reload(); });
 $('gform').addEventListener('submit', async e => {
   e.preventDefault(); const code = $('gcode').value.trim(), msg = $('gmsg'); if (!code) return;
-  $('ggo').disabled = true; msg.textContent = 'Checking…';
+  $('ggo').disabled = true; msg.textContent = 'Checking\u2026';
   try {
-    const r = await fetch('https://monroe-holidays.natemonroe21.workers.dev/push/key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-    if (r.ok) { try { localStorage.setItem('mb.ok', '1'); } catch (e2) {} document.documentElement.classList.remove('locked'); msg.textContent = ''; }
+    const r = await fetch(window.__mbApi ? window.__mbApi.replace('/sync', '/push/key') : 'https://monroe-holidays.natemonroe21.workers.dev/push/key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+    if (r.ok) { ls('code', code); msg.textContent = ''; askWho(); }
     else if (r.status === 403) msg.textContent = "That's not the code. Try again.";
     else msg.textContent = "Couldn't check just now. Try again in a minute.";
   } catch (err) { msg.textContent = "Couldn't check. Are you online?"; }
