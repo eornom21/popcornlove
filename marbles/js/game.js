@@ -2,7 +2,7 @@
 // Ring shootout sets the start order, then a downhill race on a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v1';
+export const BUILD = 'mb-v2';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -105,7 +105,7 @@ function tex(name, fb, opt = {}) {
 // ---------------------------------------------------------------- sound
 const SFX = { ctx: null, buf: {}, on: true, loops: {} };
 try { SFX.on = localStorage.getItem('mb.snd') !== '0'; } catch (e) {}
-const SOUNDS = ['crowd', 'cheer', 'roll', 'clack', 'beeps', 'fanfare'];
+const SOUNDS = ['crowd', 'cheer', 'roll', 'clack', 'fanfare'];
 function sndInit() {
   if (SFX.ctx) { if (SFX.ctx.state === 'suspended') SFX.ctx.resume(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -130,7 +130,7 @@ function loop(name, vol) {
   if (!SFX.ctx || !SFX.buf[name]) return null;
   let L = SFX.loops[name];
   if (!L) {
-    const s = SFX.ctx.createBufferSource(), g = SFX.ctx.createGain(); s.buffer = SFX.buf[name]; s.loop = true; g.gain.value = 0;
+    const s = SFX.ctx.createBufferSource(), g = SFX.ctx.createGain(); s.buffer = SFX.buf[name]; s.loop = true; s.loopStart = .06; s.loopEnd = s.buffer.duration - .06; g.gain.value = 0;
     s.connect(g); g.connect(SFX.master); s.start(); L = SFX.loops[name] = { s, g };
   }
   L.g.gain.setTargetAtTime(vol, SFX.ctx.currentTime, .15); return L;
@@ -497,10 +497,10 @@ const Race = {
     const st = this.st, path = st.world.path; if (!st) return;
     if (st.phase === 'grid') {
       st.count -= dt; const n = Math.ceil(st.count);
-      if (!st.beeped && st.count < 3) { st.beeped = true; play('beeps', .7); if (!SFX.buf.beeps) [0, 1, 2].forEach(k => setTimeout(() => blip(660, .12, .4), k * 1000)); }
+      if (!st.beeped && st.count < 3) { st.beeped = true; [0, 1, 2].forEach(k => setTimeout(() => blip(660, .14, .45), k * 1000)); }
       ui.count(st.count > 0 ? (n > 3 ? '' : n) : '');
       if (st.count <= 0) {
-        st.phase = 'go'; st.started = true; st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); if (!SFX.buf.beeps) blip(990, .4, .5);
+        st.phase = 'go'; st.started = true; st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55);
         ui.hint('Flick up to launch!');
         st.racers.forEach(r => { if (!r.me) { r.t0 = rnd(.05, .4); r.v0 = 4 + 11 * rnd(.45, .95) * (.75 + .25 * r.skill); } else { r.t0 = 1e9; r.v0 = 5; } });
         st.auto = 1.6;
