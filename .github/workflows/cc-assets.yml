@@ -1,0 +1,31 @@
+name: Creek Crew assets
+# Downloads the Higgsfield pictures for the Creek Crew app.
+# Output goes to the branch cc-assets-tmp, never to main.
+on:
+  push:
+    branches: [main]
+    paths: ['creek-crew/_build/assets.tsv']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: cc-assets
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python creek-crew/_build/fetch_assets.py
+      - name: Push to the scratch branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q -B cc-assets-tmp
+          git add -f creek-crew/_assets_tmp
+          git commit -q -m "Creek Crew assets (scratch)"
+          git push -q -f origin cc-assets-tmp
