@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v3';
+export const BUILD = 'mb-v4';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -30,7 +30,7 @@ export const COURSES = [
       ['t', 100, 14, .10], ['t', -100, 14, .10], ['s', 34, .26], ['t', 185, 14, .11], ['s', 22, .10], ['t', -150, 17, .11], ['s', 28, .15],
       ['t', 90, 15, .10], ['s', 70, .05]] },
   { id: 'icicle', name: 'Icicle Run', blurb: 'Slick ice, long fast straights and sliding chicanes.', level: 'Fast',
-    theme: 'snow', surf: 'ice', roll: 0.010, drag: 0.0036, grip: 1.25, ground: 0xdfeaf4, wall: 0x9fc4e0,
+    theme: 'snow', surf: 'ice', roll: 0.010, drag: 0.0036, grip: 1.25, fly: 9, ground: 0xdfeaf4, wall: 0x9fc4e0,
     segs: [['s', 60, .32], ['t', 60, 30, .10], ['t', -60, 30, .10], ['s', 50, .18], ['t', -190, 20, .10], ['s', 40, .16], ['t', 45, 16, .10],
       ['t', -45, 16, .10], ['t', 45, 16, .10], ['t', -45, 16, .10], ['s', 44, .22], ['t', 215, 19, .10], ['s', 30, .12], ['t', -130, 24, .10],
       ['s', 46, .16], ['t', 100, 22, .09], ['s', 76, .05]] },
@@ -98,7 +98,7 @@ function tex(name, fb, opt = {}) {
     x.anisotropy = 4; x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true;
   };
   apply(t);
-  loader.load('img/' + name + '.webp?v=' + BUILD, im => { t.image = im.image; apply(t); t.userData.real = true; if (opt.onload) opt.onload(t); }, undefined, () => {});
+  loader.load('img/' + name + '.webp?v=' + BUILD, im => { t.dispose(); t.image = im.image; apply(t); t.userData.real = true; if (opt.onload) opt.onload(t); }, undefined, () => {});
   return t;
 }
 
@@ -265,7 +265,7 @@ export function buildPath(course) {
     const phi = Math.atan(slo[i]), t = new THREE.Vector3(Math.cos(phi) * Math.sin(psi), -Math.sin(phi), Math.cos(phi) * Math.cos(psi));
     P.push(p.clone()); T.push(t); p.addScaledVector(t, DS); psi += kap[i] * DS;
     const r0 = new THREE.Vector3().crossVectors(t, Y).normalize(), u0 = new THREE.Vector3().crossVectors(r0, t);
-    const beta = clamp(Math.atan(kap[i] * 15 * 15 / G) * 0.8, -0.72, 0.72), cb = Math.cos(beta), sb = Math.sin(beta);
+    const beta = clamp(Math.atan(kap[i] * 13 * 13 / G) * 0.8, -0.62, 0.62), cb = Math.cos(beta), sb = Math.sin(beta);
     Rt.push(r0.clone().multiplyScalar(cb).addScaledVector(u0, sb)); Up.push(u0.clone().multiplyScalar(cb).addScaledVector(r0, -sb));
   }
   const K = new THREE.Vector3(); let minY = 0;
@@ -296,6 +296,25 @@ export function courseClash(path) {
     if (d < 2 * W + 2.5 && dy < 5.5) worst = Math.min(worst, dy);
   }
   return worst;
+}
+
+// ---------------------------------------------------------------- the family's own touches
+const TURNS = ["Amy's Hairpin", "Charlie's Chicane", "Vivi's Vortex", "Abby's Bend", "Will's Drop", "Mary's Sweep", "Carole's Corner"];
+const SIGNS = [['MONROE ORCHARDS', 'Cherries · Almonds · Formerly Walnuts', '#fdf6e3', '#9b1b30'], ['fergusonrecipes.com', 'Recipes, Plain & Simple', '#fff8ea', '#1d5c3a'], ['UNDER PROTEST', 'Everything. Always.  — Uncle Dave', '#fff', '#c8201a'],
+  ['2035', 'The league plays on', '#10203f', '#ffd21c'], ['GO HUSKIES!', "Uncle Dave's Husky Treats", '#1b3a7a', '#fff'], ['HUSL', 'Play soccer. Then race marbles.', '#0f5132', '#fff'], ["UNCLE JOHN'S KITCHEN", 'Something smells good', '#3a2a55', '#ffe9b0'], ['ANN & CARL', 'Alma & Grand to the kids', '#fdf6e3', '#3a2a18']];
+const ITEMS = { cherry: ['lug', '\u{1F352}', 'Cherries'], almond: ['almond', '\u{1F95C}', 'Almond'], walnut: ['walnut', '\u{1F330}', 'Walnut'], husky: ['husky', '\u{1F9B4}', 'Husky Treat'], protest: ['protest', '\u{1F6A9}', 'Protest'], ghost: ['ghost', '\u{1F47B}', 'Uncle John'] };
+function signTex(big, small, bg, fg) {
+  return canvasTex(1024, 480, (g) => {
+    g.fillStyle = bg; g.fillRect(0, 0, 1024, 480); g.strokeStyle = fg; g.lineWidth = 14; g.strokeRect(16, 16, 992, 448); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle';
+    let px = 170; g.font = `400 ${px}px Bungee, Impact, sans-serif`; while (g.measureText(big).width > 920 && px > 40) { px -= 8; g.font = `400 ${px}px Bungee, Impact, sans-serif`; }
+    g.fillText(big, 512, small ? 190 : 240); if (small) { let p2 = 62; g.font = `700 ${p2}px system-ui, sans-serif`; while (g.measureText(small).width > 920 && p2 > 26) { p2 -= 4; g.font = `700 ${p2}px system-ui, sans-serif`; } g.fillText(small, 512, 360); }
+  });
+}
+// a picture from img/i-<name>.webp, with an emoji drawn in its place until it arrives
+function icon(name, plain) {
+  const em = { lug: '\u{1F352}', almond: '\u{1F95C}', walnut: '\u{1F330}', husky: '\u{1F43A}', protest: '\u{1F6A9}', ghost: '\u{1F47B}', stun: '\u{1F4AB}' }[name];
+  if (plain) return tex(name, () => fallbackFlat('#8a5a2c', '#4a2c10'));
+  return tex('i-' + name, () => canvasTex(128, 128, g => { g.clearRect(0, 0, 128, 128); g.font = '96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(em || '?', 64, 70); }), { ws: THREE.ClampToEdgeWrapping, wt: THREE.ClampToEdgeWrapping });
 }
 
 // ---------------------------------------------------------------- race world
@@ -405,81 +424,180 @@ function buildWorld(course) {
     const pen = new THREE.Mesh(new THREE.PlaneGeometry(wdt, 1.1), new THREE.MeshBasicMaterial({ map: pennantTex(), transparent: true, alphaTest: .3, side: THREE.DoubleSide })); pen.position.set(0, 8.3, 2.2); grp.add(pen);
     const leg = new THREE.Mesh(new THREE.BoxGeometry(wdt - 1, 1, 4.5), bm); const hgt = Math.max(1, P.y - 1 - groundY); leg.scale.y = hgt; leg.position.set(0, -hgt / 2, -.4); grp.add(leg);
     grp.position.set(c.x, P.y - 1, c.z); grp.lookAt(P.x, P.y - 1, P.z); scene.add(grp);
-    stands.push({ i, s: i * DS, grp, crowd, y0: crowd.position.y, hype: 0, cheered: false });
+    const nm = TURNS[stands.length % TURNS.length], sign = new THREE.Mesh(new THREE.PlaneGeometry(wdt * .8, 1.9), new THREE.MeshBasicMaterial({ map: signTex(nm, stands.length === 0 ? 'THE ALMA & GRAND STAND' : '', '#14213d', '#ffe066'), toneMapped: false })); sign.position.set(0, 10.3, 2.3); grp.add(sign);
+    stands.push({ i, s: i * DS, grp, crowd, y0: crowd.position.y, hype: 0, cheered: false, name: nm });
   });
   // boost strips on the straighter stretches
   const pads = [], ctx = chevTex(), pm2 = new THREE.MeshBasicMaterial({ map: ctx, transparent: true, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide });
   let last = 60;
   for (let s = 70; s < path.sFinish - 40; s += 6) {
-    const i = Math.round(s / DS); if (Math.abs(path.kap[i]) > .012 || s - last < 46) continue; last = s;
+    const i = Math.round(s / DS); if (Math.abs(path.kap[i]) > .012 || s - last < 34) continue; last = s;
     const u = [-.85, 0, .85][pads.length % 3] * (pads.length % 2 ? 1 : -1);
     const g2 = new THREE.BufferGeometry(), v = []; const uvs = [], ix = []; for (let q = 0; q <= 4; q++) { for (const sx of [-.6, .6]) { surfPos(path, s + q * .65, u + sx, .09, _p); v.push(_p.x, _p.y, _p.z); uvs.push(sx < 0 ? 0 : 1, q / 4); } if (q < 4) { const a = q * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     g2.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g2.setIndex(ix);
     scene.add(new THREE.Mesh(g2, pm2)); pads.push({ s, u });
   }
-  return { scene, env, path, course, stands, pads, groundY, gate };
+  // roadside signs: the family's own
+  const clearOf = (c, i, y) => { for (let j = 0; j < path.n; j += 8) { const b = path.P[j]; if (Math.abs(j - i) > 40 && Math.hypot(b.x - c.x, b.z - c.z) < 11 && Math.abs(b.y - y) < 9) return false; } return true; };
+  const signs = []; let sgn = 0, lastSign = 30; const postM = new THREE.MeshStandardMaterial({ color: 0x5a3d22, roughness: .9 });
+  for (let sx = 46; sx < path.sFinish - 20 && sgn < SIGNS.length * 2; sx += 8) {
+    const i = Math.round(sx / DS); if (Math.abs(path.kap[i]) > .02 || sx - lastSign < 40) continue;
+    const sd = sgn % 2 ? 1 : -1, P = path.P[i], out = path.Rt[i].clone().multiplyScalar(sd); out.y = 0; out.normalize(); const c = P.clone().addScaledVector(out, W + 5.5);
+    if (!clearOf(c, i, P.y) || stands.some(t => Math.abs(t.s - sx) < 24)) continue; lastSign = sx;
+    const S = SIGNS[(sgn + COURSES.indexOf(course) * 3) % SIGNS.length], g = new THREE.Group(), board = new THREE.Mesh(new THREE.BoxGeometry(9, 4.2, .25), [postM, postM, postM, postM, new THREE.MeshStandardMaterial({ map: signTex(S[0], S[1], S[2], S[3]), roughness: .8 }), postM]); board.position.y = 5.4; board.castShadow = true; g.add(board);
+    const hgt = Math.max(2, P.y + 3.4 - groundY); [-3.6, 3.6].forEach(x => { const po = new THREE.Mesh(new THREE.BoxGeometry(.35, hgt, .35), postM); po.position.set(x, 3.4 - hgt / 2, -.2); g.add(po); });
+    g.position.set(c.x, P.y, c.z); const back = path.P[Math.max(0, i - 44)]; g.lookAt(back.x, P.y, back.z); scene.add(g); signs.push(g); sgn++;
+  }
+  // cherry lugs to pick up, walnuts to dodge, irrigation puddles to stay out of
+  ['husky', 'protest', 'ghost', 'stun'].forEach(n => icon(n));
+  const boxes = [], nuts = [], puddles = [], lugT = icon('lug'), lugM = new THREE.SpriteMaterial({ map: lugT, transparent: true });
+  const nutG = new THREE.SphereGeometry(.34, 12, 9), nutM = new THREE.MeshStandardMaterial({ color: 0x7a4e26, roughness: .95 });
+  const addNut = (sn, un, temp) => { const m = new THREE.Mesh(nutG, nutM); m.scale.set(1, .86, 1.08); m.castShadow = true; surfPos(path, sn, un, .28, _p); m.position.copy(_p); m.rotation.set(sn, un * 3, sn * 2); scene.add(m); const n = { s: sn, u: un, temp: !!temp, dead: 0, mesh: m }; nuts.push(n); return n; };
+  let row = 0;
+  for (let sb = 62; sb < path.sFinish - 30; sb += 58) {
+    const us = row % 2 ? [-1.5, 0, 1.5] : [-.9, .9]; row++;
+    us.forEach(ub => { const sp = new THREE.Sprite(lugM); sp.scale.set(1.9, 1.9, 1); surfPos(path, sb, ub, 1.05, _p); sp.position.copy(_p); scene.add(sp); boxes.push({ s: sb, u: ub, dead: 0, sp, y: _p.y }); });
+  }
+  const seeded = (k) => { const x = Math.sin(k * 127.1 + course.id.length * 31.7) * 43758.5453; return x - Math.floor(x); };
+  for (let k = 0, sn = 48; sn < path.sFinish - 24; sn += 21 + seeded(k) * 26, k++) { if (boxes.some(b => Math.abs(b.s - sn) < 7) || pads.some(pd => Math.abs(pd.s - sn) < 6)) continue; addNut(sn, (seeded(k + 50) * 2 - 1) * 1.9, false); if (seeded(k + 90) > .62) addNut(sn + 1.2, (seeded(k + 70) * 2 - 1) * 1.9, false); }
+  const pudM = new THREE.MeshPhysicalMaterial({ color: 0x4a7fb5, roughness: .04, metalness: .2, transparent: true, opacity: .78, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide, envMapIntensity: 1.6 });
+  for (let k = 0, sp2 = 96; sp2 < path.sFinish - 40; sp2 += 88 + seeded(k + 7) * 40, k++) {
+    if (boxes.some(b => Math.abs(b.s - sp2) < 9)) continue; const up = (seeded(k + 20) > .5 ? 1 : -1) * (.5 + seeded(k + 33) * .9), hw = 1.05, len = 4.6, v = [], ix = [];
+    for (let q = 0; q <= 6; q++) { const wq = hw * Math.sin((q + .35) / 6.7 * Math.PI) ** .6; for (const sx of [-1, 1]) { surfPos(path, sp2 + q * len / 6, up + sx * wq, .05, _p); v.push(_p.x, _p.y, _p.z); } if (q < 6) { const a = q * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const g3 = new THREE.BufferGeometry(); g3.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g3.setIndex(ix); g3.computeVertexNormals(); scene.add(new THREE.Mesh(g3, pudM)); puddles.push({ s: sp2, u: up, len, hw });
+  }
+  const shotG = new THREE.SphereGeometry(.26, 10, 8), shotM = new THREE.MeshStandardMaterial({ color: 0xd9a868, roughness: .7 });
+  const shotMeshes = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(shotG, shotM); m.scale.set(.75, .6, 1.3); m.visible = false; scene.add(m); return m; });
+  return { scene, env, path, course, stands, pads, groundY, gate, boxes, nuts, puddles, addNut, shotMeshes, signs };
 }
 
 // ---------------------------------------------------------------- race
 function makeRacers(order, me) { // order: marble numbers left to right at the gate
-  return order.map((mi, k) => ({ mi, me: mi === me, grid: k, s: 0, u: 0, vs: 0, vu: 0, go: false, t0: 0, fin: 0, boost: 0,
-    skill: rnd(.55, .95), pace: rnd(-.035, .035), wob: rnd(0, 6), line: rnd(.3, .9), pos: new THREE.Vector3(), prev: new THREE.Vector3() }));
+  return order.map((mi, k) => ({ mi, me: mi === me, grid: k, s: 0, u: 0, vs: 0, vu: 0, go: false, t0: 0, fin: 0, boost: 0, husky: 0, ghost: 0, stun: 0, inv: 0, flag: 0, off: 0, item: null, useAt: 0, offs: 0,
+    skill: rnd(.5, .97), pace: rnd(-.03, .03), wob: rnd(0, 6), line: rnd(.3, .9), pos: new THREE.Vector3(), prev: new THREE.Vector3(), fp: new THREE.Vector3(), fv: new THREE.Vector3() }));
+}
+const LIM = W - R - .1, FLY = 5.0;
+function giveItem(st, r) {
+  const k = standing(st).indexOf(r) + 1, T = k === 1 ? [['cherry', 45], ['walnut', 45], ['almond', 10]] : k <= 3 ? [['cherry', 36], ['almond', 30], ['walnut', 14], ['ghost', 20]] : [['cherry', 22], ['almond', 18], ['husky', 27], ['protest', 21], ['ghost', 12]];
+  let x = Math.random() * T.reduce((a, t) => a + t[1], 0); for (const t of T) { if ((x -= t[1]) <= 0) { r.item = t[0]; break; } }
+  r.useAt = st.t + rnd(.5, 2.6); if (r.me && !st.watch) { ui.item(r.item); play('clack', .5, 1.7); }
+}
+function useItem(st, r) {
+  const it = r.item; if (!it || r.off > 0 || r.fin || !r.go) return; r.item = null; if (r.me && !st.watch) ui.item(null);
+  const name = MARBLES[r.mi].name, res = standing(st);
+  if (it === 'cherry') { r.boost = 1.4; if (r.me) play('cheer', .3, 1.4); }
+  else if (it === 'husky') { r.husky = 2.8; st.say(name + ' gets a Husky Treat!'); }
+  else if (it === 'ghost') { r.ghost = 3.6; st.say("Uncle John's ghost carries " + name); }
+  else if (it === 'walnut') st.world.addNut(r.s - 1.3, r.u, true);
+  else if (it === 'almond') st.shots.push({ s: r.s + 1, u: r.u, v: r.vs + 15, own: r, life: 4 });
+  else if (it === 'protest') { const L = res[0]; if (L === r || L.fin) r.boost = 1.4; else { st.say('UNDER PROTEST! ' + MARBLES[L.mi].name + ' is held up'); if (!(L.husky > 0)) { L.stun = 1.7; L.flag = 1.9; } } }
+}
+function flyOff(st, r, i) {
+  const path = st.world.path, sg = Math.sign(r.u); r.off = 1.5; r.offs++; r.fp.copy(r.pos); r.fv.copy(path.T[i]).multiplyScalar(r.vs * .55).addScaledVector(path.Rt[i], sg * 5.5).addScaledVector(Y, 5.5);
+  let nm = ''; for (const sd of st.world.stands) if (Math.abs(sd.s - r.s) < 34) nm = ' at ' + sd.name; st.say(MARBLES[r.mi].name + ' flies off' + nm + '!'); st.flies++; if (r.me) play('cheer', .5, .8);
 }
 function stepRace(st, dt) {
-  const { path, course } = st.world, rs = st.racers;
+  const Wd = st.world, { path, course } = Wd, rs = st.racers;
   st.t += dt;
-  const meR = rs.find(r => r.me); st.mean = rs.reduce((a, r) => a + r.s, 0) / rs.length;
+  const meR = rs.find(r => r.me); st.mean = rs.reduce((a, r) => a + r.s, 0) / rs.length; st.lead = Math.max(...rs.map(r => r.s));
   for (const r of rs) {
     if (!r.go) { if (st.t >= r.t0 && st.started) { r.go = true; r.vs = r.v0; } else continue; }
-    const f = clamp(r.s / DS, 0, path.n - 1), i = Math.floor(f);
-    let steer = 0;
-    if (r.me && !st.watch) steer = st.steer * 11;
+    if (r.off > 0) { r.off -= dt; r.fv.y -= 15 * dt; r.fp.addScaledVector(r.fv, dt); if (r.off <= 0) { r.u = clamp(r.u * .3, -1, 1); r.vu = 0; r.vs = 4; r.inv = 1.3; r.placed = false; } continue; }
+    for (const k of ['boost', 'husky', 'ghost', 'stun', 'inv', 'flag']) if (r[k] > 0) r[k] -= dt;
+    const f = clamp(r.s / DS, 0, path.n - 1), i = Math.floor(f), auto = !r.me || st.watch, safe = r.ghost > 0 || r.husky > 0;
+    let steer = 0, brake = false;
+    if (!auto) { steer = st.steer * 11; brake = st.brake; }
     else if (!r.fin) {
       let tgt = Math.sin(st.t * .5 + r.wob) * .5;
       const ka = path.kap[Math.min(path.n - 1, i + 30)]; if (Math.abs(ka) > .01) tgt = -Math.sign(ka) * U0 * r.line * .4 + tgt * .4;
-      for (const p of st.world.pads) { const d = p.s - r.s; if (d > 2 && d < 26 && r.skill > .62) { tgt = p.u; break; } }
-      steer = clamp((tgt - r.u) * 5 - r.vu * 2.5, -8 * r.skill, 8 * r.skill);
+      for (const p of Wd.pads) { const d = p.s - r.s; if (d > 2 && d < 26 && r.skill > .62) { tgt = p.u; break; } }
+      if (!r.item) { let bd = 1e9; for (const b of Wd.boxes) { const d = b.s - r.s; if (!b.dead && d > 1 && d < 30 && Math.abs(b.u - r.u) < bd) { bd = Math.abs(b.u - r.u); tgt = b.u; } } }
+      if (!safe) {
+        for (const n of Wd.nuts) { const d = n.s - r.s; if (!n.dead && d > 0 && d < 9 && Math.abs(n.u - tgt) < .95 && r.skill > .58) tgt = n.u + (r.u >= n.u ? 1.35 : -1.35); }
+        for (const p of Wd.puddles) { const d = p.s - r.s; if (d > -p.len && d < 10 && Math.abs(p.u - tgt) < p.hw + .5 && r.skill > .66) tgt = p.u + (r.u >= p.u ? 1 : -1) * (p.hw + .75); }
+      }
+      steer = clamp((clamp(tgt, -2.3, 2.3) - r.u) * 5 - r.vu * 2.5, -8 * r.skill, 8 * r.skill);
+      const kAhead = Math.abs(path.kap[Math.min(path.n - 1, i + 22)]); if (r.skill > .68 && kAhead > .052 && r.vs > 20.5) brake = true;
+      if (r.item && st.t >= r.useAt) {
+        const it = r.item, straight = Math.abs(path.kap[i]) < .02 && kAhead < .03, ahead = rs.some(o => o !== r && !o.fin && o.s > r.s + 1 && o.s < r.s + 32), behind = rs.some(o => o !== r && o.s < r.s - .5 && o.s > r.s - 9);
+        if (it === 'cherry' ? (straight || r.skill < .62) : it === 'almond' ? ahead || st.t > r.useAt + 5 : it === 'walnut' ? behind || st.t > r.useAt + 4 : true) useItem(st, r);
+      }
     }
+    if (r.stun > 0) { steer = 0; brake = false; }
     const aN = Math.max(2, path.gu[i] + r.vs * r.vs * path.ku[i]);
     let au = path.gr[i] - r.vs * r.vs * path.kr[i] - aN * dhOf(r.u) - course.grip * r.vu + steer * (course.grip > 2 ? 1 : .7);
     let as = path.ga[i] - course.roll * G * (1 + r.pace) - course.drag * r.vs * r.vs - Math.abs(r.vu) * .05;
-    if (r.boost > 0) { as += 7; r.boost -= dt; }
-    if (st.watch) { if (!r.fin) as += clamp((st.mean - r.s) * .012, -.4, .4); } else if (!r.me && meR && !r.fin) { const gap = meR.s - r.s; as += clamp(gap * .012, -.45, .55) * st.band; }
+    if (r.boost > 0) as += 9; if (r.husky > 0) as += 11; if (r.ghost > 0) as += 2.5;
+    if (brake && r.vs > 5) as -= 10;
+    if (r.stun > 0) as -= 3 + r.vs * 1.6;
+    if (!r.fin) for (const o of rs) { const d = o.s - r.s; if (o !== r && d > 1.1 && d < 5 && Math.abs(o.u - r.u) < .6 && !(o.off > 0)) { as += 1.7; break; } }
+    if (st.watch) { if (!r.fin) as += clamp((st.mean - r.s) * .008, -.3, .3); } else if (!r.me && meR && !r.fin) { const gap = meR.s - r.s; as += clamp(gap * .008, -.3, .4) * st.band; }
+    if (!r.fin) { const back = st.lead - r.s; if (back > 40) as += Math.min(2.2, (back - 40) * .05); }
+    if (!safe) for (const p of Wd.puddles) if (r.s > p.s && r.s < p.s + p.len && Math.abs(r.u - p.u) < p.hw) { as -= r.vs * 1.15; if (r.me && !r.wet) play('clack', .25, .4); r.wet = .3; }
+    if (r.wet > 0) r.wet -= dt;
     if (r.fin) as -= 3 + r.vs * 1.2;
     r.vs = Math.max(r.fin ? 0 : 1.5, r.vs + as * dt); r.vu += au * dt;
     const sOld = r.s; r.s += r.vs * dt / clamp(1 - r.u * path.kr[i], .6, 1.6); r.u += r.vu * dt;
-    const lim = W - R - .1; if (Math.abs(r.u) > lim) { r.u = Math.sign(r.u) * lim; if (Math.abs(r.vu) > 2 && r.me) play('clack', .3, .7); r.vu *= -.35; r.vs *= .985; }
+    if (Math.abs(r.u) > LIM) {
+      const outv = r.vu * Math.sign(r.u);
+      if (outv > (course.fly || FLY) && !(r.inv > 0) && !(r.husky > 0) && !r.fin && r.s > path.sStart + 20) { flyOff(st, r, i); continue; }
+      r.u = Math.sign(r.u) * LIM; if (Math.abs(r.vu) > 2 && r.me) play('clack', .3, .7); r.vu *= -.35; r.vs *= .985;
+    }
     if (r.s > path.L - 2) { r.s = path.L - 2; r.vs = 0; }
-    for (const p of st.world.pads) if (sOld <= p.s + 2.6 && r.s >= p.s && Math.abs(r.u - p.u) < .95 && !(r.lastPad === p)) { r.lastPad = p; r.boost = .55; if (r.me) { play('cheer', .25, 1.3); st.flash = .5; } }
-    if (!r.fin && r.s >= path.sFinish) { r.fin = st.t - (r.s - path.sFinish) / Math.max(1, r.vs); st.order.push(r); }
+    for (const p of Wd.pads) if (sOld <= p.s + 2.6 && r.s >= p.s && Math.abs(r.u - p.u) < .95 && !(r.lastPad === p)) { r.lastPad = p; r.boost = Math.max(r.boost, .55); if (r.me) { play('cheer', .25, 1.3); st.flash = .5; } }
+    for (const b of Wd.boxes) if (!b.dead && sOld <= b.s && r.s >= b.s && Math.abs(r.u - b.u) < .9) { b.dead = 3.5; if (!r.item && !r.fin) giveItem(st, r); }
+    for (const n of Wd.nuts) if (!n.dead && Math.abs(r.s - n.s) < .78 && Math.abs(r.u - n.u) < .78 && !(r.ghost > 0)) {
+      n.dead = n.temp ? 1e9 : 6; if (r.husky > 0) continue;
+      r.vs *= .5; r.vu += (r.u >= n.u ? 1 : -1) * 3.6; r.stun = Math.max(r.stun, .35); st.hits++; if (r.me) play('clack', .8, .55);
+    }
+    if (!r.fin && r.s >= path.sFinish) { r.fin = st.t - (r.s - path.sFinish) / Math.max(1, r.vs); st.order.push(r); if (r.item) { r.item = null; if (r.me) ui.item(null); } }
   }
+  // thrown almonds chase the marble ahead
+  for (const sh of st.shots) {
+    sh.s += sh.v * dt; sh.life -= dt; let tg = null;
+    for (const o of rs) if (o !== sh.own && !(o.off > 0) && !o.fin && o.s > sh.s - .5 && (!tg || o.s < tg.s)) tg = o;
+    if (tg) { sh.u += clamp(tg.u - sh.u, -7 * dt, 7 * dt); if (Math.abs(tg.s - sh.s) < .8 && Math.abs(tg.u - sh.u) < .85) { sh.life = 0; if (!(tg.ghost > 0) && !(tg.husky > 0)) { tg.stun = 1.1; tg.vs *= .45; st.hits++; st.say(MARBLES[tg.mi].name + ' takes an almond from ' + MARBLES[sh.own.mi].name); if (tg.me) play('clack', .9, .6); } } }
+    if (sh.s > path.sFinish + 10) sh.life = 0;
+  }
+  st.shots = st.shots.filter(sh => sh.life > 0);
   // marbles bumping each other
   for (let a = 0; a < rs.length; a++) for (let b = a + 1; b < rs.length; b++) {
-    const A = rs[a], B = rs[b], ds = B.s - A.s, du = B.u - A.u, d2 = ds * ds + du * du;
+    const A = rs[a], B = rs[b]; if (A.off > 0 || B.off > 0 || A.ghost > 0 || B.ghost > 0) continue;
+    const ds = B.s - A.s, du = B.u - A.u, d2 = ds * ds + du * du;
     if (d2 < 4 * R * R && d2 > 1e-6) {
       const d = Math.sqrt(d2), nx = ds / d, ny = du / d, ov = (2 * R - d) / 2;
       A.s -= nx * ov; A.u -= ny * ov; B.s += nx * ov; B.u += ny * ov;
       const rv = (B.vs - A.vs) * nx + (B.vu - A.vu) * ny;
-      if (rv < 0) { const j = -(1 + .8) * rv / 2; A.vs -= j * nx; A.vu -= j * ny; B.vs += j * nx; B.vu += j * ny; if ((A.me || B.me) && -rv > .6) play('clack', clamp(-rv / 6, .15, 1), rnd(.9, 1.15)); }
+      if (rv < 0) { const j = -(1 + .9) * rv / 2, ka = A.husky > 0 ? .3 : 1, kb = B.husky > 0 ? .3 : 1; A.vs -= j * nx * ka; A.vu -= j * ny * ka * 1.5; B.vs += j * nx * kb; B.vu += j * ny * kb * 1.5; if ((A.me || B.me) && -rv > .6) play('clack', clamp(-rv / 6, .15, 1), rnd(.9, 1.15)); }
     }
   }
 }
 function placeRacers(st) {
   const path = st.world.path;
   for (const r of st.racers) {
-    const m = marbles[r.mi]; r.prev.copy(r.pos); surfPos(path, r.s, r.u, R, r.pos); m.position.copy(r.pos);
-    if (st.placed) rollBy(m, r.pos.x - r.prev.x, r.pos.y - r.prev.y, r.pos.z - r.prev.z, F.u);
+    const m = marbles[r.mi];
+    if (r.off > 0) { m.position.copy(r.fp); m.rotation.x += .3; m.rotation.z += .2; r.pos.copy(r.fp); continue; }
+    r.prev.copy(r.pos); surfPos(path, r.s, r.u, R, r.pos); m.position.copy(r.pos);
+    if (r.stun > 0) m.rotation.y += .5; else if (r.placed) rollBy(m, r.pos.x - r.prev.x, r.pos.y - r.prev.y, r.pos.z - r.prev.z, F.u);
+    r.placed = true;
+    m.visible = !(r.inv > 0) || Math.floor(st.t * 14) % 2 === 0;
+    const tg = st.tags[r.grid], kind = r.flag > 0 ? 'protest' : r.ghost > 0 ? 'ghost' : r.husky > 0 ? 'husky' : r.stun > 0 ? 'stun' : null;
+    tg.visible = !!kind; if (kind) { if (tg.userData.k !== kind) { tg.material.map = icon(kind); tg.material.needsUpdate = true; tg.userData.k = kind; } tg.position.copy(r.pos); tg.position.y += kind === 'husky' ? .75 : 1.15; const sc = kind === 'stun' ? .8 : 1.5; tg.scale.set(sc, sc, 1); }
   }
-  st.placed = true;
+  const W2 = st.world; for (const b of W2.boxes) { b.sp.visible = !b.dead; b.sp.position.y = b.y + Math.sin(st.t * 3 + b.s) * .12; }
+  for (const n of W2.nuts) n.mesh.visible = !n.dead;
+  W2.shotMeshes.forEach((m, k) => { const sh = st.shots[k]; m.visible = !!sh; if (sh) { surfPos(path, sh.s, sh.u, .5, m.position); m.rotation.y += .6; } });
 }
 const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 10 > 3 || (n > 10 && n < 14) ? 0 : n % 10]);
 function standing(st) { return st.racers.slice().sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.s - a.s); }
 
 const Race = {
   start(course, order, me, watch) {
-    const world = buildWorld(course), st = this.st = { world, racers: makeRacers(order, me), watch: !!watch, camLead: false, t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
+    const world = buildWorld(course), st = this.st = { world, racers: makeRacers(order, me), watch: !!watch, camLead: false, shots: [], tags: [], flies: 0, hits: 0, brake: false, t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
     marbles.forEach(m => { m.visible = true; world.scene.add(m); m.scale.setScalar(1); });
     st.racers.forEach((r, k) => { r.s = world.path.sStart; r.u = (k - 2.5) * 1.02; });
+    st.say = t => ui.feed(t); st.tags = st.racers.map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: icon('stun'), transparent: true, depthTest: false })); sp.visible = false; sp.renderOrder = 5; world.scene.add(sp); return sp; });
+    ui.item(null); ui.feed('');
     placeRacers(st); this.scene = world.scene; this.fit(); this.cam(1, true);
     ui.show('hud'); document.body.dataset.watch = watch ? '1' : '0'; ui.cam(false); ui.raceHud(st, true); ui.banner(watch ? 'Cheer for ' + MARBLES[me].name : 'Get ready', 1400);
     loop('crowd', .25); loop('roll', 0);
@@ -506,13 +624,14 @@ const Race = {
       ui.count(st.count > 0 ? (n > 3 ? '' : n) : '');
       if (st.count <= 0) {
         st.phase = 'go'; st.started = true; st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55);
-        if (!st.watch) { ui.hint('Hold left or right to steer'); setTimeout(() => ui.hint(''), 3500); }
+        if (!st.watch) { ui.hint('Steer for the cherry lugs'); setTimeout(() => ui.hint(''), 3500); }
         st.racers.forEach(r => { r.t0 = rnd(0, .06); r.v0 = rnd(.3, .9); }); play('clack', .5, .6);
       }
     } else {
       const me = st.racers.find(r => r.me);
       const gt = st.world.gate; if (gt.userData.up < 4.5) { gt.userData.up += dt * 9; frameAt(path, path.sStart + R + .14, F2); gt.position.copy(gt.userData.home).addScaledVector(F2.u, gt.userData.up); }
       const sub = Math.max(1, Math.ceil(dt / 0.008)); for (let k = 0; k < sub; k++) stepRace(st, dt / sub);
+      for (const b of st.world.boxes) if (b.dead > 0) b.dead = Math.max(0, b.dead - dt); for (const n of st.world.nuts) if (n.dead > 0 && n.dead < 1e8) n.dead = Math.max(0, n.dead - dt);
       if (!me.fin) st.clock = st.t;
       if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); }
       if (st.phase === 'done' && st.t - st.doneAt > (st.watch ? 3.4 : 2.6) && !st.shown) { st.shown = true; Game.raceOver(st); }
@@ -530,7 +649,8 @@ const Race = {
     if (st.flash > 0) { st.flash -= dt; camera.fov += (camera.aspect < 1 ? 82 : 66 - camera.fov) * .1; } else this.fit();
     camera.updateProjectionMatrix();
   },
-  end() { loop('roll', 0); loop('crowd', 0); const s = this.scene; if (s) s.traverse(o => { if (o.geometry && o.geometry !== sphereGeo && !marbles.some(m => m === o.parent)) o.geometry.dispose(); }); this.st = null; },
+  useItem() { const st = this.st; if (st && st.phase !== 'grid' && !st.watch) useItem(st, st.racers.find(r => r.me)); },
+  end() { loop('roll', 0); loop('crowd', 0); marbles.forEach(m => m.visible = true); const s = this.scene; if (s) s.traverse(o => { if (o.geometry && o.geometry !== sphereGeo && !marbles.some(m => m === o.parent)) o.geometry.dispose(); }); this.st = null; },
 };
 
 // ---------------------------------------------------------------- the patch of dirt the marble picker sits on
@@ -559,7 +679,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem('mb.' + k); ret
 export const Game = {
   me: store.get('me', 0), ci: store.get('course', 0), watch: false,
   title() { setMode(Pick); Pick.start(this.me); ui.show('title'); },
-  begin(watch) { sndInit(); this.watch = watch; if (!watch && !store.get('tut', false)) { store.set('tut', true); ui.tutorial(() => this.pickMarble()); } else this.pickMarble(); },
+  begin(watch) { sndInit(); this.watch = watch; if (!watch && !store.get('tut4', false)) { store.set('tut4', true); ui.tutorial(() => this.pickMarble()); } else this.pickMarble(); },
   pickMarble() { setMode(Pick); Pick.start(this.me); $('ptitle').textContent = this.watch ? 'Pick a marble to cheer for' : 'Pick your marble'; ui.show('pick'); },
   pickCourse() { this.me = Pick.i; store.set('me', this.me); ui.courses(this); ui.show('course'); },
   go(ci) {
@@ -588,13 +708,18 @@ const ui = {
   courses(g) {
     $('clist').innerHTML = COURSES.map((c, i) => `<button class="ccard" data-c="${i}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78)),url(img/thumb-${c.id}.webp)"><b>${c.name}</b><i>${c.level}</i><span>${c.blurb}</span>${store.get('best.' + c.id, null) != null ? `<em>Your best ${fmt(store.get('best.' + c.id))}</em>` : ''}</button>`).join('');
   },
+  feed(t) { const f = $('feed'); f.textContent = t; f.classList.toggle('on', !!t); clearTimeout(this.ft); if (t) this.ft = setTimeout(() => f.classList.remove('on'), 2600); },
+  item(it) { const b = $('bitem'); b.classList.toggle('has', !!it); b.style.backgroundImage = it ? `url(img/i-${ITEMS[it][0]}.webp)` : ''; $('bitemt').textContent = it ? ITEMS[it][2] : 'Item'; $('biteme').textContent = it ? ITEMS[it][1] : ''; },
   cam(lead) { $('bcam').textContent = lead ? 'Camera: leader' : 'Camera: my marble'; },
   tutorial(done) {
-    const T = [['The start', 'All six marbles line up side by side. The gate lifts and they roll.', 'gate'],
-      ['The two arrows', 'Hold the left side of the screen to drift left. Hold the right side to drift right. On a computer, use the arrow keys.', 'steer'],
-      ['Go faster', 'Roll over the yellow arrows for a burst of speed. The inside of a turn is the shorter way round.', 'boost'],
-      ['Rather just watch?', 'Choose Watch a race on the front screen, pick a marble to cheer for, and sit back.', 'watch']];
-    let k = 0; const el = $('tut'), draw = () => { $('tutn').textContent = (k + 1) + ' of ' + T.length; $('tuth').textContent = T[k][0]; $('tutp').textContent = T[k][1]; $('tutpic').className = 'tp-' + T[k][2]; $('tutnext').textContent = k === T.length - 1 ? 'Got it' : 'Next'; };
+    const T = [['The start', 'All six marbles line up side by side. The gate lifts and they roll.', 'gate', ''],
+      ['Steering', 'Hold \u25C0 or \u25B6 (or the left or right side of the screen) to move across the run. On a computer, use the arrow keys.', 'steer', ''],
+      ['Brake', 'Too fast into a banked turn and you fly off the track. You restart where you left it, but slower. Hold BRAKE before the tight ones.', '', 'BRAKE'],
+      ['Cherry lugs', 'Roll through a lug to pick something up, then tap the gold button to use it. Cherries: speed. Almond: knocks the marble ahead. Walnut: drop it behind you. The further back you are, the better the pick.', '', 'lug almond walnut'],
+      ['The good stuff', "Husky Treat: a husky drags you up the field. Protest: the leader is held up, Uncle Dave style. Uncle John's ghost: glide through everything.", '', 'husky protest ghost'],
+      ['Watch out for', 'Loose walnuts and irrigation puddles slow you down. Yellow arrows and tucking in behind another marble speed you up.', 'boost', ''],
+      ['Rather just watch?', 'Choose Watch a race on the front screen, pick a marble to cheer for, and sit back.', 'watch', '']];
+    let k = 0; const el = $('tut'), draw = () => { $('tutn').textContent = (k + 1) + ' of ' + T.length; $('tuth').textContent = T[k][0]; $('tutp').textContent = T[k][1]; $('tutpic').className = T[k][2] ? 'tp-' + T[k][2] : 'tp-emoji'; $('tutpic').innerHTML = T[k][3] === 'BRAKE' ? '<b>BRAKE</b>' : T[k][3] ? T[k][3].split(' ').map(n => `<img src="img/i-${n}.webp" alt="">`).join('') : ''; $('tutnext').textContent = k === T.length - 1 ? 'Got it' : 'Next'; };
     const close = () => { el.classList.remove('on'); $('tutnext').onclick = $('tutskip').onclick = null; if (done) done(); };
     $('tutnext').onclick = () => { if (++k >= T.length) close(); else draw(); }; $('tutskip').onclick = close; draw(); el.classList.add('on');
   },
@@ -608,7 +733,7 @@ const ui = {
     const nm = MARBLES[me.mi].name;
     $('rhead').textContent = st.watch ? (place === 1 ? nm + ' wins!' : `${nm} came ${ord(place)}`) : place === 1 ? 'You win!' : place <= 3 ? `${ord(place)} place!` : `${ord(place)} place`;
     $('rtime').textContent = st.watch ? `Time ${fmt(t)}` : `Your time ${fmt(t)}` + (best == null ? '  ·  New best!' : `  ·  Best ${fmt(best)}`);
-    $('ragain').textContent = st.watch ? 'Watch another' : 'Race again';
+    $('ragain').textContent = st.watch ? 'Watch another' : 'Race again'; $('rnote').textContent = (st.flies ? st.flies + (st.flies === 1 ? ' marble flew off. ' : ' marbles flew off. ') : '') + 'All results under protest.  — Uncle Dave';
     $('rlist').innerHTML = res.map((r, k) => `<li class="${r.me ? 'me' : ''}">${dot(r.mi)}<b>${ord(k + 1)}</b> ${MARBLES[r.mi].name}${r.me ? (st.watch ? ' <u>yours</u>' : ' <u>you</u>') : ''}<span>${r.fin ? fmt(r.fin) : ''}</span></li>`).join('');
     this.show('results');
   },
@@ -623,25 +748,28 @@ document.querySelectorAll('.bsnd').forEach(b => { const set = () => b.textConten
 document.querySelectorAll('.bquit').forEach(b => b.addEventListener('click', () => Game.title()));
 
 // pointer and keys
-let pd = false, swipeX = null;
-const steerOf = e => e.clientX < window.innerWidth / 2 ? -1 : 1;
+let swipeX = null; const held = { l: false, r: false, cl: false, cr: false };
+const setSteer = () => { const st = Race.st; if (st && !st.watch) st.steer = ((held.r || held.cr || keys.ArrowRight || keys.d) ? 1 : 0) - ((held.l || held.cl || keys.ArrowLeft || keys.a) ? 1 : 0); };
+const keys = {};
 canvas.addEventListener('pointerdown', e => {
   sndInit(); canvas.setPointerCapture(e.pointerId);
-  if (mode === Race && Race.st) { pd = true; if (!Race.st.watch) Race.st.steer = steerOf(e); }
+  if (mode === Race && Race.st) { held.cl = e.clientX < window.innerWidth / 2; held.cr = !held.cl; setSteer(); }
   else if (mode === Pick && document.body.dataset.scr === 'pick') swipeX = e.clientX;
 });
-canvas.addEventListener('pointermove', e => { if (mode === Race && pd && Race.st && !Race.st.watch) Race.st.steer = steerOf(e); });
+canvas.addEventListener('pointermove', e => { if (mode === Race && (held.cl || held.cr)) { held.cl = e.clientX < window.innerWidth / 2; held.cr = !held.cl; setSteer(); } });
 const pup = e => {
-  if (mode === Race && Race.st) { Race.st.steer = 0; pd = false; }
+  if (mode === Race) { held.cl = held.cr = false; setSteer(); }
   else if (mode === Pick && swipeX != null) { const dx = e.clientX - swipeX; if (Math.abs(dx) > 40) Pick.set(Pick.i + (dx < 0 ? 1 : -1)); swipeX = null; }
 };
 canvas.addEventListener('pointerup', pup); canvas.addEventListener('pointercancel', pup);
-const keys = {}, keySteer = () => (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0);
+const hold = (id, on, off) => { const el = $(id); el.addEventListener('pointerdown', e => { e.preventDefault(); sndInit(); el.setPointerCapture(e.pointerId); el.classList.add('dn'); on(); }); const up = () => { el.classList.remove('dn'); off(); }; el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('contextmenu', e => e.preventDefault()); };
+hold('bl', () => { held.l = true; setSteer(); }, () => { held.l = false; setSteer(); }); hold('br', () => { held.r = true; setSteer(); }, () => { held.r = false; setSteer(); });
+hold('bbrake', () => { if (Race.st) Race.st.brake = true; }, () => { if (Race.st) Race.st.brake = false; }); hold('bitem', () => Race.useItem(), () => {});
 window.addEventListener('keydown', e => {
-  keys[e.key] = true; if (mode === Race && Race.st) Race.st.steer = keySteer();
+  keys[e.key] = true; if (mode === Race && Race.st) { setSteer(); if (e.key === 'ArrowDown' || e.key === 's') Race.st.brake = true; if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') && !e.repeat) Race.useItem(); if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault(); }
   if (mode === Pick && document.body.dataset.scr === 'pick') { if (e.key === 'ArrowLeft') Pick.set(Pick.i - 1); if (e.key === 'ArrowRight') Pick.set(Pick.i + 1); }
 });
-window.addEventListener('keyup', e => { keys[e.key] = false; if (mode === Race && Race.st) Race.st.steer = keySteer(); });
+window.addEventListener('keyup', e => { keys[e.key] = false; if (mode === Race && Race.st) { setSteer(); if (e.key === 'ArrowDown' || e.key === 's') Race.st.brake = false; } });
 
 // ---------------------------------------------------------------- main loop
 let lastT = 0, slow = 0, frames = 0;
@@ -653,4 +781,4 @@ export function frame(now) {
 }
 function tick(now) { if (!window.__mbStop) frame(now); requestAnimationFrame(tick); }
 resize(); Game.title(); requestAnimationFrame(tick);
-window.__mb = { Game, Race, Pick, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
+window.__mb = { Game, Race, Pick, useItem, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
