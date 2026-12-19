@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<script>if(location.protocol==='http:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')location.replace('https://'+location.host+location.pathname)</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Marble Derby">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Marble Derby</title>
+<style>
+@font-face{font-family:Bungee;src:url(fonts/bungee.woff2) format('woff2');font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#14213d;color:#fff;font:16px/1.4 system-ui,-apple-system,'Segoe UI',sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scr{position:fixed;inset:0;display:none;pointer-events:none;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px)}
+.scr.on{display:flex;flex-direction:column}
+.scr button,.scr label,.scr .panel,.scr .tap{pointer-events:auto}
+h1,h2,.big,.btn,#count,#banner,#hpos,#rhead{font-family:Bungee,Impact,'Arial Black',sans-serif;font-weight:400;letter-spacing:.5px}
+.btn{font-size:20px;color:#1b1300;background:linear-gradient(#ffe066,#f6b21c);border:0;border-radius:16px;padding:14px 26px;min-height:54px;box-shadow:0 5px 0 #a86a00,0 10px 22px rgba(0,0,0,.4);cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #a86a00}
+.btn.ghost{background:rgba(10,16,34,.62);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4);font-size:15px;padding:10px 16px;min-height:46px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.btn.ghost:active{transform:scale(.97)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sp{flex:1}
+.panel{background:rgba(10,16,34,.78);border-radius:20px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.45);width:100%;max-width:520px;margin:0 auto}
+.dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 12%,var(--c) 38%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 0 0 1.5px rgba(255,255,255,.75);vertical-align:-2px;margin-right:8px;flex:none}
+/* title */
+#title{background:linear-gradient(180deg,rgba(8,14,34,.15) 0,rgba(8,14,34,0) 40%,rgba(8,14,34,.9) 100%),url(img/hero.webp) center/cover,linear-gradient(#2f6fb8,#14213d);align-items:center;text-align:center;pointer-events:auto}
+#title h1{font-size:clamp(44px,13vw,92px);line-height:.92;margin-top:5vh;color:#ffe066;text-shadow:0 4px 0 #a8321a,0 8px 0 #5a1408,0 14px 26px rgba(0,0,0,.55);transform:rotate(-3deg)}
+#title .by{margin-top:14px;font-weight:700;text-shadow:0 2px 8px #000}
+#title .foot{font-size:13px;opacity:.85;margin-top:14px}
+#title .foot button{background:none;border:0;color:#fff;text-decoration:underline;font:inherit;padding:10px;cursor:pointer}
+/* pick */
+#pick h2,#course h2,#grid h2{font-size:26px;text-align:center;text-shadow:0 3px 10px rgba(0,0,0,.7)}
+#pname{font-size:30px;text-align:center;font-family:Bungee,Impact,sans-serif;text-shadow:0 3px 12px #000}
+#pkind{text-align:center;opacity:.9;text-shadow:0 2px 6px #000;margin-bottom:10px}
+#pdots{text-align:center;margin:8px 0 14px}#pdots .dot{width:26px;height:26px;margin:0 6px;cursor:pointer;pointer-events:auto}#pdots .dot.sel{box-shadow:0 0 0 3px #ffe066,0 0 14px #ffe066}
+.arrow{position:fixed;top:46%;width:58px;height:58px;border-radius:50%;border:0;background:rgba(10,16,34,.6);color:#fff;font-size:28px;cursor:pointer;pointer-events:auto;box-shadow:inset 0 0 0 2px rgba(255,255,255,.4)}
+#pprev{left:calc(env(safe-area-inset-left) + 10px)}#pnext{right:calc(env(safe-area-inset-right) + 10px)}
+/* course */
+#course{background:rgba(8,14,34,.55);pointer-events:auto;overflow-y:auto;touch-action:pan-y}
+#clist{display:grid;gap:12px;margin:14px auto;width:100%;max-width:560px}
+.ccard{position:relative;text-align:left;border:0;border-radius:18px;min-height:132px;padding:14px 16px;color:#fff;background-color:#2c456e;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.45),inset 0 0 0 2px rgba(255,255,255,.25);font:inherit}
+.ccard:active{transform:scale(.98)}
+.ccard b{font-family:Bungee,Impact,sans-serif;font-size:24px;font-weight:400;text-shadow:0 2px 8px #000}
+.ccard i{position:absolute;top:12px;right:12px;font-style:normal;font-size:12px;font-weight:800;background:#ffe066;color:#1b1300;border-radius:99px;padding:3px 10px}
+.ccard span{font-size:14px;text-shadow:0 1px 4px #000}.ccard em{font-style:normal;font-size:13px;color:#ffe066;font-weight:700}
+.sw{display:flex;align-items:center;gap:12px;max-width:560px;margin:0 auto;width:100%;background:rgba(10,16,34,.8);border-radius:16px;padding:12px 14px;cursor:pointer}
+.sw input{width:26px;height:26px;accent-color:#f6b21c;flex:none}.sw small{display:block;opacity:.8}
+/* lists */
+ol.res{list-style:none;margin:12px 0}ol.res li{display:flex;align-items:center;padding:9px 10px;border-radius:12px;font-weight:600}ol.res li b{width:44px;font-family:Bungee,Impact,sans-serif;font-weight:400}
+ol.res li.me{background:rgba(255,224,102,.2);box-shadow:inset 0 0 0 2px #ffe066}ol.res li u{text-decoration:none;font-size:11px;background:#ffe066;color:#1b1300;border-radius:99px;padding:1px 8px;margin-left:8px;font-weight:800}
+ol.res li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.9}
+#grid,#results{justify-content:center;background:rgba(8,14,34,.45)}
+#rhead{font-size:38px;text-align:center;color:#ffe066;text-shadow:0 3px 0 #a8321a}#rtime,#gnote{text-align:center;font-weight:700}
+/* ring and race */
+.top{display:flex;align-items:flex-start;gap:10px}
+#rchips{display:flex;flex-wrap:wrap;gap:6px;flex:1}
+.chip{background:rgba(10,16,34,.7);border-radius:99px;padding:5px 11px 5px 8px;font-size:13px;font-weight:700;display:flex;align-items:center}
+.chip .dot{margin-right:6px}.chip.out{opacity:.4;text-decoration:line-through}.chip.cur{box-shadow:0 0 0 2px #fff}.chip.me{color:#ffe066}
+#rround{font-size:13px;font-weight:700;background:rgba(10,16,34,.7);border-radius:99px;padding:5px 12px;margin-top:8px;display:inline-block}
+#hpos{font-size:54px;line-height:1;text-shadow:0 3px 0 #a8321a,0 6px 16px rgba(0,0,0,.6);color:#ffe066}#hpos small{font-size:22px}
+#htime{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;text-shadow:0 2px 8px #000;background:rgba(10,16,34,.55);border-radius:12px;padding:4px 12px}
+#hbar{position:relative;height:8px;border-radius:9px;background:rgba(10,16,34,.6);margin:14px 12px 0;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+#hbar .dot{position:absolute;top:-5px;margin-left:-9px;width:18px;height:18px;transition:left .1s linear}#hbar .dot.sel{box-shadow:0 0 0 2.5px #ffe066;z-index:2}
+.steer{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 18px);width:76px;height:76px;border-radius:50%;background:rgba(10,16,34,.35);box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);display:grid;place-items:center;font-size:30px;color:rgba(255,255,255,.75)}
+.steer.l{left:calc(env(safe-area-inset-left) + 16px)}.steer.r{right:calc(env(safe-area-inset-right) + 16px)}
+.q{width:46px;height:46px;border-radius:50%;padding:0;min-height:0;font-size:18px}
+#banner{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.8);font-size:clamp(20px,6vw,34px);text-align:center;width:92%;opacity:0;transition:.25s;pointer-events:none;text-shadow:0 3px 0 #a8321a,0 6px 18px rgba(0,0,0,.7);color:#ffe066;z-index:5}
+#banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 112px);transform:translateX(-50%);background:rgba(10,16,34,.8);border-radius:99px;padding:9px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:5}
+#hint.on{opacity:1}
+#count{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:120px;color:#fff;text-shadow:0 6px 0 #a8321a,0 12px 30px rgba(0,0,0,.7);pointer-events:none;z-index:5}
+#count.pop{animation:pop .5s}@keyframes pop{0%{transform:translate(-50%,-50%) scale(1.8);opacity:.2}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+#load{position:fixed;inset:0;background:#14213d;display:none;place-items:center;z-index:9;font-family:Bungee,Impact,sans-serif;font-size:24px}#load.on{display:grid}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#fff;color:#14213d;border-radius:99px;padding:10px 18px;font-weight:700;display:none;z-index:10}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<section class="scr on" id="title">
+  <h1>Marble<br>Derby</h1>
+  <p class="by">Dreamed up by Uncle Dave</p>
+  <div class="sp"></div>
+  <button class="btn" id="bplay" style="font-size:28px;padding:18px 54px">Play</button>
+  <p class="foot"><button class="bsnd">Sound on</button> · <button id="bver">Check for the latest version</button><br><span id="vno"></span></p>
+</section>
+
+<section class="scr" id="pick">
+  <h2>Pick your marble</h2>
+  <button class="arrow" id="pprev" aria-label="Previous marble">&#9664;</button>
+  <button class="arrow" id="pnext" aria-label="Next marble">&#9654;</button>
+  <div class="sp"></div>
+  <div id="pname"></div><div id="pkind"></div><div id="pdots"></div>
+  <div class="row"><button class="btn" id="pok">This one</button></div>
+</section>
+
+<section class="scr" id="course">
+  <h2>Pick your course</h2>
+  <div id="clist"></div>
+  <label class="sw"><input type="checkbox" id="shoot" checked><span><b>Ring shootout first</b><small>Knock the others out of the circle. Last marble in starts up front.</small></span></label>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" id="cback">Change marble</button></div>
+</section>
+
+<section class="scr" id="ringhud">
+  <div class="top"><div id="rchips"></div><button class="btn ghost q bquit" aria-label="Quit">&#10005;</button></div>
+  <div><span id="rround"></span></div>
+</section>
+
+<section class="scr" id="grid">
+  <div class="panel"><h2 id="gtitle">Starting order</h2><ol class="res" id="glist"></ol><p id="gnote"></p>
+  <div class="row" style="margin-top:14px"><button class="btn" id="gok">To the start line</button></div></div>
+</section>
+
+<section class="scr" id="hud">
+  <div class="top"><div id="hpos">1</div><div class="sp"></div><div id="htime">0.00</div><button class="btn ghost q bquit" aria-label="Quit">&#10005;</button></div>
+  <div id="hbar"></div>
+  <div class="steer l">&#9664;</div><div class="steer r">&#9654;</div>
+</section>
+
+<section class="scr" id="results">
+  <div class="panel"><div id="rhead"></div><p id="rtime"></p><ol class="res" id="rlist"></ol>
+  <div class="row"><button class="btn" id="ragain">Race again</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="rcourse">New course</button><button class="btn ghost" id="rmarble">New marble</button></div></div>
+</section>
+
+<div id="banner"></div><div id="hint"></div><div id="count"></div><div id="load">To the start line…</div><div id="toast"></div>
+
+<script type="module">
+import { BUILD } from './js/game.js';
+const $ = id => document.getElementById(id);
+$('vno').textContent = 'Version ' + BUILD.replace('mb-v', '');
+const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2600); };
+let reg = null;
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => reg = r).catch(() => {});
+$('bver').addEventListener('click', async () => {
+  try {
+    const t = await (await fetch('sw.js?' + Date.now(), { cache: 'no-store' })).text(), m = t.match(/VERSION = '([^']+)'/);
+    if (m && m[1] !== BUILD) { toast('New version found. Loading it…'); if (reg) await reg.update(); if (window.caches) for (const k of await caches.keys()) if (k.startsWith('mb-')) await caches.delete(k); setTimeout(() => location.reload(), 900); }
+    else toast('You have the latest version.');
+  } catch (e) { toast("Couldn't check. Are you online?"); }
+});
+</script>
+</body>
+</html>
