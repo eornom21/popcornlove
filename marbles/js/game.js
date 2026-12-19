@@ -1,8 +1,8 @@
 // Marble Derby. One player against five computer marbles.
-// Ring shootout sets the start order, then a downhill race on a banked course.
+// Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v2';
+export const BUILD = 'mb-v3';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -383,6 +383,11 @@ function buildWorld(course) {
     scene.add(new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ map: ct, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })));
   };
   gantry(path.sStart + 9, 'START'); gantry(path.sFinish, 'FINISH');
+  // the start gate: a striped board across the run that lifts on GO
+  const gst = stripeTex(); gst.wrapS = gst.wrapT = THREE.RepeatWrapping; gst.rotation = Math.PI / 2; gst.repeat.set(1, 7);
+  const gate = new THREE.Mesh(new THREE.BoxGeometry(2 * W + .6, 1.25, .16), new THREE.MeshStandardMaterial({ map: gst, roughness: .6 })); gate.castShadow = true;
+  frameAt(path, path.sStart + R + .14, F); gate.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.r.clone(), F.u.clone(), F.t.clone().negate()));
+  gate.position.copy(F.p).addScaledVector(F.u, .62); gate.userData = { home: gate.position.clone(), up: 0 }; scene.add(gate);
   // grandstands on the outside of the big turns
   const crowdT = tex('crowd', () => canvasTex(256, 64, (g) => { g.fillStyle = '#39405a'; g.fillRect(0, 0, 256, 64); const cols = ['#e2382c', '#f6c21c', '#2a6cf0', '#18a558', '#fff', '#f07a18'];
     for (let r2 = 0; r2 < 4; r2++) for (let x = 0; x < 32; x++) { g.fillStyle = cols[(x * 7 + r2 * 3) % 6]; g.fillRect(x * 8 + (r2 % 2) * 4, r2 * 16 + 6, 6, 9); g.fillStyle = '#e8b890'; g.beginPath(); g.arc(x * 8 + 3 + (r2 % 2) * 4, r2 * 16 + 4, 2.6, 0, 7); g.fill(); } }), { wt: THREE.ClampToEdgeWrapping });
@@ -412,23 +417,23 @@ function buildWorld(course) {
     g2.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g2.setIndex(ix);
     scene.add(new THREE.Mesh(g2, pm2)); pads.push({ s, u });
   }
-  return { scene, env, path, course, stands, pads, groundY };
+  return { scene, env, path, course, stands, pads, groundY, gate };
 }
 
 // ---------------------------------------------------------------- race
-function makeRacers(order, me) {
+function makeRacers(order, me) { // order: marble numbers left to right at the gate
   return order.map((mi, k) => ({ mi, me: mi === me, grid: k, s: 0, u: 0, vs: 0, vu: 0, go: false, t0: 0, fin: 0, boost: 0,
     skill: rnd(.55, .95), pace: rnd(-.035, .035), wob: rnd(0, 6), line: rnd(.3, .9), pos: new THREE.Vector3(), prev: new THREE.Vector3() }));
 }
 function stepRace(st, dt) {
   const { path, course } = st.world, rs = st.racers;
   st.t += dt;
-  const meR = rs.find(r => r.me);
+  const meR = rs.find(r => r.me); st.mean = rs.reduce((a, r) => a + r.s, 0) / rs.length;
   for (const r of rs) {
     if (!r.go) { if (st.t >= r.t0 && st.started) { r.go = true; r.vs = r.v0; } else continue; }
     const f = clamp(r.s / DS, 0, path.n - 1), i = Math.floor(f);
     let steer = 0;
-    if (r.me) steer = st.steer * 11;
+    if (r.me && !st.watch) steer = st.steer * 11;
     else if (!r.fin) {
       let tgt = Math.sin(st.t * .5 + r.wob) * .5;
       const ka = path.kap[Math.min(path.n - 1, i + 30)]; if (Math.abs(ka) > .01) tgt = -Math.sign(ka) * U0 * r.line * .4 + tgt * .4;
@@ -439,7 +444,7 @@ function stepRace(st, dt) {
     let au = path.gr[i] - r.vs * r.vs * path.kr[i] - aN * dhOf(r.u) - course.grip * r.vu + steer * (course.grip > 2 ? 1 : .7);
     let as = path.ga[i] - course.roll * G * (1 + r.pace) - course.drag * r.vs * r.vs - Math.abs(r.vu) * .05;
     if (r.boost > 0) { as += 7; r.boost -= dt; }
-    if (!r.me && meR && !r.fin) { const gap = meR.s - r.s; as += clamp(gap * .012, -.45, .55) * st.band; }
+    if (st.watch) { if (!r.fin) as += clamp((st.mean - r.s) * .012, -.4, .4); } else if (!r.me && meR && !r.fin) { const gap = meR.s - r.s; as += clamp(gap * .012, -.45, .55) * st.band; }
     if (r.fin) as -= 3 + r.vs * 1.2;
     r.vs = Math.max(r.fin ? 0 : 1.5, r.vs + as * dt); r.vu += au * dt;
     const sOld = r.s; r.s += r.vs * dt / clamp(1 - r.u * path.kr[i], .6, 1.6); r.u += r.vu * dt;
@@ -471,22 +476,22 @@ const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 10 > 3 || (n > 10 && n < 14) 
 function standing(st) { return st.racers.slice().sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.s - a.s); }
 
 const Race = {
-  start(course, order, me) {
-    const world = buildWorld(course), st = this.st = { world, racers: makeRacers(order, me), t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
+  start(course, order, me, watch) {
+    const world = buildWorld(course), st = this.st = { world, racers: makeRacers(order, me), watch: !!watch, camLead: false, t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
     marbles.forEach(m => { m.visible = true; world.scene.add(m); m.scale.setScalar(1); });
-    st.racers.forEach((r, k) => { r.s = world.path.sStart - 1.5 * Math.floor(k / 2) - .5 * (k % 2); r.u = (k % 2 ? .85 : -.85); });
+    st.racers.forEach((r, k) => { r.s = world.path.sStart; r.u = (k - 2.5) * 1.02; });
     placeRacers(st); this.scene = world.scene; this.fit(); this.cam(1, true);
-    ui.show('hud'); ui.raceHud(st, true); ui.banner('Get ready', 1200);
+    ui.show('hud'); document.body.dataset.watch = watch ? '1' : '0'; ui.cam(false); ui.raceHud(st, true); ui.banner(watch ? 'Cheer for ' + MARBLES[me].name : 'Get ready', 1400);
     loop('crowd', .25); loop('roll', 0);
     st.count = 3.2; st.beeped = false;
   },
   fit() { camera.fov = camera.aspect < 1 ? 74 : 58; camera.updateProjectionMatrix(); },
-  launch(power) {
-    const st = this.st; if (!st || st.phase !== 'go') return; const me = st.racers.find(r => r.me); if (me.go || me.armed) return;
-    me.armed = true; me.t0 = st.t; me.v0 = 4 + 11 * clamp(power, .15, 1); ui.hint(''); ui.banner(power > .8 ? 'Great launch!' : power > .5 ? 'Good launch' : 'Slow start', 900);
-  },
   cam(dt, snap) {
-    const st = this.st, path = st.world.path, me = st.racers.find(r => r.me);
+    const st = this.st, path = st.world.path, me = st.camLead ? standing(st)[0] : st.racers.find(r => r.me);
+    if (st.phase === 'grid') { // pulled back so the whole line of six is in view
+      const far = camera.aspect < 1 ? 11 : 7.5; frameAt(path, me.s - far, F2); camera.position.copy(F2.p).addScaledVector(Y, far * .62);
+      frameAt(path, me.s + 2, F2); camera.up.copy(Y); camera.lookAt(F2.p); st.world.env.follow(camera, F2.p); return;
+    }
     frameAt(path, me.s - 5.6, F2); _p.copy(F2.p).addScaledVector(F2.u, 2.9).addScaledVector(F2.r, me.u * .55);
     if (snap) camera.position.copy(_p); else camera.position.lerp(_p, 1 - Math.exp(-dt * 7));
     frameAt(path, me.s + 7, F2); _u.copy(F2.p).addScaledVector(F2.r, me.u * .4).addScaledVector(F2.u, .3).lerp(me.pos, .6);
@@ -501,17 +506,16 @@ const Race = {
       ui.count(st.count > 0 ? (n > 3 ? '' : n) : '');
       if (st.count <= 0) {
         st.phase = 'go'; st.started = true; st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55);
-        ui.hint('Flick up to launch!');
-        st.racers.forEach(r => { if (!r.me) { r.t0 = rnd(.05, .4); r.v0 = 4 + 11 * rnd(.45, .95) * (.75 + .25 * r.skill); } else { r.t0 = 1e9; r.v0 = 5; } });
-        st.auto = 1.6;
+        if (!st.watch) { ui.hint('Hold left or right to steer'); setTimeout(() => ui.hint(''), 3500); }
+        st.racers.forEach(r => { r.t0 = rnd(0, .06); r.v0 = rnd(.3, .9); }); play('clack', .5, .6);
       }
     } else {
       const me = st.racers.find(r => r.me);
-      if (!me.go && !me.armed) { st.auto -= dt; if (st.auto <= 0) this.launch(.2); }
+      const gt = st.world.gate; if (gt.userData.up < 4.5) { gt.userData.up += dt * 9; frameAt(path, path.sStart + R + .14, F2); gt.position.copy(gt.userData.home).addScaledVector(F2.u, gt.userData.up); }
       const sub = Math.max(1, Math.ceil(dt / 0.008)); for (let k = 0; k < sub; k++) stepRace(st, dt / sub);
       if (!me.fin) st.clock = st.t;
       if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); }
-      if (st.phase === 'done' && st.t - st.doneAt > 2.6 && !st.shown) { st.shown = true; Game.raceOver(st); }
+      if (st.phase === 'done' && st.t - st.doneAt > (st.watch ? 3.4 : 2.6) && !st.shown) { st.shown = true; Game.raceOver(st); }
       // crowd noise and bouncing stands
       let near = 0;
       for (const sd of st.world.stands) {
@@ -520,7 +524,7 @@ const Race = {
         sd.hype = Math.max(0, sd.hype - dt * .25); near = Math.max(near, clamp(1 - d / 70, 0, 1));
         sd.crowd.position.y = sd.y0 + Math.abs(Math.sin(st.t * 9 + sd.i)) * .22 * (.25 + sd.hype);
       }
-      loop('crowd', .12 + near * .6); loop('roll', me.go ? clamp(me.vs / 22, 0, .8) : 0); loopRate('roll', .6 + me.vs / 26);
+      loop('crowd', .12 + near * .6); loop('roll', me.go ? clamp(me.vs / 22, 0, .8) : 0); if (st.watch && st.camLead) st.world.env.follow(camera, standing(st)[0].pos); loopRate('roll', .6 + me.vs / 26);
     }
     placeRacers(st); this.cam(dt); ui.raceHud(st);
     if (st.flash > 0) { st.flash -= dt; camera.fov += (camera.aspect < 1 ? 82 : 66 - camera.fov) * .1; } else this.fit();
@@ -529,104 +533,22 @@ const Race = {
   end() { loop('roll', 0); loop('crowd', 0); const s = this.scene; if (s) s.traverse(o => { if (o.geometry && o.geometry !== sphereGeo && !marbles.some(m => m === o.parent)) o.geometry.dispose(); }); this.st = null; },
 };
 
-// ---------------------------------------------------------------- the dirt ring
-const RING = 7;
-const Ring = {
+// ---------------------------------------------------------------- the patch of dirt the marble picker sits on
+const Yard = {
   build() {
     if (this.scene) return;
     const scene = this.scene = new THREE.Scene(); this.env = themeEnv(scene, 'yard');
     const dt = tex('ground-dirt', () => fallbackFlat('#8a6a44', '#5a4024'), { rep: [18, 18] });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, 240), new THREE.MeshStandardMaterial({ map: dt, roughness: 1 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
-    // the circle scratched in the dirt
-    const rt = canvasTex(1024, 1024, (g) => {
-      g.clearRect(0, 0, 1024, 1024); g.translate(512, 512);
-      for (let k = 0; k < 5; k++) { g.strokeStyle = `rgba(250,238,210,${.22 + k * .08})`; g.lineWidth = 16 - k * 3; g.beginPath();
-        for (let a = 0; a <= 6.3; a += .02) { const rr = 470 + Math.sin(a * 7 + k) * 3 + Math.sin(a * 23 + k * 2) * 2; g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } g.stroke(); }
-    });
-    const ring = new THREE.Mesh(new THREE.PlaneGeometry(RING * 2 * 512 / 470, RING * 2 * 512 / 470), new THREE.MeshBasicMaterial({ map: rt, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
-    ring.rotation.x = -Math.PI / 2; ring.position.y = .01; scene.add(ring);
-    const ag = new THREE.Group(), sh = new THREE.Mesh(new THREE.BoxGeometry(.16, .05, 1), new THREE.MeshBasicMaterial({ color: 0xffe14a })); sh.position.z = .5; ag.add(sh);
-    const hd = new THREE.Mesh(new THREE.ConeGeometry(.34, .7, 12), new THREE.MeshBasicMaterial({ color: 0xffe14a })); hd.rotation.x = Math.PI / 2; ag.add(hd); ag.visible = false; scene.add(ag); this.arrow = { g: ag, sh, hd };
-    const halo = new THREE.Mesh(new THREE.RingGeometry(.62, .78, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .8, depthWrite: false })); halo.rotation.x = -Math.PI / 2; halo.position.y = .02; scene.add(halo); this.halo = halo;
   },
-  start(me) {
-    this.build(); const b = this.b = MARBLES.map((d, i) => ({ i, x: 0, z: 0, vx: 0, vz: 0, in: true, me: i === me }));
-    const off = rnd(0, 6); b.forEach((m, k) => { const a = off + k * Math.PI / 3; m.x = Math.cos(a) * 1.25; m.z = Math.sin(a) * 1.25; });
-    marbles.forEach((m, i) => { this.scene.add(m); m.visible = true; m.scale.setScalar(1); m.position.set(b[i].x, R, b[i].z); });
-    this.turns = b.map(m => m.i).sort(() => Math.random() - .5); const k = this.turns.indexOf(me); this.turns.splice(k, 1); this.turns.splice(Math.random() < .5 ? 0 : 1, 0, me);
-    this.ti = -1; this.out = []; this.round = 0; this.me = me; this.phase = 'wait'; this.wait = .8; this.fit(); ui.show('ringhud'); ui.ringHud(this); loop('crowd', .18);
-  },
-  fit() {
-    camera.fov = 50; camera.updateProjectionMatrix(); camera.up.set(0, 1, 0);
-    const need = RING + 1.6, vf = camera.fov * Math.PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect), d = Math.max(need / Math.tan(hf), need / Math.tan(vf) * .8);
-    const el = camera.aspect < 1 ? 1.0 : .78; camera.position.set(0, Math.sin(el) * d, Math.cos(el) * d + (camera.aspect < 1 ? 1.5 : 0)); camera.lookAt(0, 0, camera.aspect < 1 ? 1.2 : .4);
-  },
-  alive() { return this.b.filter(m => m.in); },
-  next() {
-    const al = this.alive();
-    if (al.length <= 1) return this.finish();
-    for (let k = 0; k < 7; k++) { this.ti = (this.ti + 1) % this.turns.length; if (this.ti === 0) this.round++; if (this.b[this.turns[this.ti]].in) break; }
-    if (this.round > 5) return this.finish(true);
-    const m = this.b[this.turns[this.ti]]; this.cur = m; this.halo.visible = true;
-    if (m.me) { this.phase = 'aim'; ui.banner('Your shot', 1100); ui.hint('Pull back, aim, and let go'); }
-    else { this.phase = 'think'; this.wait = 1.0; ui.banner(MARBLES[m.i].name + ' shoots', 1000); ui.hint(''); }
-    ui.ringHud(this);
-  },
-  shoot(m, dx, dz, power) { const v = 3 + 14 * clamp(power, 0, 1); m.vx = dx * v; m.vz = dz * v; this.phase = 'roll'; this.settle = 0; this.arrow.g.visible = false; this.halo.visible = false; ui.hint(''); play('clack', .35, 1.5); },
-  aiShot(m) {
-    const ts = this.alive().filter(o => o !== m); let best = null, bs = -1e9;
-    for (const t of ts) { const d = Math.hypot(t.x - m.x, t.z - m.z), edge = RING - Math.hypot(t.x, t.z); const dirx = (t.x - m.x) / d, dirz = (t.z - m.z) / d;
-      const outward = (t.x * dirx + t.z * dirz) / (Math.hypot(t.x, t.z) + .01); const sc = -d * .5 - edge + outward * 3 + rnd(0, 2) + (t.me ? .6 : 0); if (sc > bs) { bs = sc; best = { t, d, dirx, dirz, edge }; } }
-    const a = Math.atan2(best.dirz, best.dirx) + rnd(-.09, .09) * (1 + best.d / 6); this.shoot(m, Math.cos(a), Math.sin(a), clamp(.42 + best.d * .03 + best.edge * .04 + rnd(-.1, .12), .35, .95));
-  },
-  finish(timeUp) {
-    const al = this.alive().sort((a, b) => Math.hypot(a.x, a.z) - Math.hypot(b.x, b.z));
-    const order = al.map(m => m.i).concat(this.out.slice().reverse()); this.phase = 'over'; this.halo.visible = false;
-    ui.banner(timeUp ? 'Time! Closest to the middle wins' : MARBLES[order[0]].name + ' takes the ring', 2200); play('cheer', .9);
-    setTimeout(() => Game.ringOver(order), 2300);
-  },
-  // pointer work: pull back from anywhere, the shot goes the other way
-  ray: new THREE.Raycaster(), plane: new THREE.Plane(new THREE.Vector3(0, 1, 0), 0),
-  ground(e, out) { const v = new THREE.Vector2(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1); this.ray.setFromCamera(v, camera); return this.ray.ray.intersectPlane(this.plane, out); },
-  down(e) { if (this.phase !== 'aim') return; this.d0 = this.ground(e, new THREE.Vector3()); this.pull = null; },
-  move(e) {
-    if (this.phase !== 'aim' || !this.d0) return; const p = this.ground(e, new THREE.Vector3()); if (!p) return;
-    const dx = this.d0.x - p.x, dz = this.d0.z - p.z, l = Math.hypot(dx, dz); if (l < .25) { this.pull = null; this.arrow.g.visible = false; return; }
-    const pw = clamp(l / 5.5, 0, 1); this.pull = { dx: dx / l, dz: dz / l, pw }; const m = this.cur, A = this.arrow, len = 1 + pw * 4.5;
-    A.g.visible = true; A.g.position.set(m.x, .12, m.z); A.g.rotation.y = Math.atan2(dx, dz); A.sh.scale.z = len; A.sh.position.z = .7 + len / 2; A.hd.position.z = .9 + len;
-    const c = new THREE.Color().setHSL(.15 - pw * .15, 1, .55); A.sh.material.color.copy(c); A.hd.material.color.copy(c);
-  },
-  up() { if (this.phase !== 'aim') return; const p = this.pull; this.d0 = null; this.pull = null; if (p && p.pw > .06) this.shoot(this.cur, p.dx, p.dz, p.pw); else this.arrow.g.visible = false; },
-  update(dt) {
-    const b = this.b; if (!b) return;
-    if (this.phase === 'wait') { this.wait -= dt; if (this.wait <= 0) this.next(); }
-    if (this.phase === 'think') { this.wait -= dt; if (this.wait <= 0) this.aiShot(this.cur); }
-    if (this.phase === 'roll') {
-      const sub = 4, h = dt / sub; let moving = false;
-      for (let k = 0; k < sub; k++) {
-        for (const m of b) { const v = Math.hypot(m.vx, m.vz); if (v > 0) { const nv = Math.max(0, v - (3.4 + v * .35) * h) ; m.vx *= nv / v; m.vz *= nv / v; m.x += m.vx * h; m.z += m.vz * h; if (nv > .05) moving = true; else { m.vx = m.vz = 0; } } }
-        for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) {
-          const A = b[i], B = b[j]; if (!A.in && !B.in) continue; const dx = B.x - A.x, dz = B.z - A.z, d2 = dx * dx + dz * dz;
-          if (d2 < 4 * R * R && d2 > 1e-8) { const d = Math.sqrt(d2), nx = dx / d, nz = dz / d, ov = (2 * R - d) / 2; A.x -= nx * ov; A.z -= nz * ov; B.x += nx * ov; B.z += nz * ov;
-            const rv = (B.vx - A.vx) * nx + (B.vz - A.vz) * nz; if (rv < 0) { const jj = -(1 + .93) * rv / 2; A.vx -= jj * nx; A.vz -= jj * nz; B.vx += jj * nx; B.vz += jj * nz; if (-rv > .4) play('clack', clamp(-rv / 9, .12, 1), rnd(.9, 1.15)); } }
-        }
-      }
-      for (const m of b) if (m.in && Math.hypot(m.x, m.z) > RING) { m.in = false; this.out.push(m.i); play('cheer', .5, 1.1); ui.banner(MARBLES[m.i].name + ' is out!', 1100); ui.ringHud(this); }
-      if (!moving) { this.settle += dt; if (this.settle > .35) { this.phase = 'wait'; this.wait = .35; } } else this.settle = 0;
-    }
-    b.forEach((m, i) => { const g = marbles[i], px = g.position.x, pz = g.position.z; g.position.set(m.x, R, m.z); rollBy(g, m.x - px, 0, m.z - pz); });
-    if (this.cur && this.halo.visible) { this.halo.position.set(this.cur.x, .02, this.cur.z); this.halo.scale.setScalar(1 + Math.sin(performance.now() / 180) * .08); }
-    this.env.follow(camera, new THREE.Vector3(0, 0, 0));
-  },
-  end() { loop('crowd', 0); this.b = null; ui.hint(''); },
 };
 
 // ---------------------------------------------------------------- choosing a marble
 const Pick = {
-  start(i) { Ring.build(); this.scene = Ring.scene; Ring.halo.visible = false; Ring.arrow.g.visible = false; this.i = i; this.t = 0; marbles.forEach(m => this.scene.add(m)); this.fit(); this.set(i); },
+  start(i) { Yard.build(); this.scene = Yard.scene; this.i = i; this.t = 0; marbles.forEach(m => this.scene.add(m)); this.fit(); this.set(i); },
   fit() { camera.fov = 34; camera.updateProjectionMatrix(); camera.up.set(0, 1, 0); const d = camera.aspect < 1 ? 9.5 : 5.2; camera.position.set(0, 2.4, d); camera.lookAt(0, camera.aspect < 1 ? .35 : .6, 0); },
   set(i) { this.i = (i + 6) % 6; marbles.forEach((m, k) => { m.visible = k === this.i; m.position.set(0, R, 0); m.scale.setScalar(1.5); m.position.y = R * 1.5; }); ui.pick(this.i); },
-  update(dt) { this.t += dt; const m = marbles[this.i]; m.rotation.y += dt * .7; m.rotation.x = Math.sin(this.t * .6) * .5; Ring.env.follow(camera, m.position); },
+  update(dt) { this.t += dt; const m = marbles[this.i]; m.rotation.y += dt * .7; m.rotation.x = Math.sin(this.t * .6) * .5; Yard.env.follow(camera, m.position); },
   end() { marbles.forEach(m => { m.scale.setScalar(1); m.rotation.set(0, 0, 0); }); },
 };
 
@@ -635,23 +557,20 @@ let mode = null;
 function setMode(m) { if (mode && mode.end) mode.end(); mode = m; }
 const store = { get(k, d) { try { const v = localStorage.getItem('mb.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('mb.' + k, JSON.stringify(v)); } catch (e) {} } };
 export const Game = {
-  me: store.get('me', 0), ci: store.get('course', 0), shoot: store.get('shoot', true),
+  me: store.get('me', 0), ci: store.get('course', 0), watch: false,
   title() { setMode(Pick); Pick.start(this.me); ui.show('title'); },
-  pickMarble() { sndInit(); setMode(Pick); Pick.start(this.me); ui.show('pick'); },
+  begin(watch) { sndInit(); this.watch = watch; if (!watch && !store.get('tut', false)) { store.set('tut', true); ui.tutorial(() => this.pickMarble()); } else this.pickMarble(); },
+  pickMarble() { setMode(Pick); Pick.start(this.me); $('ptitle').textContent = this.watch ? 'Pick a marble to cheer for' : 'Pick your marble'; ui.show('pick'); },
   pickCourse() { this.me = Pick.i; store.set('me', this.me); ui.courses(this); ui.show('course'); },
   go(ci) {
-    this.ci = ci; store.set('course', ci); store.set('shoot', this.shoot); sndInit();
-    if (this.shoot) { setMode(Ring); Ring.start(this.me); }
-    else { const o = [0, 1, 2, 3, 4, 5].filter(i => i !== this.me).sort(() => Math.random() - .5); o.splice(3, 0, this.me); this.grid(o, false); }
+    this.ci = ci; store.set('course', ci); sndInit();
+    const order = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5);
+    ui.loading(true); setTimeout(() => { setMode(Race); Race.start(COURSES[ci], order, this.me, this.watch); ui.loading(false); }, 60);
   },
-  ringOver(order) { this.grid(order, true); },
-  grid(order, fromRing) { this.order = order; ui.grid(order, this.me, fromRing); ui.show('grid'); },
-  race() { ui.loading(true); setTimeout(() => { setMode(Race); Race.start(COURSES[this.ci], this.order, this.me); ui.loading(false); }, 60); },
   raceOver(st) {
-    const res = standing(st), me = st.racers.find(r => r.me), place = res.indexOf(me) + 1, key = 'best.' + st.world.course.id, best = store.get(key, null), t = me.fin;
-    const isBest = best == null || t < best; if (isBest) store.set(key, t);
-    const wins = store.get('wins', 0) + (place === 1 ? 1 : 0); store.set('wins', wins);
-    ui.results(res, me, place, t, isBest ? null : best, st);
+    const res = standing(st), me = st.racers.find(r => r.me), place = res.indexOf(me) + 1, t = me.fin; let best = null;
+    if (!st.watch) { const key = 'best.' + st.world.course.id; best = store.get(key, null); if (best == null || t < best) { store.set(key, t); best = null; } }
+    ui.results(res, me, place, t, best, st);
   },
   again() { this.go(this.ci); },
 };
@@ -668,14 +587,17 @@ const ui = {
   pick(i) { $('pname').textContent = MARBLES[i].name; $('pkind').textContent = MARBLES[i].kind === 'cat' ? "Clear glass cat's eye" : i === 3 ? 'Banded agate' : i === 4 ? 'Old-time glass swirl' : 'Goldstone sparkle'; $('pdots').innerHTML = MARBLES.map((m, k) => dot(k, k === i ? 'sel' : '')).join(''); },
   courses(g) {
     $('clist').innerHTML = COURSES.map((c, i) => `<button class="ccard" data-c="${i}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78)),url(img/thumb-${c.id}.webp)"><b>${c.name}</b><i>${c.level}</i><span>${c.blurb}</span>${store.get('best.' + c.id, null) != null ? `<em>Your best ${fmt(store.get('best.' + c.id))}</em>` : ''}</button>`).join('');
-    $('shoot').checked = g.shoot;
   },
-  grid(order, me, fromRing) {
-    $('gtitle').textContent = fromRing ? 'Starting order' : 'Starting order (luck of the draw)';
-    $('glist').innerHTML = order.map((i, k) => `<li class="${i === me ? 'me' : ''}">${dot(i)}<b>${ord(k + 1)}</b> ${MARBLES[i].name}${i === me ? ' <u>you</u>' : ''}</li>`).join('');
-    const p = order.indexOf(me) + 1; $('gnote').textContent = fromRing ? (p === 1 ? 'You held the ring. You start up front.' : `You start ${ord(p)}.`) : `You start ${ord(p)}.`;
+  cam(lead) { $('bcam').textContent = lead ? 'Camera: leader' : 'Camera: my marble'; },
+  tutorial(done) {
+    const T = [['The start', 'All six marbles line up side by side. The gate lifts and they roll.', 'gate'],
+      ['The two arrows', 'Hold the left side of the screen to drift left. Hold the right side to drift right. On a computer, use the arrow keys.', 'steer'],
+      ['Go faster', 'Roll over the yellow arrows for a burst of speed. The inside of a turn is the shorter way round.', 'boost'],
+      ['Rather just watch?', 'Choose Watch a race on the front screen, pick a marble to cheer for, and sit back.', 'watch']];
+    let k = 0; const el = $('tut'), draw = () => { $('tutn').textContent = (k + 1) + ' of ' + T.length; $('tuth').textContent = T[k][0]; $('tutp').textContent = T[k][1]; $('tutpic').className = 'tp-' + T[k][2]; $('tutnext').textContent = k === T.length - 1 ? 'Got it' : 'Next'; };
+    const close = () => { el.classList.remove('on'); $('tutnext').onclick = $('tutskip').onclick = null; if (done) done(); };
+    $('tutnext').onclick = () => { if (++k >= T.length) close(); else draw(); }; $('tutskip').onclick = close; draw(); el.classList.add('on');
   },
-  ringHud(rg) { $('rchips').innerHTML = rg.b.map(m => `<span class="chip ${m.in ? '' : 'out'} ${rg.cur === m && m.in ? 'cur' : ''} ${m.me ? 'me' : ''}">${dot(m.i)}${m.me ? 'You' : MARBLES[m.i].name.split(' ')[0]}</span>`).join(''); $('rround').textContent = 'Round ' + Math.max(1, Math.min(5, rg.round)) + ' of 5'; },
   raceHud(st, force) {
     this.hc = (this.hc || 0) + 1; if (!force && this.hc % 6) return;
     const res = standing(st), me = st.racers.find(r => r.me), place = res.indexOf(me) + 1, path = st.world.path;
@@ -683,45 +605,43 @@ const ui = {
     $('hbar').innerHTML = st.racers.map(r => `<span class="dot ${r.me ? 'sel' : ''}" style="--c:${MARBLES[r.mi].ui};left:${clamp((r.s - path.sStart) / (path.sFinish - path.sStart), 0, 1) * 100}%"></span>`).join('');
   },
   results(res, me, place, t, best, st) {
-    $('rhead').textContent = place === 1 ? 'You win!' : place <= 3 ? `${ord(place)} place!` : `${ord(place)} place`;
-    $('rtime').textContent = `Your time ${fmt(t)}` + (best == null ? '  ·  New best!' : `  ·  Best ${fmt(best)}`);
-    $('rlist').innerHTML = res.map((r, k) => `<li class="${r.me ? 'me' : ''}">${dot(r.mi)}<b>${ord(k + 1)}</b> ${MARBLES[r.mi].name}${r.me ? ' <u>you</u>' : ''}<span>${r.fin ? fmt(r.fin) : ''}</span></li>`).join('');
+    const nm = MARBLES[me.mi].name;
+    $('rhead').textContent = st.watch ? (place === 1 ? nm + ' wins!' : `${nm} came ${ord(place)}`) : place === 1 ? 'You win!' : place <= 3 ? `${ord(place)} place!` : `${ord(place)} place`;
+    $('rtime').textContent = st.watch ? `Time ${fmt(t)}` : `Your time ${fmt(t)}` + (best == null ? '  ·  New best!' : `  ·  Best ${fmt(best)}`);
+    $('ragain').textContent = st.watch ? 'Watch another' : 'Race again';
+    $('rlist').innerHTML = res.map((r, k) => `<li class="${r.me ? 'me' : ''}">${dot(r.mi)}<b>${ord(k + 1)}</b> ${MARBLES[r.mi].name}${r.me ? (st.watch ? ' <u>yours</u>' : ' <u>you</u>') : ''}<span>${r.fin ? fmt(r.fin) : ''}</span></li>`).join('');
     this.show('results');
   },
 };
 const on = (id, fn) => $(id).addEventListener('click', e => { sndInit(); fn(e); });
-on('bplay', () => Game.pickMarble()); on('pprev', () => Pick.set(Pick.i - 1)); on('pnext', () => Pick.set(Pick.i + 1)); on('pok', () => Game.pickCourse());
-on('cback', () => Game.pickMarble()); on('gok', () => Game.race()); on('ragain', () => Game.again()); on('rcourse', () => { setMode(Pick); Pick.start(Game.me); Game.pickCourse(); });
+on('bplay', () => Game.begin(false)); on('bwatch', () => Game.begin(true)); on('bhow', () => ui.tutorial()); on('bcam', () => { const st = Race.st; if (st) { st.camLead = !st.camLead; ui.cam(st.camLead); } }); on('pprev', () => Pick.set(Pick.i - 1)); on('pnext', () => Pick.set(Pick.i + 1)); on('pok', () => Game.pickCourse());
+on('cback', () => Game.pickMarble()); on('ragain', () => Game.again()); on('rcourse', () => { setMode(Pick); Pick.start(Game.me); Game.pickCourse(); });
 on('rmarble', () => Game.pickMarble());
-$('clist').addEventListener('click', e => { const b = e.target.closest('.ccard'); if (b) { Game.shoot = $('shoot').checked; Game.go(+b.dataset.c); } });
+$('clist').addEventListener('click', e => { const b = e.target.closest('.ccard'); if (b) Game.go(+b.dataset.c); });
 $('pdots').addEventListener('click', e => { const k = [...$('pdots').children].indexOf(e.target); if (k >= 0) Pick.set(k); });
 document.querySelectorAll('.bsnd').forEach(b => { const set = () => b.textContent = SFX.on ? 'Sound on' : 'Sound off'; set(); b.addEventListener('click', () => { sndInit(); sndToggle(); document.querySelectorAll('.bsnd').forEach(x => x.textContent = SFX.on ? 'Sound on' : 'Sound off'); }); });
 document.querySelectorAll('.bquit').forEach(b => b.addEventListener('click', () => Game.title()));
 
 // pointer and keys
-let pd = null, swipeX = null;
+let pd = false, swipeX = null;
+const steerOf = e => e.clientX < window.innerWidth / 2 ? -1 : 1;
 canvas.addEventListener('pointerdown', e => {
   sndInit(); canvas.setPointerCapture(e.pointerId);
-  if (mode === Ring) Ring.down(e);
-  else if (mode === Race) { pd = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId }; const st = Race.st; if (st && st.racers.find(r => r.me).go) st.steer = e.clientX < window.innerWidth / 2 ? -1 : 1; }
+  if (mode === Race && Race.st) { pd = true; if (!Race.st.watch) Race.st.steer = steerOf(e); }
   else if (mode === Pick && document.body.dataset.scr === 'pick') swipeX = e.clientX;
 });
-canvas.addEventListener('pointermove', e => { if (mode === Ring) Ring.move(e); else if (mode === Race && pd && Race.st && Race.st.racers.find(r => r.me).go) Race.st.steer = e.clientX < window.innerWidth / 2 ? -1 : 1; });
+canvas.addEventListener('pointermove', e => { if (mode === Race && pd && Race.st && !Race.st.watch) Race.st.steer = steerOf(e); });
 const pup = e => {
-  if (mode === Ring) Ring.up(e);
-  else if (mode === Race && Race.st) {
-    const st = Race.st; st.steer = 0;
-    if (pd && st.phase === 'go' && !st.racers.find(r => r.me).go) { const dy = pd.y - e.clientY, ms = Math.max(30, performance.now() - pd.t), sp = dy / ms; Race.launch(dy > 20 ? clamp(sp / 1.6, .2, 1) : .25); }
-    pd = null;
-  } else if (mode === Pick && swipeX != null) { const dx = e.clientX - swipeX; if (Math.abs(dx) > 40) Pick.set(Pick.i + (dx < 0 ? 1 : -1)); swipeX = null; }
+  if (mode === Race && Race.st) { Race.st.steer = 0; pd = false; }
+  else if (mode === Pick && swipeX != null) { const dx = e.clientX - swipeX; if (Math.abs(dx) > 40) Pick.set(Pick.i + (dx < 0 ? 1 : -1)); swipeX = null; }
 };
 canvas.addEventListener('pointerup', pup); canvas.addEventListener('pointercancel', pup);
-const keys = {};
+const keys = {}, keySteer = () => (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0);
 window.addEventListener('keydown', e => {
-  keys[e.key] = true; if (mode === Race && Race.st) { if (e.key === ' ' || e.key === 'ArrowUp') Race.launch(clamp(1.1 - Math.max(0, Race.st.t) * .8, .3, 1)); Race.st.steer = (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0); }
+  keys[e.key] = true; if (mode === Race && Race.st) Race.st.steer = keySteer();
   if (mode === Pick && document.body.dataset.scr === 'pick') { if (e.key === 'ArrowLeft') Pick.set(Pick.i - 1); if (e.key === 'ArrowRight') Pick.set(Pick.i + 1); }
 });
-window.addEventListener('keyup', e => { keys[e.key] = false; if (mode === Race && Race.st) Race.st.steer = (keys.ArrowLeft || keys.a ? -1 : 0) + (keys.ArrowRight || keys.d ? 1 : 0); });
+window.addEventListener('keyup', e => { keys[e.key] = false; if (mode === Race && Race.st) Race.st.steer = keySteer(); });
 
 // ---------------------------------------------------------------- main loop
 let lastT = 0, slow = 0, frames = 0;
@@ -733,4 +653,4 @@ export function frame(now) {
 }
 function tick(now) { if (!window.__mbStop) frame(now); requestAnimationFrame(tick); }
 resize(); Game.title(); requestAnimationFrame(tick);
-window.__mb = { Game, Race, Ring, Pick, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
+window.__mb = { Game, Race, Pick, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };

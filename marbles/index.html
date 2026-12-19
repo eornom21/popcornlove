@@ -57,7 +57,7 @@ h1,h2,.big,.btn,#count,#banner,#hpos,#rhead{font-family:Bungee,Impact,'Arial Bla
 ol.res{list-style:none;margin:12px 0}ol.res li{display:flex;align-items:center;padding:9px 10px;border-radius:12px;font-weight:600}ol.res li b{width:44px;font-family:Bungee,Impact,sans-serif;font-weight:400}
 ol.res li.me{background:rgba(255,224,102,.2);box-shadow:inset 0 0 0 2px #ffe066}ol.res li u{text-decoration:none;font-size:11px;background:#ffe066;color:#1b1300;border-radius:99px;padding:1px 8px;margin-left:8px;font-weight:800}
 ol.res li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;opacity:.9}
-#grid,#results{justify-content:center;background:rgba(8,14,34,.45)}
+#results{justify-content:center;background:rgba(8,14,34,.45)}
 #rhead{font-size:38px;text-align:center;color:#ffe066;text-shadow:0 3px 0 #a8321a}#rtime,#gnote{text-align:center;font-weight:700}
 /* ring and race */
 .top{display:flex;align-items:flex-start;gap:10px}
@@ -79,6 +79,19 @@ ol.res li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;opa
 #count{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:120px;color:#fff;text-shadow:0 6px 0 #a8321a,0 12px 30px rgba(0,0,0,.7);pointer-events:none;z-index:5}
 #count.pop{animation:pop .5s}@keyframes pop{0%{transform:translate(-50%,-50%) scale(1.8);opacity:.2}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 #load{position:fixed;inset:0;background:#14213d;display:none;place-items:center;z-index:9;font-family:Bungee,Impact,sans-serif;font-size:24px}#load.on{display:grid}
+body[data-watch="1"] .steer{display:none}body:not([data-watch="1"]) .watchonly{display:none}
+#tut{position:fixed;inset:0;background:rgba(8,14,34,.72);display:none;place-items:center;padding:18px;z-index:8;text-align:center}#tut.on{display:grid}
+#tut h2{font-size:26px;color:#ffe066;margin:10px 0 6px}#tut p{font-size:17px}#tut small{opacity:.7}
+#tutpic{height:120px;margin:10px auto 0;width:230px;border-radius:16px;background:#d9b877;position:relative;overflow:hidden}
+#tutpic::before,#tutpic::after{content:'';position:absolute}
+#tutpic.tp-gate::before{left:0;right:0;top:34px;height:16px;background:repeating-linear-gradient(90deg,#d0261c 0 18px,#f4f1ea 18px 36px)}
+#tutpic.tp-gate::after{left:22px;top:60px;width:26px;height:26px;border-radius:50%;background:#2a6cf0;box-shadow:32px 0 #18a558,64px 0 #f0a010,96px 0 #c8321e,128px 0 #7a3fc4,160px 0 #27335f}
+#tutpic.tp-steer::before{left:14px;bottom:14px;width:56px;height:56px;border-radius:50%;background:rgba(10,16,34,.55);box-shadow:146px 0 rgba(10,16,34,.55)}
+#tutpic.tp-steer::after{content:'\25C0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\00a0\25B6';left:0;right:0;bottom:28px;color:#fff;font-size:24px;white-space:pre}
+#tutpic.tp-boost::before{left:85px;top:30px;width:60px;height:60px;background:#222;clip-path:none;border-radius:6px}
+#tutpic.tp-boost::after{content:'\25B2';left:85px;top:34px;width:60px;color:#ffd21c;font-size:40px;line-height:50px}
+#tutpic.tp-watch::before{left:40px;top:44px;width:30px;height:30px;border-radius:50%;background:#18a558;box-shadow:50px -14px #2a6cf0,100px 8px #c8321e}
+#tutpic.tp-watch::after{content:'Go green!';right:12px;top:10px;background:#fff;color:#14213d;border-radius:12px;padding:3px 10px;font-weight:800;font-size:14px}
 #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translateX(-50%);background:#fff;color:#14213d;border-radius:99px;padding:10px 18px;font-weight:700;display:none;z-index:10}
 </style>
 </head>
@@ -89,12 +102,13 @@ ol.res li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;opa
   <h1>Marble<br>Derby</h1>
   <p class="by">Dreamed up by Uncle Dave</p>
   <div class="sp"></div>
-  <button class="btn" id="bplay" style="font-size:28px;padding:18px 54px">Play</button>
+  <div class="row"><button class="btn" id="bwatch">Watch a race</button><button class="btn" id="bplay">Play a race</button></div>
+  <p class="foot" style="margin-top:10px"><button id="bhow">How to play</button></p>
   <p class="foot"><button class="bsnd">Sound on</button> · <button id="bver">Check for the latest version</button><br><span id="vno"></span></p>
 </section>
 
 <section class="scr" id="pick">
-  <h2>Pick your marble</h2>
+  <h2 id="ptitle">Pick your marble</h2>
   <button class="arrow" id="pprev" aria-label="Previous marble">&#9664;</button>
   <button class="arrow" id="pnext" aria-label="Next marble">&#9654;</button>
   <div class="sp"></div>
@@ -105,24 +119,14 @@ ol.res li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;opa
 <section class="scr" id="course">
   <h2>Pick your course</h2>
   <div id="clist"></div>
-  <label class="sw"><input type="checkbox" id="shoot" checked><span><b>Ring shootout first</b><small>Knock the others out of the circle. Last marble in starts up front.</small></span></label>
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="cback">Change marble</button></div>
-</section>
-
-<section class="scr" id="ringhud">
-  <div class="top"><div id="rchips"></div><button class="btn ghost q bquit" aria-label="Quit">&#10005;</button></div>
-  <div><span id="rround"></span></div>
-</section>
-
-<section class="scr" id="grid">
-  <div class="panel"><h2 id="gtitle">Starting order</h2><ol class="res" id="glist"></ol><p id="gnote"></p>
-  <div class="row" style="margin-top:14px"><button class="btn" id="gok">To the start line</button></div></div>
 </section>
 
 <section class="scr" id="hud">
   <div class="top"><div id="hpos">1</div><div class="sp"></div><div id="htime">0.00</div><button class="btn ghost q bquit" aria-label="Quit">&#10005;</button></div>
   <div id="hbar"></div>
   <div class="steer l">&#9664;</div><div class="steer r">&#9654;</div>
+  <div class="sp"></div><div class="row watchonly"><button class="btn ghost" id="bcam">Camera: my marble</button></div>
 </section>
 
 <section class="scr" id="results">
@@ -131,6 +135,8 @@ ol.res li span:last-child{margin-left:auto;font-variant-numeric:tabular-nums;opa
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="rcourse">New course</button><button class="btn ghost" id="rmarble">New marble</button></div></div>
 </section>
 
+<div id="tut"><div class="panel"><small id="tutn"></small><div id="tutpic"></div><h2 id="tuth"></h2><p id="tutp"></p>
+  <div class="row" style="margin-top:14px"><button class="btn ghost" id="tutskip">Skip</button><button class="btn" id="tutnext">Next</button></div></div></div>
 <div id="banner"></div><div id="hint"></div><div id="count"></div><div id="load">To the start line…</div><div id="toast"></div>
 
 <script type="module">
