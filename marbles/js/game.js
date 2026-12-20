@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v14';
+export const BUILD = 'mb-v15';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -1100,7 +1100,7 @@ const Net = {
     ui.laps('llaps', Game.laps);
     $('lcourse').innerHTML = COURSES.map((c, i) => `<button class="chipb ${i === this.ci ? 'on' : ''}" data-ci="${i}">${c.name}</button>`).join('');
     const ks = this.known(), rtc = !!window.RTCPeerConnection, room = this.link && this.link.host ? this.link.links : [], inRoom = p => room.some(l => l.who === p && l.mi != null), waiting = this.link && !this.link.host;
-    $('llist').innerHTML = !rtc ? '<p class="lnote">This device can\u2019t connect to another one for a live race.</p>' : waiting ? `<p class="lnote" style="padding:14px 0">Connected. Waiting for ${esc(this.link.who)} to start the race\u2026</p>` : ks.length ? ks.map(p => { const calling = !!this.calls[p], inn = inRoom(p); return `<div class="lrow"><span class="ldot ${this.here(p) ? 'on' : ''}"></span><b>${esc(p)}</b><small>${inn ? 'in the race' : this.here(p) ? 'here now' : 'not in the game right now'}</small>${inn ? '<span class="lin">\u2713 In</span>' : `<button class="btn ${calling ? 'ghost' : ''}" data-p="${esc(p)}">${calling ? 'Calling\u2026 cancel' : room.length ? 'Add' : 'Challenge'}</button>`}</div>`; }).join('') : '<p class="lnote">Nobody else has opened Marble Derby and typed the code yet. Once they do, they show up here.</p>';
+    $('llist').innerHTML = !rtc ? '<p class="lnote">This device can\u2019t connect to another one for a live race.</p>' : waiting ? `<p class="lnote" style="padding:14px 0">Connected. Waiting for ${esc(this.link.who)} to start the race\u2026</p>` : ks.length ? ks.map(p => { const calling = !!this.calls[p], inn = inRoom(p); return `<div class="lrow"><span class="ldot ${this.here(p) ? 'on' : ''}"></span><b>${esc(p)}</b><small>${inn ? 'in the race' : this.here(p) ? 'here now' : 'not in the game right now'}</small>${inn ? '<span class="lin">\u2713 In</span>' : `<button class="btn ${calling ? 'ghost' : ''}" data-p="${esc(p)}">${calling ? 'Calling\u2026 cancel' : room.length ? 'Add' : 'Challenge'}</button>`}</div>`; }).join('') : '<p class="lnote">Nobody else has opened Aggie Run and typed the code yet. Once they do, they show up here.</p>';
     const nIn = room.filter(l => l.mi != null).length; $('lstart').style.display = nIn ? '' : 'none'; $('lstart').textContent = 'Start the race (' + (nIn + 1) + ' of you)'; $('lnote2').textContent = nIn ? 'Add more people, or start. Up to six of you.' : 'Pick the course, then tap a name. You all race live on your own phones.';
   },
   onData() {
