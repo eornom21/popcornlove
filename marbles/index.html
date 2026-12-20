@@ -85,8 +85,14 @@ body[data-watch="1"] .pad{display:none}
 .q{width:46px;height:46px;border-radius:50%;padding:0;min-height:0;font-size:18px}
 #banner{position:fixed;left:50%;top:22%;transform:translate(-50%,-50%) scale(.8);font-size:clamp(20px,6vw,34px);text-align:center;width:92%;opacity:0;transition:.25s;pointer-events:none;text-shadow:0 3px 0 #a8321a,0 6px 18px rgba(0,0,0,.7);color:#ffe066;z-index:5}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 120px);transform:translateX(-50%);background:rgba(10,16,34,.8);border-radius:99px;padding:9px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:5}
+#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 120px);transform:translateX(-50%);background:rgba(10,16,34,.8);border-radius:99px;padding:9px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;white-space:normal;text-align:center;width:max-content;max-width:88vw;border-radius:18px;z-index:5}
 #hint.on{opacity:1}
+.ctlrow{flex-wrap:wrap}.ctlrow p{flex-basis:100%;text-align:center;font-size:12.5px;opacity:.92;text-shadow:0 1px 5px #000;margin-top:2px}#lctl{justify-content:flex-start}#lctl p{text-align:left}
+#bgo{display:none;width:96px;height:96px;border-radius:50%;font-size:26px;background:rgba(24,150,60,.9);box-shadow:inset 0 0 0 3px #fff,0 0 16px rgba(80,255,140,.5)}
+body[data-ctl="gas"] #bgo{display:block;order:5}body[data-ctl="gas"] #bl{order:1}body[data-ctl="gas"] #br{order:2}body[data-ctl="gas"] #bbrake{order:3;width:70px}
+body[data-ctl="gas"] #bitem{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:106px}
+body[data-ctl="drag"] #bl,body[data-ctl="drag"] #br{display:none}
+@media (max-width:350px){body[data-ctl="gas"] .steer{width:60px;height:60px}body[data-ctl="gas"] #bbrake{width:60px}body[data-ctl="gas"] #bgo{width:82px;height:82px}}
 #title,#results,#records,#podium,#design,#pick{touch-action:pan-y;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #ask{position:fixed;inset:0;background:rgba(6,10,26,.7);display:none;place-items:center;z-index:30;padding:24px;pointer-events:auto}#ask.on{display:grid}#ask .panel{max-width:360px;text-align:center}#askt{font-size:19px;font-weight:800}
 kbd{display:none}@media (hover:hover) and (pointer:fine){.pad kbd{display:block;font:700 11px system-ui;opacity:.85;margin-top:2px;letter-spacing:0}}
@@ -145,7 +151,7 @@ html.locked #gate{display:grid}
 .lrow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:10px;padding:10px 0;border-top:1px solid rgba(255,255,255,.15)}.lrow small{grid-column:2;opacity:.75}.lrow b{grid-column:2;font-size:18px}.lrow .ldot{grid-row:1/3;width:12px;height:12px;border-radius:50%;background:#667}.lrow .ldot.on{background:#3ddc6a;box-shadow:0 0 8px #3ddc6a}.lrow .btn{grid-column:3;grid-row:1/3;font-size:14px;padding:10px 14px;min-height:46px}
 .lnote{opacity:.85;font-size:14px}
 #invite{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 12px);z-index:15;background:#14213d;border-radius:18px;padding:14px;text-align:center;box-shadow:0 0 0 3px #ffe066,0 14px 40px rgba(0,0,0,.6);display:none}#invite.on{display:block}
-#pushw{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:32%;width:12px;height:26%;border-radius:8px;background:rgba(10,16,34,.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);overflow:hidden;display:flex;align-items:flex-end}#pushm{display:block;width:100%;height:0;background:linear-gradient(#ffe066,#f07a18)}
+#pushw{position:fixed;right:calc(env(safe-area-inset-right) + 10px);top:32%;width:12px;height:26%;border-radius:8px;background:rgba(10,16,34,.5);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);overflow:hidden;display:flex;align-items:flex-end}#pushm{display:block;width:100%;height:0;background:linear-gradient(#ffe066,#f07a18)}#pushm{transition:height .12s}#pushw.hot{box-shadow:inset 0 0 0 1.5px #ffe066,0 0 14px #ffb21c}#pushw.hot #pushm{background:linear-gradient(#fff6b0,#ffb21c)}
 body[data-watch="1"] #pushw{display:none}
 #gnames{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}#gwho h2{font-size:26px;color:#ffe066;margin-bottom:6px}
 #tutpic span{font-size:46px}
@@ -183,22 +189,22 @@ body[data-watch="1"] #pushw{display:none}
 
 <section class="scr" id="course">
   <h2 id="ctitle">Pick your course</h2><p class="lnote" id="cupnote" style="display:none;text-align:center;margin-bottom:8px;text-shadow:0 2px 6px #000">Three races. 10 points for a win, then 7, 5, 3, 2, 1. The Monroe Cup is the first three courses, the Ferguson Cup the other three.</p>
-  <div class="lapsrow" id="cupsel" style="display:none"></div><div class="lapsrow" id="claps"></div>
+  <div class="lapsrow" id="cupsel" style="display:none"></div><div class="lapsrow ctlrow" id="cctl"></div><div class="lapsrow" id="claps"></div>
   <div id="clist"></div>
   <div class="row" style="margin-top:14px"><button class="btn cuponly" id="cupgo">Start the Cup</button><button class="btn ghost" id="cback">Change marble</button><button class="btn ghost bhome">Main menu</button></div>
 </section>
 
 <section class="scr" id="lobby">
   <h2>Challenge someone</h2>
-  <div class="panel" style="margin-top:12px"><p class="lnote" id="lnote2" style="margin-bottom:8px">Pick the course, then tap a name. You all race live, each on your own screen.</p><div id="lcourse"></div><div class="lapsrow" id="llaps"></div><div id="llist"></div></div>
+  <div class="panel" style="margin-top:12px"><p class="lnote" id="lnote2" style="margin-bottom:8px">Pick the course, then tap a name. You all race live, each on your own screen.</p><div id="lcourse"></div><div class="lapsrow" id="llaps"></div><div class="lapsrow ctlrow" id="lctl"></div><div id="llist"></div></div>
   <div class="row" style="margin-top:14px"><button class="btn" id="lstart" style="display:none">Start the race</button><button class="btn ghost" id="lback">Back</button></div>
 </section>
 
 <section class="scr" id="hud">
   <div class="top"><div id="hpos">1</div><div class="sp"></div><div id="hlap" style="display:none"></div><div id="htime">0.00</div><button class="btn ghost q bquit" aria-label="Quit">&#10005;</button></div>
   <div id="hbar"></div>
-  <div id="feed"></div><div id="pushw"><i id="pushm"></i></div><div id="pushl">Push</div>
-  <div class="pad"><button class="steer" id="bl" aria-label="Steer left">&#9664;<kbd>&larr;</kbd></button><button class="act" id="bbrake">Brake<kbd>&darr;</kbd></button><button class="act" id="bitem"><i id="biteme"></i><span id="bitemt">Item</span><kbd>space</kbd></button><button class="steer" id="br" aria-label="Steer right">&#9654;<kbd>&rarr;</kbd></button></div>
+  <div id="feed"></div><div id="pushw"><i id="pushm"></i></div><div id="pushl">Speed</div>
+  <div class="pad"><button class="steer" id="bl" aria-label="Steer left">&#9664;<kbd>&larr;</kbd></button><button class="act" id="bbrake">Brake<kbd>&darr;</kbd></button><button class="act" id="bitem"><i id="biteme"></i><span id="bitemt">Item</span><kbd>space</kbd></button><button class="steer" id="br" aria-label="Steer right">&#9654;<kbd>&rarr;</kbd></button><button class="act" id="bgo">GO<kbd>&uarr;</kbd></button></div>
   <div class="sp"></div><div class="row watchonly"><button class="btn ghost" id="bcam">Camera: my marble</button></div>
 </section>
 
