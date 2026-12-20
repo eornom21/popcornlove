@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v16';
+export const BUILD = 'mb-v17';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -343,7 +343,7 @@ export function courseClash(path) {
 // ---------------------------------------------------------------- the family's own touches
 const TURNS = ["Amy's Hairpin", "Charlie's Chicane", "Vivi's Vortex", "Abby's Bend", "Will's Drop", "Mary's Sweep", "Carole's Corner"];
 const SIGNS = [['MONROE ORCHARDS', 'Cherries · Almonds · Formerly Walnuts', '#fdf6e3', '#9b1b30'], ['fergusonrecipes.com', 'Recipes, Plain & Simple', '#fff8ea', '#1d5c3a'], ['UNDER PROTEST', 'Everything. Always.  — Uncle Dave', '#fff', '#c8201a'],
-  ['2035', 'The league plays on', '#10203f', '#ffd21c'], ['GO HUSKIES!', "Uncle Dave's Husky Treats", '#1b3a7a', '#fff'], ['HUSL', 'Play soccer. Then race marbles.', '#0f5132', '#fff'], ["UNCLE JOHN'S KITCHEN", 'Something smells good', '#3a2a55', '#ffe9b0'], ['ANN & CARL', 'Alma & Grand to the kids', '#fdf6e3', '#3a2a18']];
+  ['2035', 'The league plays on', '#10203f', '#ffd21c'], ['GO HUSKIES!', "Uncle Dave's Husky Treats", '#141414', '#f2b81c'], ['HUSL', 'Play soccer. Then race marbles.', '#0f5132', '#fff'], ["UNCLE JOHN'S KITCHEN", 'Something smells good', '#3a2a55', '#ffe9b0'], ['ANN & CARL', 'Alma & Grand to the kids', '#fdf6e3', '#3a2a18']];
 const ITEMS = { cherry: ['lug', '\u{1F352}', 'Cherries'], almond: ['almond', '\u{1F95C}', 'Almond'], walnut: ['walnut', '\u{1F330}', 'Walnut'], husky: ['husky', '\u{1F9B4}', 'Husky Treat'], protest: ['protest', '\u{1F6A9}', 'Protest'], ghost: ['ghost', '\u{1F47B}', 'Uncle John'] };
 function signTex(big, small, bg, fg) {
   return canvasTex(1024, 480, (g) => {
@@ -364,7 +364,9 @@ function stripeTex() { return canvasTex(64, 64, (g) => { g.fillStyle = '#f4f1ea'
 function checkerTex(label) {
   return canvasTex(1024, 256, (g) => {
     for (let x = 0; x < 32; x++) for (let y = 0; y < 8; y++) { g.fillStyle = (x + y) % 2 ? '#111' : '#fafafa'; g.fillRect(x * 32, y * 32, 32, 32); }
-    g.fillStyle = '#c8201a'; g.fillRect(232, 48, 560, 160); g.fillStyle = '#fff'; g.font = '900 120px Bungee, Impact, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 512, 134);
+    let px = 120; g.font = `900 ${px}px Bungee, Impact, sans-serif`; while (g.measureText(label).width > 880 && px > 50) { px -= 6; g.font = `900 ${px}px Bungee, Impact, sans-serif`; }
+    const w = Math.max(560, g.measureText(label).width + 80); g.fillStyle = label === 'FINISH' || label === 'START' ? '#c8201a' : label === 'FINAL LAP' ? '#d98a00' : '#1f5fbf'; g.fillRect(512 - w / 2, 48, w, 160);
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(label, 512, 134);
   });
 }
 function pennantTex() {
@@ -435,7 +437,7 @@ function buildWorld(course) {
   const gantry = (s, label) => {
     frameAt(path, s, F); const grp = new THREE.Group(), pm = new THREE.MeshStandardMaterial({ color: 0x2b2b30, roughness: .5, metalness: .4 });
     [-1, 1].forEach(sd => { const p = new THREE.Mesh(new THREE.CylinderGeometry(.22, .22, 7.5, 10), pm); p.position.set(sd * (W + 1), 3.6, 0); p.castShadow = true; grp.add(p); });
-    const ban = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 2.4, 2.1), new THREE.MeshStandardMaterial({ map: checkerTex(label), side: THREE.DoubleSide, roughness: .7 })); ban.position.y = 6.4; grp.add(ban);
+    const ban = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 2.4, 2.1), new THREE.MeshStandardMaterial({ map: checkerTex(label), side: THREE.DoubleSide, roughness: .7 })); ban.position.y = 6.4; grp.add(ban); if (label === 'FINISH') finBan = ban;
     const pen = new THREE.Mesh(new THREE.PlaneGeometry(2 * W + 2, 1), new THREE.MeshBasicMaterial({ map: pennantTex(), transparent: true, side: THREE.DoubleSide, alphaTest: .3 })); pen.position.y = 4.9; grp.add(pen);
     const m = new THREE.Matrix4().makeBasis(F.r.clone(), F.u.clone(), F.t.clone().negate()); grp.quaternion.setFromRotationMatrix(m); grp.position.copy(F.p); scene.add(grp);
     // the line painted across the run
@@ -445,7 +447,7 @@ function buildWorld(course) {
     const ct = canvasTex(64, 64, g => { g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.fillStyle = '#111'; g.fillRect(0, 0, 32, 32); g.fillRect(32, 32, 32, 32); }); ct.wrapS = ct.wrapT = THREE.RepeatWrapping;
     scene.add(new THREE.Mesh(lg, new THREE.MeshStandardMaterial({ map: ct, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2 })));
   };
-  gantry(path.sStart + 9, 'START'); gantry(path.sFinish, 'FINISH');
+  let finBan = null; gantry(path.sStart + 9, 'START'); gantry(path.sFinish, 'FINISH');
   // the start gate: a striped board across the run that lifts on GO
   const gst = stripeTex(); gst.wrapS = gst.wrapT = THREE.RepeatWrapping; gst.rotation = Math.PI / 2; gst.repeat.set(1, 7);
   const gate = new THREE.Mesh(new THREE.BoxGeometry(2 * W + .6, 1.25, .16), new THREE.MeshStandardMaterial({ map: gst, roughness: .6 })); gate.castShadow = true;
@@ -562,7 +564,7 @@ function buildWorld(course) {
     g2.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g2.setIndex(ix); scene.add(new THREE.Mesh(g2, pm2)); pads.push({ s: sv, u }); };
   for (const j of jumps) for (const uu of [-2, -1, 0, 1, 2]) addNut(j.s + 6, uu, false);
   for (const sp of splits) { addPad(sp.s0 + 6, -1.7); addPad(sp.s0 + 24, -1.7); addNut(sp.s0 + 15, -1.3, false); addNut(sp.s0 + 31, -2.2, false); }
-  return { scene, env, path, course, stands, pads, groundY, gate, boxes, nuts, puddles, addNut, shotMeshes, signs, jumps, splits, tunnels, movers, blobs };
+  return { scene, env, path, course, stands, pads, groundY, gate, boxes, nuts, puddles, addNut, shotMeshes, signs, jumps, splits, tunnels, movers, blobs, finBan, finTex: {} };
 }
 
 // ---------------------------------------------------------------- race
@@ -715,6 +717,9 @@ function placeRacers(st) {
     if (m.kind === 'sprinkler') { frameAt(path, _mv.s + m.len / 2, F2); m.wet.position.copy(F2.p).addScaledVector(F2.r, _mv.u).addScaledVector(F2.u, hOf(_mv.u) + .07); m.wet.quaternion.setFromRotationMatrix(_mx.makeBasis(F2.r, F2.t, F2.u)); }
     else { surfPos(path, _mv.s, _mv.u, m.size * .42, _p); m.sp.position.copy(_p); frameAt(path, _mv.s, F2); m.sh.position.copy(F2.p).addScaledVector(F2.r, _mv.u).addScaledVector(F2.u, hOf(_mv.u) + .06); m.sh.quaternion.setFromRotationMatrix(_mx.makeBasis(F2.r, F2.t, F2.u)); } }
   st.racers.forEach((r, k) => { const b = st.world.blobs[k]; if (!b) return; b.visible = !(r.off > 0); if (!b.visible) return; frameAt(path, r.s, F2); b.position.copy(F2.p).addScaledVector(F2.r, r.u).addScaledVector(F2.u, hOf(r.u) + .05); b.quaternion.setFromRotationMatrix(_mx.makeBasis(F2.r, F2.t, F2.u)); const sc = r.air > 0 ? .7 : 1; b.scale.set(sc, sc, 1); });
+  { const w = st.world, who = st.camLead ? standing(st)[0] : st.racers.find(r => r.me), L = st.laps || 1, lp = who ? (who.lap || 0) : 0, left = L - 1 - lp;
+    const lab = left <= 0 ? 'FINISH' : left === 1 ? 'FINAL LAP' : left + ' LAPS TO GO';
+    if (w.finBan && w.finLab !== lab) { w.finLab = lab; w.finBan.material.map = w.finTex[lab] = w.finTex[lab] || checkerTex(lab); w.finBan.material.needsUpdate = true; } }
   if (st.youTag) { const me = st.racers.find(r => r.me), show = !st.replay && (st.phase === 'grid' || st.t < 5 || (st.watch && !st.camLead ? false : false)); st.youTag.visible = show && !(me.off > 0); if (st.youTag.visible) { st.youTag.position.copy(me.pos); st.youTag.position.y += 1.25 + Math.sin(performance.now() / 220) * .08; } }
   const W2 = st.world; for (const b of W2.boxes) { b.sp.visible = !b.dead; b.sp.position.y = b.y + Math.sin(st.t * 3 + b.s) * .12; }
   for (const n of W2.nuts) n.mesh.visible = !n.dead;
@@ -785,7 +790,7 @@ const Race = {
   replayStep(dt) {
     const st = this.st, rp = st.replay, sg = rp.segs[rp.i], F = st.frames; rp.t += dt * sg.rate; if (rp.t >= sg.b) { this.replayNext(); return; }
     const i = this.frameAtT(rp.t), A = F[i], B = F[Math.min(F.length - 1, i + 1)], f = clamp((rp.t - A[0]) / Math.max(1e-4, B[0] - A[0]), 0, 1);
-    st.racers.forEach((r, k) => { const o = 1 + k * 11, same = A[o + 9] === B[o + 9]; r.s = same ? A[o] + (B[o] - A[o]) * f : A[o]; r.u = A[o + 1] + (B[o + 1] - A[o + 1]) * f; r.off = A[o + 2]; r.fp.set(A[o + 3] + (B[o + 3] - A[o + 3]) * f, A[o + 4] + (B[o + 4] - A[o + 4]) * f, A[o + 5] + (B[o + 5] - A[o + 5]) * f); r.air = A[o + 6]; r.airT = A[o + 7]; r.airH = A[o + 8]; r.inv = 0; r.stun = 0; r.flag = 0; r.ghost = 0; r.husky = 0; if (!same) r.placed = false; });
+    st.racers.forEach((r, k) => { const o = 1 + k * 11, same = A[o + 9] === B[o + 9]; r.s = same ? A[o] + (B[o] - A[o]) * f : A[o]; r.u = A[o + 1] + (B[o + 1] - A[o + 1]) * f; r.off = A[o + 2]; r.fp.set(A[o + 3] + (B[o + 3] - A[o + 3]) * f, A[o + 4] + (B[o + 4] - A[o + 4]) * f, A[o + 5] + (B[o + 5] - A[o + 5]) * f); r.air = A[o + 6]; r.airT = A[o + 7]; r.airH = A[o + 8]; r.lap = A[o + 9]; r.inv = 0; r.stun = 0; r.flag = 0; r.ghost = 0; r.husky = 0; if (!same) r.placed = false; });
     st.t = rp.t; placeRacers(st);
     const tgt = st.racers[sg.k].pos; if (!rp.look) rp.look = tgt.clone(); else rp.look.lerp(tgt, 1 - Math.exp(-dt * 6));
     camera.position.copy(rp.cam); camera.up.copy(Y); camera.lookAt(rp.look); const d = camera.position.distanceTo(rp.look); camera.fov = clamp(114.6 * Math.atan(5.2 / Math.max(3, d)), 24, 62) * (camera.aspect < 1 ? 1.25 : 1); camera.updateProjectionMatrix(); st.world.env.follow(camera, rp.look);
@@ -835,7 +840,7 @@ const Race = {
     placeRacers(st); this.cam(dt); ui.raceHud(st);
     { const me2 = st.racers.find(r => r.me); if (st.net && !st.net.host && me2.push > 0) me2.push = Math.max(0, me2.push - 1.5 * dt); { const slow = !st.watch && st.started && !me2.fin && !(me2.off > 0) && st.t > 2.5 && me2.vs < (st.slowOn ? 10 : 6.5); if (slow !== !!st.slowOn) { st.slowOn = slow; ui.hint(slow ? (TOUCH ? 'Slow! Swipe up to get going' : 'Slow! Press the up arrow to get going') : ''); $('hint').classList.toggle('pulse', slow); } }
       $('pushm').style.height = (st.watch ? 0 : clamp(me2.push / 4, 0, 1) * clamp((PUSH_TOP - me2.vs) / 5, .15, 1) * 100) + '%'; }
-    if (st.flash > 0) { st.flash -= dt; camera.fov += (camera.aspect < 1 ? 82 : 66 - camera.fov) * .1; } else this.fit();
+    if (st.flash > 0) { st.flash -= dt; camera.fov += ((camera.aspect < 1 ? 82 : 66) - camera.fov) * .1; } else this.fit();
     camera.updateProjectionMatrix();
   },
   useItem() { const st = this.st; if (!st || st.phase === 'grid' || st.watch) return; if (st.net && !st.net.host) { Net.pend.use = true; return; } useItem(st, st.racers.find(r => r.me)); },
