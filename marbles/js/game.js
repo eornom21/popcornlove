@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v10';
+export const BUILD = 'mb-v12';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -20,26 +20,41 @@ export const MARBLES = [
 
 export const COURSES = [
   { id: 'gulch', name: 'Sandy Gulch', blurb: 'Big sweeping turns through the backyard. A good first run.', level: 'Easy',
-    theme: 'yard', surf: 'sand', roll: 0.022, drag: 0.0042, grip: 2.6, ground: 0x6f8f3a, wall: 0xb98a4e,
+    theme: 'yard', surf: 'sand', roll: 0.022, drag: 0.0042, grip: 2.6, ground: 0x6f8f3a, wall: 0xb98a4e, feat: ['tractor', 'jump', 'sprinkler', 'split'],
     segs: [['s', 46, .30], ['t', 80, 22, .13], ['s', 24, .10], ['t', -150, 18, .12], ['s', 30, .16], ['t', 200, 15, .11], ['s', 20, .09],
       ['t', -110, 20, .12], ['s', 36, .24], ['t', 95, 17, .10], ['t', -95, 17, .10], ['s', 26, .12], ['t', -170, 16, .11], ['s', 30, .14],
       ['t', 120, 21, .10], ['s', 70, .05]] },
   { id: 'timber', name: 'Timber Twister', blurb: 'A wooden run through the pines with a corkscrew drop.', level: 'Medium',
-    theme: 'pines', surf: 'wood', roll: 0.018, drag: 0.0040, grip: 2.3, fly: 6.5, ground: 0x4a3a24, wall: 0x7a5230,
+    theme: 'pines', surf: 'wood', roll: 0.018, drag: 0.0040, grip: 2.3, fly: 6.5, ground: 0x4a3a24, wall: 0x7a5230, feat: ['jump', 'husky', 'split', 'tractor'], tunnel: [.5, 30],
     segs: [['s', 40, .34], ['t', -70, 16, .12], ['t', 70, 16, .12], ['s', 22, .14], ['t', 560, 13, .125], ['s', 30, .20], ['t', -100, 14, .10],
       ['t', 100, 14, .10], ['t', -100, 14, .10], ['s', 34, .26], ['t', 185, 14, .11], ['s', 22, .10], ['t', -150, 17, .11], ['s', 28, .15],
       ['t', 90, 15, .10], ['s', 70, .05]] },
   { id: 'icicle', name: 'Icicle Run', blurb: 'Slick ice, long fast straights and sliding chicanes.', level: 'Fast',
-    theme: 'snow', surf: 'ice', roll: 0.010, drag: 0.0036, grip: 1.25, fly: 9, ground: 0xdfeaf4, wall: 0x9fc4e0,
+    theme: 'snow', surf: 'ice', roll: 0.010, drag: 0.0036, grip: 1.25, fly: 9, ground: 0xdfeaf4, wall: 0x9fc4e0, feat: ['split', 'jump', 'husky', 'jump'],
     segs: [['s', 60, .32], ['t', 60, 30, .10], ['t', -60, 30, .10], ['s', 50, .18], ['t', -190, 20, .10], ['s', 40, .16], ['t', 45, 16, .10],
       ['t', -45, 16, .10], ['t', 45, 16, .10], ['t', -45, 16, .10], ['s', 44, .22], ['t', 215, 19, .10], ['s', 30, .12], ['t', -130, 24, .10],
       ['s', 46, .16], ['t', 100, 22, .09], ['s', 76, .05]] },
+  { id: 'orchard', name: 'Cherry Lane', blurb: 'Down the rows of the orchard. Mind the tractor.', level: 'Easy',
+    theme: 'orchard', surf: 'dirt', roll: 0.021, drag: 0.0041, grip: 2.5, ground: 0x8a7a3a, wall: 0x8a5a34, feat: ['tractor', 'jump', 'split', 'sprinkler', 'husky'],
+    segs: [['s', 50, .30], ['t', 100, 24, .12], ['s', 34, .12], ['t', -100, 24, .12], ['s', 44, .18], ['t', -160, 18, .11], ['s', 36, .14],
+      ['t', 140, 20, .11], ['s', 62, .16], ['t', 90, 18, .10], ['t', -180, 17, .11], ['s', 42, .14], ['t', 110, 22, .10], ['s', 72, .05]] },
+  { id: 'lantern', name: 'Lantern Loop', blurb: 'A night race under the string lights, with a spiral and a tunnel.', level: 'Hard',
+    theme: 'night', surf: 'night', roll: 0.017, drag: 0.0039, grip: 2.2, fly: 6.5, ground: 0x1c2a3a, wall: 0x2a3f6a, feat: ['jump', 'split', 'tractor', 'jump'], tunnel: [.4, 30],
+    segs: [['s', 44, .32], ['t', -90, 18, .12], ['s', 28, .12], ['t', 400, 14, .12], ['s', 44, .18], ['t', -120, 15, .10], ['t', 120, 15, .10],
+      ['s', 56, .20], ['t', 170, 16, .11], ['s', 32, .12], ['t', -200, 15, .11], ['s', 40, .14], ['t', 80, 20, .10], ['s', 72, .05]] },
+  { id: 'kitchen', name: "Uncle John's Counter", blurb: 'Across the kitchen counter, past the pots and through the bread box.', level: 'Medium',
+    theme: 'kitchen', surf: 'counter', roll: 0.016, drag: 0.0040, grip: 2.3, fly: 6.5, ground: 0x9a7a55, wall: 0xb8894e, feat: ['split', 'jump', 'husky', 'sprinkler', 'jump'], tunnel: [.35, 26],
+    segs: [['s', 50, .30], ['t', 70, 26, .10], ['s', 48, .16], ['t', -200, 16, .11], ['s', 32, .14], ['t', 90, 14, .10], ['t', -90, 14, .10], ['t', 90, 14, .10],
+      ['s', 58, .20], ['t', -150, 18, .11], ['s', 44, .14], ['t', 190, 17, .11], ['s', 32, .12], ['t', -80, 22, .10], ['s', 74, .05]] },
 ];
 
 const THEMES = {
   yard: { pano: 'pano-yard', sky: 0x8ec4f0, hor: 0xcfe6f5, gnd: 0x6f8f3a, sun: [0.5, 0.8, 0.35], sunC: 0xfff0d0, amb: 0.95 },
   pines: { pano: 'pano-pines', sky: 0x86b8d8, hor: 0xbfd6c0, gnd: 0x4a3a24, sun: [-0.45, 0.75, 0.4], sunC: 0xffe4b0, amb: 0.85 },
   snow: { pano: 'pano-snow', sky: 0x9ccbf2, hor: 0xe4f0fa, gnd: 0xdfeaf4, sun: [0.35, 0.7, -0.5], sunC: 0xffffff, amb: 1.05 },
+  orchard: { pano: 'pano-orchard', sky: 0x8cc2ee, hor: 0xe6e2c0, gnd: 0x8a7a3a, sun: [0.55, 0.7, 0.3], sunC: 0xffe9c0, amb: 0.95 },
+  night: { pano: 'pano-night', sky: 0x0c1838, hor: 0x1a2c55, gnd: 0x16202e, sun: [-0.3, 0.8, 0.4], sunC: 0xd6e0ff, amb: 1.25, sunI: 2.2 },
+  kitchen: { pano: 'pano-kitchen', sky: 0xf0dfc0, hor: 0xe8d2a8, gnd: 0x9a7a55, sun: [0.4, 0.8, 0.35], sunC: 0xfff0d2, amb: 1.0 },
 };
 
 // ---------------------------------------------------------------- renderer
@@ -148,7 +163,7 @@ function themeEnv(scene, key) {
   scene.fog = new THREE.Fog(th.hor, 220, 1300);
   scene.background = new THREE.Color(th.sky);
   const hemi = new THREE.HemisphereLight(th.sky, th.gnd, th.amb); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(th.sunC, 2.6); sun.castShadow = true;
+  const sun = new THREE.DirectionalLight(th.sunC, th.sunI || 2.6); sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
   const sc = sun.shadow.camera; sc.left = -26; sc.right = 26; sc.top = 26; sc.bottom = -26; sc.near = 1; sc.far = 160;
   scene.add(sun); scene.add(sun.target);
@@ -218,6 +233,11 @@ function makeMarble(def, i) {
     const vane = new THREE.Mesh(vg, new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: .35, emissive: def.c, emissiveIntensity: .22 }));
     vane.castShadow = true; g.add(vane);
     const glass = new THREE.Mesh(sphereGeo, glassMat()); glass.castShadow = true; glass.renderOrder = 2; g.add(glass); g.userData.glass = glass;
+  } else if (def.kind === 'cswirl' || def.kind === 'solid') {
+    const t = def.kind === 'cswirl' ? fallbackSwirl(def.fb) : canvasTex(256, 256, (gx, w, h) => { gx.fillStyle = def.fb[0]; gx.fillRect(0, 0, w, h); for (let q = 0; q < 240; q++) { gx.fillStyle = q % 3 ? def.fb[1] : '#ffffff'; gx.globalAlpha = .35 + (q % 5) * .13; gx.beginPath(); gx.arc((q * 73.7) % w, (q * 151.3) % h, .8 + (q % 4) * .7, 0, 7); gx.fill(); } });
+    t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping; t.repeat.set(2, 1);
+    const m = new THREE.Mesh(sphereGeo, new THREE.MeshPhysicalMaterial({ map: t, roughness: def.kind === 'solid' ? .16 : .1, metalness: def.kind === 'solid' ? .35 : 0, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.3 }));
+    m.castShadow = true; g.add(m);
   } else {
     const t = tex(def.t, () => fallbackSwirl(def.fb), { ws: THREE.MirroredRepeatWrapping, wt: THREE.MirroredRepeatWrapping, rep: [2, 1] });
     const m = new THREE.Mesh(sphereGeo, new THREE.MeshPhysicalMaterial({ map: t, roughness: .1, clearcoat: 1, clearcoatRoughness: .03, envMapIntensity: 1.25,
@@ -231,7 +251,14 @@ function glassMat() {
     ? new THREE.MeshPhysicalMaterial({ color: 0xf2fff7, transmission: 1, thickness: R * 0.45, ior: 1.22, roughness: .02, clearcoat: 1, clearcoatRoughness: .02, envMapIntensity: 1.5, specularIntensity: 1, attenuationColor: 0xcff5e0, attenuationDistance: 2.5 })
     : new THREE.MeshPhysicalMaterial({ color: 0xe4fff0, transparent: true, opacity: .3, roughness: .03, clearcoat: 1, envMapIntensity: 1.8, depthWrite: false });
 }
+export const CU_COLS = ['#e02020', '#ff7a1a', '#f5c400', '#1fa84a', '#12b5b0', '#1f6cf0', '#7a3fc4', '#e03a9a', '#ffffff', '#20242c'];
+export const CU_KINDS = [['cat', "Cat's eye"], ['cswirl', 'Swirl'], ['solid', 'Sparkle']];
+const cuClean = d => { d = d || {}; const ok = c => CU_COLS.includes(c); return { k: CU_KINDS.some(x => x[0] === d.k) ? d.k : 'cat', a: ok(d.a) ? d.a : CU_COLS[5], b: ok(d.b) ? d.b : CU_COLS[8], n: String(d.n || '').replace(/[^A-Za-z0-9 '!.-]/g, '').trim().slice(0, 14) || 'My marble' }; };
+const cuDef = d => { d = cuClean(d); return { id: 'custom', custom: true, name: d.n, kind: d.k, c: new THREE.Color(d.a).getHex(), c2: new THREE.Color(d.b).getHex(), ui: d.a, fb: [d.a, d.b, '#ffffff'] }; };
+MARBLES[6] = cuDef(null); MARBLES[7] = cuDef({ k: 'cswirl', a: CU_COLS[0], b: CU_COLS[2], n: 'Their marble' });
 const marbles = MARBLES.map(makeMarble);
+function setCustom(slot, d) { const old = marbles[slot], par = old.parent; if (par) par.remove(old); old.traverse(o => { if (o.geometry && o.geometry !== sphereGeo) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
+  MARBLES[slot] = cuDef(d); const m = marbles[slot] = makeMarble(MARBLES[slot], slot); m.visible = false; if (par) par.add(m); return m; }
 function setQuality(high) {
   if (Q.high === high) return; Q.high = high; try { localStorage.setItem('mb.low', high ? '0' : '1'); } catch (e) {}
   marbles.forEach(m => { if (m.userData.glass) { m.userData.glass.material.dispose(); m.userData.glass.material = glassMat(); } });
@@ -357,9 +384,9 @@ function buildWorld(course) {
     if (k < rows - 1) for (let j = 0; j < pc - 1; j++) { const a = k * pc + j, b = a + pc; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   }
   const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); tg.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); tg.setIndex(idx); tg.computeVertexNormals();
-  const surfFb = { sand: ['#d6b278', '#b8935a'], wood: ['#c99a58', '#a87838'], ice: ['#cfe6f6', '#ffffff'] }[course.surf];
+  const surfFb = { sand: ['#d6b278', '#b8935a'], wood: ['#c99a58', '#a87838'], ice: ['#cfe6f6', '#ffffff'], dirt: ['#a8683c', '#8a4e2a'], night: ['#1c2c66', '#3a4e9a'], counter: ['#d8a868', '#b88848'] }[course.surf];
   const tm = new THREE.MeshStandardMaterial({ map: tex('surf-' + course.surf, () => fallbackFlat(surfFb[0], surfFb[1])), side: THREE.DoubleSide,
-    roughness: course.surf === 'ice' ? .12 : course.surf === 'wood' ? .5 : .95, metalness: 0, envMapIntensity: course.surf === 'ice' ? 1.2 : .5 });
+    roughness: { ice: .12, wood: .5, night: .3, counter: .42 }[course.surf] || .95, metalness: 0, envMapIntensity: course.surf === 'ice' ? 1.2 : .5 });
   const track = new THREE.Mesh(tg, tm); track.receiveShadow = true; scene.add(track);
   // red and white kerbs along both lips
   const kp = new Float32Array(rows * 4 * 3), kuv = new Float32Array(rows * 4 * 2), kidx = [];
@@ -428,11 +455,54 @@ function buildWorld(course) {
     const nm = TURNS[stands.length % TURNS.length], sign = new THREE.Mesh(new THREE.PlaneGeometry(wdt * .8, 1.9), new THREE.MeshBasicMaterial({ map: signTex(nm, stands.length === 0 ? 'THE ALMA & GRAND STAND' : '', '#14213d', '#ffe066'), toneMapped: false })); sign.position.set(0, 10.3, 2.3); grp.add(sign);
     stands.push({ i, s: i * DS, grp, crowd, y0: crowd.position.y, hype: 0, cheered: false, name: nm });
   });
+  // jumps, a split lane, a tunnel and the things that move: placed on the straight stretches, in the order the course lists them
+  const zones = [], inZone = (sv, pad = 2) => zones.some(z => sv > z[0] - pad && sv < z[1] + pad), jumps = [], splits = [], tunnels = [], movers = [];
+  { const str = []; let a = -1; for (let sv = 72; sv < path.sFinish - 46; sv += 1) { const flat = Math.abs(path.kap[Math.round(sv / DS)]) < .011; if (flat && a < 0) a = sv; if ((!flat || sv >= path.sFinish - 47) && a >= 0) { if (sv - a >= 14) str.push([a, sv]); a = -1; } }
+    const need = { jump: 24, split: 42, tractor: 14, sprinkler: 16, husky: 26 }, todo = (course.feat || []).slice();
+    for (const [a0, b0] of str) { const k = todo.findIndex(f => b0 - a0 >= need[f]); if (k < 0) continue; const f = todo.splice(k, 1)[0], mid = (a0 + b0) / 2, ph = a0 * .37;
+      if (f === 'jump') { jumps.push({ s: a0 + 9 }); zones.push([a0 + 2, a0 + 26]); }
+      else if (f === 'split') { const s0 = mid - 19; splits.push({ s0, s1: s0 + 38 }); zones.push([s0 - 6, s0 + 40]); }
+      else if (f === 'tractor') { movers.push({ kind: 'tractor', s: mid, ph, size: 2.7 }); zones.push([mid - 5, mid + 5]); }
+      else if (f === 'sprinkler') { movers.push({ kind: 'sprinkler', s: mid - 4, len: 8, hw: 1.15, ph, size: 1.7 }); zones.push([mid - 6, mid + 6]); }
+      else if (f === 'husky') { movers.push({ kind: 'husky', s0: a0 + 3, s1: b0 - 3, ph, size: 2 }); } }
+    if (course.tunnel) { const len = course.tunnel[1]; let run = 0; for (let sv = path.sStart + (path.sFinish - path.sStart) * course.tunnel[0]; sv < path.sFinish - 60; sv += 1) { run = Math.abs(path.kap[Math.round(sv / DS)]) > .03 && !inZone(sv, 8) ? run + 1 : 0; if (run >= len) { tunnels.push({ s0: sv - len + 1, s1: sv + 1 }); break; } } }   // over a bend, clear of everything else
+  }
+  const inTunnel = sv => tunnels.some(t => sv > t.s0 - 6 && sv < t.s1 + 6);
+  // the ramp: a striped wedge across the run
+  const rampM = new THREE.MeshStandardMaterial({ map: canvasTex(128, 64, (g, w, h) => { g.fillStyle = '#ffd21a'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1b1b'; for (let x = -h; x < w; x += 32) { g.beginPath(); g.moveTo(x, h); g.lineTo(x + 16, h); g.lineTo(x + 16 + h, 0); g.lineTo(x + h, 0); g.fill(); } }), roughness: .6, side: THREE.DoubleSide });
+  for (const j of jumps) { const v = [], uvs = [], ix = [], NXr = 12, NQ = 6;
+    for (let q = 0; q <= NQ; q++) for (let x = 0; x <= NXr; x++) { const uu = -W + .2 + (2 * W - .4) * x / NXr, f = q / NQ; surfPos(path, j.s - 5 + 5 * f, uu, .04 + RAMP_H * f * f, _p); v.push(_p.x, _p.y, _p.z); uvs.push(x / NXr * 3, f); if (q < NQ && x < NXr) { const a = q * (NXr + 1) + x, b = a + NXr + 1; ix.push(a, a + 1, b, a + 1, b + 1, b); } }
+    const base = v.length / 3; for (let x = 0; x <= NXr; x++) { const uu = -W + .2 + (2 * W - .4) * x / NXr; surfPos(path, j.s, uu, .04, _p); v.push(_p.x, _p.y, _p.z); uvs.push(x / NXr * 3, 0); if (x < NXr) { const a = NQ * (NXr + 1) + x, b = base + x; ix.push(a, b, a + 1, a + 1, b, b + 1); } }
+    const g4 = new THREE.BufferGeometry(); g4.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g4.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g4.setIndex(ix); g4.computeVertexNormals(); const rm = new THREE.Mesh(g4, rampM); rm.castShadow = rm.receiveShadow = true; scene.add(rm); }
+  // the split: a low wall down the middle, FAST on the left, SAFE on the right
+  const wallM = new THREE.MeshStandardMaterial({ color: 0xd0261c, roughness: .5 }), wallW = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .5 }), mxS = new THREE.Matrix4();
+  const board = (txt, bg) => new THREE.SpriteMaterial({ map: canvasTex(256, 96, (g, w, h) => { g.fillStyle = bg; g.beginPath(); g.roundRect(4, 4, w - 8, h - 8, 18); g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); g.fillStyle = '#fff'; g.font = '900 52px system-ui,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(txt, w / 2, h / 2 + 3); }), transparent: true });
+  for (const sp of splits) {
+    for (let q = 0, sv = sp.s0; sv < sp.s1; sv += 1.5, q++) { frameAt(path, sv + .75, F2); const b = new THREE.Mesh(new THREE.BoxGeometry(.5, .8, 1.52), q % 2 ? wallW : wallM); b.position.copy(F2.p).addScaledVector(F2.u, .4); b.quaternion.setFromRotationMatrix(mxS.makeBasis(F2.r, F2.u, F2.t.clone().negate())); b.castShadow = true; scene.add(b); }
+    frameAt(path, sp.s0, F2); const nose = new THREE.Mesh(new THREE.SphereGeometry(.5, 14, 10), new THREE.MeshStandardMaterial({ color: 0xffd21a, roughness: .4 })); nose.position.copy(F2.p).addScaledVector(F2.u, .45); nose.castShadow = true; scene.add(nose);
+    [['FAST', '#d0261c', -1.9], ['SAFE', '#1f8a3c', 1.9]].forEach(([t, c, uu]) => { const b = new THREE.Sprite(board(t, c)); b.scale.set(2.4, .9, 1); surfPos(path, sp.s0 - 1, uu, 2.3, _p); b.position.copy(_p); scene.add(b); });
+  }
+  // the tunnel: an arch over the run with a row of lights along its crown
+  for (const tn of tunnels) { const NA = 14, v = [], ix = [], lights = [], yb = hOf(W) - .15, rx = W + .9, ry = 3.9; let rowN = 0;
+    for (let sv = tn.s0; sv <= tn.s1 + .01; sv += 1, rowN++) { frameAt(path, sv, F2); for (let a = 0; a <= NA; a++) { const th2 = Math.PI * a / NA; _p.copy(F2.p).addScaledVector(F2.r, Math.cos(th2) * rx).addScaledVector(F2.u, yb + Math.sin(th2) * ry); v.push(_p.x, _p.y, _p.z); }
+      if (rowN % 3 === 1) { _p.copy(F2.p).addScaledVector(F2.u, yb + ry - .25); lights.push(_p.x, _p.y, _p.z); } }
+    for (let k = 0; k < rowN - 1; k++) for (let a = 0; a < NA; a++) { const i0 = k * (NA + 1) + a, i1 = i0 + NA + 1; ix.push(i0, i1, i0 + 1, i0 + 1, i1, i1 + 1); }
+    const g5 = new THREE.BufferGeometry(); g5.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g5.setIndex(ix); g5.computeVertexNormals();
+    const tm2 = new THREE.Mesh(g5, new THREE.MeshStandardMaterial({ color: new THREE.Color(course.wall).multiplyScalar(.55), roughness: .85, side: THREE.DoubleSide })); tm2.castShadow = true; scene.add(tm2);
+    const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lights, 3)); scene.add(new THREE.Points(lg, new THREE.PointsMaterial({ color: 0xffe08a, size: .3, sizeAttenuation: true })));
+    for (const sv of [tn.s0, tn.s1]) { frameAt(path, sv, F2); const ring = new THREE.Mesh(new THREE.TorusGeometry(1, .09, 8, 28, Math.PI), new THREE.MeshStandardMaterial({ color: 0xffd21a, roughness: .4 })); ring.scale.set(rx + .15, ry + .15, 1); ring.position.copy(F2.p).addScaledVector(F2.u, yb); ring.quaternion.setFromRotationMatrix(mxS.makeBasis(F2.r, F2.u, F2.t.clone().negate())); scene.add(ring); }
+  }
+  // the movers: a tractor that crosses, a sprinkler whose wet patch sweeps, a husky that wanders
+  const emo = e => canvasTex(128, 128, g => { g.clearRect(0, 0, 128, 128); g.font = '96px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, 64, 70); });
+  const wetM = new THREE.MeshPhysicalMaterial({ color: 0x5aa0e0, roughness: .05, transparent: true, opacity: .6, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide });
+  for (const m of movers) { const e = { tractor: '\u{1F69C}', sprinkler: '\u26F2', husky: '\u{1F415}' }[m.kind];
+    m.sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex('o-' + m.kind, () => emo(e), { ws: THREE.ClampToEdgeWrapping, wt: THREE.ClampToEdgeWrapping }), transparent: true, alphaTest: .05 })); m.sp.scale.set(m.size, m.size, 1); scene.add(m.sp);
+    if (m.kind === 'sprinkler') { m.wet = new THREE.Mesh(new THREE.PlaneGeometry(m.hw * 2, m.len), wetM); scene.add(m.wet); surfPos(path, m.s + m.len / 2, W - .2, hOf(W) * 0 + m.size * .45, _p); m.sp.position.copy(_p); } }
   // boost strips on the straighter stretches
   const pads = [], ctx = chevTex(), pm2 = new THREE.MeshBasicMaterial({ map: ctx, transparent: true, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide });
   let last = 60;
   for (let s = 70; s < path.sFinish - 40; s += 6) {
-    const i = Math.round(s / DS); if (Math.abs(path.kap[i]) > .012 || s - last < 34) continue; last = s;
+    const i = Math.round(s / DS); if (Math.abs(path.kap[i]) > .012 || s - last < 34 || inZone(s, 4)) continue; last = s;
     const u = [-.85, 0, .85][pads.length % 3] * (pads.length % 2 ? 1 : -1);
     const g2 = new THREE.BufferGeometry(), v = []; const uvs = [], ix = []; for (let q = 0; q <= 4; q++) { for (const sx of [-.6, .6]) { surfPos(path, s + q * .65, u + sx, .09, _p); v.push(_p.x, _p.y, _p.z); uvs.push(sx < 0 ? 0 : 1, q / 4); } if (q < 4) { const a = q * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     g2.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g2.setIndex(ix);
@@ -441,7 +511,7 @@ function buildWorld(course) {
   // roadside signs: the family's own
   const clearOf = (c, i, y) => { for (let j = 0; j < path.n; j += 8) { const b = path.P[j]; if (Math.abs(j - i) > 40 && Math.hypot(b.x - c.x, b.z - c.z) < 11 && Math.abs(b.y - y) < 9) return false; } return true; };
   const signs = []; let sgn = 0, lastSign = 30; const postM = new THREE.MeshStandardMaterial({ color: 0x5a3d22, roughness: .9 });
-  for (let sx = 46; sx < path.sFinish - 20 && sgn < SIGNS.length * 2; sx += 8) {
+  for (let sx = 46; sx < path.sFinish - 20 && sgn < SIGNS.length * 2; sx += 8) { if (inTunnel(sx)) continue;
     const i = Math.round(sx / DS); if (Math.abs(path.kap[i]) > .02 || sx - lastSign < 40) continue;
     const sd = sgn % 2 ? 1 : -1, P = path.P[i], out = path.Rt[i].clone().multiplyScalar(sd); out.y = 0; out.normalize(); const c = P.clone().addScaledVector(out, W + 5.5);
     if (!clearOf(c, i, P.y) || stands.some(t => Math.abs(t.s - sx) < 24)) continue; lastSign = sx;
@@ -456,20 +526,25 @@ function buildWorld(course) {
   const addNut = (sn, un, temp) => { const m = new THREE.Mesh(nutG, nutM); m.scale.set(1, .86, 1.08); m.castShadow = true; surfPos(path, sn, un, .28, _p); m.position.copy(_p); m.rotation.set(sn, un * 3, sn * 2); scene.add(m); const n = { s: sn, u: un, temp: !!temp, dead: 0, mesh: m }; nuts.push(n); return n; };
   let row = 0;
   for (let sb = 62; sb < path.sFinish - 30; sb += 58) {
-    const us = row % 2 ? [-1.5, 0, 1.5] : [-.9, .9]; row++;
+    if (inZone(sb, 3)) continue; const us = row % 2 ? [-1.5, 0, 1.5] : [-.9, .9]; row++;
     us.forEach(ub => { const sp = new THREE.Sprite(lugM); sp.scale.set(1.9, 1.9, 1); surfPos(path, sb, ub, 1.05, _p); sp.position.copy(_p); scene.add(sp); boxes.push({ s: sb, u: ub, dead: 0, sp, y: _p.y }); });
   }
   const seeded = (k) => { const x = Math.sin(k * 127.1 + course.id.length * 31.7) * 43758.5453; return x - Math.floor(x); };
-  for (let k = 0, sn = 48; sn < path.sFinish - 24; sn += 21 + seeded(k) * 26, k++) { if (boxes.some(b => Math.abs(b.s - sn) < 7) || pads.some(pd => Math.abs(pd.s - sn) < 6)) continue; addNut(sn, (seeded(k + 50) * 2 - 1) * 1.9, false); if (seeded(k + 90) > .62) addNut(sn + 1.2, (seeded(k + 70) * 2 - 1) * 1.9, false); }
+  for (let k = 0, sn = 48; sn < path.sFinish - 24; sn += 21 + seeded(k) * 26, k++) { if (inZone(sn) || boxes.some(b => Math.abs(b.s - sn) < 7) || pads.some(pd => Math.abs(pd.s - sn) < 6)) continue; addNut(sn, (seeded(k + 50) * 2 - 1) * 1.9, false); if (seeded(k + 90) > .62) addNut(sn + 1.2, (seeded(k + 70) * 2 - 1) * 1.9, false); }
   const pudM = new THREE.MeshPhysicalMaterial({ color: 0x4a7fb5, roughness: .04, metalness: .2, transparent: true, opacity: .78, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide, envMapIntensity: 1.6 });
   for (let k = 0, sp2 = 96; sp2 < path.sFinish - 40; sp2 += 88 + seeded(k + 7) * 40, k++) {
-    if (boxes.some(b => Math.abs(b.s - sp2) < 9)) continue; const up = (seeded(k + 20) > .5 ? 1 : -1) * (.5 + seeded(k + 33) * .9), hw = 1.05, len = 4.6, v = [], ix = [];
+    if (inZone(sp2, 6) || boxes.some(b => Math.abs(b.s - sp2) < 9)) continue; const up = (seeded(k + 20) > .5 ? 1 : -1) * (.5 + seeded(k + 33) * .9), hw = 1.05, len = 4.6, v = [], ix = [];
     for (let q = 0; q <= 6; q++) { const wq = hw * Math.sin((q + .35) / 6.7 * Math.PI) ** .6; for (const sx of [-1, 1]) { surfPos(path, sp2 + q * len / 6, up + sx * wq, .05, _p); v.push(_p.x, _p.y, _p.z); } if (q < 6) { const a = q * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     const g3 = new THREE.BufferGeometry(); g3.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g3.setIndex(ix); g3.computeVertexNormals(); scene.add(new THREE.Mesh(g3, pudM)); puddles.push({ s: sp2, u: up, len, hw });
   }
   const shotG = new THREE.SphereGeometry(.26, 10, 8), shotM = new THREE.MeshStandardMaterial({ color: 0xd9a868, roughness: .7 });
   const shotMeshes = [0, 1, 2, 3].map(() => { const m = new THREE.Mesh(shotG, shotM); m.scale.set(.75, .6, 1.3); m.visible = false; scene.add(m); return m; });
-  return { scene, env, path, course, stands, pads, groundY, gate, boxes, nuts, puddles, addNut, shotMeshes, signs };
+  // what sits in the features: walnuts under each jump, and the fast lane's strips and walnuts
+  const addPad = (sv, u) => { const g2 = new THREE.BufferGeometry(), v = [], uvs = [], ix = []; for (let q = 0; q <= 4; q++) { for (const sx of [-.6, .6]) { surfPos(path, sv + q * .65, u + sx, .09, _p); v.push(_p.x, _p.y, _p.z); uvs.push(sx < 0 ? 0 : 1, q / 4); } if (q < 4) { const a = q * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    g2.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g2.setIndex(ix); scene.add(new THREE.Mesh(g2, pm2)); pads.push({ s: sv, u }); };
+  for (const j of jumps) for (const uu of [-2, -1, 0, 1, 2]) addNut(j.s + 6, uu, false);
+  for (const sp of splits) { addPad(sp.s0 + 6, -1.7); addPad(sp.s0 + 24, -1.7); addNut(sp.s0 + 14, -1.2, false); addNut(sp.s0 + 17, -2.3, false); addNut(sp.s0 + 31, -1.4, false); }
+  return { scene, env, path, course, stands, pads, groundY, gate, boxes, nuts, puddles, addNut, shotMeshes, signs, jumps, splits, tunnels, movers };
 }
 
 // ---------------------------------------------------------------- race
@@ -477,7 +552,10 @@ function makeRacers(order, me) { // order: marble numbers left to right at the g
   return order.map((mi, k) => ({ mi, me: mi === me, grid: k, s: 0, u: 0, vs: 0, vu: 0, go: false, t0: 0, fin: 0, boost: 0, husky: 0, ghost: 0, stun: 0, inv: 0, flag: 0, off: 0, item: null, useAt: 0, offs: 0, push: 0, remote: false, who: '',
     skill: rnd(.5, .97), pace: rnd(-.03, .03), wob: rnd(0, 6), line: rnd(.3, .9), pos: new THREE.Vector3(), prev: new THREE.Vector3(), fp: new THREE.Vector3(), fv: new THREE.Vector3() }));
 }
-const LIM = W - R - .1, FLY = 5.0, CRUISE = 16;
+const LIM = W - R - .1, FLY = 5.0, CRUISE = 16, RAMP_H = .95, SPLIT_HW = .72;
+// where a mover is at a given moment of the race (the same on both phones of a live race)
+function moverAt(m, t, o) { if (m.kind === 'tractor') { o.s = m.s; o.u = 2.35 * Math.sin(t * .9 + m.ph); } else if (m.kind === 'sprinkler') { o.s = m.s; o.u = 1.7 * Math.sin(t * .8 + m.ph); } else { o.s = m.s0 + (m.s1 - m.s0) * (.5 + .5 * Math.sin(t * .28 + m.ph)); o.u = 1.6 * Math.sin(t * .62 + m.ph); } return o; }
+const _mv = { s: 0, u: 0 }, _mx = new THREE.Matrix4();
 function giveItem(st, r) {
   const k = standing(st).indexOf(r) + 1, T = k === 1 ? [['cherry', 45], ['walnut', 45], ['almond', 10]] : k <= 3 ? [['cherry', 36], ['almond', 30], ['walnut', 14], ['ghost', 20]] : [['cherry', 22], ['almond', 18], ['husky', 27], ['protest', 21], ['ghost', 12]];
   let x = Math.random() * T.reduce((a, t) => a + t[1], 0); for (const t of T) { if ((x -= t[1]) <= 0) { r.item = t[0]; break; } }
@@ -517,6 +595,8 @@ function stepRace(st, dt) {
         for (const n of Wd.nuts) { const d = n.s - r.s; if (!n.dead && d > 0 && d < 9 && Math.abs(n.u - tgt) < .95 && r.skill > .58) tgt = n.u + (r.u >= n.u ? 1.35 : -1.35); }
         for (const p of Wd.puddles) { const d = p.s - r.s; if (d > -p.len && d < 10 && Math.abs(p.u - tgt) < p.hw + .5 && r.skill > .66) tgt = p.u + (r.u >= p.u ? 1 : -1) * (p.hw + .75); }
       }
+      for (const sp of Wd.splits) { const d = sp.s0 - r.s; if (d < 26 && r.s < sp.s1) { const side = d > 0 ? (r.skill > .72 ? -1 : r.wob > 3 ? 1 : -1) : (r.u < 0 ? -1 : 1); tgt = side * (1.75 + Math.sin(st.t + r.wob) * .25); } }
+      if (!safe) for (const m of Wd.movers) { if (m.kind === 'sprinkler') continue; moverAt(m, st.t + .5, _mv); const d = _mv.s - r.s; if (d > 0 && d < 12 && Math.abs(_mv.u - tgt) < 1.5 && r.skill > .6) tgt = clamp(_mv.u + (r.u >= _mv.u ? 1.9 : -1.9), -2.3, 2.3); }
       steer = clamp((clamp(tgt, -2.3, 2.3) - r.u) * 5 - r.vu * 2.5, -8 * r.skill, 8 * r.skill);
       const kAhead = Math.abs(path.kap[Math.min(path.n - 1, i + 22)]); if (r.skill > .68 && kAhead > .052 && r.vs > 20.5) brake = true;
       if (r.item && st.t >= r.useAt) {
@@ -524,6 +604,8 @@ function stepRace(st, dt) {
         if (it === 'cherry' ? (straight || r.skill < .62) : it === 'almond' ? ahead || st.t > r.useAt + 5 : it === 'walnut' ? behind || st.t > r.useAt + 4 : true) useItem(st, r);
       }
     }
+    if (r.air > 0) { r.air -= dt; steer *= .25; if (r.air <= 0) { r.air = 0; if (r.me) play('clack', .5, .8); } }
+    if (r.mcool > 0) r.mcool -= dt;
     if (r.stun > 0) { steer = 0; brake = false; }
     const aN = Math.max(2, path.gu[i] + r.vs * r.vs * path.ku[i]);
     let au = path.gr[i] - r.vs * r.vs * path.kr[i] - aN * dhOf(r.u) - course.grip * r.vu + steer * (course.grip > 2 ? 1 : .7);
@@ -537,20 +619,32 @@ function stepRace(st, dt) {
     if (!r.fin) for (const o of rs) { const d = o.s - r.s; if (o !== r && d > 1.1 && d < 5 && Math.abs(o.u - r.u) < .6 && !(o.off > 0)) { as += 1.7; break; } }
     if (st.watch) { if (!r.fin) as += clamp((st.mean - D(r)) * .008, -.3, .3); } else if (!r.me && !r.remote && meR && !r.fin) { const gap = D(meR) - D(r); as += clamp(gap * .008, -.3, .4) * st.band; }
     if (!r.fin) { const back = st.lead - D(r); if (back > 40) as += Math.min(2.2, (back - 40) * .05); }
-    if (!safe) for (const p of Wd.puddles) if (r.s > p.s && r.s < p.s + p.len && Math.abs(r.u - p.u) < p.hw) { as -= r.vs * 1.15; if (r.me && !r.wet) play('clack', .25, .4); r.wet = .3; }
+    if (!safe && !(r.air > 0)) for (const p of Wd.puddles) if (r.s > p.s && r.s < p.s + p.len && Math.abs(r.u - p.u) < p.hw) { as -= r.vs * 1.15; if (r.me && !r.wet) play('clack', .25, .4); r.wet = .3; }
     if (r.wet > 0) r.wet -= dt;
     if (r.fin) as -= 3 + r.vs * 1.2;
     r.vs = Math.max(r.fin ? 0 : 1.5, r.vs + as * dt); r.vu += au * dt;
     const sOld = r.s; r.s += r.vs * dt / clamp(1 - r.u * path.kr[i], .6, 1.6); r.u += r.vu * dt;
     if (Math.abs(r.u) > LIM) {
       const outv = r.vu * Math.sign(r.u);
-      if (outv > (course.fly || FLY) && !(r.inv > 0) && !(r.husky > 0) && !r.fin && r.s > path.sStart + 20) { flyOff(st, r, i); continue; }
+      if (outv > (course.fly || FLY) && !(r.inv > 0) && !(r.husky > 0) && !(r.air > 0) && !r.fin && r.s > path.sStart + 20) { flyOff(st, r, i); continue; }
       r.u = Math.sign(r.u) * LIM; if (Math.abs(r.vu) > 2 && r.me) play('clack', .3, .7); r.vu *= -.35; r.vs *= .985;
     }
     if (r.s > path.L - 2) { r.s = path.L - 2; r.vs = 0; }
-    for (const p of Wd.pads) if (sOld <= p.s + 2.6 && r.s >= p.s && Math.abs(r.u - p.u) < .95 && !(r.lastPad === p)) { r.lastPad = p; r.boost = Math.max(r.boost, .55); if (r.me) { play('cheer', .25, 1.3); st.flash = .5; } }
-    for (const b of Wd.boxes) if (!b.dead && sOld <= b.s && r.s >= b.s && Math.abs(r.u - b.u) < .9) { b.dead = 3.5; if (!r.item && !r.fin) giveItem(st, r); }
-    for (const n of Wd.nuts) if (!n.dead && Math.abs(r.s - n.s) < .78 && Math.abs(r.u - n.u) < .78 && !(r.ghost > 0)) {
+    // a ramp throws a marble that is moving; in the air it clears walnuts, puddles and the others
+    for (const j of Wd.jumps) if (sOld < j.s && r.s >= j.s && r.vs > 7 && !(r.air > 0)) { r.airT = r.air = clamp(.55 + r.vs * .022, .6, 1.05); r.airH = 1.5 + r.vs * .06; if (r.me) { play('cheer', .35, 1.5); st.flash = .3; } }
+    // the split: nobody rolls through the wall
+    for (const sp of Wd.splits) if (r.s > sp.s0 - .4 && r.s < sp.s1 && Math.abs(r.u) < SPLIT_HW && !(r.air > 0)) {
+      if (sOld <= sp.s0 + .6 && Math.abs(r.u) < .34 && !(r.ghost > 0)) { r.vs *= .35; r.stun = Math.max(r.stun, .45); st.hits++; if (r.me) play('clack', .9, .5); if (!r.mcool) st.say(MARBLES[r.mi].name + ' hits the divider'); r.mcool = 1; }
+      r.u = (r.u < 0 ? -1 : 1) * SPLIT_HW; if (r.vu * r.u < 0) r.vu *= -.3; }
+    // the tractor, the husky and the sprinkler's wet patch
+    if (!(r.air > 0) && !r.fin) for (const m of Wd.movers) { moverAt(m, st.t, _mv);
+      if (m.kind === 'sprinkler') { if (!safe && r.s > _mv.s && r.s < _mv.s + m.len && Math.abs(r.u - _mv.u) < m.hw) { r.vs = Math.max(2, r.vs * (1 - 2.4 * dt)); if (r.me && !r.wet) play('clack', .25, .4); r.wet = .3; } continue; }
+      if (safe || r.mcool > 0 || r.inv > 0) continue; const hs = m.kind === 'tractor' ? 1.15 : .9;
+      if (Math.abs(r.s - _mv.s) < hs && Math.abs(r.u - _mv.u) < hs) { const sg = r.u >= _mv.u ? 1 : -1; r.mcool = 1.2; st.hits++; if (r.me) play('clack', .9, .5);
+        if (m.kind === 'tractor') { r.vs *= .3; r.vu += sg * 5; r.stun = Math.max(r.stun, .6); st.say(MARBLES[r.mi].name + ' meets the tractor'); } else { r.vs *= .78; r.vu += sg * 6; st.say('The husky gives ' + MARBLES[r.mi].name + ' a nudge'); } } }
+    for (const p of Wd.pads) if (!(r.air > 0) && sOld <= p.s + 2.6 && r.s >= p.s && Math.abs(r.u - p.u) < .95 && !(r.lastPad === p)) { r.lastPad = p; r.boost = Math.max(r.boost, .55); if (r.me) { play('cheer', .25, 1.3); st.flash = .5; } }
+    for (const b of Wd.boxes) if (!(r.air > 0) && !b.dead && sOld <= b.s && r.s >= b.s && Math.abs(r.u - b.u) < .9) { b.dead = 3.5; if (!r.item && !r.fin) giveItem(st, r); }
+    for (const n of Wd.nuts) if (!(r.air > 0) && !n.dead && Math.abs(r.s - n.s) < .78 && Math.abs(r.u - n.u) < .78 && !(r.ghost > 0)) {
       n.dead = n.temp ? 1e9 : 6; if (r.husky > 0) continue;
       r.nutHits = (r.nutHits || 0) + 1; r.vs *= .5; r.vu += (r.u >= n.u ? 1 : -1) * 3.6; r.stun = Math.max(r.stun, .35); st.hits++; if (r.me) play('clack', .8, .55);
     }
@@ -573,7 +667,7 @@ function stepRace(st, dt) {
   st.shots = st.shots.filter(sh => sh.life > 0);
   // marbles bumping each other
   for (let a = 0; a < rs.length; a++) for (let b = a + 1; b < rs.length; b++) {
-    const A = rs[a], B = rs[b]; if (A.off > 0 || B.off > 0 || A.ghost > 0 || B.ghost > 0) continue;
+    const A = rs[a], B = rs[b]; if (A.off > 0 || B.off > 0 || A.ghost > 0 || B.ghost > 0 || A.air > 0 || B.air > 0) continue;
     const ds = B.s - A.s, du = B.u - A.u, d2 = ds * ds + du * du;
     if (d2 < 4 * R * R && d2 > 1e-6) {
       const d = Math.sqrt(d2), nx = ds / d, ny = du / d, ov = (2 * R - d) / 2;
@@ -590,13 +684,18 @@ function placeRacers(st) {
     if (r.off > 0) { // out over the lip, then (the last .65 s) an arc back to where it restarts
       if (r.off < .65) { let k = 1 - r.off / .65; k = k * k * (3 - 2 * k); surfPos(path, r.s, clamp(r.u * .3, -1, 1), R, _p); r.pos.lerpVectors(r.fp, _p, k); r.pos.y += Math.sin(Math.PI * k) * 2.2; } else r.pos.copy(r.fp);
       m.position.copy(r.pos); m.rotation.x += .3; m.rotation.z += .2; continue; }
-    r.prev.copy(r.pos); surfPos(path, r.s, r.u, R, r.pos); m.position.copy(r.pos);
+    r.prev.copy(r.pos); let lift = 0; for (const j of st.world.jumps) if (r.s > j.s - 5 && r.s <= j.s) { const f = (r.s - (j.s - 5)) / 5; lift = RAMP_H * f * f; }
+    if (r.air > 0) { const x = 1 - r.air / r.airT; lift = RAMP_H * (1 - x) + r.airH * 4 * x * (1 - x); }
+    surfPos(path, r.s, r.u, R + lift, r.pos); m.position.copy(r.pos);
     if (r.stun > 0) m.rotation.y += .5; else if (r.placed) rollBy(m, r.pos.x - r.prev.x, r.pos.y - r.prev.y, r.pos.z - r.prev.z, F.u);
     r.placed = true;
     m.visible = !(r.inv > 0) || Math.floor(st.t * 7) % 3 !== 0;
     const tg = st.tags[r.grid], kind = r.flag > 0 ? 'protest' : r.ghost > 0 ? 'ghost' : r.husky > 0 ? 'husky' : r.stun > 0 ? 'stun' : null;
     tg.visible = !!kind; if (kind) { if (tg.userData.k !== kind) { tg.material.map = icon(kind); tg.material.needsUpdate = true; tg.userData.k = kind; } tg.position.copy(r.pos); tg.position.y += kind === 'husky' ? .75 : 1.15; const sc = kind === 'stun' ? .8 : 1.5; tg.scale.set(sc, sc, 1); }
   }
+  for (const m of st.world.movers) { moverAt(m, st.t, _mv);
+    if (m.kind === 'sprinkler') { frameAt(path, _mv.s + m.len / 2, F2); m.wet.position.copy(F2.p).addScaledVector(F2.r, _mv.u).addScaledVector(F2.u, hOf(_mv.u) + .07); m.wet.quaternion.setFromRotationMatrix(_mx.makeBasis(F2.r, F2.t, F2.u)); }
+    else { surfPos(path, _mv.s, _mv.u, m.size * .42, _p); m.sp.position.copy(_p); } }
   const W2 = st.world; for (const b of W2.boxes) { b.sp.visible = !b.dead; b.sp.position.y = b.y + Math.sin(st.t * 3 + b.s) * .12; }
   for (const n of W2.nuts) n.mesh.visible = !n.dead;
   W2.shotMeshes.forEach((m, k) => { const sh = st.shots[k]; m.visible = !!sh; if (sh) { surfPos(path, sh.s, sh.u, .5, m.position); m.rotation.y += .6; } });
@@ -607,7 +706,7 @@ function standing(st) { return st.racers.slice().sort((a, b) => (a.fin && b.fin)
 const Race = {
   start(course, order, me, watch, net, laps) {
     const world = buildWorld(course), st = this.st = { world, racers: makeRacers(order, me), watch: !!watch, camLead: false, shots: [], tags: [], flies: 0, hits: 0, brake: false, t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
-    marbles.forEach(m => { m.visible = true; world.scene.add(m); m.scale.setScalar(1); });
+    marbles.forEach((m, k) => { m.visible = order.includes(k); world.scene.add(m); m.scale.setScalar(1); });
     st.racers.forEach((r, k) => { r.s = world.path.sStart; r.u = (k - 2.5) * 1.02; r.lap = 0; }); st.laps = [1, 2, 4].includes(laps) ? laps : 1;
     if (net) { st.net = net; net.inp = { steer: 0, brake: false }; st.racers.forEach(r => { if (r.mi === net.otherMi) { r.remote = true; r.who = net.who; } }); }
     st.say = t => { ui.feed(t); if (st.net && st.net.host) Net.send({ t: 'say', x: t }); }; st.tags = st.racers.map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: icon('stun'), transparent: true, depthTest: false })); sp.visible = false; sp.renderOrder = 5; world.scene.add(sp); return sp; });
@@ -679,7 +778,7 @@ const Race = {
   },
   useItem() { const st = this.st; if (!st || st.phase === 'grid' || st.watch) return; if (st.net && !st.net.host) { Net.pend.use = true; return; } useItem(st, st.racers.find(r => r.me)); },
   push(a) { const st = this.st; if (!st || !st.started || st.watch) return; const me = st.racers.find(r => r.me); if (me.fin) return; me.push = Math.min(4, me.push + a); if (st.net && !st.net.host) Net.pend.push += a; if (me.vs < CRUISE - 1) blip(300 + me.push * 80, .06, .12); else if (!st.fullAt || st.t - st.fullAt > 6) { st.fullAt = st.t; ui.hint('Already at full speed'); setTimeout(() => { if (Race.st === st && !st.slowOn) ui.hint(''); }, 1700); } },
-  end() { loop('roll', 0); loop('crowd', 0); marbles.forEach(m => m.visible = true); const s = this.scene; if (s) s.traverse(o => { if (o.geometry && o.geometry !== sphereGeo && !marbles.some(m => m === o.parent)) o.geometry.dispose(); }); this.st = null; },
+  end() { loop('roll', 0); loop('crowd', 0); const s = this.scene; if (s) s.traverse(o => { if (o.geometry && o.geometry !== sphereGeo && !marbles.some(m => m === o.parent)) o.geometry.dispose(); }); this.st = null; },
 };
 
 // ---------------------------------------------------------------- the patch of dirt the marble picker sits on
@@ -695,8 +794,9 @@ const Yard = {
 // ---------------------------------------------------------------- choosing a marble
 const Pick = {
   start(i) { Yard.build(); this.scene = Yard.scene; this.i = i; this.t = 0; marbles.forEach(m => this.scene.add(m)); this.fit(); this.set(i); },
-  fit() { camera.fov = 34; camera.updateProjectionMatrix(); camera.up.set(0, 1, 0); const d = camera.aspect < 1 ? 9.5 : 5.2; camera.position.set(0, 2.4, d); camera.lookAt(0, camera.aspect < 1 ? .35 : .6, 0); },
-  set(i) { this.i = (i + 6) % 6; marbles.forEach((m, k) => { m.visible = k === this.i; m.position.set(0, R, 0); m.scale.setScalar(1.5); m.position.y = R * 1.5; }); ui.pick(this.i); },
+  fit() { camera.fov = 34; camera.updateProjectionMatrix(); camera.up.set(0, 1, 0); const d = camera.aspect < 1 ? 9.5 : 5.2; camera.position.set(0, 2.4, d); camera.lookAt(0, camera.aspect < 1 ? (this.hi ? -1.15 : .35) : .6, 0); },
+  set(i) { const n = Game.hasCu() ? 7 : 6; this.i = (i + n) % n; marbles.forEach((m, k) => { m.visible = k === this.i; m.position.set(0, R, 0); m.scale.setScalar(1.5); m.position.y = R * 1.5; }); ui.pick(this.i); },
+  show(i) { this.i = i; marbles.forEach((m, k) => { m.visible = k === i; m.position.set(0, R * 1.5, 0); m.scale.setScalar(1.5); }); },
   update(dt) { this.t += dt; const m = marbles[this.i]; m.rotation.y += dt * .7; m.rotation.x = Math.sin(this.t * .6) * .5; Yard.env.follow(camera, m.position); },
   end() { marbles.forEach(m => { m.scale.setScalar(1); m.rotation.set(0, 0, 0); }); },
 };
@@ -706,15 +806,18 @@ let mode = null;
 function setMode(m) { if (mode && mode.end) mode.end(); mode = m; }
 const store = { get(k, d) { try { const v = localStorage.getItem('mb.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('mb.' + k, JSON.stringify(v)); } catch (e) {} } };
 export const Game = {
-  me: store.get('me', 0), ci: store.get('course', 0), laps: store.get('laps', 2), watch: false,
-  title() { this.cupWant = false; this.cup = null; document.body.dataset.cup = '0'; setMode(Pick); Pick.start(this.me); ui.show('title'); $('bwho').textContent = Net.who ? 'Playing as ' + Net.who + ' (change)' : ''; },
+  me: store.get('me', 0), cupSet: 0, ci: store.get('course', 0), laps: store.get('laps', 2), watch: false,
+  hasCu() { return !!store.get('cu', null); },
+  design() { sndInit(); const d = cuClean(store.get('cu', null)); this.cuDraft = d; setCustom(6, d); setMode(Pick); Pick.hi = true; Pick.start(6); Pick.show(6); ui.design(d); ui.show('design'); },
+  designSave() { const d = cuClean(this.cuDraft); d.n = ($('dname').value || '').trim() || 'My marble'; store.set('cu', cuClean(d)); setCustom(6, store.get('cu')); this.me = 6; store.set('me', 6); lbSend(); this.pickMarble(); },
+  title() { setCustom(6, store.get('cu', null)); if (this.me === 6 && !this.hasCu()) this.me = 0; this.cupWant = false; this.cup = null; document.body.dataset.cup = '0'; setMode(Pick); Pick.start(this.me); ui.show('title'); $('bwho').textContent = Net.who ? 'Playing as ' + Net.who + ' (change)' : ''; },
   lobby() { sndInit(); setMode(Pick); Pick.start(this.me); ui.show('lobby'); Net.openLobby(); },
   begin(watch) { sndInit(); this.cupWant = false; this.cup = null; this.watch = watch; if (!watch && !store.get('tut6', false)) { store.set('tut6', true); ui.tutorial(() => this.pickMarble()); } else this.pickMarble(); },
-  pickMarble() { setMode(Pick); Pick.start(this.me); $('ptitle').textContent = this.watch ? 'Pick a marble to cheer for' : 'Pick your marble'; ui.show('pick'); },
+  pickMarble() { Pick.hi = false; setMode(Pick); Pick.start(this.me); $('ptitle').textContent = this.watch ? 'Pick a marble to cheer for' : 'Pick your marble'; ui.show('pick'); },
   pickCourse() { this.me = Pick.i; store.set('me', this.me); ui.courses(this); ui.show('course'); },
   go(ci) {
     this.ci = ci; store.set('course', ci); sndInit();
-    const order = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5);
+    const order = this.cup ? this.cup.field.slice().sort(() => Math.random() - .5) : fieldFor(this.me);
     ui.loading(true); setTimeout(() => { setMode(Race); Race.start(COURSES[ci], order, this.me, this.watch, null, this.laps); ui.loading(false); }, 60);
   },
   raceOver(st) {
@@ -727,12 +830,15 @@ export const Game = {
   again() { this.go(this.ci); },
   // the Monroe Cup: every course once, points for each finish, then the podium
   cupPick() { sndInit(); this.watch = false; this.cupWant = true; if (!store.get('tut6', false)) { store.set('tut6', true); ui.tutorial(() => this.pickMarble()); } else this.pickMarble(); },
-  cupStart() { this.cup = { i: 0, pts: [0, 0, 0, 0, 0, 0], laps: this.laps }; this.go(0); },
-  cupNext() { if (this.cup.i < COURSES.length) this.go(this.cup.i); else { setMode(Podium); Podium.start(this.cup, this.me); } },
+  cupStart() { const c = CUPS[this.cupSet] || CUPS[0]; this.cup = { i: 0, pts: [0, 0, 0, 0, 0, 0, 0, 0], field: fieldFor(this.me), laps: this.laps, list: c.c, name: c.n }; this.go(c.c[0]); },
+  cupNext() { if (this.cup.i < this.cup.list.length) this.go(this.cup.list[this.cup.i]); else { setMode(Podium); Podium.start(this.cup, this.me); } },
   records() { sndInit(); setMode(Pick); Pick.start(this.me); ui.records(); ui.show('records'); Net.lastPoll = 0; },
 };
 export const CUP_PTS = [10, 7, 5, 3, 2, 1];
-const cupRank = cup => [0, 1, 2, 3, 4, 5].sort((a, b) => cup.pts[b] - cup.pts[a] || a - b);
+export const CUPS = [{ n: 'The Monroe Cup', c: [0, 1, 2] }, { n: 'The Ferguson Cup', c: [3, 5, 4] }];
+const cupRank = cup => cup.field.slice().sort((a, b) => cup.pts[b] - cup.pts[a] || a - b);
+// six marbles for a race: the six stock ones, with any custom ones (slots 6 and 7) taking the place of stock ones nobody picked
+function fieldFor(...must) { const f = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5); for (const m of must) if (m > 5 && !f.includes(m)) { const k = f.findIndex(x => !must.includes(x)); f[k] = m; } return f; }
 export const TROPHIES = [
   ['first', 'First win', 'Win a race you played', '\u{1F947}'], ['clean', 'Clean run', 'Top three with no fly-offs and no walnuts', '\u2728'],
   ['comeback', 'Last to first', 'Win after running sixth', '\u{1F680}'], ['protest', 'Under protest', 'Use Protest and win', '\u{1F4E3}'],
@@ -795,18 +901,22 @@ const ui = {
   banner(t, ms) { const b = $('banner'); b.textContent = t; b.classList.add('on'); clearTimeout(this.bt); this.bt = setTimeout(() => b.classList.remove('on'), ms || 1200); },
   hint(t) { const h = $('hint'); h.textContent = t; h.classList.toggle('on', !!t); },
   count(t) { const c = $('count'); if (c.textContent !== String(t)) { c.textContent = t; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } },
-  pick(i) { $('pname').textContent = MARBLES[i].name; $('pkind').textContent = MARBLES[i].kind === 'cat' ? "Clear glass cat's eye" : i === 3 ? 'Banded agate' : i === 4 ? 'Old-time glass swirl' : 'Goldstone sparkle'; $('pdots').innerHTML = MARBLES.map((m, k) => dot(k, k === i ? 'sel' : '')).join(''); },
+  design(d) {
+    $('dname').value = d.n === 'My marble' ? '' : d.n; $('dkind').innerHTML = CU_KINDS.map(k => `<button class="chipb ${k[0] === d.k ? 'on' : ''}" data-k="${k[0]}">${k[1]}</button>`).join('');
+    const sw = (id, cur) => $(id).innerHTML = CU_COLS.map(c => `<button class="sw ${c === cur ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join(''); sw('dcola', d.a); sw('dcolb', d.b);
+  },
+  pick(i) { $('pname').textContent = MARBLES[i].name; $('pkind').textContent = MARBLES[i].custom ? 'Your own design' : MARBLES[i].kind === 'cat' ? "Clear glass cat's eye" : i === 3 ? 'Banded agate' : i === 4 ? 'Old-time glass swirl' : 'Goldstone sparkle'; $('bdesign').textContent = Game.hasCu() ? 'Change my design' : 'Design your own'; $('pdots').innerHTML = MARBLES.slice(0, Game.hasCu() ? 7 : 6).map((m, k) => dot(k, k === i ? 'sel' : '')).join(''); },
   laps(el, n) { $(el).innerHTML = '<span>Laps</span>' + [1, 2, 4].map(k => `<button class="chipb ${k === n ? 'on' : ''}" data-laps="${k}">${k}</button>`).join(''); },
   courses(g) {
-    $('ctitle').textContent = Game.cupWant ? 'The Monroe Cup' : 'Pick your course'; $('cupnote').style.display = Game.cupWant ? '' : 'none'; document.body.dataset.cuppick = Game.cupWant ? '1' : '0';
+    const cupL = Game.cupWant ? (CUPS[Game.cupSet] || CUPS[0]).c : null; $('ctitle').textContent = Game.cupWant ? CUPS[Game.cupSet].n : 'Pick your course'; $('cupsel').style.display = Game.cupWant ? '' : 'none'; $('cupsel').innerHTML = CUPS.map((c, k) => `<button class="chipb ${k === Game.cupSet ? 'on' : ''}" data-cup="${k}">${c.n.replace('The ', '')}</button>`).join(''); $('cupnote').style.display = Game.cupWant ? '' : 'none'; document.body.dataset.cuppick = Game.cupWant ? '1' : '0';
     this.laps('claps', Game.laps); const bk = c => 'best.' + c.id + (Game.laps > 1 ? '.' + Game.laps : '');
-    $('clist').innerHTML = COURSES.map((c, i) => `<button class="ccard" data-c="${i}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78)),url(img/thumb-${c.id}.webp)"><b>${c.name}</b><i>${c.level}</i><span>${c.blurb}</span>${store.get(bk(c), null) != null ? `<em>Your best ${fmt(store.get(bk(c)))}</em>` : ''}</button>`).join('');
+    $('clist').innerHTML = (cupL || COURSES.map((c, i) => i)).map(i => [COURSES[i], i]).map(([c, i]) => `<button class="ccard" data-c="${i}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78)),url(img/thumb-${c.id}.webp)"><b>${c.name}</b><i>${c.level}</i><span>${c.blurb}</span>${store.get(bk(c), null) != null ? `<em>Your best ${fmt(store.get(bk(c)))}</em>` : ''}</button>`).join('');
   },
   feed(t) { const f = $('feed'); f.textContent = t; f.classList.toggle('on', !!t); clearTimeout(this.ft); if (t) this.ft = setTimeout(() => f.classList.remove('on'), 2600); },
   item(it) { const b = $('bitem'); b.classList.toggle('has', !!it); b.style.backgroundImage = it ? `url(img/i-${ITEMS[it][0]}.webp)` : ''; $('bitemt').textContent = it ? ITEMS[it][2] : 'Item'; $('biteme').textContent = it ? ITEMS[it][1] : ''; },
   invite(who, course, yes) { const el = $('invite'); if (!who) { el.classList.remove('on'); return; } $('invt').textContent = who + ' wants to race you' + (course ? ' on ' + course : '') + '!'; el.classList.add('on'); $('invy').onclick = () => { el.classList.remove('on'); sndInit(); yes(); }; $('invn').onclick = () => el.classList.remove('on'); clearTimeout(this.it); this.it = setTimeout(() => el.classList.remove('on'), 170000); },
   podium(cup, rank, me, won, fresh) {
-    $('pohead').textContent = (won ? 'You win' : MARBLES[rank[0]].name + ' wins') + ' the Monroe Cup!';
+    $('pohead').textContent = (won ? 'You win ' : MARBLES[rank[0]].name + ' wins ') + cup.name.replace('The', 'the') + '!';
     $('polist').innerHTML = rank.map((mi, k) => `<li class="${mi === me ? 'me' : ''}">${dot(mi)}<b>${ord(k + 1)}</b> ${MARBLES[mi].name}${mi === me ? ' <u>you</u>' : ''}<span>${cup.pts[mi]} pts</span></li>`).join('');
     $('potro').innerHTML = fresh ? `<div class="newtro"><i>\u{1F3C6}</i><span><b>New trophy: Monroe Cup</b>Win the Monroe Cup</span></div>` : '';
   },
@@ -849,7 +959,7 @@ const ui = {
     if (st.net) { const o = st.racers.find(r => r.remote), po = o ? res.indexOf(o) + 1 : 9; $('rhead').textContent = place < po ? 'You beat ' + st.net.who + '!' : st.net.who + ' beat you'; } $('rnote').textContent = (st.flies ? st.flies + (st.flies === 1 ? ' marble flew off. ' : ' marbles flew off. ') : '') + 'All results under protest.  — Uncle Dave';
     $('rlist').innerHTML = res.map((r, k) => `<li class="${r.me ? 'me' : ''}">${dot(r.mi)}<b>${ord(k + 1)}</b> ${MARBLES[r.mi].name}${r.me ? (st.watch ? ' <u>yours</u>' : ' <u>you</u>') : r.remote ? ` <u>${esc(r.who)}</u>` : ''}<span>${cup ? '<i class="cpts">+' + CUP_PTS[k] + '</i> ' : ''}${r.fin ? fmt(r.fin) : ''}</span></li>`).join('');
     document.body.dataset.cup = cup ? '1' : '0';
-    if (cup) { const last = cup.i >= COURSES.length; $('ragain').textContent = last ? 'To the podium' : 'Next: ' + COURSES[cup.i].name; $('rcup').innerHTML = `<h3>Monroe Cup after race ${cup.i} of ${COURSES.length}</h3>` + cupRank(cup).map((mi, k) => `<span class="${mi === me.mi ? 'me' : ''}">${k + 1}. ${dot(mi)}${MARBLES[mi].name} <b>${cup.pts[mi]}</b></span>`).join(''); } else $('rcup').innerHTML = '';
+    if (cup) { const last = cup.i >= cup.list.length; $('ragain').textContent = last ? 'To the podium' : 'Next: ' + COURSES[cup.list[cup.i]].name; $('rcup').innerHTML = `<h3>${cup.name.replace('The ', '')} after race ${cup.i} of ${cup.list.length}</h3>` + cupRank(cup).map((mi, k) => `<span class="${mi === me.mi ? 'me' : ''}">${k + 1}. ${dot(mi)}${MARBLES[mi].name} <b>${cup.pts[mi]}</b></span>`).join(''); } else $('rcup').innerHTML = '';
     $('rphoto').innerHTML = st.photo ? `<img src="${st.photo}" alt="The finish line"><b>Photo finish!</b>` : '';
     $('rtro').innerHTML = (got || []).map(g => `<div class="newtro"><i>${g[3]}</i><span><b>New trophy: ${g[1]}</b>${g[2]}</span></div>`).join('');
     this.show('results');
@@ -860,7 +970,9 @@ on('bplay', () => Game.begin(false)); on('bwatch', () => Game.begin(true)); on('
 on('cback', () => Game.pickMarble()); on('ragain', () => { if (Net.link) { Net.hangup(); Game.lobby(); } else if (document.body.dataset.net === '1') Game.lobby(); else if (Game.cup) Game.cupNext(); else Game.again(); }); on('bchal', () => Game.lobby()); on('lback', () => Game.title()); on('bwho', () => { try { localStorage.removeItem('mb.who'); } catch (e) {} location.reload(); }); on('rcourse', () => { setMode(Pick); Pick.start(Game.me); Game.pickCourse(); });
 on('rmarble', () => Game.pickMarble());
 $('clist').addEventListener('click', e => { const b = e.target.closest('.ccard'); if (b && !Game.cupWant) Game.go(+b.dataset.c); });
-on('bcup', () => Game.cupPick()); on('cupgo', () => Game.cupStart()); on('brec', () => Game.records()); on('poagain', () => { Game.title(); Game.cupPick(); });
+on('bdesign', () => Game.design()); on('dsave', () => Game.designSave()); on('dback', () => { setCustom(6, store.get('cu', null)); Game.pickMarble(); });
+$('design').addEventListener('click', e => { const k = e.target.closest('button[data-k]'), c = e.target.closest('button[data-c]'); if (!k && !c) return; const d = Game.cuDraft; d.n = $('dname').value || d.n; if (k) d.k = k.dataset.k; else if (c.parentNode.id === 'dcola') d.a = c.dataset.c; else d.b = c.dataset.c; setCustom(6, d); Pick.show(6); ui.design(d); });
+on('bcup', () => Game.cupPick()); $('cupsel').addEventListener('click', e => { const b = e.target.closest('button[data-cup]'); if (b) { Game.cupSet = +b.dataset.cup; ui.courses(); } }); on('cupgo', () => Game.cupStart()); on('brec', () => Game.records()); on('poagain', () => { Game.title(); Game.cupPick(); });
 $('pdots').addEventListener('click', e => { const k = [...$('pdots').children].indexOf(e.target); if (k >= 0) Pick.set(k); });
 document.querySelectorAll('.bsnd').forEach(b => { const set = () => b.textContent = SFX.on ? 'Sound on' : 'Sound off'; set(); b.addEventListener('click', () => { sndInit(); sndToggle(); document.querySelectorAll('.bsnd').forEach(x => x.textContent = SFX.on ? 'Sound on' : 'Sound off'); }); });
 document.querySelectorAll('.bhome').forEach(b => b.addEventListener('click', () => { Net.hangup(); Game.title(); }));
@@ -958,7 +1070,7 @@ const Net = {
   wire(dc, pc, host, who, ci) {
     dc.onopen = () => {
       this.link = { dc, pc, host, who, ci, inp: { steer: 0, brake: false } }; this.joining = null;
-      if (host) { const c = this.calling; this.calling = null; if (c) this.wipe(c.base, 'o'); } else { this.wipe('mr:' + who + '|' + this.who, 'a'); this.send({ t: 'hi', mi: Game.me }); }
+      if (host) { const c = this.calling; this.calling = null; if (c) this.wipe(c.base, 'o'); } else { this.wipe('mr:' + who + '|' + this.who, 'a'); this.send({ t: 'hi', mi: Game.me, cu: Game.me === 6 ? store.get('cu', null) : null }); }
       this.sync();
     };
     dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } this.got(m); };
@@ -973,9 +1085,10 @@ const Net = {
   got(m) {
     const L = this.link; if (!L) return; const st = Race.st; L.rx = performance.now();
     if (m.t === 'hi' && L.host) {
-      const mine = Game.me, theirs = (m.mi | 0) % 6 === mine ? (mine + 1) % 6 : (m.mi | 0) % 6, order = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5);
-      L.laps = Game.laps; this.send({ t: 'go', ci: L.ci, order, host: mine, guest: theirs, laps: L.laps }); this.begin(L, order, mine, theirs);
-    } else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; this.begin(L, m.order, m.guest, m.host, m.ci); }
+      const mine = Game.me, gm = (m.mi | 0), theirs = gm === 6 ? 7 : (gm % 6 === mine ? (mine + 1) % 6 : gm % 6), order = fieldFor(mine, theirs), cu6 = mine === 6 ? store.get('cu', null) : null, cu7 = theirs === 7 ? cuClean(m.cu) : null;
+      if (cu7) setCustom(7, cu7);
+      L.laps = Game.laps; this.send({ t: 'go', ci: L.ci, order, host: mine, guest: theirs, laps: L.laps, cu6, cu7 }); this.begin(L, order, mine, theirs);
+    } else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; if (m.cu6) setCustom(6, cuClean(m.cu6)); if (m.cu7) setCustom(7, cuClean(m.cu7)); const ord2 = Array.isArray(m.order) ? m.order.map(x => x | 0).filter(x => x >= 0 && x < 8).slice(0, 6) : []; if (ord2.length === 6) this.begin(L, ord2, m.guest | 0, m.host | 0, m.ci); }
     else if (m.t === 'in' && L.host && st && st.net) { st.net.inp.steer = clamp(+m.s || 0, -1, 1); st.net.inp.brake = !!m.b; const r = st.racers.find(x => x.remote); if (r) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
     else if (m.t === 'st' && !L.host && st && st.net) this.snap(st, m);
     else if (m.t === 'say' && !L.host) ui.feed(String(m.x).slice(0, 90));
@@ -991,7 +1104,7 @@ const Net = {
     if (L.host) {
       if (now - this.lastSend < 66) return; this.lastSend = now; const W2 = st.world;
       this.send({ t: 'st', T: r2(st.t), go: st.started ? 1 : 0, fl: st.flies,
-        r: st.racers.map(r => [r2(r.s), r2(r.u), r2(r.vs), r2(r.vu), r2(Math.max(0, r.boost)), r2(Math.max(0, r.husky)), r2(Math.max(0, r.ghost)), r2(Math.max(0, r.stun)), r2(Math.max(0, r.inv)), r2(Math.max(0, r.flag)), r2(Math.max(0, r.off)), ITEM_IDS.indexOf(r.item), r2(r.fin), r.go ? 1 : 0, r2(r.fp.x), r2(r.fp.y), r2(r.fp.z), r2(r.push), r.lap || 0]),
+        r: st.racers.map(r => [r2(r.s), r2(r.u), r2(r.vs), r2(r.vu), r2(Math.max(0, r.boost)), r2(Math.max(0, r.husky)), r2(Math.max(0, r.ghost)), r2(Math.max(0, r.stun)), r2(Math.max(0, r.inv)), r2(Math.max(0, r.flag)), r2(Math.max(0, r.off)), ITEM_IDS.indexOf(r.item), r2(r.fin), r.go ? 1 : 0, r2(r.fp.x), r2(r.fp.y), r2(r.fp.z), r2(r.push), r.lap || 0, r2(Math.max(0, r.air || 0)), r2(r.airT || 0), r2(r.airH || 0)]),
         bx: W2.boxes.map(b => b.dead ? 1 : 0).join(''), nd: W2.nuts.map(n => n.dead ? 1 : 0).join(''), nt: W2.nuts.filter(n => n.temp).map(n => [r2(n.s), r2(n.u)]), sh: st.shots.map(sh => [r2(sh.s), r2(sh.u)]) });
     } else {
       if (now - this.lastSend < 50) return; this.lastSend = now;
@@ -1001,7 +1114,7 @@ const Net = {
   snap(st, m) {
     const now = performance.now(); st.snapT = now; st.snapClock = +m.T || 0; st.flies = m.fl | 0; if (m.go) st.hostGo = true;
     const me = st.racers.find(r => r.me), had = me.item;
-    (m.r || []).forEach((a, k) => { const r = st.racers[k]; if (!r) return; r.sn = a; r.snT = now; r.vs = a[2]; r.vu = a[3]; r.boost = a[4]; r.husky = a[5]; r.ghost = a[6]; r.stun = a[7]; r.inv = a[8]; r.flag = a[9]; const wasOff = r.off > 0; r.off = a[10]; r.item = ITEM_IDS[a[11]] || null; r.fin = a[12]; r.go = !!a[13]; r.fp.set(a[14], a[15], a[16]); if (!r.me) r.push = a[17]; const lp = a[18] | 0, newLap = lp !== (r.lap || 0); if (newLap) { r.lap = lp; if (r.me && lp > 0) st.lapFx = 1; } if (!r.seen || newLap || (wasOff && !(r.off > 0))) { r.s = a[0]; r.u = a[1]; r.seen = true; r.placed = false; } });
+    (m.r || []).forEach((a, k) => { const r = st.racers[k]; if (!r) return; r.sn = a; r.snT = now; r.vs = a[2]; r.vu = a[3]; r.boost = a[4]; r.husky = a[5]; r.ghost = a[6]; r.stun = a[7]; r.inv = a[8]; r.flag = a[9]; const wasOff = r.off > 0; r.off = a[10]; r.item = ITEM_IDS[a[11]] || null; r.fin = a[12]; r.go = !!a[13]; r.fp.set(a[14], a[15], a[16]); if (!r.me) r.push = a[17]; r.air = a[19] || 0; r.airT = a[20] || 1; r.airH = a[21] || 0; const lp = a[18] | 0, newLap = lp !== (r.lap || 0); if (newLap) { r.lap = lp; if (r.me && lp > 0) st.lapFx = 1; } if (!r.seen || newLap || (wasOff && !(r.off > 0))) { r.s = a[0]; r.u = a[1]; r.seen = true; r.placed = false; } });
     if (me.item !== had) ui.item(me.item);
     const W2 = st.world; W2.boxes.forEach((b, i) => { b.dead = m.bx && m.bx[i] === '1' ? 1 : 0; });
     const temps = m.nt || [], base = W2.nuts.filter(n => !n.temp).length; while (W2.nuts.length < base + temps.length) { const t2 = temps[W2.nuts.length - base]; W2.addNut(t2[0], t2[1], true); }
@@ -1040,4 +1153,4 @@ export function frame(now) {
 }
 function tick(now) { if (!window.__mbStop) frame(now); requestAnimationFrame(tick); }
 resize(); Game.title(); requestAnimationFrame(tick);
-window.__mb = { Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
+window.__mb = { setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
