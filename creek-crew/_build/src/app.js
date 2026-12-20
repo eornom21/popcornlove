@@ -1,5 +1,5 @@
 /* ====================================================================
-   Creek Crew: the app itself. Words and lists first, then the screens.
+   Tuesday Crew (folder and Worker are still named creek-crew): the app itself. Words and lists first, then the screens.
    Shared entries (see worker.js for what the service does with them):
      ci:<id>   a check-in      {a who, k activity, m minutes, n note, p photo id, c when}
      sc:<id>   a self-care post {a, t words, k sticker, c}
@@ -8,47 +8,51 @@
      ng:<id>   a nudge          {a, to, m index into NUDGES, c}
      g:<who>   weekly goal {n};  gw:<week>:<who> the goal that week was judged by {n}
      fp:<week>:<who> a free pass {c};  mc:<week>:<who> did the Monday challenge {c}
+     bk:res    the crew walked the Lafayette Reservoir together {a, c}
    ==================================================================== */
-var BUILD = 'cc-v1';
+var BUILD = 'cc-v2';
 var LOCAL = /^(localhost|127\.)/.test(location.hostname);
 var SYNC_URL = LOCAL ? location.origin : 'https://creek-crew.natemonroe21.workers.dev';
-/* Amy is real. The other three are stand-ins until Nate has the names: change them here and nowhere else. */
-var PEOPLE = ['Amy', 'Jess', 'Lauren', 'Megan'];
+/* The Tuesday Crew, as Amy gave them on 12/19. */
+var PEOPLE = ['Amy', 'Nikki', 'Deanna', 'Janet'];
 var TESTERS = ['Nate'];                       /* can look around; never counted with the crew */
-var COLORS = { Amy: '#C4664F', Jess: '#5E8C6A', Lauren: '#D4A537', Megan: '#7C6FA8', Nate: '#6B756C' };
-var ACTS = [['run', 'Run'], ['walk', 'Walk'], ['dogwalk', 'Dog walk'], ['hike', 'Hike'], ['strength', 'Strength'], ['yoga', 'Yoga'], ['pilates', 'Pilates'], ['spin', 'Spin'], ['other', 'Anything!']];
-var CARE = [['bath', 'Long bath'], ['book', 'Read'], ['sleep', 'Rest'], ['skin', 'Skin care'], ['dog', 'Dog cuddles'], ['food', 'Ate well'], ['friend', 'Friend time'], ['treat', 'Treated myself'], ['mind', 'Quiet time'], ['wine', 'A good glass']];
+var COLORS = { Amy: '#C4664F', Nikki: '#5E8C6A', Deanna: '#D4A537', Janet: '#7C6FA8', Nate: '#6B756C' };
+var DEFGOAL = { Amy: 4 }, GOAL0 = 2;        /* Amy: "4-5 for me, 1-3 for the others"; each sets her own on the crew page */
+var ACTS = [['walk', 'Walk'], ['run', 'Run / treadmill'], ['hike', 'Hike'], ['kickbox', 'Kickboxing'], ['pilates', 'Pilates'], ['spin', 'Ride'], ['strength', 'Circuit / weights'], ['dogwalk', 'Dog walk'], ['other', 'Anything!']];
+var ACT_OLD = ['yoga'];                    /* still drawn if an old check-in has it */
+var CARE = [['sleep', 'Slept in'], ['mind', 'Meditated'], ['bath', 'Me time'], ['coffee', 'Iced coffee'], ['scroll', 'Scrolled the socials'], ['martini', 'Espresso martini'], ['dessert', 'Dessert'], ['friend', 'Friend time'], ['dog', 'Dog cuddles'], ['soda', 'Diet Coke break']];
+var CARE_OLD = ['book', 'skin', 'food', 'treat', 'wine'];
 var RX = ['💪', '🔥', '👏', '❤️', '🐾', '🥂'];
-var KIND = ['So proud of you!', 'You showed up. That’s everything.', 'Yes, queen!', 'Biscuit approves 🐾', 'You’re inspiring me to go', 'Look at you go!', 'Earned that Rombauer 🥂'];
+var KIND = ['So proud of you!', 'You showed up. That’s everything.', 'Yes, queen!', 'Biscuit approves 🐾', 'You’re inspiring me to go', 'Look at you go!', 'Earned that espresso martini 🍸'];
 /* the same order as NUDGES in worker.js, which writes the alert */
-var NUDGES = ['Thinking of you. Go get your workout in!', 'Your sneakers miss you.', 'Biscuit is waiting by the door.', 'Saved you a spot. Come check in!', 'Ten minutes counts. You got this.', 'Cheering for you today.'];
+var NUDGES = ['The couch called. It wants a break from you.', 'No workout, no espresso martini. I don’t make the rules.', 'I’m not mad. Just Diet Coke disappointed.', 'Ten minutes counts. Even on the vibration plate.', 'This is us. Us is sweating. Where are you?', 'Biscuit has been holding your sneakers since Tuesday.'];
 var MILES_EACH = 2;
 /* The journey: crew miles, not road miles. Every check-in moves all four of you along. */
-var STOPS = [[0, 'wc', 'Walnut Creek', 'Home base. Lace up.'], [20, 'diablo', 'Mount Diablo', 'Top of the world, East Bay edition.'], [45, 'bridge', 'Carquinez Strait', 'Over the water. No turning back now.'], [75, 'napa', 'Downtown Napa', 'You can smell the oak barrels.'], [100, 'vines', 'The valley floor', 'Vines in every direction.'], [120, 'winery', 'St. Helena', 'Rombauer country. Pour the Chardonnay.']];
+var STOPS = [[0, 'wc', 'The East Bay', 'Home base. Lace up.'], [20, 'diablo', 'Mount Diablo', 'Top of the world, East Bay edition.'], [45, 'res', 'Lafayette Reservoir', 'The loop you keep saying you’ll walk together.'], [75, 'bridge', 'Carquinez Strait', 'Over the water. No turning back now.'], [100, 'vines', 'Wine country', 'Scenic detour. Stay hydrated.'], [120, 'steak', 'Steak night', 'Book the steakhouse. Espresso martinis on arrival.']];
 var CHALLENGES = [
   ['Iron Horse sunrise', 'Walk or run a stretch of the Iron Horse Trail before 9 AM one day this week.'],
-  ['Bring a dog', 'One workout this week has to include a dog. Yours, a friend’s, a neighbor’s. Biscuit insists.'],
+  ['Phoebe’s pick', 'One walk this week in Phoebe’s honor. Bonus points if she comes along.'],
   ['Shell Ridge', 'Get up into Shell Ridge Open Space once this week. Photo from the top or it didn’t happen.'],
   ['Solo date', 'Take yourself somewhere nice this week, just you. Post it on the Self Care Board.'],
   ['Try something new', 'One class or workout you have never done before. Tell the crew how it went.'],
   ['Buddy up', 'Do one workout with somebody else in the crew this week.'],
-  ['Lafayette Reservoir loop', 'Walk the loop at the Lafayette Reservoir. Coffee after is allowed.'],
+  ['Tuesday roll call', 'All four of you check in on Tuesday. It’s the crew’s day, after all.'],
   ['Ten-minute rescue', 'On the day you least feel like it, do ten minutes anyway and check in.'],
   ['Stretch it out', 'Three nights this week, ten minutes of stretching before bed.'],
-  ['Heather Farm laps', 'A lap or three around Heather Farm Park. Count the dogs you pass.'],
-  ['Water week', 'Carry a water bottle everywhere for seven days. Self-care points count double in spirit.'],
+  ['Morning person', 'Get one workout done before 8 AM this week. Iced coffee after is the law.'],
+  ['Water week', 'Carry a water bottle everywhere for seven days. Diet Coke doesn’t count. Nice try.'],
   ['Diablo day', 'Get on a Mount Diablo trail this week, even the short ones.'],
   ['Dance break', 'One full song, dancing like nobody’s home. Check it in as Anything.'],
   ['Phone-free walk', 'One walk with the phone on silent in your pocket. Just the trail.'],
-  ['Earn the pour', 'Hit your goal by Friday, then open the good Chardonnay.'],
+  ['Earn the martini', 'Hit your goal by Friday, then the espresso martini is on the schedule.'],
   ['Cheer squad', 'Leave kind words on every check-in in the feed this week.']];
 var BIS = {
   couch: ['Biscuit has made a nest on the couch.', 'One check-in and I’ll get up. Probably.', 'Is it a rest week? Nobody told Biscuit.'],
   stretch: ['Warming up. I can feel a good week coming.', 'Somebody’s moving. Biscuit is intrigued.', 'Play bow means let’s go.'],
   jog: ['Now we’re trotting! Keep it coming.', 'This crew is on a roll. Ears flapping.', 'Halfway to treats. I mean goals.'],
-  champ: ['EVERYBODY hit their week. Biscuit is BUFF.', 'Four for four. Somebody open the Rombauer.', 'Look at these arms. You did this.']
+  champ: ['EVERYBODY hit their week. Biscuit is BUFF.', 'Four for four. Somebody order the espresso martinis.', 'Look at these arms. You did this.']
 };
-var BARKS = ['Woof! You’ve got this.', 'Biscuit believes in you.', 'A walk counts. A walk always counts.', 'Rombauer tastes better after a workout. Science.', 'Did someone say hike?', 'You’re doing better than you think.', 'Sweat now, sip later.', 'I’d fetch your sneakers but I’d keep one.', 'Good girl. Yes, you.', 'Rest days are part of the plan.'];
+var BARKS = ['Woof! You’ve got this.', 'Biscuit believes in you.', 'A walk counts. A walk always counts.', 'Espresso martinis taste better after a workout. Science.', 'Diet Coke is a food group. Biscuit doesn’t judge.', 'It’s always Tuesday somewhere.', 'Did someone say hike?', 'You’re doing better than you think.', 'Sweat now, sip later.', 'I’d fetch your sneakers but I’d keep one.', 'Good girl. Yes, you.', 'Rest days are part of the plan.'];
 var TITLES = { home: '', feed: 'The Feed', care: 'Self Care Board', trip: 'The Journey', crew: 'The Crew' };
 var MOS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -75,16 +79,16 @@ function demoMake() {
   function ci(who, dayOff, hr, k, mins, n) { var t = w0 + dayOff * D + hr * H; if (t > now) return; m['ci:demo' + (i++)] = { a: who, k: k, m: mins, n: n, c: t }; }
   function sc(who, dayOff, hr, k, t) { var c = w0 + dayOff * D + hr * H; if (c > now) return; m['sc:demo' + (i++)] = { a: who, k: k, t: t, c: c }; }
   [-14, -7, 0].forEach(function (o) {
-    ci('Amy', o, 6.500, 'run', 35, o ? '' : 'Iron Horse before work. Cold but worth it.'); ci('Amy', o + 2, 18, 'pilates', 50, ''); ci('Amy', o + 4, 7, 'dogwalk', 40, 'Long loop with the pup'); ci('Amy', o + 5, 9, 'hike', 90, o ? 'Shell Ridge!' : '');
-    ci('Jess', o, 17.500, 'spin', 45, ''); ci('Jess', o + 1, 6, 'strength', 40, 'Leg day. Send help.'); ci('Jess', o + 3, 18, 'yoga', 60, ''); ci('Jess', o + 5, 8, 'walk', 30, '');
-    ci('Lauren', o + 1, 12, 'walk', 30, 'Lunch walk counts!'); ci('Lauren', o + 3, 7, 'pilates', 50, ''); ci('Lauren', o + 5, 10, 'hike', 120, 'Diablo with the dogs');
-    ci('Megan', o + 1, 19, 'yoga', 45, ''); ci('Megan', o + 2, 6.500, 'run', 25, 'Slow and proud'); ci('Megan', o + 4, 17, 'strength', 35, ''); ci('Megan', o + 5, 11, 'dogwalk', 45, '');
-    sc('Amy', o + 1, 20, 'bath', 'Bath, candle, phone in the other room'); sc('Jess', o + 2, 21, 'book', 'Two chapters before bed'); sc('Megan', o + 3, 19, 'wine', 'One glass of the good stuff on the patio'); sc('Lauren', o + 4, 13, 'friend', 'Coffee with my sister'); sc('Megan', o + 5, 15, 'treat', 'Bought myself flowers'); sc('Amy', o + 5, 21, 'sleep', 'In bed by 9:30. No regrets.'); sc('Megan', o, 20, 'skin', 'Full face mask situation');
+    ci('Amy', o, 6.500, 'run', 35, o ? '' : 'Iron Horse before work. Cold but worth it.'); ci('Amy', o + 2, 18, 'pilates', 50, ''); ci('Amy', o + 3, 6, 'strength', 45, ''); ci('Amy', o + 5, 9, 'walk', 60, o ? 'Reservoir loop, solo again' : '');
+    ci('Janet', o, 6, 'kickbox', 45, o ? '' : 'Rumble at 6 AM. I regret nothing.'); ci('Janet', o + 3, 6, 'kickbox', 45, ''); ci('Janet', o + 5, 8, 'walk', 30, '');
+    ci('Deanna', o + 1, 6.500, 'kickbox', 45, 'Dragged to Rumble by my sister'); ci('Deanna', o + 4, 7, 'spin', 30, '');
+    ci('Nikki', o + 1, 7, 'strength', 35, ''); ci('Nikki', o + 2, 6.500, 'run', 25, 'Treadmill. Slow and proud.'); ci('Nikki', o + 5, 9, 'walk', 45, '');
+    sc('Amy', o + 1, 20, 'bath', 'Phone in the other room for a whole hour'); sc('Janet', o + 2, 8, 'coffee', 'Iced coffee, big one'); sc('Nikki', o + 3, 19, 'martini', 'One espresso martini, earned'); sc('Deanna', o + 4, 9, 'sleep', 'Slept in until 8. Wild.'); sc('Nikki', o + 5, 15, 'scroll', 'Scrolled for an hour. No notes.'); sc('Amy', o + 5, 21, 'mind', 'Ten minutes of quiet'); sc('Nikki', o, 20, 'soda', 'Diet Coke on the porch');
   });
   var ids = Object.keys(m).filter(function (k) { return k.slice(0, 3) === 'ci:'; }).sort(function (a, b) { return m[b].c - m[a].c; });
   ids.slice(0, 6).forEach(function (k, j) { var id = k.slice(3); PEOPLE.forEach(function (p, q) { if (p !== m[k].a && (j + q) % 2 === 0) m['rx:' + id + ':' + p] = { e: (j + q) % RX.length }; }); });
-  if (ids[0]) m['cm:demo' + (i++)] = { p: ids[0].slice(3), a: 'Lauren', to: m[ids[0]].a, t: KIND[0], c: m[ids[0]].c + 600000 };
-  if (ids[1]) m['cm:demo' + (i++)] = { p: ids[1].slice(3), a: 'Amy', to: m[ids[1]].a, t: 'Earned that Rombauer 🥂', c: m[ids[1]].c + 900000 };
+  if (ids[0]) m['cm:demo' + (i++)] = { p: ids[0].slice(3), a: 'Deanna', to: m[ids[0]].a, t: KIND[0], c: m[ids[0]].c + 600000 };
+  if (ids[1]) m['cm:demo' + (i++)] = { p: ids[1].slice(3), a: 'Amy', to: m[ids[1]].a, t: 'Earned that espresso martini 🍸', c: m[ids[1]].c + 900000 };
   m['mc:' + wkOf(now) + ':Amy'] = { c: now };
   return m;
 }
@@ -100,7 +104,8 @@ function inCrew(n) { return PEOPLE.indexOf(n) >= 0; }
 function checkins() { return list('ci:').filter(function (x) { return inCrew(x.a); }); }
 function cares() { return list('sc:').filter(function (x) { return inCrew(x.a); }); }
 function weekCount(who, wk, L) { return (L || checkins()).filter(function (x) { return x.a === who && wkOf(x.c) === wk; }).length; }
-function goalNow(who) { var g = rd('g:' + who); return g && g.n >= 1 && g.n <= 7 ? g.n | 0 : 3; }
+function goalNow(who) { var g = rd('g:' + who); return g && g.n >= 1 && g.n <= 7 ? g.n | 0 : (DEFGOAL[who] || GOAL0); }
+function goalSeed() { if (inCrew(me()) && !val('g:' + me())) put('g:' + me(), { n: goalNow(me()) }); }   /* so the morning note counts against the same goal the app shows */
 function goalFor(who, wk) { var g = rd('gw:' + wk + ':' + who); return g && g.n >= 1 && g.n <= 7 ? g.n | 0 : goalNow(who); }
 function passed(who, wk) { return !!rd('fp:' + wk + ':' + who); }
 function made(who, wk, L) { return weekCount(who, wk, L) >= goalFor(who, wk) || passed(who, wk); }
@@ -114,13 +119,14 @@ function groupStreak() {
 }
 function crewPct(wk) { var L = checkins(), a = 0, b = 0; PEOPLE.forEach(function (p) { var g = goalFor(p, wk); b += g; a += passed(p, wk) ? g : Math.min(g, weekCount(p, wk, L)); }); return b ? a / b : 0; }
 function bisState(p) { return p >= 1 ? 'champ' : p >= .55 ? 'jog' : p >= .2 ? 'stretch' : 'couch'; }
-function miles() { return checkins().length * MILES_EACH; }
+function milesOf(x) { return MILES_EACH * (new Date(x.c).getDay() === 2 ? 2 : 1); }   /* Tuesday is the crew's day: double */
+function miles() { var n = 0; checkins().forEach(function (x) { n += milesOf(x); }); return n; }
 function carePts(wk) { var o = {}; PEOPLE.forEach(function (p) { o[p] = 0; }); cares().forEach(function (x) { if (wkOf(x.c) === wk) o[x.a]++; }); return o; }
 function leaders(o) { var mx = 0, k, a = []; for (k in o) mx = Math.max(mx, o[k]); if (!mx) return a; for (k in o) if (o[k] === mx) a.push(k); return a; }
 function av(n, s) { return '<span class="av' + (s ? ' s' : '') + '" style="background:' + (COLORS[n] || '#6B756C') + '">' + esc(String(n || '?').charAt(0)) + '</span>'; }
 function actName(k) { for (var i = 0; i < ACTS.length; i++) if (ACTS[i][0] === k) return ACTS[i][1]; return 'Workout'; }
-function okAct(k) { return ACTS.some(function (a) { return a[0] === k; }) ? k : 'other'; }
-function okCare(k) { return CARE.some(function (a) { return a[0] === k; }) ? k : 'mind'; }
+function okAct(k) { return ACTS.some(function (a) { return a[0] === k; }) || ACT_OLD.indexOf(k) >= 0 ? k : 'other'; }
+function okCare(k) { return CARE.some(function (a) { return a[0] === k; }) || CARE_OLD.indexOf(k) >= 0 ? k : 'mind'; }
 
 /* ---------- tabs and sheets ---------- */
 var TAB = get('tab', 'home');
@@ -160,16 +166,18 @@ function ringHtml(p, wk, L) {
 function challenge(wk) { var n = Math.round(kdate(wk).getTime() / (7 * 86400000)); return CHALLENGES[((n % CHALLENGES.length) + CHALLENGES.length) % CHALLENGES.length]; }
 function renderHome() {
   var now = Date.now(), wk = wkOf(now), L = checkins(), pct = crewPct(wk), st = bisState(pct), say = BIS[st][Math.floor(now / 3600000) % BIS[st].length];
-  var streak = groupStreak(), mi = miles(), ch = challenge(wk), did = [], dow = new Date().getDay(), mine = inCrew(me());
+  var streak = groupStreak(), mi = miles(), ch = challenge(wk), did = [], dow = new Date().getDay(), mine = inCrew(me()), bk = rd('bk:res');
   each('mc:' + wk + ':', function (who) { if (inCrew(who)) did.push(who); });
   var left = mine ? Math.max(0, goalFor(me(), wk) - weekCount(me(), wk, L)) : 0;
   var h = (demoOn() ? '<p class="demo"><b>Sample week.</b> You’re looking around as ' + esc(me()) + ', so the app is showing a made-up crew. None of it is saved or sent. Turn it off on the crew page (tap the circle, top right).</p>' : '') +
     '<div class="card blush bis"><img class="bis-dog" id="bisdog" data-act="bark" src="img/dog-' + st + '.webp" alt="Biscuit, the crew’s dog" width="560" height="560"><div class="grow"><h3>The crew’s week</h3><div class="bis-say" id="bissay">' + esc(say) + '</div><div class="meter" role="img" aria-label="' + Math.round(pct * 100) + ' percent of the crew’s goals"><i style="width:' + Math.round(pct * 100) + '%"></i></div><p class="small" style="margin-top:6px">' + Math.round(pct * 100) + '% of everyone’s goals. Tap Biscuit.</p></div></div>' +
+    (dow === 2 ? '<div class="card gold" style="text-align:center"><h2>It’s Tuesday. Crew day 💛</h2><p>Every check-in today is worth double crew miles.</p></div>' : '') +
     '<button class="btn rose big" data-act="checkin">' + ico('plus') + (mine && !left ? 'Check in again' : 'Check in a workout') + '</button>' +
     '<div class="card"><div class="row"><h2 class="grow">This week</h2><span class="small">' + wkLabel(wk) + '</span></div><div class="rings">' + PEOPLE.map(function (p) { return ringHtml(p, wk, L); }).join('') + '</div><p class="small" style="margin-top:10px;text-align:center">' + (mine ? (left ? left + ' to go for your week. ' : 'You hit your week! ') : '') + 'Tap a friend to cheer or nudge her.</p></div>' +
     '<div class="card"><div class="streak"><span class="n">' + streak + '</span><div class="grow"><h3>' + (streak === 1 ? 'week' : 'weeks') + ' in a row, all four</h3><p class="note">' + (streak ? 'Everybody hit her own goal. Keep it alive together.' : 'The streak starts the first week all four of you hit your own goal.') + '</p></div></div></div>' +
     '<div class="card gold"><p class="small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A5A0C">Monday mystery challenge</p><h2 style="margin-top:2px">' + esc(ch[0]) + '</h2><p style="margin-top:6px">' + esc(ch[1]) + '</p><div class="row" style="margin-top:12px"><div class="grow row" style="gap:4px">' + (did.length ? did.map(function (p) { return av(p, 1); }).join('') + '<span class="small" style="margin-left:6px">did it</span>' : '<span class="small">Nobody yet. Be first.</span>') + '</div>' + (mine ? '<button class="btn ' + (did.indexOf(me()) >= 0 ? '' : 'pri') + '" data-act="mcdone">' + (did.indexOf(me()) >= 0 ? ico('check') + 'Done' : 'I did it') + '</button>' : '') + '</div></div>' +
-    '<button class="card green row" data-tab="trip" style="width:100%;text-align:left"><img src="img/s-' + nextStop(mi)[1] + '.webp" alt="" width="64" height="64" style="width:64px;height:64px;flex:none"><div class="grow"><h3>' + mi + ' crew miles</h3><p class="note">' + (mi >= STOPS[STOPS.length - 1][0] ? 'You made it to Rombauer country!' : (nextStop(mi)[0] - mi) + ' more to ' + esc(nextStop(mi)[2]) + '. Every check-in adds ' + MILES_EACH + '.') + '</p></div></button>' +
+    '<div class="card"><div class="row"><img src="img/s-res.webp" alt="" width="72" height="72" style="width:72px;height:72px;flex:none"><div class="grow"><p class="small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">Crew bucket list</p><h3>Walk the Lafayette Reservoir. Together. For real this time.</h3></div></div>' + (bk ? '<p class="note" style="margin-top:10px">' + ico('check') + ' Done ' + MOS[new Date(bk.c).getMonth()] + ' ' + new Date(bk.c).getDate() + '. ' + esc(bk.a) + ' made it official.</p>' : '<div class="row" style="margin-top:10px"><span class="grow small">Still just talk.</span>' + (mine ? '<button class="btn" data-act="bkdone">We did it!</button>' : '') + '</div>') + '</div>' +
+    '<button class="card green row" data-tab="trip" style="width:100%;text-align:left"><img src="img/s-' + nextStop(mi)[1] + '.webp" alt="" width="64" height="64" style="width:64px;height:64px;flex:none"><div class="grow"><h3>' + mi + ' crew miles</h3><p class="note">' + (mi >= STOPS[STOPS.length - 1][0] ? 'You made it to steak night!' : (nextStop(mi)[0] - mi) + ' more to ' + esc(nextStop(mi)[2]) + '. Every check-in adds ' + MILES_EACH + ', double on Tuesdays.') + '</p></div></button>' +
     '<button class="btn big" data-act="recap">' + (dow === 0 ? 'This week’s Sunday recap' : 'Last week’s recap') + '</button>';
   html('p-home', h);
 }
@@ -205,7 +213,7 @@ function ckPost() {
     if (!rd('gw:' + wk + ':' + me())) putLocal('gw:' + wk + ':' + me(), { n: goalNow(me()) });
     put('ci:' + id, v, true); closeSheet(); render(); confetti();
     var hit = before + 1 === g, all = hit && PEOPLE.every(function (p) { return made(p, wk); });
-    popOpen('<img class="dg" src="img/dog-' + (all ? 'champ' : hit ? 'champ' : 'jog') + '.webp" alt=""><h2>' + (all ? 'All four of you did it!' : hit ? 'You hit your week!' : 'Checked in!') + '</h2><p>' + (all ? 'Everybody made her goal. The streak lives. Biscuit is flexing.' : hit ? 'That’s ' + g + ' of ' + g + '. The crew will see it.' : (before + 1) + ' of ' + g + ' this week, and ' + MILES_EACH + ' more crew miles toward Rombauer country.') + '</p><button class="btn pri big" data-act="popclose">' + (all ? 'Cheers 🥂' : 'Nice') + '</button>');
+    popOpen('<img class="dg" src="img/dog-' + (all ? 'champ' : hit ? 'champ' : 'jog') + '.webp" alt=""><h2>' + (all ? 'All four of you did it!' : hit ? 'You hit your week!' : 'Checked in!') + '</h2><p>' + (all ? 'Everybody made her goal. The streak lives. Biscuit is flexing.' : hit ? 'That’s ' + g + ' of ' + g + '. The crew will see it.' : (before + 1) + ' of ' + g + ' this week, and ' + milesOf({ c: Date.now() }) + ' more crew miles toward steak night.') + '</p><button class="btn pri big" data-act="popclose">' + (all ? 'Cheers 🍸' : 'Nice') + '</button>');
   }
   if (!CK.file) { fin(''); return; }
   CK.busy = true; $('ck-go').disabled = true; $('ck-go').textContent = 'Sending your photo…';
@@ -303,15 +311,15 @@ function pinTap(id, btn) {
 /* ---------- the journey ---------- */
 function renderTrip() {
   var mi = miles(), end = STOPS[STOPS.length - 1][0], doneAll = mi >= end, who = {}, i;
-  checkins().forEach(function (x) { who[x.a] = (who[x.a] || 0) + MILES_EACH; });
-  var h = '<div class="road"><img src="img/road.jpg" alt="" width="1344" height="752"><div class="cap"><b>' + mi + ' crew miles</b>Walnut Creek to Rombauer country, one check-in at a time</div></div>' +
-    (doneAll ? '<div class="card gold" style="text-align:center"><img src="img/cheers.webp" alt="" width="200" style="width:160px"><h2>You made it!</h2><p>All ' + end + ' crew miles. Time to pick a night and pour the Rombauer for real.</p></div>' : '') +
+  checkins().forEach(function (x) { who[x.a] = (who[x.a] || 0) + milesOf(x); });
+  var h = '<div class="road"><img src="img/road.jpg" alt="" width="1344" height="752"><div class="cap"><b>' + mi + ' crew miles</b>The road to steak night, one check-in at a time</div></div>' +
+    (doneAll ? '<div class="card gold" style="text-align:center"><img src="img/cheers2.webp" alt="" width="200" style="width:160px"><h2>You made it!</h2><p>All ' + end + ' crew miles. Pick a night and book the steakhouse for real. Espresso martinis on arrival.</p></div>' : '') +
     '<div class="card"><div class="trail">';
   for (i = 0; i < STOPS.length; i++) {
     var s = STOPS[i], nx = STOPS[i + 1], past = nx ? mi >= nx[0] : mi >= s[0], now = !past && mi >= s[0], f = now && nx ? Math.round((mi - s[0]) / (nx[0] - s[0]) * 100) : 0;
     h += '<div class="stop' + (past ? ' past' : now ? ' now' : '') + '" style="--f:' + f + '%"><img class="bdg" src="img/s-' + s[1] + '.webp" alt="" width="340" height="340">' + (now ? '<img class="here" src="img/dog-jog.webp" alt="Biscuit is here">' : '') + '<div class="grow"><h3><small>MILE ' + s[0] + '</small>' + esc(s[2]) + '</h3><p class="note">' + esc(s[3]) + (now && nx ? ' ' + (nx[0] - mi) + ' to go to ' + esc(nx[2]) + '.' : '') + '</p></div></div>';
   }
-  h += '</div></div><div class="card"><h3>Who’s carried us</h3>' + PEOPLE.map(function (p) { var m = who[p] || 0; return '<div class="rcrow">' + av(p, 1) + '<b style="width:64px">' + esc(p) + '</b><div class="bar"><i style="width:' + (mi ? Math.round(m / mi * 100) : 0) + '%;background:' + COLORS[p] + '"></i></div><span class="small">' + m + ' mi</span></div>'; }).join('') + '<p class="small" style="margin-top:10px">Crew miles aren’t road miles: every check-in, whatever it is, adds ' + MILES_EACH + '.</p></div>';
+  h += '</div></div><div class="card"><h3>Who’s carried us</h3>' + PEOPLE.map(function (p) { var m = who[p] || 0; return '<div class="rcrow">' + av(p, 1) + '<b style="width:64px">' + esc(p) + '</b><div class="bar"><i style="width:' + (mi ? Math.round(m / mi * 100) : 0) + '%;background:' + COLORS[p] + '"></i></div><span class="small">' + m + ' mi</span></div>'; }).join('') + '<p class="small" style="margin-top:10px">Crew miles aren’t road miles: every check-in, whatever it is, adds ' + MILES_EACH + ', and double on a Tuesday.</p></div>';
   html('p-trip', h);
 }
 
@@ -330,7 +338,7 @@ function renderCrew() {
 function memSheet(p) {
   if (p === me() || !inCrew(p)) { if (TAB !== 'crew') showTab('crew'); return; }
   var wk = wkOf(Date.now()), n = weekCount(p, wk), g = goalFor(p, wk);
-  openSheet('<div class="row">' + av(p) + '<div class="grow"><h2>' + esc(p) + '</h2><p class="note">' + n + ' of ' + g + ' this week' + (passed(p, wk) ? ' · free pass' : '') + '</p></div></div><h3>Send a nudge</h3><p class="note">Kind ones only. She gets it on her phone if her alerts are on, and in the app either way.</p><div class="chips">' + NUDGES.map(function (t, i) { return '<button class="chip sm" style="white-space:normal;text-align:left;padding:8px 14px" data-nudge="' + esc(p) + '" data-i="' + i + '">' + esc(t) + '</button>'; }).join('') + '</div>');
+  openSheet('<div class="row">' + av(p) + '<div class="grow"><h2>' + esc(p) + '</h2><p class="note">' + n + ' of ' + g + ' this week' + (passed(p, wk) ? ' · free pass' : '') + '</p></div></div><h3>Send a nudge</h3><p class="note">Funny, never mean. She gets it on her phone if her alerts are on, and in the app either way.</p><div class="chips">' + NUDGES.map(function (t, i) { return '<button class="chip sm" style="white-space:normal;text-align:left;padding:8px 14px" data-nudge="' + esc(p) + '" data-i="' + i + '">' + esc(t) + '</button>'; }).join('') + '</div>');
 }
 function nudge(p, i) {
   if (!inCrew(me())) { toast('Only the crew sends nudges'); return; }
@@ -352,7 +360,7 @@ function recapOpen(wk) {
   var L = checkins(), pts = carePts(wk), lead = leaders(pts), tot = 0, hit = 0, did = [];
   each('mc:' + wk + ':', function (who) { if (inCrew(who)) did.push(who); });
   var rows = PEOPLE.map(function (p) { var n = weekCount(p, wk, L), g = goalFor(p, wk), ok = n >= g || passed(p, wk); tot += n; if (ok) hit++; return '<div class="rcrow">' + av(p, 1) + '<b style="width:62px">' + esc(p) + '</b><div class="bar"><i style="width:' + Math.min(100, Math.round(n / g * 100)) + '%"></i></div><span class="small" style="width:74px;text-align:right">' + n + ' of ' + g + (ok ? ' ✓' : '') + '</span></div>'; }).join('');
-  openSheet('<div class="recap"><p class="small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">The recap · ' + wkLabel(wk) + '</p><img src="img/dog-' + (hit === PEOPLE.length ? 'champ' : hit >= 2 ? 'jog' : 'stretch') + '.webp" alt="" style="width:150px;margin-top:6px"><div class="big">' + tot + '</div><p class="note">workouts between the four of you, good for ' + tot * MILES_EACH + ' crew miles</p></div>' +
+  openSheet('<div class="recap"><p class="small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase">The recap · ' + wkLabel(wk) + '</p><img src="img/dog-' + (hit === PEOPLE.length ? 'champ' : hit >= 2 ? 'jog' : 'stretch') + '.webp" alt="" style="width:150px;margin-top:6px"><div class="big">' + tot + '</div><p class="note">workouts between the four of you, between Monday and Sunday</p></div>' +
     '<div class="card">' + rows + '<p class="small" style="margin-top:8px">' + (hit === PEOPLE.length ? 'Everybody hit her own goal. That’s a streak week.' : hit + ' of ' + PEOPLE.length + ' hit her own goal. New week, clean slate.') + '</p></div>' +
     '<div class="card gold" style="text-align:center"><p class="small" style="font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#7A5A0C">Self-care ' + (lead.length > 1 ? 'queens' : 'queen') + ' of the week</p>' + (lead.length ? '<h2 style="margin-top:4px">👑 ' + esc(lead.join(' & ')) + '</h2><p>' + pts[lead[0]] + (pts[lead[0]] === 1 ? ' point' : ' points') + ' for looking after herself.</p>' : '<h2 style="margin-top:4px">Up for grabs</h2><p>Nobody posted on the Self Care Board this week.</p>') + '<div class="pts" style="margin-top:12px">' + PEOPLE.map(function (p) { return '<div class="pt"><b>' + pts[p] + '</b><span>' + esc(p) + '</span></div>'; }).join('') + '</div></div>' +
     (did.length ? '<p class="note" style="text-align:center">Mystery challenge (' + esc(challenge(wk)[0]) + '): ' + esc(did.join(', ')) + ' did it.</p>' : '') +
@@ -389,8 +397,8 @@ function burst(el, n, chars) {
 /* ---------- the welcome: nothing is shown without the crew's code ---------- */
 var WEL = { step: '', who: '', busy: false };
 function welDraw() {
-  var w = $('welc'), h = '<div class="art"><img class="sc" src="img/hero.jpg" alt=""><img class="tt" src="img/title.webp" alt="Creek Crew"><img class="dg" src="img/dog-jog.webp" alt=""></div><div class="in">';
-  if (WEL.step === 'add') h += '<h2>First, put it on your phone</h2><p class="note">It works best as its own app, and that’s the only way your phone will let it send you alerts.</p><ol class="steps"><li>In Safari, tap the <b>three lines</b> in the bar at the bottom, then <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Now find the new <b>Creek Crew</b> app on your phone and tap it.</li></ol><button class="btn ghost" data-wel="skip">Keep going here instead</button>';
+  var w = $('welc'), h = '<div class="art"><img class="sc" src="img/hero.jpg" alt=""><img class="tt" src="img/title2.webp" alt="Tuesday Crew"><img class="dg" src="img/dog-jog.webp" alt=""></div><div class="in">';
+  if (WEL.step === 'add') h += '<h2>First, put it on your phone</h2><p class="note">It works best as its own app, and that’s the only way your phone will let it send you alerts.</p><ol class="steps"><li>In Safari, tap the <b>three lines</b> in the bar at the bottom, then <b>Share</b>.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Now find the new <b>Tuesday Crew</b> app on your phone and tap it.</li></ol><button class="btn ghost" data-wel="skip">Keep going here instead</button>';
   else if (WEL.step === 'who') h += '<h2>Who’s this?</h2><p class="note">Sweat now, sip later. Pick your name.</p><div class="chips">' + PEOPLE.concat(TESTERS).map(function (p) { return '<button class="chip' + (WEL.who === p ? ' on' : '') + '" data-welwho="' + esc(p) + '">' + av(p, 1) + esc(p) + '</button>'; }).join('') + '</div><button class="btn pri big" data-wel="next"' + (WEL.who ? '' : ' disabled') + '>Next</button>';
   else h += '<h2>Hi ' + esc(WEL.who) + '. What’s the crew’s code?</h2><p class="note">It came in a text. Capitals, spaces and dashes don’t matter.</p><input class="field" id="wel-code" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="The crew’s code" aria-label="The crew’s code"><button class="btn pri big" data-wel="go"' + (WEL.busy ? ' disabled' : '') + '>' + (WEL.busy ? 'One moment…' : 'Let me in') + '</button><button class="btn ghost" data-wel="back">Not ' + esc(WEL.who) + '?</button>';
   w.innerHTML = h + '</div>'; w.className = 'welc on'; lockPage(true);
@@ -405,7 +413,7 @@ function welAct(a) {
     connectAs(code, WEL.who, function (err) {
       WEL.busy = false;
       if (err) { welDraw(); $('wel-code').value = code; toast(err === 'code' ? 'That code didn’t match' : 'Couldn’t connect. Check the signal and try again'); return; }
-      $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); showTab('home'); confetti(60); toast('You’re in, ' + WEL.who + '!'); puWarm();
+      $('welc').className = 'welc'; $('welc').innerHTML = ''; lockPage(false); showTab('home'); confetti(60); toast('You’re in, ' + WEL.who + '!'); goalSeed(); puWarm();
     });
   }
 }
@@ -439,6 +447,7 @@ document.addEventListener('click', function (e) {
     case 'cknoph': if (CK) { CK.file = null; $('ck-ph').innerHTML = '<button class="btn" data-act="ckphoto">' + ico('camera') + 'Add a sweaty selfie</button>'; } break;
     case 'ckpost': ckPost(); break;
     case 'care': careOpen(); break;
+    case 'bkdone': put('bk:res', { a: me(), c: Date.now() }, true); confetti(); toast('Finally! Biscuit is so proud'); render(); break;
     case 'carepost': carePost(); break;
     case 'bark': bark(); break;
     case 'recap': recapOpen(); break;
@@ -502,5 +511,5 @@ setInterval(function () { checkUpdate(); }, 5 * 60000);
   var m = /#([a-z]+)/.exec(location.hash || '');
   showTab(m && TITLES.hasOwnProperty(m[1]) ? m[1] : TAB === 'crew' ? 'home' : TAB);
   if (m && m[1] === 'recap') recapOpen();
-  syncNow(function () { nudgeCheck(); }); puWarm(); puRefresh();
+  syncNow(function () { goalSeed(); nudgeCheck(); }); puWarm(); puRefresh();
 })();

@@ -1,4 +1,4 @@
-// Creek Crew: a private workout and self-care app for four friends. This service keeps the crew's
+// Tuesday Crew (working name Creek Crew until 12/19; the Worker and folder keep that name): a private workout and self-care app for four friends. This service keeps the crew's
 // shared copy (check-ins, kind words, self-care posts, goals, nudges), their check-in photos, and
 // sends the alerts each phone asked for. Built from monroe-holidays/_build/worker.js (Dec 2026);
 // read that file's notes in the repo CLAUDE.md for why each rule is here.
@@ -525,7 +525,7 @@ async function album(req, env, what, ctx) {
    notification: they show on a locked screen. */
 const PUSHY = /^(ci:|cm:|sc:|ng:)/;   // changes that may notify someone (all-time snowball counts, notes, fort fight challenges)
 const PUSH_HOSTS = /(^|\.)(push\.apple\.com|fcm\.googleapis\.com|android\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com)$/;
-const PUSH_KINDS = ['ci', 'cm', 'sc', 'ng', 'wk'];   // check-ins, kind words on mine, self-care posts, nudges, the weekly ones
+const PUSH_KINDS = ['dy', 'ng', 'ci', 'cm', 'sc', 'wk'];   // the one-a-day morning note, nudges, check-ins, kind words on mine, self-care posts, the weekly ones
 const PUSH_NEW = {};   // kinds added after phones first saved their choices: on unless the phone said no
 const TZ = 'America/Los_Angeles';
 const later = (ctx, p) => { if (ctx && ctx.waitUntil) ctx.waitUntil(p.catch(() => {})); else p.catch(() => {}); };
@@ -601,8 +601,8 @@ export async function pushOut(env, kind, msg, opt) {
   return jobs.length;
 }
 const short = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
-const ACTS = { run: 'a run', walk: 'a walk', dogwalk: 'a dog walk', hike: 'a hike', strength: 'strength', yoga: 'yoga', spin: 'a ride', pilates: 'Pilates', other: 'a workout' };
-const NUDGES = ['is thinking of you. Go get your workout in!', 'says your sneakers miss you.', 'says Biscuit is waiting by the door.', 'saved you a spot. Come check in!', 'says ten minutes counts. You got this.', 'is cheering for you today.'];
+const ACTS = { run: 'a run', walk: 'a walk', dogwalk: 'a dog walk', hike: 'a hike', strength: 'a circuit', yoga: 'yoga', spin: 'a ride', pilates: 'Pilates', kickbox: 'kickboxing', other: 'a workout' };
+const NUDGES = ['says the couch called. It wants a break from you.', 'says no workout, no espresso martini. She doesn’t make the rules.', 'is not mad, just Diet Coke disappointed.', 'says ten minutes counts. Even on the vibration plate.', 'says this is us. Us is sweating. Where are you?', 'says Biscuit has been holding your sneakers since Tuesday.'];
 // What a change in the shared copy tells other phones. Nothing private: these show on a locked screen.
 export async function pushForChanges(env, fresh) {
   for (const [k, nv, old] of fresh) {
@@ -640,17 +640,42 @@ export function dueWeekly(now) {
   const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(now)).forEach(x => { p[x.type] = x.value; });
   const d = p.year + '-' + p.month + '-' + p.day, out = [];
   if (p.weekday === 'Sun') out.push({ key: 'rc:' + d, at: laTime(d, '6:00 PM'), msg: { title: 'The Sunday recap is in 🥂', body: 'See how the crew did this week, and who took the self-care crown.', tag: 'wk', url: '/#recap' } });
-  if (p.weekday === 'Mon') out.push({ key: 'mc:' + d, at: laTime(d, '7:00 AM'), msg: { title: 'New week, new mystery challenge', body: 'Open Creek Crew to see what Biscuit picked for this week.', tag: 'wk', url: '/' } });
+  if (p.weekday === 'Mon') out.push({ key: 'mc:' + d, at: laTime(d, '7:00 AM'), msg: { title: 'New week, new mystery challenge', body: 'Open the app to see what Biscuit picked for this week.', tag: 'wk', url: '/' } });
   return out.filter(r => r.at && now >= r.at && now < r.at + 30 * 60000);
 }
+// The one-a-day note (Amy, 12/19: "once a day"): 7:00 AM California time, one per person, in her own numbers.
+// A week runs Monday to Sunday. Nothing private: these show on a locked screen.
+function laDay(t) { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(t)).forEach(x => { p[x.type] = x.value; }); return { d: p.year + '-' + p.month + '-' + p.day, w: p.weekday }; }
+const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const AMLINES = ['Biscuit is already at the door.', 'Future you says thanks.', 'Diet Coke after. Deal?', 'The crew’s got you.', 'Ten minutes counts.', 'Espresso martinis taste better earned.'];
+export function dailyMsgs(state, now, names) {
+  const today = laDay(now), yest = laDay(now - 86400000).d, back = DOW.indexOf(today.w), wk = new Set();
+  for (let i = 0; i <= back; i++) wk.add(laDay(now - i * 86400000).d);
+  const cis = [];
+  for (const k in state) { if (k.slice(0, 3) !== 'ci:') continue; const e = state[k], v = e && e[0]; if (!v || typeof v !== 'object') continue; const who = cleanName(v.a); if (who) cis.push({ who, d: laDay(+v.c || +e[1] || 0).d }); }
+  const list = a => a.length === 1 ? a[0] : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1], out = {};
+  names.forEach((n, i) => {
+    const g0 = state['g:' + n] && state['g:' + n][0], goal = g0 && g0.n >= 1 && g0.n <= 7 ? g0.n | 0 : 3;
+    const mine = cis.filter(c => c.who === n && wk.has(c.d)).length, movers = [...new Set(cis.filter(c => c.d === yest && c.who !== n).map(c => c.who))].sort();
+    const tue = today.w === 'Tue', left = goal - mine, line = AMLINES[(Math.floor(now / 86400000) + i) % AMLINES.length];
+    out[n] = { title: tue ? 'It’s Tuesday, ' + n + '. Crew day 💛' : 'Good morning, ' + n + ' ☀️',
+      body: (movers.length ? list(movers) + ' moved yesterday. ' : back ? 'Quiet day yesterday. ' : 'New week, clean slate. ') + (left > 0 ? 'You’re at ' + mine + ' of ' + goal + ' this week. ' + (tue ? 'Check-ins count double today.' : line) : 'You hit your ' + goal + ' this week. Go be smug.'), tag: 'dy', url: '/' };
+  });
+  return out;
+}
 export async function reminders(env, now) {
-  const due = dueWeekly(now); if (!due.length) return 0;
   const sent = (await env.KV.get('push:sent', 'json')) || {}; sent.ev = sent.ev || {};
   let n = 0;
-  for (const r of due) {
+  for (const r of dueWeekly(now)) {
     if (sent.ev[r.key]) continue;
     sent.ev[r.key] = now; await env.KV.put('push:sent', JSON.stringify(sent));   // mark first: two runs must not both send it
     await pushOut(env, 'wk', r.msg); n++;
+  }
+  const day = laDay(now).d, at = laTime(day, '7:00 AM'), key = 'dy:' + day;
+  if (at && now >= at && now < at + 30 * 60000 && !sent.ev[key]) {
+    sent.ev[key] = now; await env.KV.put('push:sent', JSON.stringify(sent));
+    const subs = await loadSubs(env), names = [...new Set(Object.keys(subs).map(d => subs[d] && subs[d].on && subs[d].on.dy ? cleanName(subs[d].who) : '').filter(Boolean))];
+    if (names.length) { const msgs = dailyMsgs(await loadState(env), now, names); for (const who of names) { await pushOut(env, 'dy', msgs[who], { to: who }); n++; } }
   }
   for (const k in sent.ev) if (sent.ev[k] < now - 14 * 86400000) delete sent.ev[k];
   return n;
@@ -689,7 +714,7 @@ async function push(req, env, what, ctx) {
   if (what === 'test') {
     const subs = await loadSubs(env), s = subs[dev];
     if (!s) return reply(req, { error: 'not on' }, 404);
-    const st = await send1(env, s.sub, { title: 'Creek Crew', body: 'Alerts are on' + (s.who ? ' for ' + s.who : '') + '. 🐾', tag: 'test', url: '/' }, Date.now());
+    const st = await send1(env, s.sub, { title: 'Tuesday Crew', body: 'Alerts are on' + (s.who ? ' for ' + s.who : '') + '. 🐾', tag: 'test', url: '/' }, Date.now());
     if (st === 404 || st === 410) { delete subs[dev]; await env.KV.put('push:subs', JSON.stringify(subs)); }
     return reply(req, { ok: st >= 200 && st < 300, status: st });
   }
