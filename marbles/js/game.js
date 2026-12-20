@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v8';
+export const BUILD = 'mb-v9';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -500,7 +500,7 @@ function flyOff(st, r, i) {
 function stepRace(st, dt) {
   const Wd = st.world, { path, course } = Wd, rs = st.racers;
   st.t += dt;
-  const meR = rs.find(r => r.me); st.mean = rs.reduce((a, r) => a + r.s, 0) / rs.length; st.lead = Math.max(...rs.map(r => r.s));
+  const meR = rs.find(r => r.me), LL = path.sFinish - path.sStart, D = r => (r.lap || 0) * LL + r.s; st.mean = rs.reduce((a, r) => a + D(r), 0) / rs.length; st.lead = Math.max(...rs.map(D));
   for (const r of rs) {
     if (!r.go) { if (st.t >= r.t0 && st.started) { r.go = true; r.vs = r.v0; } else continue; }
     if (r.off > 0) { r.off -= dt; if (r.off > .65) { r.fv.y -= 15 * dt; r.fp.addScaledVector(r.fv, dt); } if (r.off <= 0) { r.u = clamp(r.u * .3, -1, 1); r.vu = 0; r.vs = 4; r.inv = 1; r.placed = false; } continue; }
@@ -535,8 +535,8 @@ function stepRace(st, dt) {
     else if (r.push > 0) { as += r.push * 1.7 * clamp((CRUISE - r.vs) / 5, 0, 1); r.push = Math.max(0, r.push - 1.5 * dt); }
     if (r.stun > 0) as -= 3 + r.vs * 1.6;
     if (!r.fin) for (const o of rs) { const d = o.s - r.s; if (o !== r && d > 1.1 && d < 5 && Math.abs(o.u - r.u) < .6 && !(o.off > 0)) { as += 1.7; break; } }
-    if (st.watch) { if (!r.fin) as += clamp((st.mean - r.s) * .008, -.3, .3); } else if (!r.me && !r.remote && meR && !r.fin) { const gap = meR.s - r.s; as += clamp(gap * .008, -.3, .4) * st.band; }
-    if (!r.fin) { const back = st.lead - r.s; if (back > 40) as += Math.min(2.2, (back - 40) * .05); }
+    if (st.watch) { if (!r.fin) as += clamp((st.mean - D(r)) * .008, -.3, .3); } else if (!r.me && !r.remote && meR && !r.fin) { const gap = D(meR) - D(r); as += clamp(gap * .008, -.3, .4) * st.band; }
+    if (!r.fin) { const back = st.lead - D(r); if (back > 40) as += Math.min(2.2, (back - 40) * .05); }
     if (!safe) for (const p of Wd.puddles) if (r.s > p.s && r.s < p.s + p.len && Math.abs(r.u - p.u) < p.hw) { as -= r.vs * 1.15; if (r.me && !r.wet) play('clack', .25, .4); r.wet = .3; }
     if (r.wet > 0) r.wet -= dt;
     if (r.fin) as -= 3 + r.vs * 1.2;
@@ -553,6 +553,11 @@ function stepRace(st, dt) {
     for (const n of Wd.nuts) if (!n.dead && Math.abs(r.s - n.s) < .78 && Math.abs(r.u - n.u) < .78 && !(r.ghost > 0)) {
       n.dead = n.temp ? 1e9 : 6; if (r.husky > 0) continue;
       r.vs *= .5; r.vu += (r.u >= n.u ? 1 : -1) * 3.6; r.stun = Math.max(r.stun, .35); st.hits++; if (r.me) play('clack', .8, .55);
+    }
+    if (!r.fin && r.s >= path.sFinish && (r.lap || 0) < (st.laps || 1) - 1) { // not the last lap: the lift takes it back to the top
+      r.lap = (r.lap || 0) + 1; r.s = path.sStart + Math.min(3, r.s - path.sFinish); r.vs = 5; r.vu = 0; r.u = clamp(r.u, -1.6, 1.6); r.placed = false; r.lastPad = null; r.inv = Math.max(r.inv, .5);
+      const last = r.lap === st.laps - 1; if (r.me) { st.lapFx = 1; play('cheer', .5, 1.1); } if (!st.lapSaid || st.lapSaid < r.lap) { st.lapSaid = r.lap; st.say(MARBLES[r.mi].name + (last ? ' starts the final lap!' : ' leads into lap ' + (r.lap + 1))); }
+      continue;
     }
     if (!r.fin && r.s >= path.sFinish) { r.fin = st.t - (r.s - path.sFinish) / Math.max(1, r.vs); st.order.push(r); if (r.item) { r.item = null; if (r.me) ui.item(null); } }
   }
@@ -595,13 +600,13 @@ function placeRacers(st) {
   W2.shotMeshes.forEach((m, k) => { const sh = st.shots[k]; m.visible = !!sh; if (sh) { surfPos(path, sh.s, sh.u, .5, m.position); m.rotation.y += .6; } });
 }
 const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 10 > 3 || (n > 10 && n < 14) ? 0 : n % 10]);
-function standing(st) { return st.racers.slice().sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : b.s - a.s); }
+function standing(st) { return st.racers.slice().sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : ((b.lap || 0) - (a.lap || 0)) * 1e5 + b.s - a.s); }
 
 const Race = {
-  start(course, order, me, watch, net) {
+  start(course, order, me, watch, net, laps) {
     const world = buildWorld(course), st = this.st = { world, racers: makeRacers(order, me), watch: !!watch, camLead: false, shots: [], tags: [], flies: 0, hits: 0, brake: false, t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
     marbles.forEach(m => { m.visible = true; world.scene.add(m); m.scale.setScalar(1); });
-    st.racers.forEach((r, k) => { r.s = world.path.sStart; r.u = (k - 2.5) * 1.02; });
+    st.racers.forEach((r, k) => { r.s = world.path.sStart; r.u = (k - 2.5) * 1.02; r.lap = 0; }); st.laps = [1, 2, 4].includes(laps) ? laps : 1;
     if (net) { st.net = net; net.inp = { steer: 0, brake: false }; st.racers.forEach(r => { if (r.mi === net.otherMi) { r.remote = true; r.who = net.who; } }); }
     st.say = t => { ui.feed(t); if (st.net && st.net.host) Net.send({ t: 'say', x: t }); }; st.tags = st.racers.map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: icon('stun'), transparent: true, depthTest: false })); sp.visible = false; sp.renderOrder = 5; world.scene.add(sp); return sp; });
     ui.item(null); ui.feed('');
@@ -617,7 +622,9 @@ const Race = {
       const far = camera.aspect < 1 ? 11 : 7.5; frameAt(path, me.s - far, F2); camera.position.copy(F2.p).addScaledVector(Y, far * .62);
       frameAt(path, me.s + 2, F2); camera.up.copy(Y); camera.lookAt(F2.p); st.world.env.follow(camera, F2.p); return;
     }
-    if (snap || st.camWho == null) { st.camD = 0; st.camU = me.u; } else if (st.camWho !== me.mi) st.camD += st.camS0 - me.s;   // a new marble to follow: carry the old spot over and glide to the new one
+    if (!snap && st.camWho === me.mi && st.camLap !== me.lap) snap = true;
+    if (snap || st.camWho == null) { st.camD = 0; st.camU = me.u; } else if (st.camWho !== me.mi) { st.camD += st.camS0 - me.s; if (Math.abs(st.camD) > 70) { st.camD = 0; snap = true; } }
+    st.camLap = me.lap;   // a new marble to follow: carry the old spot over and glide to the new one
     st.camWho = me.mi; st.camS0 = me.s; st.camD *= Math.exp(-dt * 2.6); st.camU += (me.u - st.camU) * (1 - Math.exp(-dt * 6));
     const cs = me.s + st.camD, cu = st.camU;
     frameAt(path, cs - 5.6, F2); _p.copy(F2.p).addScaledVector(F2.u, 2.9).addScaledVector(F2.r, cu * .55);
@@ -649,6 +656,7 @@ const Race = {
       }
       if (st.net) Net.tick(st);
       if (!me.fin) st.clock = st.t;
+      if (st.lapFx) { st.lapFx = 0; const fx = $('lapfx'); fx.classList.add('on'); setTimeout(() => fx.classList.remove('on'), 260); ui.banner(me.lap === st.laps - 1 ? 'Final lap!' : 'Lap ' + (me.lap + 1) + ' of ' + st.laps, 1500); }
       if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); }
       if (st.phase === 'done' && st.t - st.doneAt > (st.watch ? 3.4 : 2.6) && !st.shown) { st.shown = true; Game.raceOver(st); }
       // crowd noise and bouncing stands
@@ -696,7 +704,7 @@ let mode = null;
 function setMode(m) { if (mode && mode.end) mode.end(); mode = m; }
 const store = { get(k, d) { try { const v = localStorage.getItem('mb.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('mb.' + k, JSON.stringify(v)); } catch (e) {} } };
 export const Game = {
-  me: store.get('me', 0), ci: store.get('course', 0), watch: false,
+  me: store.get('me', 0), ci: store.get('course', 0), laps: store.get('laps', 2), watch: false,
   title() { setMode(Pick); Pick.start(this.me); ui.show('title'); $('bwho').textContent = Net.who ? 'Playing as ' + Net.who + ' (change)' : ''; },
   lobby() { sndInit(); setMode(Pick); Pick.start(this.me); ui.show('lobby'); Net.openLobby(); },
   begin(watch) { sndInit(); this.watch = watch; if (!watch && !store.get('tut6', false)) { store.set('tut6', true); ui.tutorial(() => this.pickMarble()); } else this.pickMarble(); },
@@ -705,11 +713,11 @@ export const Game = {
   go(ci) {
     this.ci = ci; store.set('course', ci); sndInit();
     const order = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5);
-    ui.loading(true); setTimeout(() => { setMode(Race); Race.start(COURSES[ci], order, this.me, this.watch); ui.loading(false); }, 60);
+    ui.loading(true); setTimeout(() => { setMode(Race); Race.start(COURSES[ci], order, this.me, this.watch, null, this.laps); ui.loading(false); }, 60);
   },
   raceOver(st) {
     const res = standing(st), me = st.racers.find(r => r.me), place = res.indexOf(me) + 1, t = me.fin; let best = null;
-    if (!st.watch && !st.net) { const key = 'best.' + st.world.course.id; best = store.get(key, null); if (best == null || t < best) { store.set(key, t); best = null; } }
+    if (!st.watch && !st.net) { const key = 'best.' + st.world.course.id + (st.laps > 1 ? '.' + st.laps : ''); best = store.get(key, null); if (best == null || t < best) { store.set(key, t); best = null; } }
     ui.results(res, me, place, t, best, st);
   },
   again() { this.go(this.ci); },
@@ -726,8 +734,10 @@ const ui = {
   hint(t) { const h = $('hint'); h.textContent = t; h.classList.toggle('on', !!t); },
   count(t) { const c = $('count'); if (c.textContent !== String(t)) { c.textContent = t; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); } },
   pick(i) { $('pname').textContent = MARBLES[i].name; $('pkind').textContent = MARBLES[i].kind === 'cat' ? "Clear glass cat's eye" : i === 3 ? 'Banded agate' : i === 4 ? 'Old-time glass swirl' : 'Goldstone sparkle'; $('pdots').innerHTML = MARBLES.map((m, k) => dot(k, k === i ? 'sel' : '')).join(''); },
+  laps(el, n) { $(el).innerHTML = '<span>Laps</span>' + [1, 2, 4].map(k => `<button class="chipb ${k === n ? 'on' : ''}" data-laps="${k}">${k}</button>`).join(''); },
   courses(g) {
-    $('clist').innerHTML = COURSES.map((c, i) => `<button class="ccard" data-c="${i}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78)),url(img/thumb-${c.id}.webp)"><b>${c.name}</b><i>${c.level}</i><span>${c.blurb}</span>${store.get('best.' + c.id, null) != null ? `<em>Your best ${fmt(store.get('best.' + c.id))}</em>` : ''}</button>`).join('');
+    this.laps('claps', Game.laps); const bk = c => 'best.' + c.id + (Game.laps > 1 ? '.' + Game.laps : '');
+    $('clist').innerHTML = COURSES.map((c, i) => `<button class="ccard" data-c="${i}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78)),url(img/thumb-${c.id}.webp)"><b>${c.name}</b><i>${c.level}</i><span>${c.blurb}</span>${store.get(bk(c), null) != null ? `<em>Your best ${fmt(store.get(bk(c)))}</em>` : ''}</button>`).join('');
   },
   feed(t) { const f = $('feed'); f.textContent = t; f.classList.toggle('on', !!t); clearTimeout(this.ft); if (t) this.ft = setTimeout(() => f.classList.remove('on'), 2600); },
   item(it) { const b = $('bitem'); b.classList.toggle('has', !!it); b.style.backgroundImage = it ? `url(img/i-${ITEMS[it][0]}.webp)` : ''; $('bitemt').textContent = it ? ITEMS[it][2] : 'Item'; $('biteme').textContent = it ? ITEMS[it][1] : ''; },
@@ -749,8 +759,8 @@ const ui = {
   raceHud(st, force) {
     this.hc = (this.hc || 0) + 1; if (!force && this.hc % 6) return;
     const res = standing(st), me = st.racers.find(r => r.me), place = res.indexOf(me) + 1, path = st.world.path;
-    $('hpos').innerHTML = `${place}<small>${ord(place).slice(-2)}</small>`; $('htime').textContent = fmt(st.clock);
-    $('hbar').innerHTML = st.racers.map(r => `<span class="dot ${r.me ? 'sel' : ''}" style="--c:${MARBLES[r.mi].ui};left:${clamp((r.s - path.sStart) / (path.sFinish - path.sStart), 0, 1) * 100}%"></span>`).join('');
+    $('hpos').innerHTML = `${place}<small>${ord(place).slice(-2)}</small>`; $('htime').textContent = fmt(st.clock); { const hl = $('hlap'); hl.style.display = st.laps > 1 ? '' : 'none'; if (st.laps > 1) hl.textContent = 'Lap ' + Math.min(st.laps, (me.lap || 0) + 1) + ' of ' + st.laps; }
+    $('hbar').innerHTML = st.racers.map(r => `<span class="dot ${r.me ? 'sel' : ''}" style="--c:${MARBLES[r.mi].ui};left:${clamp(((r.lap || 0) * (path.sFinish - path.sStart) + r.s - path.sStart) / ((path.sFinish - path.sStart) * st.laps), 0, 1) * 100}%"></span>`).join('');
   },
   results(res, me, place, t, best, st) {
     const nm = MARBLES[me.mi].name;
@@ -835,6 +845,7 @@ const Net = {
   beat(force) { if (!this.who) return; const now = Date.now(); if (!force && (now - this.lastBeat < 60000 || now - this.lastTouch > 600000)) return; this.lastBeat = now; this.put('mr:on:' + this.who, { t: Math.floor(now / 60000) }); if (!this.val('mr:in:' + this.who)) this.put('mr:in:' + this.who, { c: 1 }); },
   draw() {
     if (document.body.dataset.scr !== 'lobby') return;
+    ui.laps('llaps', Game.laps);
     $('lcourse').innerHTML = COURSES.map((c, i) => `<button class="chipb ${i === this.ci ? 'on' : ''}" data-ci="${i}">${c.name}</button>`).join('');
     const ks = this.known(), rtc = !!window.RTCPeerConnection;
     $('llist').innerHTML = !rtc ? '<p class="lnote">This device can\u2019t connect to another one for a live race.</p>' : ks.length ? ks.map(p => { const calling = this.calling && this.calling.who === p; return `<div class="lrow"><span class="ldot ${this.here(p) ? 'on' : ''}"></span><b>${esc(p)}</b><small>${this.here(p) ? 'here now' : 'not in the game right now'}</small><button class="btn ${calling ? 'ghost' : ''}" data-p="${esc(p)}">${calling ? 'Calling\u2026 cancel' : 'Challenge'}</button></div>`; }).join('') : '<p class="lnote">Nobody else has opened Marble Derby and typed the code yet. Once they do, they show up here.</p>';
@@ -879,15 +890,15 @@ const Net = {
     const L = this.link; if (!L) return; const st = Race.st; L.rx = performance.now();
     if (m.t === 'hi' && L.host) {
       const mine = Game.me, theirs = (m.mi | 0) % 6 === mine ? (mine + 1) % 6 : (m.mi | 0) % 6, order = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5);
-      this.send({ t: 'go', ci: L.ci, order, host: mine, guest: theirs }); this.begin(L, order, mine, theirs);
-    } else if (m.t === 'go' && !L.host) this.begin(L, m.order, m.guest, m.host, m.ci);
+      L.laps = Game.laps; this.send({ t: 'go', ci: L.ci, order, host: mine, guest: theirs, laps: L.laps }); this.begin(L, order, mine, theirs);
+    } else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; this.begin(L, m.order, m.guest, m.host, m.ci); }
     else if (m.t === 'in' && L.host && st && st.net) { st.net.inp.steer = clamp(+m.s || 0, -1, 1); st.net.inp.brake = !!m.b; const r = st.racers.find(x => x.remote); if (r) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
     else if (m.t === 'st' && !L.host && st && st.net) this.snap(st, m);
     else if (m.t === 'say' && !L.host) ui.feed(String(m.x).slice(0, 90));
   },
   begin(L, order, myMi, otherMi, ci) {
     if (ci != null) L.ci = ci; Game.watch = false; ui.invite(); ui.loading(true);
-    setTimeout(() => { setMode(Race); Race.start(COURSES[L.ci] || COURSES[0], order, myMi, false, { host: L.host, who: L.who, otherMi, inp: L.inp }); ui.loading(false); }, 60);
+    setTimeout(() => { setMode(Race); Race.start(COURSES[L.ci] || COURSES[0], order, myMi, false, { host: L.host, who: L.who, otherMi, inp: L.inp }, L.laps); ui.loading(false); }, 60);
   },
   // the caller's phone sends where everything is, about fifteen times a second
   tick(st) {
@@ -896,7 +907,7 @@ const Net = {
     if (L.host) {
       if (now - this.lastSend < 66) return; this.lastSend = now; const W2 = st.world;
       this.send({ t: 'st', T: r2(st.t), go: st.started ? 1 : 0, fl: st.flies,
-        r: st.racers.map(r => [r2(r.s), r2(r.u), r2(r.vs), r2(r.vu), r2(Math.max(0, r.boost)), r2(Math.max(0, r.husky)), r2(Math.max(0, r.ghost)), r2(Math.max(0, r.stun)), r2(Math.max(0, r.inv)), r2(Math.max(0, r.flag)), r2(Math.max(0, r.off)), ITEM_IDS.indexOf(r.item), r2(r.fin), r.go ? 1 : 0, r2(r.fp.x), r2(r.fp.y), r2(r.fp.z), r2(r.push)]),
+        r: st.racers.map(r => [r2(r.s), r2(r.u), r2(r.vs), r2(r.vu), r2(Math.max(0, r.boost)), r2(Math.max(0, r.husky)), r2(Math.max(0, r.ghost)), r2(Math.max(0, r.stun)), r2(Math.max(0, r.inv)), r2(Math.max(0, r.flag)), r2(Math.max(0, r.off)), ITEM_IDS.indexOf(r.item), r2(r.fin), r.go ? 1 : 0, r2(r.fp.x), r2(r.fp.y), r2(r.fp.z), r2(r.push), r.lap || 0]),
         bx: W2.boxes.map(b => b.dead ? 1 : 0).join(''), nd: W2.nuts.map(n => n.dead ? 1 : 0).join(''), nt: W2.nuts.filter(n => n.temp).map(n => [r2(n.s), r2(n.u)]), sh: st.shots.map(sh => [r2(sh.s), r2(sh.u)]) });
     } else {
       if (now - this.lastSend < 50) return; this.lastSend = now;
@@ -906,7 +917,7 @@ const Net = {
   snap(st, m) {
     const now = performance.now(); st.snapT = now; st.snapClock = +m.T || 0; st.flies = m.fl | 0; if (m.go) st.hostGo = true;
     const me = st.racers.find(r => r.me), had = me.item;
-    (m.r || []).forEach((a, k) => { const r = st.racers[k]; if (!r) return; r.sn = a; r.snT = now; r.vs = a[2]; r.vu = a[3]; r.boost = a[4]; r.husky = a[5]; r.ghost = a[6]; r.stun = a[7]; r.inv = a[8]; r.flag = a[9]; const wasOff = r.off > 0; r.off = a[10]; r.item = ITEM_IDS[a[11]] || null; r.fin = a[12]; r.go = !!a[13]; r.fp.set(a[14], a[15], a[16]); if (!r.me) r.push = a[17]; if (!r.seen || (wasOff && !(r.off > 0))) { r.s = a[0]; r.u = a[1]; r.seen = true; r.placed = false; } });
+    (m.r || []).forEach((a, k) => { const r = st.racers[k]; if (!r) return; r.sn = a; r.snT = now; r.vs = a[2]; r.vu = a[3]; r.boost = a[4]; r.husky = a[5]; r.ghost = a[6]; r.stun = a[7]; r.inv = a[8]; r.flag = a[9]; const wasOff = r.off > 0; r.off = a[10]; r.item = ITEM_IDS[a[11]] || null; r.fin = a[12]; r.go = !!a[13]; r.fp.set(a[14], a[15], a[16]); if (!r.me) r.push = a[17]; const lp = a[18] | 0, newLap = lp !== (r.lap || 0); if (newLap) { r.lap = lp; if (r.me && lp > 0) st.lapFx = 1; } if (!r.seen || newLap || (wasOff && !(r.off > 0))) { r.s = a[0]; r.u = a[1]; r.seen = true; r.placed = false; } });
     if (me.item !== had) ui.item(me.item);
     const W2 = st.world; W2.boxes.forEach((b, i) => { b.dead = m.bx && m.bx[i] === '1' ? 1 : 0; });
     const temps = m.nt || [], base = W2.nuts.filter(n => !n.temp).length; while (W2.nuts.length < base + temps.length) { const t2 = temps[W2.nuts.length - base]; W2.addNut(t2[0], t2[1], true); }
@@ -925,6 +936,7 @@ const Net = {
   },
 };
 $('llist').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { sndInit(); Net.call(b.dataset.p); } });
+document.addEventListener('click', e => { const b = e.target.closest('button[data-laps]'); if (!b) return; Game.laps = +b.dataset.laps; store.set('laps', Game.laps); if (b.parentNode.id === 'llaps') Net.draw(); else ui.courses(); });
 $('lcourse').addEventListener('click', e => { const b = e.target.closest('button[data-ci]'); if (b) { Net.ci = +b.dataset.ci; Net.draw(); } });
 setInterval(() => Net.poll(), 1000);
 
