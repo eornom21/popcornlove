@@ -87,6 +87,7 @@ body[data-watch="1"] .pad{display:none}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 120px);transform:translateX(-50%);background:rgba(10,16,34,.8);border-radius:99px;padding:9px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:5}
 #hint.on{opacity:1}
+#replay{flex-direction:column}.rpbadge{background:#d0261c;color:#fff;font:400 16px Bungee,Impact,sans-serif;border-radius:8px;padding:6px 12px;letter-spacing:1px;animation:rpb 1s steps(2) infinite}@keyframes rpb{50%{opacity:.55}}#rplabel{text-align:center;font:400 30px Bungee,Impact,sans-serif;color:#ffe066;text-shadow:0 3px 0 #a8321a,0 6px 18px rgba(0,0,0,.7)}#rpslow{text-align:center;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;opacity:.9;text-shadow:0 2px 6px #000;margin-bottom:20px}
 .dsn label{display:block;font:800 12px system-ui;text-transform:uppercase;letter-spacing:.5px;opacity:.8;margin:8px 0 5px}.dsn .lapsrow{justify-content:flex-start;margin-bottom:4px}.sws{display:grid;grid-template-columns:repeat(5,40px);gap:6px 14px;justify-content:center}.sw{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;padding:0}.sw.on{box-shadow:0 0 0 3px #ffe066,0 0 12px #ffe066;border-color:#fff}#dname{width:100%;font:700 17px system-ui;padding:10px 12px;border-radius:12px;border:0;background:#fff;color:#14213d}
 #course{overflow:auto;-webkit-overflow-scrolling:touch}body:not([data-cuppick="1"]) #clist{display:grid;grid-template-columns:1fr 1fr;gap:10px}body:not([data-cuppick="1"]) #clist .ccard{min-height:118px;margin:0;padding:10px 12px}body:not([data-cuppick="1"]) #clist .ccard b{font-size:17px}body:not([data-cuppick="1"]) #clist .ccard span{font-size:11.5px;line-height:1.25}
 .btn.gold2{background:linear-gradient(#fff1a8,#e0a81c);color:#3a2600}
@@ -154,7 +155,7 @@ body[data-watch="1"] #pushw{display:none}
   <div class="row" style="margin-top:12px"><button class="btn" id="bchal" style="background:linear-gradient(#ff8a70,#d0261c);color:#fff;box-shadow:0 5px 0 #7a120c,0 10px 22px rgba(0,0,0,.4)">Challenge someone</button></div>
   <div class="row" style="margin-top:12px"><button class="btn gold2" id="bcup">Monroe Cup</button><button class="btn ghost" id="brec">Family records</button></div>
   <p class="foot" style="margin-top:10px"><button id="bhow">How to play</button></p>
-  <p class="foot"><button class="bsnd">Sound on</button> · <button id="bver">Check for the latest version</button><br><span id="vno"></span><br><button id="bwho"></button></p>
+  <p class="foot"><button class="bsnd">Sound on</button> · <button class="bann">Announcer on</button><br><button id="bver">Check for the latest version</button><br><span id="vno"></span><br><button id="bwho"></button></p>
 </section>
 
 <section class="scr" id="pick">
@@ -191,10 +192,15 @@ body[data-watch="1"] #pushw{display:none}
 <section class="scr" id="results">
   <div class="panel"><div id="rhead"></div><p id="rtime"></p><div id="rphoto"></div><div id="rtro"></div><ol class="res" id="rlist"></ol><div id="rcup"></div><p id="rnote"></p>
   <div class="row"><button class="btn" id="ragain">Race again</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="rreplay">Watch the replay</button></div>
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="rcourse">New course</button><button class="btn ghost" id="rmarble">New marble</button></div>
   <div class="row" style="margin-top:12px"><button class="btn ghost bhome">Main menu</button></div></div>
 </section>
 
+<section class="scr" id="replay">
+  <div class="top"><div class="rpbadge">REPLAY</div><div class="sp"></div><button class="btn ghost" id="rpskip">Skip</button></div>
+  <div class="sp"></div><div id="rplabel"></div><div id="rpslow">slow motion</div>
+</section>
 <section class="scr" id="design">
   <h2 style="text-align:center;font-size:24px;text-shadow:0 3px 10px rgba(0,0,0,.7)">Design your marble</h2>
   <div class="sp"></div>

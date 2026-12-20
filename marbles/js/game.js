@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v12';
+export const BUILD = 'mb-v13';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -127,6 +127,7 @@ function sndInit() {
   SFX.ctx = new AC(); SFX.master = SFX.ctx.createGain(); SFX.master.gain.value = SFX.on ? 1 : 0; SFX.master.connect(SFX.ctx.destination);
   SOUNDS.forEach(n => fetch('audio/' + n + '.mp3?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => SFX.ctx.decodeAudioData(b))
     .then(d => { SFX.buf[n] = d; if (SFX.want && SFX.want[n]) loop(n, SFX.want[n]); }).catch(() => {}));
+  annLoad();
 }
 function play(name, vol = 1, rate = 1) {
   if (!SFX.ctx) return;
@@ -151,6 +152,19 @@ function loop(name, vol) {
   L.g.gain.setTargetAtTime(vol, SFX.ctx.currentTime, .15); return L;
 }
 function loopRate(name, r) { const L = SFX.loops[name]; if (L) L.s.playbackRate.setTargetAtTime(r, SFX.ctx.currentTime, .1); }
+// the announcer: short recorded lines; one at a time, a more important one may cut in
+const ANN = { on: true, until: 0, pri: 0, src: null, last: {} };
+try { ANN.on = localStorage.getItem('mb.ann') !== '0'; } catch (e) {}
+const ANN_CLIPS = ['off', 'lead-0', 'lead-1', 'lead-2', 'lead-3', 'lead-4', 'lead-5', 'lead-x', 'fly', 'tractor', 'husky', 'protest', 'jump', 'final', 'photo', 'win', 'over', 'almond', 'ghost', 'close', 'cup', 'youlead', 'treat'];
+function annLoad() { if (ANN.loaded || !SFX.ctx) return; ANN.loaded = true; ANN_CLIPS.forEach(n => fetch('audio/a-' + n + '.mp3?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => SFX.ctx.decodeAudioData(b)).then(d => { SFX.buf['a-' + n] = d; }).catch(() => {})); }
+function ann(id, pri = 1, gap = 0) {
+  if (!id || !ANN.on || !SFX.ctx || !SFX.on) return; const b = SFX.buf['a-' + id], now = SFX.ctx.currentTime; if (!b) return;
+  if (gap && ANN.last[id] && now - ANN.last[id] < gap) return;
+  if (now < ANN.until) { if (pri <= ANN.pri) return; try { ANN.src.stop(); } catch (e) {} }
+  const s = SFX.ctx.createBufferSource(), g = SFX.ctx.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g); g.connect(SFX.master); s.start(); ANN.src = s; ANN.until = now + b.duration + .35; ANN.pri = pri; ANN.last[id] = now;
+}
+const annFor = t => /flies off/.test(t) ? ['fly', 2, 7] : /tractor/.test(t) ? ['tractor', 2, 6] : /husky gives/.test(t) ? ['husky', 2, 6] : /UNDER PROTEST/.test(t) ? ['protest', 3, 0] : /almond/.test(t) ? ['almond', 1, 8] : /ghost/.test(t) ? ['ghost', 2, 8] : /Husky Treat/.test(t) ? ['treat', 1, 8] : null;
+function annToggle() { ANN.on = !ANN.on; try { localStorage.setItem('mb.ann', ANN.on ? '1' : '0'); } catch (e) {} if (!ANN.on && ANN.src) { try { ANN.src.stop(); } catch (e) {} } return ANN.on; }
 function sndToggle() {
   SFX.on = !SFX.on; try { localStorage.setItem('mb.snd', SFX.on ? '1' : '0'); } catch (e) {}
   if (SFX.master) SFX.master.gain.value = SFX.on ? 1 : 0; return SFX.on;
@@ -709,7 +723,7 @@ const Race = {
     marbles.forEach((m, k) => { m.visible = order.includes(k); world.scene.add(m); m.scale.setScalar(1); });
     st.racers.forEach((r, k) => { r.s = world.path.sStart; r.u = (k - 2.5) * 1.02; r.lap = 0; }); st.laps = [1, 2, 4].includes(laps) ? laps : 1;
     if (net) { st.net = net; net.inp = { steer: 0, brake: false }; st.racers.forEach(r => { if (r.mi === net.otherMi) { r.remote = true; r.who = net.who; } }); }
-    st.say = t => { ui.feed(t); if (st.net && st.net.host) Net.send({ t: 'say', x: t }); }; st.tags = st.racers.map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: icon('stun'), transparent: true, depthTest: false })); sp.visible = false; sp.renderOrder = 5; world.scene.add(sp); return sp; });
+    st.say = t => { ui.feed(t); const a = annFor(t); if (a) ann(a[0], a[1], a[2]); if (st.net && st.net.host) Net.send({ t: 'say', x: t }); }; st.tags = st.racers.map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: icon('stun'), transparent: true, depthTest: false })); sp.visible = false; sp.renderOrder = 5; world.scene.add(sp); return sp; });
     ui.item(null); ui.feed('');
     placeRacers(st); this.scene = world.scene; this.fit(); this.cam(1, true);
     ui.show('hud'); document.body.dataset.watch = watch ? '1' : '0'; ui.cam(false); ui.raceHud(st, true); ui.banner(watch ? 'Cheer for ' + MARBLES[me].name : net ? 'You against ' + net.who : 'Get ready', 1600);
@@ -735,15 +749,50 @@ const Race = {
     _r.copy(F2.u).lerp(Y, .55).normalize(); camera.up.lerp(_r, snap ? 1 : 1 - Math.exp(-dt * 4)); camera.lookAt(_u);
     st.world.env.follow(camera, me.pos);
   },
+  // ---- the replay: the start, the big moment and the finish again, from a camera beside the track
+  record(st) { st.recN = (st.recN || 0) + 1; if (st.recN % 3 || !st.started) return; const F = st.frames = st.frames || []; if (F.length > 7000) return; const a = new Float32Array(1 + st.racers.length * 11); a[0] = st.t;
+    st.racers.forEach((r, k) => { const o = 1 + k * 11; a[o] = r.s; a[o + 1] = r.u; a[o + 2] = Math.max(0, r.off); a[o + 3] = r.fp.x; a[o + 4] = r.fp.y; a[o + 5] = r.fp.z; a[o + 6] = Math.max(0, r.air || 0); a[o + 7] = r.airT || 1; a[o + 8] = r.airH || 0; a[o + 9] = r.lap || 0; a[o + 10] = r.fin ? 1 : 0; }); F.push(a); },
+  replay() {
+    const st = this.st, F = st && st.frames; if (!F || F.length < 40) return; const n = st.racers.length, meK = st.racers.findIndex(r => r.me), res = standing(st), winK = st.racers.indexOf(res[0]), tEnd = F[F.length - 1][0];
+    // the big moment: a marble leaving the track (yours first), else your own worst slow-down
+    let ev = null; for (let i = 1; i < F.length && !ev; i++) if (F[i][1 + meK * 11 + 2] > 0 && !(F[i - 1][1 + meK * 11 + 2] > 0)) ev = { t: F[i][0], k: meK, label: 'Off the track!' };
+    for (let i = 1; i < F.length && !ev; i++) for (let k = 0; k < n; k++) if (F[i][0] > 6 && F[i][1 + k * 11 + 2] > 0 && !(F[i - 1][1 + k * 11 + 2] > 0)) { ev = { t: F[i][0], k, label: 'Off the track!' }; break; }
+    if (!ev) { let worst = 0; for (let i = 20; i < F.length - 5; i++) { const o = 1 + meK * 11; if (F[i][o + 9] !== F[i - 10][o + 9] || F[i][o + 9] !== F[i - 20][o + 9]) continue; const drop = (F[i - 10][o] - F[i - 20][o]) - (F[i][o] - F[i - 10][o]); if (drop > worst && F[i][0] > 6) { worst = drop; ev = { t: F[i - 8][0], k: meK, label: 'Trouble!' }; } } }
+    const tf = res[0].fin || tEnd, segs = [{ a: F[0][0], b: Math.min(tEnd, F[0][0] + 4.5), rate: 1, k: meK, label: 'The start' }];
+    if (ev && ev.t > 6 && ev.t < tf - 4) segs.push({ a: ev.t - 2, b: ev.t + 2.6, rate: .6, k: ev.k, label: ev.label });
+    segs.push({ a: Math.max(F[0][0], tf - 1.7), b: Math.min(tEnd, tf + .45), rate: .3, k: winK, label: 'The finish' });
+    st.replay = { segs, i: -1, t: 0, fi: 0 }; this.replayNext(); ui.show('replay'); loop('crowd', .5);
+  },
+  frameAtT(t) { const st = this.st, F = st.frames, rp = st.replay; let i = rp.fi; if (i >= F.length - 1 || F[i][0] > t) i = 0; while (i < F.length - 2 && F[i + 1][0] <= t) i++; rp.fi = i; return i; },
+  replayNext() {
+    const st = this.st, rp = st.replay; rp.i++; if (rp.i >= rp.segs.length) return this.replayEnd(); const sg = rp.segs[rp.i], F = st.frames, path = st.world.path; rp.t = sg.a; rp.fi = 0;
+    const o = 1 + sg.k * 11, fm = F[this.frameAtT(sg.a + (sg.b - sg.a) * (sg.label === 'The finish' ? .8 : .55))], sM = fm[o], i = Math.round(sM / DS), side = path.kap[Math.min(path.n - 1, Math.max(0, i))] > 0 ? 1 : -1;
+    rp.cam = new THREE.Vector3(); rp.look = null;
+    if (sg.label === 'The start') { frameAt(path, path.sStart - 8, F2); rp.cam.copy(F2.p).addScaledVector(F2.u, 6.5); }                    // behind the gate, looking down the run
+    else if (sg.label === 'The finish') { frameAt(path, path.sFinish + 10, F2); rp.cam.copy(F2.p).addScaledVector(F2.u, 3.6); }             // past the line, looking back
+    else { frameAt(path, sM + 2, F2); rp.cam.copy(F2.p).addScaledVector(F2.r, side * (W + 1.2)).addScaledVector(F2.u, 8.5); }               // high on the outside of the bend
+    $('rplabel').textContent = sg.label; $('rpslow').style.display = sg.rate < 1 ? '' : 'none';
+  },
+  replayStep(dt) {
+    const st = this.st, rp = st.replay, sg = rp.segs[rp.i], F = st.frames; rp.t += dt * sg.rate; if (rp.t >= sg.b) { this.replayNext(); return; }
+    const i = this.frameAtT(rp.t), A = F[i], B = F[Math.min(F.length - 1, i + 1)], f = clamp((rp.t - A[0]) / Math.max(1e-4, B[0] - A[0]), 0, 1);
+    st.racers.forEach((r, k) => { const o = 1 + k * 11, same = A[o + 9] === B[o + 9]; r.s = same ? A[o] + (B[o] - A[o]) * f : A[o]; r.u = A[o + 1] + (B[o + 1] - A[o + 1]) * f; r.off = A[o + 2]; r.fp.set(A[o + 3] + (B[o + 3] - A[o + 3]) * f, A[o + 4] + (B[o + 4] - A[o + 4]) * f, A[o + 5] + (B[o + 5] - A[o + 5]) * f); r.air = A[o + 6]; r.airT = A[o + 7]; r.airH = A[o + 8]; r.inv = 0; r.stun = 0; r.flag = 0; r.ghost = 0; r.husky = 0; if (!same) r.placed = false; });
+    st.t = rp.t; placeRacers(st);
+    const tgt = st.racers[sg.k].pos; if (!rp.look) rp.look = tgt.clone(); else rp.look.lerp(tgt, 1 - Math.exp(-dt * 6));
+    camera.position.copy(rp.cam); camera.up.copy(Y); camera.lookAt(rp.look); const d = camera.position.distanceTo(rp.look); camera.fov = clamp(114.6 * Math.atan(5.2 / Math.max(3, d)), 24, 62) * (camera.aspect < 1 ? 1.25 : 1); camera.updateProjectionMatrix(); st.world.env.follow(camera, rp.look);
+  },
+  replayEnd() { const st = this.st; if (!st) return; st.replay = null; this.fit(); ui.show('results'); loop('crowd', 0); },
   update(dt) {
     const st = this.st, path = st.world.path; if (!st) return;
+    if (st.replay) { this.replayStep(dt); return; }
+    this.record(st);
     if (st.phase === 'grid') {
       st.count -= dt; const n = Math.ceil(st.count);
       if (st.net) { Net.tick(st); if (!st.net.host) st.count = st.hostGo ? 0 : Math.max(st.count, .05); }
       if (!st.beeped && st.count < 3) { st.beeped = true; [0, 1, 2].forEach(k => setTimeout(() => blip(660, .14, .45), k * 1000)); }
       ui.count(st.count > 0 ? (n > 3 ? '' : n) : '');
       if (st.count <= 0) {
-        st.phase = 'go'; st.started = true; if (!(st.net && !st.net.host)) st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55);
+        st.phase = 'go'; st.started = true; if (!(st.net && !st.net.host)) st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55); setTimeout(() => ann('off', 3), 450);
         
         st.racers.forEach(r => { r.t0 = rnd(0, .06); r.v0 = rnd(.3, .9); }); play('clack', .5, .6);
       }
@@ -757,8 +806,12 @@ const Race = {
       }
       if (st.net) Net.tick(st);
       if (!me.fin) st.clock = st.t;
-      if (st.lapFx) { st.lapFx = 0; const fx = $('lapfx'); fx.classList.add('on'); setTimeout(() => fx.classList.remove('on'), 260); ui.banner(me.lap === st.laps - 1 ? 'Final lap!' : 'Lap ' + (me.lap + 1) + ' of ' + st.laps, 1500); }
-      if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); }
+      if (st.lapFx) { st.lapFx = 0; const fx = $('lapfx'); fx.classList.add('on'); setTimeout(() => fx.classList.remove('on'), 260); ui.banner(me.lap === st.laps - 1 ? 'Final lap!' : 'Lap ' + (me.lap + 1) + ' of ' + st.laps, 1500); if (me.lap === st.laps - 1) ann('final', 3); }
+      if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); ann(st.photo ? 'photo' : standing(st)[0] === me && !st.watch ? 'win' : 'over', 4); }
+      // the announcer: a new leader, and a close finish
+      if (st.phase === 'go' && st.t > 5) { const sd = standing(st), L = sd[0]; if (st.annLead == null) st.annLead = L.mi; else if (L.mi !== st.annLead && !L.fin) { st.annLead = L.mi; if (st.t - (st.annLeadT || 0) > 7) { st.annLeadT = st.t; ann(L.me && !st.watch ? 'youlead' : L.mi < 6 ? 'lead-' + L.mi : 'lead-x', 1); } }
+        if (!st.annClose && (L.lap || 0) === st.laps - 1 && L.s > path.sFinish - 70 && sd[1] && (sd[1].lap || 0) === (L.lap || 0) && L.s - sd[1].s < 1.6) { st.annClose = true; ann('close', 2); } }
+      if (me.air > 0 && !st.annJump) { st.annJump = true; ann('jump', 1, 20); }
       if (st.phase === 'done' && st.t - st.doneAt > (st.watch ? 3.4 : 2.6) && !st.shown) { st.shown = true; Game.raceOver(st); }
       // crowd noise and bouncing stands
       let near = 0;
@@ -880,7 +933,7 @@ const Podium = {
     this.conf = new THREE.Points(cg, new THREE.PointsMaterial({ size: .13, vertexColors: true })); g.add(this.conf);
     camera.fov = 34; camera.updateProjectionMatrix(); camera.up.set(0, 1, 0);
     const won = rank[0] === me && !Game.watch, fresh = won ? giveCup() : false;
-    ui.podium(cup, rank, me, won, fresh); ui.show('podium'); play('fanfare', .9); play('cheer', .8);
+    ui.podium(cup, rank, me, won, fresh); ui.show('podium'); play('fanfare', .9); play('cheer', .8); setTimeout(() => ann('cup', 4), 900);
   },
   update(dt) {
     this.t += dt; const a = Math.sin(this.t * .35) * .5, tall = camera.aspect < 1, d = tall ? 23 : 8; camera.position.set(Math.sin(a) * d, tall ? 3 : 3.1, Math.cos(a) * d); camera.lookAt(0, tall ? -3.9 : 1.1, 0);
@@ -961,6 +1014,7 @@ const ui = {
     document.body.dataset.cup = cup ? '1' : '0';
     if (cup) { const last = cup.i >= cup.list.length; $('ragain').textContent = last ? 'To the podium' : 'Next: ' + COURSES[cup.list[cup.i]].name; $('rcup').innerHTML = `<h3>${cup.name.replace('The ', '')} after race ${cup.i} of ${cup.list.length}</h3>` + cupRank(cup).map((mi, k) => `<span class="${mi === me.mi ? 'me' : ''}">${k + 1}. ${dot(mi)}${MARBLES[mi].name} <b>${cup.pts[mi]}</b></span>`).join(''); } else $('rcup').innerHTML = '';
     $('rphoto').innerHTML = st.photo ? `<img src="${st.photo}" alt="The finish line"><b>Photo finish!</b>` : '';
+    $('rreplay').style.display = st.frames && st.frames.length > 40 ? '' : 'none';
     $('rtro').innerHTML = (got || []).map(g => `<div class="newtro"><i>${g[3]}</i><span><b>New trophy: ${g[1]}</b>${g[2]}</span></div>`).join('');
     this.show('results');
   },
@@ -972,6 +1026,8 @@ on('rmarble', () => Game.pickMarble());
 $('clist').addEventListener('click', e => { const b = e.target.closest('.ccard'); if (b && !Game.cupWant) Game.go(+b.dataset.c); });
 on('bdesign', () => Game.design()); on('dsave', () => Game.designSave()); on('dback', () => { setCustom(6, store.get('cu', null)); Game.pickMarble(); });
 $('design').addEventListener('click', e => { const k = e.target.closest('button[data-k]'), c = e.target.closest('button[data-c]'); if (!k && !c) return; const d = Game.cuDraft; d.n = $('dname').value || d.n; if (k) d.k = k.dataset.k; else if (c.parentNode.id === 'dcola') d.a = c.dataset.c; else d.b = c.dataset.c; setCustom(6, d); Pick.show(6); ui.design(d); });
+on('rreplay', () => Race.replay()); on('rpskip', () => Race.replayEnd());
+document.querySelectorAll('.bann').forEach(b => { const set = () => document.querySelectorAll('.bann').forEach(x => x.textContent = ANN.on ? 'Announcer on' : 'Announcer off'); set(); b.addEventListener('click', () => { sndInit(); annToggle(); set(); }); });
 on('bcup', () => Game.cupPick()); $('cupsel').addEventListener('click', e => { const b = e.target.closest('button[data-cup]'); if (b) { Game.cupSet = +b.dataset.cup; ui.courses(); } }); on('cupgo', () => Game.cupStart()); on('brec', () => Game.records()); on('poagain', () => { Game.title(); Game.cupPick(); });
 $('pdots').addEventListener('click', e => { const k = [...$('pdots').children].indexOf(e.target); if (k >= 0) Pick.set(k); });
 document.querySelectorAll('.bsnd').forEach(b => { const set = () => b.textContent = SFX.on ? 'Sound on' : 'Sound off'; set(); b.addEventListener('click', () => { sndInit(); sndToggle(); document.querySelectorAll('.bsnd').forEach(x => x.textContent = SFX.on ? 'Sound on' : 'Sound off'); }); });
@@ -1091,7 +1147,7 @@ const Net = {
     } else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; if (m.cu6) setCustom(6, cuClean(m.cu6)); if (m.cu7) setCustom(7, cuClean(m.cu7)); const ord2 = Array.isArray(m.order) ? m.order.map(x => x | 0).filter(x => x >= 0 && x < 8).slice(0, 6) : []; if (ord2.length === 6) this.begin(L, ord2, m.guest | 0, m.host | 0, m.ci); }
     else if (m.t === 'in' && L.host && st && st.net) { st.net.inp.steer = clamp(+m.s || 0, -1, 1); st.net.inp.brake = !!m.b; const r = st.racers.find(x => x.remote); if (r) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
     else if (m.t === 'st' && !L.host && st && st.net) this.snap(st, m);
-    else if (m.t === 'say' && !L.host) ui.feed(String(m.x).slice(0, 90));
+    else if (m.t === 'say' && !L.host) { const tx = String(m.x).slice(0, 90); ui.feed(tx); const an = annFor(tx); if (an) ann(an[0], an[1], an[2]); }
   },
   begin(L, order, myMi, otherMi, ci) {
     if (ci != null) L.ci = ci; Game.watch = false; ui.invite(); ui.loading(true);
@@ -1153,4 +1209,4 @@ export function frame(now) {
 }
 function tick(now) { if (!window.__mbStop) frame(now); requestAnimationFrame(tick); }
 resize(); Game.title(); requestAnimationFrame(tick);
-window.__mb = { setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
+window.__mb = { annInfo: () => ({ loaded: ANN_CLIPS.filter(n => SFX.buf['a-' + n]).length, said: Object.keys(ANN.last) }), setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
