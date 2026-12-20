@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v7';
+export const BUILD = 'mb-v8';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -277,7 +277,8 @@ export function buildPath(course) {
 }
 const hOf = u => { const a = Math.abs(u) - U0; return a > 0 ? KW * a * a : 0; };
 const dhOf = u => { const a = Math.abs(u) - U0; return a > 0 ? 2 * KW * a * Math.sign(u) : 0; };
-const _p = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3();
+const _p = new THREE.Vector3(), _r = new THREE.Vector3(), _u = new THREE.Vector3(), _cq = new THREE.Vector3();
+const TOUCH = matchMedia('(pointer: coarse)').matches;
 function frameAt(path, s, out) {
   const f = clamp(s / DS, 0, path.n - 1.001), i = Math.floor(f), t = f - i;
   out.p.lerpVectors(path.P[i], path.P[i + 1], t); out.r.lerpVectors(path.Rt[i], path.Rt[i + 1], t); out.u.lerpVectors(path.Up[i], path.Up[i + 1], t); out.t.copy(path.T[i]); out.i = i; return out;
@@ -493,7 +494,7 @@ function useItem(st, r) {
   else if (it === 'protest') { const L = res[0]; if (L === r || L.fin) r.boost = 1.4; else { st.say('UNDER PROTEST! ' + MARBLES[L.mi].name + ' is held up'); if (!(L.husky > 0)) { L.stun = 1.7; L.flag = 1.9; } } }
 }
 function flyOff(st, r, i) {
-  const path = st.world.path, sg = Math.sign(r.u); r.off = 1.5; r.offs++; r.fp.copy(r.pos); r.fv.copy(path.T[i]).multiplyScalar(r.vs * .55).addScaledVector(path.Rt[i], sg * 5.5).addScaledVector(Y, 5.5);
+  const path = st.world.path, sg = Math.sign(r.u); r.off = 1.5; r.offs++; r.fp.copy(r.pos); r.fv.copy(path.T[i]).multiplyScalar(r.vs * .3).addScaledVector(path.Rt[i], sg * 5.5).addScaledVector(Y, 6);
   let nm = ''; for (const sd of st.world.stands) if (Math.abs(sd.s - r.s) < 34) nm = ' at ' + sd.name; st.say(MARBLES[r.mi].name + ' flies off' + nm + '!'); st.flies++; if (r.me) play('cheer', .5, .8);
 }
 function stepRace(st, dt) {
@@ -502,7 +503,7 @@ function stepRace(st, dt) {
   const meR = rs.find(r => r.me); st.mean = rs.reduce((a, r) => a + r.s, 0) / rs.length; st.lead = Math.max(...rs.map(r => r.s));
   for (const r of rs) {
     if (!r.go) { if (st.t >= r.t0 && st.started) { r.go = true; r.vs = r.v0; } else continue; }
-    if (r.off > 0) { r.off -= dt; r.fv.y -= 15 * dt; r.fp.addScaledVector(r.fv, dt); if (r.off <= 0) { r.u = clamp(r.u * .3, -1, 1); r.vu = 0; r.vs = 4; r.inv = 1.3; r.placed = false; } continue; }
+    if (r.off > 0) { r.off -= dt; if (r.off > .65) { r.fv.y -= 15 * dt; r.fp.addScaledVector(r.fv, dt); } if (r.off <= 0) { r.u = clamp(r.u * .3, -1, 1); r.vu = 0; r.vs = 4; r.inv = 1; r.placed = false; } continue; }
     for (const k of ['boost', 'husky', 'ghost', 'stun', 'inv', 'flag']) if (r[k] > 0) r[k] -= dt;
     const f = clamp(r.s / DS, 0, path.n - 1), i = Math.floor(f), auto = !(r.me || r.remote) || st.watch, safe = r.ghost > 0 || r.husky > 0;
     let steer = 0, brake = false;
@@ -579,11 +580,13 @@ function placeRacers(st) {
   const path = st.world.path;
   for (const r of st.racers) {
     const m = marbles[r.mi];
-    if (r.off > 0) { m.position.copy(r.fp); m.rotation.x += .3; m.rotation.z += .2; r.pos.copy(r.fp); continue; }
+    if (r.off > 0) { // out over the lip, then (the last .65 s) an arc back to where it restarts
+      if (r.off < .65) { let k = 1 - r.off / .65; k = k * k * (3 - 2 * k); surfPos(path, r.s, clamp(r.u * .3, -1, 1), R, _p); r.pos.lerpVectors(r.fp, _p, k); r.pos.y += Math.sin(Math.PI * k) * 2.2; } else r.pos.copy(r.fp);
+      m.position.copy(r.pos); m.rotation.x += .3; m.rotation.z += .2; continue; }
     r.prev.copy(r.pos); surfPos(path, r.s, r.u, R, r.pos); m.position.copy(r.pos);
     if (r.stun > 0) m.rotation.y += .5; else if (r.placed) rollBy(m, r.pos.x - r.prev.x, r.pos.y - r.prev.y, r.pos.z - r.prev.z, F.u);
     r.placed = true;
-    m.visible = !(r.inv > 0) || Math.floor(st.t * 14) % 2 === 0;
+    m.visible = !(r.inv > 0) || Math.floor(st.t * 7) % 3 !== 0;
     const tg = st.tags[r.grid], kind = r.flag > 0 ? 'protest' : r.ghost > 0 ? 'ghost' : r.husky > 0 ? 'husky' : r.stun > 0 ? 'stun' : null;
     tg.visible = !!kind; if (kind) { if (tg.userData.k !== kind) { tg.material.map = icon(kind); tg.material.needsUpdate = true; tg.userData.k = kind; } tg.position.copy(r.pos); tg.position.y += kind === 'husky' ? .75 : 1.15; const sc = kind === 'stun' ? .8 : 1.5; tg.scale.set(sc, sc, 1); }
   }
@@ -614,9 +617,13 @@ const Race = {
       const far = camera.aspect < 1 ? 11 : 7.5; frameAt(path, me.s - far, F2); camera.position.copy(F2.p).addScaledVector(Y, far * .62);
       frameAt(path, me.s + 2, F2); camera.up.copy(Y); camera.lookAt(F2.p); st.world.env.follow(camera, F2.p); return;
     }
-    frameAt(path, me.s - 5.6, F2); _p.copy(F2.p).addScaledVector(F2.u, 2.9).addScaledVector(F2.r, me.u * .55);
+    if (snap || st.camWho == null) { st.camD = 0; st.camU = me.u; } else if (st.camWho !== me.mi) st.camD += st.camS0 - me.s;   // a new marble to follow: carry the old spot over and glide to the new one
+    st.camWho = me.mi; st.camS0 = me.s; st.camD *= Math.exp(-dt * 2.6); st.camU += (me.u - st.camU) * (1 - Math.exp(-dt * 6));
+    const cs = me.s + st.camD, cu = st.camU;
+    frameAt(path, cs - 5.6, F2); _p.copy(F2.p).addScaledVector(F2.u, 2.9).addScaledVector(F2.r, cu * .55);
     if (snap) camera.position.copy(_p); else camera.position.lerp(_p, 1 - Math.exp(-dt * 7));
-    frameAt(path, me.s + 7, F2); _u.copy(F2.p).addScaledVector(F2.r, me.u * .4).addScaledVector(F2.u, .3).lerp(me.pos, .6);
+    surfPos(path, cs, cu, R, _cq); if (me.off > 0) st.camF = 1; else st.camF = Math.max(0, (st.camF || 0) - dt * 2); if (!(me.off > 0) && Math.abs(st.camD) < .05) _cq.lerp(me.pos, 1 - st.camF);
+    frameAt(path, cs + 7, F2); _u.copy(F2.p).addScaledVector(F2.r, cu * .4).addScaledVector(F2.u, .3).lerp(_cq, .6);
     _r.copy(F2.u).lerp(Y, .55).normalize(); camera.up.lerp(_r, snap ? 1 : 1 - Math.exp(-dt * 4)); camera.lookAt(_u);
     st.world.env.follow(camera, me.pos);
   },
@@ -629,7 +636,7 @@ const Race = {
       ui.count(st.count > 0 ? (n > 3 ? '' : n) : '');
       if (st.count <= 0) {
         st.phase = 'go'; st.started = true; if (!(st.net && !st.net.host)) st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55);
-        if (!st.watch) { ui.hint('Swipe up to get rolling'); setTimeout(() => ui.hint(''), 3500); }
+        
         st.racers.forEach(r => { r.t0 = rnd(0, .06); r.v0 = rnd(.3, .9); }); play('clack', .5, .6);
       }
     } else {
@@ -655,12 +662,13 @@ const Race = {
       loop('crowd', .12 + near * .6); loop('roll', me.go ? clamp(me.vs / 22, 0, .8) : 0); if (st.watch && st.camLead) st.world.env.follow(camera, standing(st)[0].pos); loopRate('roll', .6 + me.vs / 26);
     }
     placeRacers(st); this.cam(dt); ui.raceHud(st);
-    { const me2 = st.racers.find(r => r.me); if (st.net && !st.net.host && me2.push > 0) me2.push = Math.max(0, me2.push - 1.5 * dt); $('pushm').style.height = (st.watch ? 0 : clamp(me2.push / 4, 0, 1) * clamp((CRUISE - me2.vs) / 5, .15, 1) * 100) + '%'; }
+    { const me2 = st.racers.find(r => r.me); if (st.net && !st.net.host && me2.push > 0) me2.push = Math.max(0, me2.push - 1.5 * dt); { const slow = !st.watch && st.started && !me2.fin && !(me2.off > 0) && st.t > 2.5 && me2.vs < (st.slowOn ? 10 : 6.5); if (slow !== !!st.slowOn) { st.slowOn = slow; ui.hint(slow ? (TOUCH ? 'Slow! Swipe up to get going' : 'Slow! Press the up arrow to get going') : ''); $('hint').classList.toggle('pulse', slow); } }
+      $('pushm').style.height = (st.watch ? 0 : clamp(me2.push / 4, 0, 1) * clamp((CRUISE - me2.vs) / 5, .15, 1) * 100) + '%'; }
     if (st.flash > 0) { st.flash -= dt; camera.fov += (camera.aspect < 1 ? 82 : 66 - camera.fov) * .1; } else this.fit();
     camera.updateProjectionMatrix();
   },
   useItem() { const st = this.st; if (!st || st.phase === 'grid' || st.watch) return; if (st.net && !st.net.host) { Net.pend.use = true; return; } useItem(st, st.racers.find(r => r.me)); },
-  push(a) { const st = this.st; if (!st || !st.started || st.watch) return; const me = st.racers.find(r => r.me); if (me.fin) return; me.push = Math.min(4, me.push + a); if (st.net && !st.net.host) Net.pend.push += a; if (me.vs < CRUISE - 1) blip(300 + me.push * 80, .06, .12); },
+  push(a) { const st = this.st; if (!st || !st.started || st.watch) return; const me = st.racers.find(r => r.me); if (me.fin) return; me.push = Math.min(4, me.push + a); if (st.net && !st.net.host) Net.pend.push += a; if (me.vs < CRUISE - 1) blip(300 + me.push * 80, .06, .12); else if (!st.fullAt || st.t - st.fullAt > 6) { st.fullAt = st.t; ui.hint('Already at full speed'); setTimeout(() => { if (Race.st === st && !st.slowOn) ui.hint(''); }, 1700); } },
   end() { loop('roll', 0); loop('crowd', 0); marbles.forEach(m => m.visible = true); const s = this.scene; if (s) s.traverse(o => { if (o.geometry && o.geometry !== sphereGeo && !marbles.some(m => m === o.parent)) o.geometry.dispose(); }); this.st = null; },
 };
 
@@ -728,7 +736,7 @@ const ui = {
   tutorial(done) {
     const T = [['The start', 'All six marbles line up side by side. The gate lifts and they roll.', 'gate', ''],
       ['Steering', 'Hold \u25C0 or \u25B6 to move across the run. On a computer, use the left and right arrow keys.', 'steer', ''],
-      ['Get rolling', 'Swipe up on the screen to push your marble. The faster and the more you swipe, the harder the push. It only helps until you are back up to normal speed, so use it after a stop.', '', 'SWIPE'],
+      ['After a stop', 'Your marble rolls by itself. If a walnut, a puddle or a tumble off the track slows you right down, swipe up on the screen a few times (or press the up arrow) to get back to speed. At full speed swiping does nothing.', '', 'SWIPE'],
       ['Brake', 'Too fast into a banked turn and you fly off the track. You restart where you left it, but slower. Hold BRAKE before the tight ones.', '', 'BRAKE'],
       ['Cherry lugs', 'Roll through a lug to pick something up, then tap the gold button to use it. Cherries: speed. Almond: knocks the marble ahead. Walnut: drop it behind you. The further back you are, the better the pick.', '', 'lug almond walnut'],
       ['The good stuff', "Husky Treat: a husky drags you up the field. Protest: the leader is held up, Uncle Dave style. Uncle John's ghost: glide through everything.", '', 'husky protest ghost'],

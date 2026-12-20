@@ -87,6 +87,7 @@ body[data-watch="1"] .pad{display:none}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 120px);transform:translateX(-50%);background:rgba(10,16,34,.8);border-radius:99px;padding:9px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:5}
 #hint.on{opacity:1}
+#hint.pulse{background:#c0392b;animation:hpulse .7s ease-in-out infinite alternate}@keyframes hpulse{to{transform:translateX(-50%) scale(1.08)}}
 #count{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:120px;color:#fff;text-shadow:0 6px 0 #a8321a,0 12px 30px rgba(0,0,0,.7);pointer-events:none;z-index:5}
 #count.pop{animation:pop .5s}@keyframes pop{0%{transform:translate(-50%,-50%) scale(1.8);opacity:.2}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 #load{position:fixed;inset:0;background:#14213d;display:none;place-items:center;z-index:9;font-family:Bungee,Impact,sans-serif;font-size:24px}#load.on{display:grid}
