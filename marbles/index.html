@@ -87,6 +87,7 @@ body[data-watch="1"] .pad{display:none}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 120px);transform:translateX(-50%);background:rgba(10,16,34,.8);border-radius:99px;padding:9px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;z-index:5}
 #hint.on{opacity:1}
+.lin{color:#7be38f;font-weight:800;padding:0 8px}#lobby{overflow:auto}
 #replay{flex-direction:column}.rpbadge{background:#d0261c;color:#fff;font:400 16px Bungee,Impact,sans-serif;border-radius:8px;padding:6px 12px;letter-spacing:1px;animation:rpb 1s steps(2) infinite}@keyframes rpb{50%{opacity:.55}}#rplabel{text-align:center;font:400 30px Bungee,Impact,sans-serif;color:#ffe066;text-shadow:0 3px 0 #a8321a,0 6px 18px rgba(0,0,0,.7)}#rpslow{text-align:center;font-weight:800;letter-spacing:2px;text-transform:uppercase;font-size:12px;opacity:.9;text-shadow:0 2px 6px #000;margin-bottom:20px}
 .dsn label{display:block;font:800 12px system-ui;text-transform:uppercase;letter-spacing:.5px;opacity:.8;margin:8px 0 5px}.dsn .lapsrow{justify-content:flex-start;margin-bottom:4px}.sws{display:grid;grid-template-columns:repeat(5,40px);gap:6px 14px;justify-content:center}.sw{width:40px;height:40px;border-radius:50%;border:2px solid rgba(255,255,255,.5);cursor:pointer;padding:0}.sw.on{box-shadow:0 0 0 3px #ffe066,0 0 12px #ffe066;border-color:#fff}#dname{width:100%;font:700 17px system-ui;padding:10px 12px;border-radius:12px;border:0;background:#fff;color:#14213d}
 #course{overflow:auto;-webkit-overflow-scrolling:touch}body:not([data-cuppick="1"]) #clist{display:grid;grid-template-columns:1fr 1fr;gap:10px}body:not([data-cuppick="1"]) #clist .ccard{min-height:118px;margin:0;padding:10px 12px}body:not([data-cuppick="1"]) #clist .ccard b{font-size:17px}body:not([data-cuppick="1"]) #clist .ccard span{font-size:11.5px;line-height:1.25}
@@ -177,8 +178,8 @@ body[data-watch="1"] #pushw{display:none}
 
 <section class="scr" id="lobby">
   <h2>Challenge someone</h2>
-  <div class="panel" style="margin-top:12px"><p class="lnote" style="margin-bottom:8px">Pick the course, then tap a name. You both race live on your own phones.</p><div id="lcourse"></div><div class="lapsrow" id="llaps"></div><div id="llist"></div></div>
-  <div class="row" style="margin-top:14px"><button class="btn ghost" id="lback">Back</button></div>
+  <div class="panel" style="margin-top:12px"><p class="lnote" id="lnote2" style="margin-bottom:8px">Pick the course, then tap a name. You all race live on your own phones.</p><div id="lcourse"></div><div class="lapsrow" id="llaps"></div><div id="llist"></div></div>
+  <div class="row" style="margin-top:14px"><button class="btn" id="lstart" style="display:none">Start the race</button><button class="btn ghost" id="lback">Back</button></div>
 </section>
 
 <section class="scr" id="hud">

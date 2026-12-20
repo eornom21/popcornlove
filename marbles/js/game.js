@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v13';
+export const BUILD = 'mb-v14';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -269,7 +269,7 @@ export const CU_COLS = ['#e02020', '#ff7a1a', '#f5c400', '#1fa84a', '#12b5b0', '
 export const CU_KINDS = [['cat', "Cat's eye"], ['cswirl', 'Swirl'], ['solid', 'Sparkle']];
 const cuClean = d => { d = d || {}; const ok = c => CU_COLS.includes(c); return { k: CU_KINDS.some(x => x[0] === d.k) ? d.k : 'cat', a: ok(d.a) ? d.a : CU_COLS[5], b: ok(d.b) ? d.b : CU_COLS[8], n: String(d.n || '').replace(/[^A-Za-z0-9 '!.-]/g, '').trim().slice(0, 14) || 'My marble' }; };
 const cuDef = d => { d = cuClean(d); return { id: 'custom', custom: true, name: d.n, kind: d.k, c: new THREE.Color(d.a).getHex(), c2: new THREE.Color(d.b).getHex(), ui: d.a, fb: [d.a, d.b, '#ffffff'] }; };
-MARBLES[6] = cuDef(null); MARBLES[7] = cuDef({ k: 'cswirl', a: CU_COLS[0], b: CU_COLS[2], n: 'Their marble' });
+MARBLES[6] = cuDef(null); for (let q = 7; q < 12; q++) MARBLES[q] = cuDef({ k: 'cswirl', a: CU_COLS[(q - 7) % 8], b: CU_COLS[(q - 5) % 8], n: 'Their marble' });
 const marbles = MARBLES.map(makeMarble);
 function setCustom(slot, d) { const old = marbles[slot], par = old.parent; if (par) par.remove(old); old.traverse(o => { if (o.geometry && o.geometry !== sphereGeo) o.geometry.dispose(); if (o.material) { if (o.material.map) o.material.map.dispose(); o.material.dispose(); } });
   MARBLES[slot] = cuDef(d); const m = marbles[slot] = makeMarble(MARBLES[slot], slot); m.visible = false; if (par) par.add(m); return m; }
@@ -569,7 +569,7 @@ function makeRacers(order, me) { // order: marble numbers left to right at the g
 const LIM = W - R - .1, FLY = 5.0, CRUISE = 16, RAMP_H = .95, SPLIT_HW = .72;
 // where a mover is at a given moment of the race (the same on both phones of a live race)
 function moverAt(m, t, o) { if (m.kind === 'tractor') { o.s = m.s; o.u = 2.35 * Math.sin(t * .9 + m.ph); } else if (m.kind === 'sprinkler') { o.s = m.s; o.u = 1.7 * Math.sin(t * .8 + m.ph); } else { o.s = m.s0 + (m.s1 - m.s0) * (.5 + .5 * Math.sin(t * .28 + m.ph)); o.u = 1.6 * Math.sin(t * .62 + m.ph); } return o; }
-const _mv = { s: 0, u: 0 }, _mx = new THREE.Matrix4();
+const _mv = { s: 0, u: 0 }, _mx = new THREE.Matrix4(), NOIN = { steer: 0, brake: false };
 function giveItem(st, r) {
   const k = standing(st).indexOf(r) + 1, T = k === 1 ? [['cherry', 45], ['walnut', 45], ['almond', 10]] : k <= 3 ? [['cherry', 36], ['almond', 30], ['walnut', 14], ['ghost', 20]] : [['cherry', 22], ['almond', 18], ['husky', 27], ['protest', 21], ['ghost', 12]];
   let x = Math.random() * T.reduce((a, t) => a + t[1], 0); for (const t of T) { if ((x -= t[1]) <= 0) { r.item = t[0]; break; } }
@@ -599,7 +599,7 @@ function stepRace(st, dt) {
     for (const k of ['boost', 'husky', 'ghost', 'stun', 'inv', 'flag']) if (r[k] > 0) r[k] -= dt;
     const f = clamp(r.s / DS, 0, path.n - 1), i = Math.floor(f), auto = !(r.me || r.remote) || st.watch, safe = r.ghost > 0 || r.husky > 0;
     let steer = 0, brake = false;
-    if (!auto) { const inp = r.remote ? st.net.inp : st; steer = inp.steer * 11; brake = inp.brake; }
+    if (!auto) { const inp = r.remote ? (st.net.inps[r.mi] || NOIN) : st; steer = inp.steer * 11; brake = inp.brake; }
     else if (!r.fin) {
       let tgt = Math.sin(st.t * .5 + r.wob) * .5;
       const ka = path.kap[Math.min(path.n - 1, i + 30)]; if (Math.abs(ka) > .01) tgt = -Math.sign(ka) * U0 * r.line * .4 + tgt * .4;
@@ -722,7 +722,7 @@ const Race = {
     const world = buildWorld(course), st = this.st = { world, racers: makeRacers(order, me), watch: !!watch, camLead: false, shots: [], tags: [], flies: 0, hits: 0, brake: false, t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
     marbles.forEach((m, k) => { m.visible = order.includes(k); world.scene.add(m); m.scale.setScalar(1); });
     st.racers.forEach((r, k) => { r.s = world.path.sStart; r.u = (k - 2.5) * 1.02; r.lap = 0; }); st.laps = [1, 2, 4].includes(laps) ? laps : 1;
-    if (net) { st.net = net; net.inp = { steer: 0, brake: false }; st.racers.forEach(r => { if (r.mi === net.otherMi) { r.remote = true; r.who = net.who; } }); }
+    if (net) { st.net = net; net.inps = net.inps || {}; st.racers.forEach(r => { if (net.names[r.mi]) { r.remote = true; r.who = net.names[r.mi]; } }); net.who = Object.values(net.names).join(' and '); }
     st.say = t => { ui.feed(t); const a = annFor(t); if (a) ann(a[0], a[1], a[2]); if (st.net && st.net.host) Net.send({ t: 'say', x: t }); }; st.tags = st.racers.map(() => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: icon('stun'), transparent: true, depthTest: false })); sp.visible = false; sp.renderOrder = 5; world.scene.add(sp); return sp; });
     ui.item(null); ui.feed('');
     placeRacers(st); this.scene = world.scene; this.fit(); this.cam(1, true);
@@ -910,7 +910,7 @@ function tally(st, res, me, place, t, newBest) {
   } else store.set('streak', 0);
   if (place <= 3 && !me.offs && !me.nutHits) give('clean');
   if (st.laps === 4) give('four');
-  if (st.net) { const o = st.racers.find(r => r.remote); if (o && place < res.indexOf(o) + 1) give('feud'); }
+  if (st.net) { if (st.racers.some(o => o.remote && place < res.indexOf(o) + 1)) give('feud'); }
   if (newBest && !st.net) lb.b[cid + '.' + st.laps] = Math.round(t * 100) / 100;
   store.set('tro', tro); lb.t = Object.keys(tro).length; store.set('lb', lb); lbSend();
   return got;
@@ -1009,7 +1009,7 @@ const ui = {
     $('rhead').textContent = st.watch ? (place === 1 ? nm + ' wins!' : `${nm} came ${ord(place)}`) : place === 1 ? 'You win!' : place <= 3 ? `${ord(place)} place!` : `${ord(place)} place`;
     $('rtime').textContent = st.watch ? `Time ${fmt(t)}` : `Your time ${fmt(t)}` + (best == null ? '  ·  New best!' : `  ·  Best ${fmt(best)}`);
     $('ragain').textContent = st.net ? 'Back to challenges' : st.watch ? 'Watch another' : 'Race again'; document.body.dataset.net = st.net ? '1' : '0';
-    if (st.net) { const o = st.racers.find(r => r.remote), po = o ? res.indexOf(o) + 1 : 9; $('rhead').textContent = place < po ? 'You beat ' + st.net.who + '!' : st.net.who + ' beat you'; } $('rnote').textContent = (st.flies ? st.flies + (st.flies === 1 ? ' marble flew off. ' : ' marbles flew off. ') : '') + 'All results under protest.  — Uncle Dave';
+    if (st.net) { const hum = res.filter(r => r.me || r.remote), hp = hum.indexOf(me) + 1; if (hum.length === 2) { const o = hum.find(r => !r.me); $('rhead').textContent = hp === 1 ? 'You beat ' + o.who + '!' : o.who + ' beat you'; } else if (hum.length > 2) $('rhead').textContent = hp === 1 ? 'You beat the family!' : ord(hp) + ' of the ' + hum.length + ' of you'; } $('rnote').textContent = (st.flies ? st.flies + (st.flies === 1 ? ' marble flew off. ' : ' marbles flew off. ') : '') + 'All results under protest.  — Uncle Dave';
     $('rlist').innerHTML = res.map((r, k) => `<li class="${r.me ? 'me' : ''}">${dot(r.mi)}<b>${ord(k + 1)}</b> ${MARBLES[r.mi].name}${r.me ? (st.watch ? ' <u>yours</u>' : ' <u>you</u>') : r.remote ? ` <u>${esc(r.who)}</u>` : ''}<span>${cup ? '<i class="cpts">+' + CUP_PTS[k] + '</i> ' : ''}${r.fin ? fmt(r.fin) : ''}</span></li>`).join('');
     document.body.dataset.cup = cup ? '1' : '0';
     if (cup) { const last = cup.i >= cup.list.length; $('ragain').textContent = last ? 'To the podium' : 'Next: ' + COURSES[cup.list[cup.i]].name; $('rcup').innerHTML = `<h3>${cup.name.replace('The ', '')} after race ${cup.i} of ${cup.list.length}</h3>` + cupRank(cup).map((mi, k) => `<span class="${mi === me.mi ? 'me' : ''}">${k + 1}. ${dot(mi)}${MARBLES[mi].name} <b>${cup.pts[mi]}</b></span>`).join(''); } else $('rcup').innerHTML = '';
@@ -1021,7 +1021,7 @@ const ui = {
 };
 const on = (id, fn) => $(id).addEventListener('click', e => { sndInit(); fn(e); });
 on('bplay', () => Game.begin(false)); on('bwatch', () => Game.begin(true)); on('bhow', () => ui.tutorial()); on('bcam', () => { const st = Race.st; if (st) { st.camLead = !st.camLead; ui.cam(st.camLead); } }); on('pprev', () => Pick.set(Pick.i - 1)); on('pnext', () => Pick.set(Pick.i + 1)); on('pok', () => Game.pickCourse());
-on('cback', () => Game.pickMarble()); on('ragain', () => { if (Net.link) { Net.hangup(); Game.lobby(); } else if (document.body.dataset.net === '1') Game.lobby(); else if (Game.cup) Game.cupNext(); else Game.again(); }); on('bchal', () => Game.lobby()); on('lback', () => Game.title()); on('bwho', () => { try { localStorage.removeItem('mb.who'); } catch (e) {} location.reload(); }); on('rcourse', () => { setMode(Pick); Pick.start(Game.me); Game.pickCourse(); });
+on('cback', () => Game.pickMarble()); on('ragain', () => { if (Net.link) { Net.hangup(); Game.lobby(); } else if (document.body.dataset.net === '1') Game.lobby(); else if (Game.cup) Game.cupNext(); else Game.again(); }); on('bchal', () => Game.lobby()); on('lback', () => { Net.hangup(); Game.title(); }); on('lstart', () => Net.start()); on('bwho', () => { try { localStorage.removeItem('mb.who'); } catch (e) {} location.reload(); }); on('rcourse', () => { setMode(Pick); Pick.start(Game.me); Game.pickCourse(); });
 on('rmarble', () => Game.pickMarble());
 $('clist').addEventListener('click', e => { const b = e.target.closest('.ccard'); if (b && !Game.cupWant) Game.go(+b.dataset.c); });
 on('bdesign', () => Game.design()); on('dsave', () => Game.designSave()); on('dback', () => { setCustom(6, store.get('cu', null)); Game.pickMarble(); });
@@ -1072,7 +1072,7 @@ const lsGet = k => { try { return localStorage.getItem('mb.' + k) || ''; } catch
 const ITEM_IDS = [null, 'cherry', 'almond', 'walnut', 'husky', 'protest', 'ghost'];
 const r2 = x => Math.round(x * 100) / 100;
 const Net = {
-  map: {}, since: 0, who: lsGet('who'), code: lsGet('code'), dev: lsGet('dev'), seen: {}, calling: null, link: null, busy: false, q: [], ci: 0, lastTouch: Date.now(), lastPoll: 0, lastBeat: 0, pend: { push: 0, use: false }, lastSend: 0,
+  map: {}, since: 0, who: lsGet('who'), code: lsGet('code'), dev: lsGet('dev'), seen: {}, calls: {}, link: null, busy: false, q: [], ci: 0, lastTouch: Date.now(), lastPoll: 0, lastBeat: 0, pend: { push: 0, use: false }, lastSend: 0,
   val(k) { const e = this.map[k]; return e ? e[0] : null; },
   put(k, v) { this.map[k] = [v, Date.now(), 0]; this.q.push([k, v, 0]); },
   async sync() {
@@ -1099,64 +1099,77 @@ const Net = {
     if (document.body.dataset.scr !== 'lobby') return;
     ui.laps('llaps', Game.laps);
     $('lcourse').innerHTML = COURSES.map((c, i) => `<button class="chipb ${i === this.ci ? 'on' : ''}" data-ci="${i}">${c.name}</button>`).join('');
-    const ks = this.known(), rtc = !!window.RTCPeerConnection;
-    $('llist').innerHTML = !rtc ? '<p class="lnote">This device can\u2019t connect to another one for a live race.</p>' : ks.length ? ks.map(p => { const calling = this.calling && this.calling.who === p; return `<div class="lrow"><span class="ldot ${this.here(p) ? 'on' : ''}"></span><b>${esc(p)}</b><small>${this.here(p) ? 'here now' : 'not in the game right now'}</small><button class="btn ${calling ? 'ghost' : ''}" data-p="${esc(p)}">${calling ? 'Calling\u2026 cancel' : 'Challenge'}</button></div>`; }).join('') : '<p class="lnote">Nobody else has opened Marble Derby and typed the code yet. Once they do, they show up here.</p>';
+    const ks = this.known(), rtc = !!window.RTCPeerConnection, room = this.link && this.link.host ? this.link.links : [], inRoom = p => room.some(l => l.who === p && l.mi != null), waiting = this.link && !this.link.host;
+    $('llist').innerHTML = !rtc ? '<p class="lnote">This device can\u2019t connect to another one for a live race.</p>' : waiting ? `<p class="lnote" style="padding:14px 0">Connected. Waiting for ${esc(this.link.who)} to start the race\u2026</p>` : ks.length ? ks.map(p => { const calling = !!this.calls[p], inn = inRoom(p); return `<div class="lrow"><span class="ldot ${this.here(p) ? 'on' : ''}"></span><b>${esc(p)}</b><small>${inn ? 'in the race' : this.here(p) ? 'here now' : 'not in the game right now'}</small>${inn ? '<span class="lin">\u2713 In</span>' : `<button class="btn ${calling ? 'ghost' : ''}" data-p="${esc(p)}">${calling ? 'Calling\u2026 cancel' : room.length ? 'Add' : 'Challenge'}</button>`}</div>`; }).join('') : '<p class="lnote">Nobody else has opened Marble Derby and typed the code yet. Once they do, they show up here.</p>';
+    const nIn = room.filter(l => l.mi != null).length; $('lstart').style.display = nIn ? '' : 'none'; $('lstart').textContent = 'Start the race (' + (nIn + 1) + ' of you)'; $('lnote2').textContent = nIn ? 'Add more people, or start. Up to six of you.' : 'Pick the course, then tap a name. You all race live on your own phones.';
   },
   onData() {
     this.draw(); if (mode === Race) return;
-    // an answer to my call
-    const c = this.calling; if (c && !c.answered) { const a = this.read(c.base, 'a'); if (a && a.re === c.oid) { c.answered = true; c.pc.setRemoteDescription({ type: 'answer', sdp: a.sdp }).catch(() => this.cancel('Could not connect. Try again.')); } }
+    // answers to my calls
+    for (const w in this.calls) { const c = this.calls[w]; if (c.answered) continue; const a = this.read(c.base, 'a'); if (a && a.re === c.oid) { c.answered = true; c.pc.setRemoteDescription({ type: 'answer', sdp: a.sdp }).catch(() => this.cancel(w, 'Could not connect. Try again.')); } }
     // someone calling me
-    if (this.link || this.calling || !window.RTCPeerConnection) return;
+    if (this.link || Object.keys(this.calls).length || !window.RTCPeerConnection) return;
     for (const k in this.map) { const m = /^mr:(.+)\|(.+):o$/.exec(k); if (!m || m[2] !== this.who) continue; const o = this.read('mr:' + m[1] + '|' + m[2], 'o'); if (!o || this.seen[o.id]) continue; this.seen[o.id] = 1; ui.invite(m[1], COURSES[o.ci | 0] ? COURSES[o.ci | 0].name : '', () => this.join(m[1])); play('cheer', .4, 1.5); break; }
   },
   call(who) {
-    if (this.calling) return this.cancel(); if (this.link) return;
-    const base = 'mr:' + this.who + '|' + who, pc = new RTCPeerConnection(ICE), c = this.calling = { who, base, pc, t: Date.now(), ci: this.ci };
+    if (this.calls[who]) return this.cancel(who); if (this.link && !this.link.host) return; if ((this.link ? this.link.links.length : 0) + Object.keys(this.calls).length >= 5) { ui.banner('Six is the most that can race.', 2200); return; }
+    const base = 'mr:' + this.who + '|' + who, pc = new RTCPeerConnection(ICE), c = this.calls[who] = { who, base, pc, t: Date.now(), ci: this.ci };
     this.wire(pc.createDataChannel('mr'), pc, true, who, this.ci); this.draw();
-    pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => this.iceDone(pc)).then(() => { if (this.calling !== c) return; c.oid = this.publish(base, 'o', pc.localDescription.sdp, { ci: this.ci }); this.sync(); }).catch(() => this.cancel('Could not start the call.'));
+    pc.createOffer().then(o => pc.setLocalDescription(o)).then(() => this.iceDone(pc)).then(() => { if (this.calls[who] !== c) return; c.oid = this.publish(base, 'o', pc.localDescription.sdp, { ci: this.ci }); this.sync(); }).catch(() => this.cancel(who, 'Could not start the call.'));
   },
-  cancel(msg) { const c = this.calling; if (!c) return; this.calling = null; try { c.pc.close(); } catch (e) {} this.wipe(c.base, 'o'); this.sync(); this.draw(); if (msg) ui.banner(msg, 2200); },
+  cancel(who, msg) { const c = this.calls[who]; if (!c) return; delete this.calls[who]; try { c.pc.close(); } catch (e) {} this.wipe(c.base, 'o'); this.sync(); this.draw(); if (msg) ui.banner(msg, 2200); },
   join(who) {
     const base = 'mr:' + who + '|' + this.who, o = this.read(base, 'o'); if (!o) { ui.banner('That invitation has gone. Ask ' + who + ' to call again.', 2400); return; }
     const pc = new RTCPeerConnection(ICE); this.joining = { pc, who }; pc.ondatachannel = e => this.wire(e.channel, pc, false, who, o.ci | 0);
     ui.banner('Connecting to ' + who + '\u2026', 4000);
     pc.setRemoteDescription({ type: 'offer', sdp: o.sdp }).then(() => pc.createAnswer()).then(a => pc.setLocalDescription(a)).then(() => this.iceDone(pc)).then(() => { this.publish(base, 'a', pc.localDescription.sdp, { re: o.id }); this.sync(); }).catch(() => ui.banner('Could not connect. Try again.', 2400));
   },
+  // the caller's phone keeps one line to each person who joined (this.link.links); a joiner's phone keeps one line, to the caller
   wire(dc, pc, host, who, ci) {
+    const ln = { dc, pc, who, mi: null, cu: null, rx: 0 };
     dc.onopen = () => {
-      this.link = { dc, pc, host, who, ci, inp: { steer: 0, brake: false } }; this.joining = null;
-      if (host) { const c = this.calling; this.calling = null; if (c) this.wipe(c.base, 'o'); } else { this.wipe('mr:' + who + '|' + this.who, 'a'); this.send({ t: 'hi', mi: Game.me, cu: Game.me === 6 ? store.get('cu', null) : null }); }
-      this.sync();
+      if (host) { const c = this.calls[who]; delete this.calls[who]; if (c) this.wipe(c.base, 'o'); if (!this.link || !this.link.host) this.link = { host: true, links: [], ci }; this.link.links.push(ln); }
+      else { this.link = { host: false, dc, pc, who, ci }; this.joining = null; this.wipe('mr:' + who + '|' + this.who, 'a'); this.send({ t: 'hi', mi: Game.me, cu: Game.me === 6 ? store.get('cu', null) : null }); if (mode !== Race) { Game.lobby(); ui.banner('Connected to ' + who, 1800); } }
+      this.sync(); this.draw();
     };
-    dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } this.got(m); };
-    dc.onclose = () => { if (this.link && this.link.dc === dc) this.lost(); };
+    dc.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch (err) { return; } this.got(m, ln); };
+    dc.onclose = () => { if (this.link && (this.link.dc === dc || (this.link.host && this.link.links.includes(ln)))) this.lost(ln); };
   },
-  send(m) { const L = this.link; if (L && L.dc.readyState === 'open') { try { L.dc.send(JSON.stringify(m)); } catch (e) {} } },
-  hangup() { const L = this.link; this.link = null; if (L) { try { L.dc.close(); L.pc.close(); } catch (e) {} } if (this.calling) this.cancel(); },
-  lost() {
-    const L = this.link; this.link = null; const st = Race.st;
-    if (mode === Race && st && st.net) { if (st.net.host) { st.racers.forEach(r => { r.remote = false; }); ui.feed(L.who + ' dropped out'); st.net = null; } else if (!st.shown) { ui.banner('Lost the connection to ' + L.who, 2600); Game.title(); } }
+  send(m, only) { const L = this.link; if (!L) return; const tx = JSON.stringify(m); for (const l of (L.host ? (only ? [only] : L.links) : [L])) if (l.dc.readyState === 'open') { try { l.dc.send(tx); } catch (e) {} } },
+  hangup() { const L = this.link; this.link = null; if (L) for (const l of (L.host ? L.links : [L])) { try { l.dc.onclose = null; l.dc.close(); l.pc.close(); } catch (e) {} } for (const w of Object.keys(this.calls)) this.cancel(w); },
+  lost(ln) {
+    const L = this.link, st = Race.st; if (!L) return;
+    if (L.host) { L.links = L.links.filter(l => l !== ln); if (mode === Race && st && st.net) { const r = st.racers.find(x => x.mi === ln.mi); if (r) r.remote = false; ui.feed(ln.who + ' dropped out'); } if (!L.links.length) { this.link = null; if (st && st.net) st.net = null; } this.draw(); }
+    else { this.link = null; if (mode === Race && st && st.net) { if (!st.shown) { ui.banner('Lost the connection to ' + L.who, 2600); Game.title(); } } else { ui.banner(L.who + ' left.', 2200); this.draw(); } }
   },
-  got(m) {
-    const L = this.link; if (!L) return; const st = Race.st; L.rx = performance.now();
-    if (m.t === 'hi' && L.host) {
-      const mine = Game.me, gm = (m.mi | 0), theirs = gm === 6 ? 7 : (gm % 6 === mine ? (mine + 1) % 6 : gm % 6), order = fieldFor(mine, theirs), cu6 = mine === 6 ? store.get('cu', null) : null, cu7 = theirs === 7 ? cuClean(m.cu) : null;
-      if (cu7) setCustom(7, cu7);
-      L.laps = Game.laps; this.send({ t: 'go', ci: L.ci, order, host: mine, guest: theirs, laps: L.laps, cu6, cu7 }); this.begin(L, order, mine, theirs);
-    } else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; if (m.cu6) setCustom(6, cuClean(m.cu6)); if (m.cu7) setCustom(7, cuClean(m.cu7)); const ord2 = Array.isArray(m.order) ? m.order.map(x => x | 0).filter(x => x >= 0 && x < 8).slice(0, 6) : []; if (ord2.length === 6) this.begin(L, ord2, m.guest | 0, m.host | 0, m.ci); }
-    else if (m.t === 'in' && L.host && st && st.net) { st.net.inp.steer = clamp(+m.s || 0, -1, 1); st.net.inp.brake = !!m.b; const r = st.racers.find(x => x.remote); if (r) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
+  // the caller starts the race: everyone's marble, everyone's design, one starting order
+  start() {
+    const L = this.link; if (!L || !L.host) return; const ready = L.links.filter(l => l.mi != null).slice(0, 5); if (!ready.length) return;
+    const mine = Game.me, taken = [mine], names = {}, cus = {}; if (mine === 6) cus[6] = store.get('cu', null);
+    ready.forEach((l, k) => { let m = l.mi; if (m === 6 && l.cu) { m = 7 + k; cus[m] = l.cu; setCustom(m, l.cu); } else { m = ((m % 6) + 6) % 6; while (taken.includes(m)) m = (m + 1) % 6; } l.slot = m; taken.push(m); names[m] = l.who; });
+    const order = fieldFor(...taken); L.laps = Game.laps; L.racing = ready; const t0 = performance.now() + 15000; L.links.forEach(l => { l.rx = t0; });   // give every phone time to load the course before counting silence
+    for (const l of ready) { const nm = Object.assign({}, names); delete nm[l.slot]; nm[mine] = this.who; this.send({ t: 'go', ci: this.ci, order, you: l.slot, laps: L.laps, cus, names: nm }, l); }
+    this.begin(L, order, mine, names, this.ci);
+  },
+  got(m, ln) {
+    const L = this.link; if (!L) return; const st = Race.st; ln.rx = performance.now();
+    if (m.t === 'hi' && L.host) { ln.mi = (m.mi | 0); ln.cu = ln.mi === 6 && m.cu ? cuClean(m.cu) : null; if (mode !== Race) { play('cheer', .4, 1.4); this.draw(); } }
+    else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; const cus = m.cus && typeof m.cus === 'object' ? m.cus : {}; for (let q = 6; q < 12; q++) if (cus[q]) setCustom(q, cuClean(cus[q]));
+      const ord2 = Array.isArray(m.order) ? m.order.map(x => x | 0).filter(x => x >= 0 && x < 12).slice(0, 6) : [], names = {}; if (m.names && typeof m.names === 'object') for (const k in m.names) if (ord2.includes(+k)) names[+k] = String(m.names[k]).slice(0, 20);
+      if (ord2.length === 6 && ord2.includes(m.you | 0)) this.begin(L, ord2, m.you | 0, names, m.ci); }
+    else if (m.t === 'in' && L.host && st && st.net && ln.slot != null) { const inp = st.net.inps[ln.slot] = st.net.inps[ln.slot] || { steer: 0, brake: false }; inp.steer = clamp(+m.s || 0, -1, 1); inp.brake = !!m.b; const r = st.racers.find(x => x.mi === ln.slot); if (r && r.remote) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
     else if (m.t === 'st' && !L.host && st && st.net) this.snap(st, m);
     else if (m.t === 'say' && !L.host) { const tx = String(m.x).slice(0, 90); ui.feed(tx); const an = annFor(tx); if (an) ann(an[0], an[1], an[2]); }
   },
-  begin(L, order, myMi, otherMi, ci) {
-    if (ci != null) L.ci = ci; Game.watch = false; ui.invite(); ui.loading(true);
-    setTimeout(() => { setMode(Race); Race.start(COURSES[L.ci] || COURSES[0], order, myMi, false, { host: L.host, who: L.who, otherMi, inp: L.inp }, L.laps); ui.loading(false); }, 60);
+  begin(L, order, myMi, names, ci) {
+    if (ci != null) L.ci = ci; this.rxG = 0; Game.watch = false; ui.invite(); ui.loading(true);
+    setTimeout(() => { setMode(Race); Race.start(COURSES[L.ci] || COURSES[0], order, myMi, false, { host: L.host, names, inps: {} }, L.laps); ui.loading(false); }, 60);
   },
   // the caller's phone sends where everything is, about fifteen times a second
   tick(st) {
     const now = performance.now(), L = this.link; if (!L) return;
-    if (L.rx && now - L.rx > 5000) { try { L.dc.onclose = null; L.dc.close(); L.pc.close(); } catch (e) {} this.lost(); return; }   // nothing heard for five seconds: they have gone
+    for (const l of (L.host ? L.links.slice() : [L.ln || L])) { const rx = L.host ? l.rx : this.rxG; if (rx && now - rx > 5000) { try { l.dc.onclose = null; l.dc.close(); l.pc.close(); } catch (e) {} this.lost(l); } }   // nothing heard for five seconds: they have gone
+    if (!this.link) return;
     if (L.host) {
       if (now - this.lastSend < 66) return; this.lastSend = now; const W2 = st.world;
       this.send({ t: 'st', T: r2(st.t), go: st.started ? 1 : 0, fl: st.flies,
@@ -1168,7 +1181,7 @@ const Net = {
     }
   },
   snap(st, m) {
-    const now = performance.now(); st.snapT = now; st.snapClock = +m.T || 0; st.flies = m.fl | 0; if (m.go) st.hostGo = true;
+    const now = performance.now(); this.rxG = now; st.snapT = now; st.snapClock = +m.T || 0; st.flies = m.fl | 0; if (m.go) st.hostGo = true;
     const me = st.racers.find(r => r.me), had = me.item;
     (m.r || []).forEach((a, k) => { const r = st.racers[k]; if (!r) return; r.sn = a; r.snT = now; r.vs = a[2]; r.vu = a[3]; r.boost = a[4]; r.husky = a[5]; r.ghost = a[6]; r.stun = a[7]; r.inv = a[8]; r.flag = a[9]; const wasOff = r.off > 0; r.off = a[10]; r.item = ITEM_IDS[a[11]] || null; r.fin = a[12]; r.go = !!a[13]; r.fp.set(a[14], a[15], a[16]); if (!r.me) r.push = a[17]; r.air = a[19] || 0; r.airT = a[20] || 1; r.airH = a[21] || 0; const lp = a[18] | 0, newLap = lp !== (r.lap || 0); if (newLap) { r.lap = lp; if (r.me && lp > 0) st.lapFx = 1; } if (!r.seen || newLap || (wasOff && !(r.off > 0))) { r.s = a[0]; r.u = a[1]; r.seen = true; r.placed = false; } });
     if (me.item !== had) ui.item(me.item);
@@ -1183,8 +1196,8 @@ const Net = {
     for (const r of st.racers) { if (!r.sn || r.off > 0) continue; const age = Math.min(.4, (now - r.snT) / 1000), ts = r.sn[0] + r.vs * age, tu = r.sn[1] + r.vu * age, k = Math.min(1, dt * 9); r.s += r.vs * dt; r.u += r.vu * dt; r.s += (ts - r.s) * k; r.u = clamp(r.u + (tu - r.u) * k, -LIM, LIM); }
   },
   poll() {
-    if (!this.code || !this.who || mode === Race || document.hidden) return; const now = Date.now(), fast = document.body.dataset.scr === 'lobby' || this.calling || this.joining;
-    if (this.calling && now - this.calling.t > 180000) this.cancel(this.calling.who + ' didn\u2019t answer.');
+    if (!this.code || !this.who || mode === Race || document.hidden) return; const now = Date.now(), fast = document.body.dataset.scr === 'lobby' || Object.keys(this.calls).length || this.joining;
+    for (const w of Object.keys(this.calls)) if (now - this.calls[w].t > 180000) this.cancel(w, w + ' didn\u2019t answer.');
     this.beat(false); if (now - this.lastPoll < (fast ? 2500 : 8000) && !this.q.length) return; this.lastPoll = now; this.sync();
   },
 };
