@@ -10,7 +10,7 @@
      fp:<week>:<who> a free pass {c};  mc:<week>:<who> did the Monday challenge {c}
      bk:res    the crew walked the Lafayette Reservoir together {a, c}
    ==================================================================== */
-var BUILD = 'cc-v2';
+var BUILD = 'cc-v3';
 var LOCAL = /^(localhost|127\.)/.test(location.hostname);
 var SYNC_URL = LOCAL ? location.origin : 'https://creek-crew.natemonroe21.workers.dev';
 /* The Tuesday Crew, as Amy gave them on 12/19. */
@@ -23,9 +23,9 @@ var ACT_OLD = ['yoga'];                    /* still drawn if an old check-in has
 var CARE = [['sleep', 'Slept in'], ['mind', 'Meditated'], ['bath', 'Me time'], ['coffee', 'Iced coffee'], ['scroll', 'Scrolled the socials'], ['martini', 'Espresso martini'], ['dessert', 'Dessert'], ['friend', 'Friend time'], ['dog', 'Dog cuddles'], ['soda', 'Diet Coke break']];
 var CARE_OLD = ['book', 'skin', 'food', 'treat', 'wine'];
 var RX = ['💪', '🔥', '👏', '❤️', '🐾', '🥂'];
-var KIND = ['So proud of you!', 'You showed up. That’s everything.', 'Yes, queen!', 'Biscuit approves 🐾', 'You’re inspiring me to go', 'Look at you go!', 'Earned that espresso martini 🍸'];
+var KIND = ['So proud of you!', 'You showed up. That’s everything.', 'Yes, queen!', 'Phoebe approves 🐾', 'You’re inspiring me to go', 'Look at you go!', 'Earned that espresso martini 🍸'];
 /* the same order as NUDGES in worker.js, which writes the alert */
-var NUDGES = ['The couch called. It wants a break from you.', 'No workout, no espresso martini. I don’t make the rules.', 'I’m not mad. Just Diet Coke disappointed.', 'Ten minutes counts. Even on the vibration plate.', 'This is us. Us is sweating. Where are you?', 'Biscuit has been holding your sneakers since Tuesday.'];
+var NUDGES = ['The couch called. It wants a break from you.', 'No workout, no espresso martini. I don’t make the rules.', 'I’m not mad. Just Diet Coke disappointed.', 'Ten minutes counts. Even on the vibration plate.', 'This is us. Us is sweating. Where are you?', 'Phoebe has been holding your sneakers since Tuesday.'];
 var MILES_EACH = 2;
 /* The journey: crew miles, not road miles. Every check-in moves all four of you along. */
 var STOPS = [[0, 'wc', 'The East Bay', 'Home base. Lace up.'], [20, 'diablo', 'Mount Diablo', 'Top of the world, East Bay edition.'], [45, 'res', 'Lafayette Reservoir', 'The loop you keep saying you’ll walk together.'], [75, 'bridge', 'Carquinez Strait', 'Over the water. No turning back now.'], [100, 'vines', 'Wine country', 'Scenic detour. Stay hydrated.'], [120, 'steak', 'Steak night', 'Book the steakhouse. Espresso martinis on arrival.']];
@@ -47,12 +47,12 @@ var CHALLENGES = [
   ['Earn the martini', 'Hit your goal by Friday, then the espresso martini is on the schedule.'],
   ['Cheer squad', 'Leave kind words on every check-in in the feed this week.']];
 var BIS = {
-  couch: ['Biscuit has made a nest on the couch.', 'One check-in and I’ll get up. Probably.', 'Is it a rest week? Nobody told Biscuit.'],
-  stretch: ['Warming up. I can feel a good week coming.', 'Somebody’s moving. Biscuit is intrigued.', 'Play bow means let’s go.'],
+  couch: ['Phoebe has made a nest on the couch.', 'One check-in and I’ll get up. Probably.', 'Is it a rest week? Nobody told Phoebe.'],
+  stretch: ['Warming up. I can feel a good week coming.', 'Somebody’s moving. Phoebe is intrigued.', 'Play bow means let’s go.'],
   jog: ['Now we’re trotting! Keep it coming.', 'This crew is on a roll. Ears flapping.', 'Halfway to treats. I mean goals.'],
-  champ: ['EVERYBODY hit their week. Biscuit is BUFF.', 'Four for four. Somebody order the espresso martinis.', 'Look at these arms. You did this.']
+  champ: ['EVERYBODY hit their week. Phoebe is BUFF.', 'Four for four. Somebody order the espresso martinis.', 'Look at these arms. You did this.']
 };
-var BARKS = ['Woof! You’ve got this.', 'Biscuit believes in you.', 'A walk counts. A walk always counts.', 'Espresso martinis taste better after a workout. Science.', 'Diet Coke is a food group. Biscuit doesn’t judge.', 'It’s always Tuesday somewhere.', 'Did someone say hike?', 'You’re doing better than you think.', 'Sweat now, sip later.', 'I’d fetch your sneakers but I’d keep one.', 'Good girl. Yes, you.', 'Rest days are part of the plan.'];
+var BARKS = ['Woof! You’ve got this.', 'Phoebe believes in you.', 'A walk counts. A walk always counts.', 'Espresso martinis taste better after a workout. Science.', 'Diet Coke is a food group. Phoebe doesn’t judge.', 'It’s always Tuesday somewhere.', 'Did someone say hike?', 'You’re doing better than you think.', 'Sweat now, sip later.', 'I’d fetch your sneakers but I’d keep one.', 'Good girl. Yes, you.', 'Rest days are part of the plan.'];
 var TITLES = { home: '', feed: 'The Feed', care: 'Self Care Board', trip: 'The Journey', crew: 'The Crew' };
 var MOS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -170,7 +170,7 @@ function renderHome() {
   each('mc:' + wk + ':', function (who) { if (inCrew(who)) did.push(who); });
   var left = mine ? Math.max(0, goalFor(me(), wk) - weekCount(me(), wk, L)) : 0;
   var h = (demoOn() ? '<p class="demo"><b>Sample week.</b> You’re looking around as ' + esc(me()) + ', so the app is showing a made-up crew. None of it is saved or sent. Turn it off on the crew page (tap the circle, top right).</p>' : '') +
-    '<div class="card blush bis"><img class="bis-dog" id="bisdog" data-act="bark" src="img/dog-' + st + '.webp" alt="Biscuit, the crew’s dog" width="560" height="560"><div class="grow"><h3>The crew’s week</h3><div class="bis-say" id="bissay">' + esc(say) + '</div><div class="meter" role="img" aria-label="' + Math.round(pct * 100) + ' percent of the crew’s goals"><i style="width:' + Math.round(pct * 100) + '%"></i></div><p class="small" style="margin-top:6px">' + Math.round(pct * 100) + '% of everyone’s goals. Tap Biscuit.</p></div></div>' +
+    '<div class="card blush bis"><img class="bis-dog" id="bisdog" data-act="bark" src="img/dog-' + st + '.webp" alt="Phoebe, the crew’s dog" width="560" height="560"><div class="grow"><h3>The crew’s week</h3><div class="bis-say" id="bissay">' + esc(say) + '</div><div class="meter" role="img" aria-label="' + Math.round(pct * 100) + ' percent of the crew’s goals"><i style="width:' + Math.round(pct * 100) + '%"></i></div><p class="small" style="margin-top:6px">' + Math.round(pct * 100) + '% of everyone’s goals. Tap Phoebe.</p></div></div>' +
     (dow === 2 ? '<div class="card gold" style="text-align:center"><h2>It’s Tuesday. Crew day 💛</h2><p>Every check-in today is worth double crew miles.</p></div>' : '') +
     '<button class="btn rose big" data-act="checkin">' + ico('plus') + (mine && !left ? 'Check in again' : 'Check in a workout') + '</button>' +
     '<div class="card"><div class="row"><h2 class="grow">This week</h2><span class="small">' + wkLabel(wk) + '</span></div><div class="rings">' + PEOPLE.map(function (p) { return ringHtml(p, wk, L); }).join('') + '</div><p class="small" style="margin-top:10px;text-align:center">' + (mine ? (left ? left + ' to go for your week. ' : 'You hit your week! ') : '') + 'Tap a friend to cheer or nudge her.</p></div>' +
@@ -213,7 +213,7 @@ function ckPost() {
     if (!rd('gw:' + wk + ':' + me())) putLocal('gw:' + wk + ':' + me(), { n: goalNow(me()) });
     put('ci:' + id, v, true); closeSheet(); render(); confetti();
     var hit = before + 1 === g, all = hit && PEOPLE.every(function (p) { return made(p, wk); });
-    popOpen('<img class="dg" src="img/dog-' + (all ? 'champ' : hit ? 'champ' : 'jog') + '.webp" alt=""><h2>' + (all ? 'All four of you did it!' : hit ? 'You hit your week!' : 'Checked in!') + '</h2><p>' + (all ? 'Everybody made her goal. The streak lives. Biscuit is flexing.' : hit ? 'That’s ' + g + ' of ' + g + '. The crew will see it.' : (before + 1) + ' of ' + g + ' this week, and ' + milesOf({ c: Date.now() }) + ' more crew miles toward steak night.') + '</p><button class="btn pri big" data-act="popclose">' + (all ? 'Cheers 🍸' : 'Nice') + '</button>');
+    popOpen('<img class="dg" src="img/dog-' + (all ? 'champ' : hit ? 'champ' : 'jog') + '.webp" alt=""><h2>' + (all ? 'All four of you did it!' : hit ? 'You hit your week!' : 'Checked in!') + '</h2><p>' + (all ? 'Everybody made her goal. The streak lives. Phoebe is flexing.' : hit ? 'That’s ' + g + ' of ' + g + '. The crew will see it.' : (before + 1) + ' of ' + g + ' this week, and ' + milesOf({ c: Date.now() }) + ' more crew miles toward steak night.') + '</p><button class="btn pri big" data-act="popclose">' + (all ? 'Cheers 🍸' : 'Nice') + '</button>');
   }
   if (!CK.file) { fin(''); return; }
   CK.busy = true; $('ck-go').disabled = true; $('ck-go').textContent = 'Sending your photo…';
@@ -317,7 +317,7 @@ function renderTrip() {
     '<div class="card"><div class="trail">';
   for (i = 0; i < STOPS.length; i++) {
     var s = STOPS[i], nx = STOPS[i + 1], past = nx ? mi >= nx[0] : mi >= s[0], now = !past && mi >= s[0], f = now && nx ? Math.round((mi - s[0]) / (nx[0] - s[0]) * 100) : 0;
-    h += '<div class="stop' + (past ? ' past' : now ? ' now' : '') + '" style="--f:' + f + '%"><img class="bdg" src="img/s-' + s[1] + '.webp" alt="" width="340" height="340">' + (now ? '<img class="here" src="img/dog-jog.webp" alt="Biscuit is here">' : '') + '<div class="grow"><h3><small>MILE ' + s[0] + '</small>' + esc(s[2]) + '</h3><p class="note">' + esc(s[3]) + (now && nx ? ' ' + (nx[0] - mi) + ' to go to ' + esc(nx[2]) + '.' : '') + '</p></div></div>';
+    h += '<div class="stop' + (past ? ' past' : now ? ' now' : '') + '" style="--f:' + f + '%"><img class="bdg" src="img/s-' + s[1] + '.webp" alt="" width="340" height="340">' + (now ? '<img class="here" src="img/dog-jog.webp" alt="Phoebe is here">' : '') + '<div class="grow"><h3><small>MILE ' + s[0] + '</small>' + esc(s[2]) + '</h3><p class="note">' + esc(s[3]) + (now && nx ? ' ' + (nx[0] - mi) + ' to go to ' + esc(nx[2]) + '.' : '') + '</p></div></div>';
   }
   h += '</div></div><div class="card"><h3>Who’s carried us</h3>' + PEOPLE.map(function (p) { var m = who[p] || 0; return '<div class="rcrow">' + av(p, 1) + '<b style="width:64px">' + esc(p) + '</b><div class="bar"><i style="width:' + (mi ? Math.round(m / mi * 100) : 0) + '%;background:' + COLORS[p] + '"></i></div><span class="small">' + m + ' mi</span></div>'; }).join('') + '<p class="small" style="margin-top:10px">Crew miles aren’t road miles: every check-in, whatever it is, adds ' + MILES_EACH + ', and double on a Tuesday.</p></div>';
   html('p-trip', h);
@@ -447,11 +447,11 @@ document.addEventListener('click', function (e) {
     case 'cknoph': if (CK) { CK.file = null; $('ck-ph').innerHTML = '<button class="btn" data-act="ckphoto">' + ico('camera') + 'Add a sweaty selfie</button>'; } break;
     case 'ckpost': ckPost(); break;
     case 'care': careOpen(); break;
-    case 'bkdone': put('bk:res', { a: me(), c: Date.now() }, true); confetti(); toast('Finally! Biscuit is so proud'); render(); break;
+    case 'bkdone': put('bk:res', { a: me(), c: Date.now() }, true); confetti(); toast('Finally! Phoebe is so proud'); render(); break;
     case 'carepost': carePost(); break;
     case 'bark': bark(); break;
     case 'recap': recapOpen(); break;
-    case 'mcdone': var k = 'mc:' + wkOf(Date.now()) + ':' + me(), had = !!val(k); put(k, had ? null : { c: Date.now() }, true); if (!had) { confetti(50); toast('Challenge done. Biscuit is impressed'); } render(); break;
+    case 'mcdone': var k = 'mc:' + wkOf(Date.now()) + ':' + me(), had = !!val(k); put(k, had ? null : { c: Date.now() }, true); if (!had) { confetti(50); toast('Challenge done. Phoebe is impressed'); } render(); break;
     case 'gminus': case 'gplus': var g = Math.max(1, Math.min(7, goalNow(me()) + (b.getAttribute('data-act') === 'gplus' ? 1 : -1))); put('g:' + me(), { n: g }); put('gw:' + wkOf(Date.now()) + ':' + me(), { n: g }); render(); break;
     case 'pass': if (!monthPassUsed()) { put('fp:' + wkOf(Date.now()) + ':' + me(), { c: Date.now() }, true); render(); toast('Free pass used. Rest up, the streak is safe'); } break;
     case 'demo': set('demo', get('demo', 1) ? 0 : 1); DEMO = null; render(); break;

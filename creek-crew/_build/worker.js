@@ -602,7 +602,7 @@ export async function pushOut(env, kind, msg, opt) {
 }
 const short = (t, n) => { t = String(t || '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const ACTS = { run: 'a run', walk: 'a walk', dogwalk: 'a dog walk', hike: 'a hike', strength: 'a circuit', yoga: 'yoga', spin: 'a ride', pilates: 'Pilates', kickbox: 'kickboxing', other: 'a workout' };
-const NUDGES = ['says the couch called. It wants a break from you.', 'says no workout, no espresso martini. She doesn’t make the rules.', 'is not mad, just Diet Coke disappointed.', 'says ten minutes counts. Even on the vibration plate.', 'says this is us. Us is sweating. Where are you?', 'says Biscuit has been holding your sneakers since Tuesday.'];
+const NUDGES = ['says the couch called. It wants a break from you.', 'says no workout, no espresso martini. She doesn’t make the rules.', 'is not mad, just Diet Coke disappointed.', 'says ten minutes counts. Even on the vibration plate.', 'says this is us. Us is sweating. Where are you?', 'says Phoebe has been holding your sneakers since Tuesday.'];
 // What a change in the shared copy tells other phones. Nothing private: these show on a locked screen.
 export async function pushForChanges(env, fresh) {
   for (const [k, nv, old] of fresh) {
@@ -640,14 +640,14 @@ export function dueWeekly(now) {
   const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(now)).forEach(x => { p[x.type] = x.value; });
   const d = p.year + '-' + p.month + '-' + p.day, out = [];
   if (p.weekday === 'Sun') out.push({ key: 'rc:' + d, at: laTime(d, '6:00 PM'), msg: { title: 'The Sunday recap is in 🥂', body: 'See how the crew did this week, and who took the self-care crown.', tag: 'wk', url: '/#recap' } });
-  if (p.weekday === 'Mon') out.push({ key: 'mc:' + d, at: laTime(d, '7:00 AM'), msg: { title: 'New week, new mystery challenge', body: 'Open the app to see what Biscuit picked for this week.', tag: 'wk', url: '/' } });
+  if (p.weekday === 'Mon') out.push({ key: 'mc:' + d, at: laTime(d, '7:00 AM'), msg: { title: 'New week, new mystery challenge', body: 'Open the app to see what Phoebe picked for this week.', tag: 'wk', url: '/' } });
   return out.filter(r => r.at && now >= r.at && now < r.at + 30 * 60000);
 }
 // The one-a-day note (Amy, 12/19: "once a day"): 7:00 AM California time, one per person, in her own numbers.
 // A week runs Monday to Sunday. Nothing private: these show on a locked screen.
 function laDay(t) { const p = {}; new Intl.DateTimeFormat('en-US', { timeZone: TZ, weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date(t)).forEach(x => { p[x.type] = x.value; }); return { d: p.year + '-' + p.month + '-' + p.day, w: p.weekday }; }
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-const AMLINES = ['Biscuit is already at the door.', 'Future you says thanks.', 'Diet Coke after. Deal?', 'The crew’s got you.', 'Ten minutes counts.', 'Espresso martinis taste better earned.'];
+const AMLINES = ['Phoebe is already at the door.', 'Future you says thanks.', 'Diet Coke after. Deal?', 'The crew’s got you.', 'Ten minutes counts.', 'Espresso martinis taste better earned.'];
 export function dailyMsgs(state, now, names) {
   const today = laDay(now), yest = laDay(now - 86400000).d, back = DOW.indexOf(today.w), wk = new Set();
   for (let i = 0; i <= back; i++) wk.add(laDay(now - i * 86400000).d);
