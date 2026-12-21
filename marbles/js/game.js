@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v30';
+export const BUILD = 'mb-v31';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -237,11 +237,11 @@ function themeEnv(scene, key) {
   return { th, sun, sunDir, drum, cap, hemi,
     yaw: 0,
     follow(cam, focus) {
-      drum.position.set(cam.position.x, cam.position.y + h * 0.02, cam.position.z); cap.position.copy(drum.position); drum.rotation.y = this.yaw;
+      drum.position.set(cam.position.x, cam.position.y + h * 0.02, cam.position.z); cap.position.copy(drum.position); drum.rotation.y = this.yaw; if (scene.environmentRotation) scene.environmentRotation.y = this.yaw * ENV_SIGN;
       _sd.copy(sunDir).applyAxisAngle(Y, this.yaw); sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(_sd, 70);
     } };
 }
-const _sd = new THREE.Vector3();
+const _sd = new THREE.Vector3(), ENV_SIGN = (typeof window !== 'undefined' && window.__envSign) || 1;
 function makeEnvMap(scene, key, panoTex) {
   const th = THEMES[key];
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d');
@@ -332,9 +332,23 @@ function smooth(a, win) {
   for (let i = 0; i < n; i++) { out[i] = s / (2 * h + 1); s += a[clamp(i + h + 1, 0, n - 1)] - a[clamp(i - h, 0, n - 1)]; }
   return out;
 }
+// Past the finish line the run carries on as an exact copy of its own first stretch (the same straights and turns), so the view ahead
+// from the finish arch is the view ahead from the start arch and a new lap can begin with nothing changing on the screen.
 export function buildPath(course) {
+  if (course._path) return course._path;
+  const S = course.segs, base = S.slice(0, -2), L1 = S[S.length - 2][1], s0 = S[0][2], len0 = S[0][1], lenOf = g => g[0] === 's' ? g[1] : Math.abs(g[1]) * Math.PI / 180 * g[2];
+  let p = null;
+  for (const want of [240, 190, 150, 110, 80, 50, 0]) {
+    const segs = base.concat([['s', L1 - 18, s0]]), nFin = segs.reduce((a, g) => a + Math.round(lenOf(g) / DS), 0); let acc = len0 - 19; segs.push(['s', len0 - 19, s0]);
+    for (let k = 1; k < base.length && acc < want; k++) { segs.push(S[k]); acc += lenOf(S[k]); }
+    segs.push(['s', 30, .05]); p = pathOf(segs); p.sFinish = nFin * DS; p.ghost = acc;
+    if (courseClash(p) >= 1e9) break;
+  }
+  return course._path = p;
+}
+function pathOf(segsIn) {
   let kap = [], slo = [];
-  for (const g of course.segs) {
+  for (const g of segsIn) {
     if (g[0] === 's') { const n = Math.round(g[1] / DS); for (let i = 0; i < n; i++) { kap.push(0); slo.push(g[2]); } }
     else { const len = Math.abs(g[1]) * Math.PI / 180 * g[2], n = Math.round(len / DS), k = Math.sign(g[1]) / g[2]; for (let i = 0; i < n; i++) { kap.push(k); slo.push(g[3]); } }
   }
@@ -426,7 +440,8 @@ function chevTex() {
 }
 function buildWorld(course, plain) {
   const scene = new THREE.Scene(), env = themeEnv(scene, course.theme), path = buildPath(course), n = path.n;
-  const groundY = path.minY - 9;
+  const vOf = i => i * DS >= path.sFinish ? i * DS - (path.sFinish - path.sLap) : i * DS;   // the surface's pattern starts again at the finish line, as the lap does
+  const groundY = path.minY - 130;   // far below even the lowest stretch, so the ground looks the same from the start arch as from the finish arch
   // the run itself
   const NX = 18, xs = []; for (let j = 0; j <= NX; j++) xs.push(-W + 2 * W * j / NX);
   const prof = [[-W - .55, hOf(W) - .7], [-W - .55, hOf(W) + .02], ...xs.map(x => [x, hOf(x)]), [W + .55, hOf(W) + .02], [W + .55, hOf(W) - .7]];
@@ -436,7 +451,7 @@ function buildWorld(course, plain) {
     for (let j = 0; j < pc; j++) {
       const o = (k * pc + j) * 3, x = prof[j][0], y = prof[j][1];
       pos[o] = P.x + Rr.x * x + Uu.x * y; pos[o + 1] = P.y + Rr.y * x + Uu.y * y; pos[o + 2] = P.z + Rr.z * x + Uu.z * y;
-      uv[(k * pc + j) * 2] = (x + W) / (2 * W) * 1.5; uv[(k * pc + j) * 2 + 1] = i * DS / 6;
+      uv[(k * pc + j) * 2] = (x + W) / (2 * W) * 1.5; uv[(k * pc + j) * 2 + 1] = vOf(i) / 6;
     }
     if (k < rows - 1) for (let j = 0; j < pc - 1; j++) { const a = k * pc + j, b = a + pc; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   }
@@ -451,7 +466,7 @@ function buildWorld(course, plain) {
     const i = Math.min(n - 1, k * step), P = path.P[i], Rr = path.Rt[i], Uu = path.Up[i], y = hOf(W) + .05;
     [[-W - .58, 0], [-W + .12, 1], [W - .12, 0], [W + .58, 1]].forEach((e, j) => {
       const o = (k * 4 + j) * 3; kp[o] = P.x + Rr.x * e[0] + Uu.x * y; kp[o + 1] = P.y + Rr.y * e[0] + Uu.y * y; kp[o + 2] = P.z + Rr.z * e[0] + Uu.z * y;
-      kuv[(k * 4 + j) * 2] = e[1]; kuv[(k * 4 + j) * 2 + 1] = i * DS / 3;
+      kuv[(k * 4 + j) * 2] = e[1]; kuv[(k * 4 + j) * 2 + 1] = vOf(i) / 3;
     });
     if (k < rows - 1) { const a = k * 4, b = a + 4; kidx.push(a, a + 1, b, a + 1, b + 1, b, a + 2, a + 3, b + 2, a + 3, b + 3, b + 2); }
   }
@@ -492,11 +507,13 @@ function buildWorld(course, plain) {
   const gate = new THREE.Mesh(new THREE.BoxGeometry(2 * W + .6, 1.25, .16), new THREE.MeshStandardMaterial({ map: gst, roughness: .6 })); gate.castShadow = true;
   frameAt(path, path.sStart + R + .14, F); gate.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(F.r.clone(), F.u.clone(), F.t.clone().negate()));
   gate.position.copy(F.p).addScaledVector(F.u, .62); gate.userData = { home: gate.position.clone(), up: 0 }; scene.add(gate);
+  // everything added from here on that stands beside or on the first stretch is copied onto the stretch past the finish (see the end of this function)
+  const sadd = scene.add.bind(scene); scene.add = (...o) => { o.forEach(x => { x.userData.gh = 1; }); return sadd(...o); };
   // grandstands on the outside of the big turns
   const crowdT = tex('crowd', () => canvasTex(256, 64, (g) => { g.fillStyle = '#39405a'; g.fillRect(0, 0, 256, 64); const cols = ['#e2382c', '#f6c21c', '#2a6cf0', '#18a558', '#fff', '#f07a18'];
     for (let r2 = 0; r2 < 4; r2++) for (let x = 0; x < 32; x++) { g.fillStyle = cols[(x * 7 + r2 * 3) % 6]; g.fillRect(x * 8 + (r2 % 2) * 4, r2 * 16 + 6, 6, 9); g.fillStyle = '#e8b890'; g.beginPath(); g.arc(x * 8 + 3 + (r2 % 2) * 4, r2 * 16 + 4, 2.6, 0, 7); g.fill(); } }), { wt: THREE.ClampToEdgeWrapping });
   const stands = [], peaks = [];
-  for (let i = 60; i < n - 140; i++) { const k = Math.abs(path.kap[i]); if (k > .035 && k >= Math.abs(path.kap[i - 6]) && k >= Math.abs(path.kap[i + 6])) { if (!peaks.length || i - peaks[peaks.length - 1] > 110) peaks.push(i); } }
+  for (let i = 60; i < Math.round((path.sFinish - 26) / DS); i++) { const k = Math.abs(path.kap[i]); if (k > .035 && k >= Math.abs(path.kap[i - 6]) && k >= Math.abs(path.kap[i + 6])) { if (!peaks.length || i - peaks[peaks.length - 1] > 110) peaks.push(i); } }
   const bm = new THREE.MeshStandardMaterial({ color: course.wall, roughness: .85 }), roofM = new THREE.MeshStandardMaterial({ color: 0xc8201a, roughness: .6, side: THREE.DoubleSide });
   peaks.slice(0, 9).forEach(i => {
     const sd = Math.sign(path.kap[i]), P = path.P[i], out = path.Rt[i].clone().multiplyScalar(sd); out.y = 0; out.normalize();
@@ -606,6 +623,14 @@ function buildWorld(course, plain) {
     g2.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g2.setIndex(ix); scene.add(new THREE.Mesh(g2, pm2)); pads.push({ s: sv, u }); };
   for (const j of jumps) for (const uu of [-2, -1, 0, 1, 2]) addNut(j.s + 6, uu, false);
   for (const sp of splits) { addPad(sp.s0 + 6, -1.7); addPad(sp.s0 + 24, -1.7); addNut(sp.s0 + 15, -1.3, false); addNut(sp.s0 + 31, -2.2, false); }
+  scene.add = sadd; [...blobs, ...shotMeshes, ...movers.flatMap(m => [m.sh, m.sp, m.wet])].forEach(o => { if (o) delete o.userData.gh; });
+  { frameAt(path, path.sLap, F); const ps = F.p.clone(), hs = Math.atan2(F.t.x, F.t.z); frameAt(path, path.sFinish, F); const M0 = new THREE.Matrix4().makeTranslation(F.p.x, F.p.y, F.p.z).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(F.t.x, F.t.z) - hs)).multiply(new THREE.Matrix4().makeTranslation(-ps.x, -ps.y, -ps.z));
+    const i1 = Math.round(path.sFinish / DS), c = new THREE.Vector3();
+    for (const o of scene.children.slice()) { if (!o.userData.gh) continue;
+      if (o.position.lengthSq() > 1e-6) c.copy(o.position); else if (o.geometry) { o.geometry.computeBoundingSphere(); c.copy(o.geometry.boundingSphere.center); } else continue;
+      let best = 1e9, bi = 0; for (let i = 0; i < i1; i += 2) { const b = path.P[i], d = (b.x - c.x) ** 2 + (b.z - c.z) ** 2 + (b.y - c.y) ** 2; if (d < best) { best = d; bi = i; } }
+      const sv = bi * DS; if (sv < path.sLap + 4 || sv > path.sLap + path.ghost - 4 || best > 900) continue;
+      const g = o.clone(); delete g.userData.gh; g.applyMatrix4(M0); sadd(g); } }
   return { scene, env, path, course, stands, pads, groundY, gate, boxes, nuts, puddles, addNut, shotMeshes, signs, jumps, splits, tunnels, movers, blobs, finBan, startBan, finTex: {} };
 }
 
@@ -752,7 +777,7 @@ function placeRacers(st) {
     r.prev.copy(r.pos); let lift = 0; for (const j of st.world.jumps) if (r.s > j.s - 5 && r.s <= j.s) { const f = (r.s - (j.s - 5)) / 5; lift = RAMP_H * f * f; }
     if (r.air > 0) { const x = 1 - r.air / r.airT; lift = RAMP_H * (1 - x) + r.airH * 4 * x * (1 - x); }
     let sd = r.s, dm = 0; const rl = r.lap || 0;
-    if (cl != null && !r.fin) { if (rl === cl + 1 && r.s - path.sLap < 38) { sd = path.sFinish + (r.s - path.sLap); dm = 1; } else if (rl === cl - 1 && path.sFinish - r.s < path.sLap - 1) { sd = path.sLap - (path.sFinish - r.s); dm = -1; } }
+    if (cl != null && !r.fin) { if (rl === cl + 1 && r.s - path.sLap < Math.max(20, path.ghost - 14)) { sd = path.sFinish + (r.s - path.sLap); dm = 1; } else if (rl === cl - 1 && path.sFinish - r.s < path.sLap - 1) { sd = path.sLap - (path.sFinish - r.s); dm = -1; } }
     if (dm !== (r.dm || 0)) { r.dm = dm; r.placed = false; } r.sd = sd;
     surfPos(path, sd, r.u, R + lift, r.pos); m.position.copy(r.pos);
     if (r.stun > 0) m.rotation.y += .5; else if (r.placed) rollBy(m, r.pos.x - r.prev.x, r.pos.y - r.prev.y, r.pos.z - r.prev.z, F.u);
