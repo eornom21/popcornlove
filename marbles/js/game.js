@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v26';
+export const BUILD = 'mb-v27';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -647,7 +647,7 @@ function stepRace(st, dt) {
     for (const k of ['boost', 'husky', 'ghost', 'stun', 'inv', 'flag']) if (r[k] > 0) r[k] -= dt;
     const f = clamp(r.s / DS, 0, path.n - 1), i = Math.floor(f), auto = !(r.me || r.remote) || st.watch, safe = r.ghost > 0 || r.husky > 0;
     let steer = 0, brake = false;
-    if (!auto) { const inp = r.remote ? (st.net.inps[r.mi] || NOIN) : st; r.ctl = inp.ctl || 'auto'; steer = r.ctl === 'drag' && inp.tgt != null ? clamp((inp.tgt - r.u) * 60 - r.vu * 13, -80, 80) : inp.steer ? clamp((inp.steer * 4.2 - r.vu) * 14, -45, 45) : 0; brake = inp.brake; r.gas = !!inp.gas; r.brk = r.ctl === 'drag' ? clamp(+inp.brk || 0, 0, 1) : 0; }
+    if (!auto) { const inp = r.remote ? (st.net.inps[r.mi] || NOIN) : st; r.ctl = inp.ctl || 'auto'; steer = r.ctl === 'drag' && inp.tgt != null ? clamp((inp.tgt - r.u) * 60 - r.vu * 13, -80, 80) : inp.steer ? clamp((inp.steer * 4.2 - r.vu) * 14, -45, 45) : 0; brake = inp.brake; r.gas = !!inp.gas; r.brk = r.ctl === 'drag' ? clamp(+inp.brk || 0, 0, 1) : 0; const nz = r.ctl === 'drag' && !!inp.neu; if (nz && !r.neu) r.hold = r.vs; r.neu = nz; }
     else if (!r.fin) {
       let tgt = Math.sin(st.t * .5 + r.wob) * .5; if (st.plain) tgt = Math.sin(st.t * (.33 + r.line * .3) + r.wob) * 1.25 + Math.sin(st.t * .9 + r.wob * 2.3) * .5;
       const ka = path.kap[Math.min(path.n - 1, i + 30)]; if (Math.abs(ka) > .01) tgt = -Math.sign(ka) * U0 * r.line * .4 + tgt * .4;
@@ -678,7 +678,7 @@ function stepRace(st, dt) {
     if (st.plain && auto && !r.fin && st.t > 3) as += (r.wob / 6 - .5) * .7 + Math.sin(st.t * (.21 + r.line * .22) + r.wob * 3.1) * 1.3 + Math.sin(st.t * .57 + r.wob * 1.7) * .6;
     // swiping up gets a marble rolling again; it fades out as the marble nears its usual pace
     const ped = !auto && r.ctl && r.ctl !== 'auto';
-    if (!r.fin) { if (ped) { if (r.gas) as += 6.5 * clamp((GAS_TOP - r.vs) / 7, 0, 1); else as -= clamp((r.vs - COAST) * .7, 0, 5); as += 4 * clamp((8 - r.vs) / 5, 0, 1) * (1 - (r.brk || 0)); } else as += 5.5 * clamp((13 - r.vs) / 7, 0, 1); }
+    if (!r.fin) { if (ped) { if (r.gas) as += 6.5 * clamp((GAS_TOP - r.vs) / 7, 0, 1); else if (r.brk > 0) ; else if (!r.neu) as -= clamp((r.vs - COAST) * .7, 0, 5); else as += clamp((Math.min(r.hold || 0, GAS_TOP) - r.vs) * 3, 0, 7); as += 4 * clamp((8 - r.vs) / 5, 0, 1) * (1 - (r.brk || 0)); } else as += 5.5 * clamp((13 - r.vs) / 7, 0, 1); }
     if (!auto && !ped && r.push > 0) { as += r.push * 3.2 * clamp((PUSH_TOP - r.vs) / 4, 0, 1); r.push = Math.max(0, r.push - 1.8 * dt); }
     if (r.stun > 0) as -= 3 + r.vs * 1.6;
     if (!r.fin) for (const o of rs) { const d = o.s - r.s; if (o !== r && d > 1.1 && d < 5 && Math.abs(o.u - r.u) < .6 && !(o.off > 0)) { as += 1.7; break; } }
@@ -861,7 +861,7 @@ const Race = {
       if (!st.beeped && st.count < 3) { st.beeped = true; [0, 1, 2].forEach(k => setTimeout(() => blip(660, .14, .45), k * 1000)); }
       ui.count(st.count > 0 ? (n > 3 ? '' : n) : '');
       if (st.count <= 0) {
-        st.phase = 'go'; st.started = true; document.body.dataset.grid = '0'; if (!st.watch) { const n = store.get('tips', 0); if (n < 4) { store.set('tips', n + 1); setTimeout(() => { if (Race.st === st && !st.slowOn) { ui.hint(st.ctl === 'gas' ? (TOUCH ? 'Hold GO to go fast. Arrows steer.' : 'Hold the up arrow to go fast. Left and right steer.') : st.ctl === 'drag' ? (TOUCH ? 'Hold a finger on the track: your marble follows it. Pull down to slow.' : 'Hold the mouse down: your marble follows it. Let go to slow down.') : TOUCH ? 'Hold \u25C0 \u25B6 to steer onto the yellow arrows for speed' : 'Arrow keys steer: hit the yellow arrows for speed'); setTimeout(() => { if (Race.st === st && !st.slowOn) ui.hint(''); }, 4500); } }, 1200); } } if (!(st.net && !st.net.host)) st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55); setTimeout(() => ann('off', 3), 450);
+        st.phase = 'go'; st.started = true; document.body.dataset.grid = '0'; if (!st.watch) { const n = store.get('tips', 0); if (n < 4) { store.set('tips', n + 1); setTimeout(() => { if (Race.st === st && !st.slowOn) { ui.hint(st.ctl === 'gas' ? (TOUCH ? 'Hold GO to go fast. Arrows steer.' : 'Hold the up arrow to go fast. Left and right steer.') : st.ctl === 'drag' ? (TOUCH ? 'Hold a finger on the track: your marble follows it. Above the circle goes, below it slows.' : 'Hold the mouse down: your marble follows it. Let go to slow down.') : TOUCH ? 'Hold \u25C0 \u25B6 to steer onto the yellow arrows for speed' : 'Arrow keys steer: hit the yellow arrows for speed'); setTimeout(() => { if (Race.st === st && !st.slowOn) ui.hint(''); }, 4500); } }, 1200); } } if (!(st.net && !st.net.host)) st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55); setTimeout(() => ann('off', 3), 450);
         
         st.racers.forEach(r => { r.t0 = rnd(0, .06); r.v0 = rnd(.3, .9); }); play('clack', .5, .6);
       }
@@ -1031,7 +1031,7 @@ const ui = {
     const sw = (id, cur) => $(id).innerHTML = CU_COLS.map(c => `<button class="sw ${c === cur ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join(''); sw('dcola', d.a); sw('dcolb', d.b);
   },
   pick(i) { $('pname').textContent = MARBLES[i].name; $('pkind').textContent = MARBLES[i].custom ? 'Your own design' : MARBLES[i].kind === 'cat' ? "Clear glass cat's eye" : i === 3 ? 'Banded agate' : i === 4 ? 'Old-time glass swirl' : 'Goldstone sparkle'; $('bdesign').textContent = Game.hasCu() ? 'Change my design' : 'Design your own'; $('pdots').innerHTML = MARBLES.slice(0, Game.hasCu() ? 7 : 6).map((m, k) => dot(k, k === i ? 'sel' : '')).join(''); },
-  ctl(el) { const C = [['auto', 'Easy', 'Your marble rolls by itself. You steer; swipe up after a stop.'], ['gas', 'Pedal', 'Hold the green GO button to go fast. Arrows steer.'], ['drag', 'Finger', 'Touch the screen: the marble follows your finger. Pull your finger down to slow.']]; $(el).innerHTML = '<span>Controls</span>' + C.map(c => `<button class="chipb ${c[0] === Game.ctl ? 'on' : ''}" data-ctl="${c[0]}">${c[1]}</button>`).join('') + `<p>${C.find(c => c[0] === Game.ctl)[2]}</p>`; },
+  ctl(el) { const C = [['auto', 'Easy', 'Your marble rolls by itself. You steer; swipe up after a stop.'], ['gas', 'Pedal', 'Hold the green GO button to go fast. Arrows steer.'], ['drag', 'Finger', 'Touch the screen: the marble follows your finger. Finger above the circle goes, level with it holds your speed, below it slows.']]; $(el).innerHTML = '<span>Controls</span>' + C.map(c => `<button class="chipb ${c[0] === Game.ctl ? 'on' : ''}" data-ctl="${c[0]}">${c[1]}</button>`).join('') + `<p>${C.find(c => c[0] === Game.ctl)[2]}</p>`; },
   style(el) { const p = Game.plain; $(el).innerHTML = '<span>Race</span>' + [[0, 'The works'], [1, 'Just racing']].map(c => `<button class="chipb ${!!c[0] === p ? 'on' : ''}" data-plain="${c[0]}">${c[1]}</button>`).join('') + `<p>${p ? 'A clean track. No items, walnuts, puddles, jumps or tractors.' : 'Items, walnuts, puddles, jumps, tractors and the rest.'}</p>`; },
   laps(el, n) { $(el).innerHTML = '<span>Laps</span>' + [1, 2, 4].map(k => `<button class="chipb ${k === n ? 'on' : ''}" data-laps="${k}">${k}</button>`).join(''); },
   courses(g) {
@@ -1061,7 +1061,7 @@ const ui = {
   tutorial(done, short) {
     let T = [['The start', 'All six marbles line up side by side. The gate lifts and they roll.', 'gate', ''],
       ['Steering', 'Hold \u25C0 or \u25B6 to move across the track. On a computer: the left and right arrow keys.', 'steer', ''],
-      ['Speed', 'Easy: your marble rolls by itself; swipe up (or the up arrow) for a kick after a stop. Pedal: hold GO. Finger: hold a finger on the track, and pull it down the screen to slow. Pick one on the course screen. The Speed bar on the right shows how fast you are going.', '', 'SWIPE'],
+      ['Speed', 'Easy: your marble rolls by itself; swipe up (or the up arrow) for a kick after a stop. Pedal: hold GO. Finger: hold a finger on the track; a circle shows under it. Above the circle goes, level holds your speed, below slows. Pick one on the course screen. The Speed bar on the right shows how fast you are going.', '', 'SWIPE'],
       ['Brake', 'Too fast into a banked turn and you fly off the track. You restart where you left it, but slower. Hold BRAKE before the tight ones. On a computer: the down arrow.', '', 'BRAKE'],
       ['Cherry lugs', 'Roll through a lug to pick something up, then tap the gold button to use it (on a computer: the space bar). Cherries: speed. Almond: knocks the marble ahead. Walnut: drop it behind you. The further back you are, the better the pick.', '', 'lug almond walnut'],
       ['The good stuff', "Husky Treat: a husky drags you up the field. Protest: the leader is held up, Uncle Dave style. Uncle John's ghost: glide through everything.", '', 'husky protest ghost'],
@@ -1119,24 +1119,32 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault();
 // pointer and keys
 let swipeX = null, dragId = null, dragY = 0, dragLow = 0; const xToU = x => { const st = Race.st; if (!st) return 0; const me = st.racers.find(r => r.me), pa = st.world.path; surfPos(pa, me.s, -2.6, R, _p); const a = _p.clone().project(camera).x; surfPos(pa, me.s, 2.6, R, _p); const b = _p.clone().project(camera).x, nx = x / innerWidth * 2 - 1; return Math.abs(b - a) < .02 ? 0 : clamp(-2.6 + (nx - a) / (b - a) * 5.2, -2.6, 2.6); }; const held = { l: false, r: false }, strokes = {};
 const keys = {};
+// Finger: a circle sits a little below where the finger came down. Finger above it: go. Level with it: hold speed. Below it: slow, harder the further down.
+const JOY = document.getElementById('joy');
+const dragSet = (st, x, y) => {
+  if (y - dragY < -60) dragY = y + 60;                       // the circle trails a finger that travels far up the screen
+  const d = y - (dragY + 45);                                // from the circle's middle, down is positive
+  st.gas = d < -18; st.neu = d >= -18 && d <= 18; st.brk = d > 18 ? clamp((d - 18) / 60, .15, 1) : 0; st.brake = false;
+  if (JOY) { JOY.style.display = 'block'; JOY.style.left = x + 'px'; JOY.style.top = (dragY + 45) + 'px'; JOY.dataset.z = st.gas ? 'go' : st.neu ? 'hold' : 'slow'; }
+};
+const dragEnd = st => { if (st) { st.gas = false; st.brake = false; st.brk = 0; st.neu = false; st.tgt = null; } if (JOY) JOY.style.display = 'none'; };
 const setSteer = () => { const st = Race.st; if (st && !st.watch) st.steer = ((held.r || keys.ArrowRight || keys.d) ? 1 : 0) - ((held.l || keys.ArrowLeft || keys.a) ? 1 : 0); };
 canvas.addEventListener('pointerdown', e => {
   sndInit(); Net.lastTouch = Date.now(); canvas.setPointerCapture(e.pointerId);
-  if (mode === Race && Race.st && Race.st.ctl === 'drag' && !Race.st.watch) { dragId = e.pointerId; dragY = e.clientY; Race.st.gas = true; Race.st.brake = false; Race.st.brk = 0; Race.st.tgt = xToU(e.clientX); }
+  if (mode === Race && Race.st && Race.st.ctl === 'drag' && !Race.st.watch) { dragId = e.pointerId; dragY = e.clientY; Race.st.tgt = xToU(e.clientX); dragSet(Race.st, e.clientX, e.clientY); }
   else if (mode === Race && Race.st) strokes[e.pointerId] = { y: e.clientY, t: performance.now() };
   else if (mode === Pick && document.body.dataset.scr === 'pick') swipeX = e.clientX;
 });
 // an upward stroke is a push: it counts as the finger moves, so a long fast swipe gives several
 canvas.addEventListener('pointermove', e => {
   if (dragId === e.pointerId && mode === Race && Race.st) { const st = Race.st; st.tgt = xToU(e.clientX);   // pulling the finger back down the screen slows the marble; pushing it up again lets it go
-    if (!st.brake) { if (e.clientY < dragY) dragY = e.clientY; else if (e.clientY - dragY > 12) { st.brake = true; st.gas = false; dragLow = e.clientY; } }
-    if (st.brake) { if (e.clientY > dragLow) dragLow = e.clientY; if (dragLow - e.clientY > 22) { st.brake = false; st.gas = true; st.brk = 0; dragY = e.clientY; } else st.brk = clamp((dragLow - dragY - 6) / 55, .25, 1); }
+    dragSet(st, e.clientX, e.clientY);
     return; }
   const k = strokes[e.pointerId]; if (!k || mode !== Race) return; const dy = k.y - e.clientY, ms = performance.now() - k.t;
   if (dy > 70) { Race.push(clamp(.45 + dy / Math.max(40, ms) * .45, .5, 1.7)); k.y = e.clientY; k.t = performance.now(); } else if (dy < -10) { k.y = e.clientY; k.t = performance.now(); }
 });
 const pup = e => {
-  if (dragId === e.pointerId) { dragId = null; if (Race.st) { Race.st.gas = false; Race.st.brake = false; Race.st.brk = 0; Race.st.tgt = null; } }
+  if (dragId === e.pointerId) { dragId = null; dragEnd(Race.st); }
   const k = strokes[e.pointerId]; if (k && mode === Race) { const dy = k.y - e.clientY, ms = performance.now() - k.t; if (dy > 24) Race.push(clamp(.3 + dy / Math.max(40, ms) * .45, .35, 1.7)); }
   delete strokes[e.pointerId];
   if (mode === Pick && swipeX != null) { const dx = e.clientX - swipeX; if (Math.abs(dx) > 40) Pick.set(Pick.i + (dx < 0 ? 1 : -1)); swipeX = null; }
@@ -1245,7 +1253,7 @@ const Net = {
     else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; L.plain = !!m.plain; const cus = m.cus && typeof m.cus === 'object' ? m.cus : {}; for (let q = 6; q < 12; q++) if (cus[q]) setCustom(q, cuClean(cus[q]));
       const ord2 = Array.isArray(m.order) ? m.order.map(x => x | 0).filter(x => x >= 0 && x < 12).slice(0, 6) : [], names = {}; if (m.names && typeof m.names === 'object') for (const k in m.names) if (ord2.includes(+k)) names[+k] = String(m.names[k]).slice(0, 20);
       if (ord2.length === 6 && ord2.includes(m.you | 0)) this.begin(L, ord2, m.you | 0, names, m.ci); }
-    else if (m.t === 'in' && L.host && st && st.net && ln.slot != null) { const inp = st.net.inps[ln.slot] = st.net.inps[ln.slot] || { steer: 0, brake: false }; inp.steer = clamp(+m.s || 0, -1, 1); inp.brake = !!m.b; inp.brk = clamp(+m.k || 0, 0, 1); inp.ctl = ['gas', 'drag'].includes(m.c) ? m.c : 'auto'; inp.gas = !!m.g; inp.tgt = m.x == null ? null : clamp(+m.x || 0, -2.6, 2.6); const r = st.racers.find(x => x.mi === ln.slot); if (r && r.remote) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
+    else if (m.t === 'in' && L.host && st && st.net && ln.slot != null) { const inp = st.net.inps[ln.slot] = st.net.inps[ln.slot] || { steer: 0, brake: false }; inp.steer = clamp(+m.s || 0, -1, 1); inp.brake = !!m.b; inp.brk = clamp(+m.k || 0, 0, 1); inp.neu = !!m.n; inp.ctl = ['gas', 'drag'].includes(m.c) ? m.c : 'auto'; inp.gas = !!m.g; inp.tgt = m.x == null ? null : clamp(+m.x || 0, -2.6, 2.6); const r = st.racers.find(x => x.mi === ln.slot); if (r && r.remote) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
     else if (m.t === 'st' && !L.host && st && st.net) this.snap(st, m);
     else if (m.t === 'say' && !L.host) { const tx = String(m.x).slice(0, 90); ui.feed(st && st.mine ? st.mine(tx) : tx); const an = annFor(tx); if (an) ann(an[0], an[1], an[2]); }
   },
@@ -1265,7 +1273,7 @@ const Net = {
         bx: W2.boxes.map(b => b.dead ? 1 : 0).join(''), nd: W2.nuts.map(n => n.dead ? 1 : 0).join(''), nt: W2.nuts.filter(n => n.temp).map(n => [r2(n.s), r2(n.u)]), sh: st.shots.map(sh => [r2(sh.s), r2(sh.u)]) });
     } else {
       if (now - this.lastSend < 50) return; this.lastSend = now;
-      this.send({ t: 'in', c: st.ctl, g: st.gas ? 1 : 0, x: st.tgt == null ? null : r2(st.tgt), s: st.steer, b: st.brake ? 1 : 0, k: r2(st.brk || 0), p: r2(this.pend.push), u: this.pend.use ? 1 : 0 }); this.pend.push = 0; this.pend.use = false;
+      this.send({ t: 'in', c: st.ctl, g: st.gas ? 1 : 0, x: st.tgt == null ? null : r2(st.tgt), s: st.steer, b: st.brake ? 1 : 0, k: r2(st.brk || 0), n: st.neu ? 1 : 0, p: r2(this.pend.push), u: this.pend.use ? 1 : 0 }); this.pend.push = 0; this.pend.use = false;
     }
   },
   snap(st, m) {
