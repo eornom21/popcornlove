@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v22';
+export const BUILD = 'mb-v23';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -152,47 +152,56 @@ function loop(name, vol) {
   L.g.gain.setTargetAtTime(vol, SFX.ctx.currentTime, .15); return L;
 }
 function loopRate(name, r) { const L = SFX.loops[name]; if (L) L.s.playbackRate.setTargetAtTime(r, SFX.ctx.currentTime, .1); }
-// the announcers: Jim calls the race, Rusty says the obvious. One line at a time; Jim may cut in on Rusty.
-const ANN = { on: true, until: 0, pri: 0, src: null, last: {}, q: null, rot: {}, gapI: 4 };
+// the announcers: Jim calls the race in the third person, Rusty says the obvious now and then.
+// Nobody is ever cut off: a line always finishes, Rusty waits for a gap after Jim, and Jim waits for Rusty.
+const ANN = { on: true, until: 0, who: '', q: null, pend: null, last: {}, rot: {}, gapI: 14 };
 try { ANN.on = localStorage.getItem('mb.ann') !== '0'; } catch (e) {}
 const seq = (p, a) => a.map(x => p + x);
-const AJ = { off: seq('j-start', [1, 2, 3]), 'lead-0': ['j-lead0'], 'lead-1': ['j-lead1'], 'lead-2': ['j-lead2'], 'lead-3': ['j-lead3'], 'lead-4': ['j-lead4'], 'lead-5': ['j-lead5'], 'lead-x': seq('j-leadx', [1, 2]), youlead: seq('j-youlead', [1, 2]),
-  fly: seq('j-fly', [1, 2, 3]), tractor: ['j-tractor'], husky: ['j-husky'], protest: ['j-protest'], jump: ['j-jump'], final: seq('j-final', [1, 2]), lap: ['j-lap'], photo: ['j-photo'], close: ['j-close'], win: ['j-win'], over: seq('j-over', [1, 2]),
+const AJ = { off: seq('j-start', [1, 2, 3]), 'lead-x': seq('j-leadx', [1, 2]), 'back-x': ['j-backx'], 'win-x': ['j-winx'],
+  fly: seq('j-fly', [1, 2, 3]), tractor: ['j-tractor'], husky: ['j-husky'], protest: ['j-protest'], jump: ['j-jump'], final: seq('j-final', [1, 2]), lap: ['j-lap'], photo: ['j-photo'], close: ['j-close'], over: seq('j-over', [1, 2]),
   almond: ['j-almond'], ghost: ['j-ghost'], treat: ['j-treat'], nut: ['j-nut'], cup: ['j-cup'] };
-const AR = { off: seq('r-start', [1, 2, 3]), lead: seq('r-lead', [1, 2, 3]), fly: seq('r-fly', [1, 2, 3]), nut: seq('r-nut', [1, 2]), tractor: ['r-tractor'], final: ['r-final'], lap: ['r-lap'], close: ['r-close'], protest: ['r-protest'], win: ['r-win'],
-  over: seq('r-lose', [1, 2]), photo: ['r-photo'], husky: ['r-husky'], puddle: ['r-puddle'], ghost: ['r-ghost'], jump: ['r-jump'], almond: ['r-almond'], treat: ['r-treat'], cup: ['r-cup'] };
+for (let k = 0; k < 6; k++) { AJ['lead-' + k] = ['j-lead' + k + 'a', 'j-lead' + k + 'b']; AJ['back-' + k] = ['j-back' + k]; AJ['win-' + k] = ['j-win' + k]; }
+const AR = { off: seq('r-start', [1, 2, 3]), lead: seq('r-lead', [1, 2, 3]), back: seq('r-back', [1, 2]), fly: seq('r-fly', [1, 2, 3]), nut: seq('r-nut', [1, 2]), tractor: ['r-tractor'], final: ['r-final'], lap: ['r-lap'], close: ['r-close'], protest: ['r-protest'],
+  win: ['r-win', 'r-lose2'], over: seq('r-lose', [1, 2]), photo: ['r-photo'], husky: ['r-husky'], puddle: ['r-puddle'], ghost: ['r-ghost'], jump: ['r-jump'], almond: ['r-almond'], treat: ['r-treat'], cup: ['r-cup'] };
 const AIDLE = []; for (let k = 1; k <= 36; k++) { AIDLE.push('r-g' + (k < 10 ? '0' : '') + k); if (k % 4 === 2 && k / 4 < 8) AIDLE.push('x-' + Math.ceil(k / 4)); }
+const ANN_ALL = () => [].concat(...Object.values(AJ), ...Object.values(AR), AIDLE).filter((n, k, a) => a.indexOf(n) === k);
 function annLoad() {
-  if (ANN.loaded || !SFX.ctx) return; ANN.loaded = true;
-  const first = [].concat(...Object.values(AJ)), rest = [].concat(...Object.values(AR), AIDLE), all = first.concat(rest); let k = 0;
+  if (ANN.loaded || !SFX.ctx) return; ANN.loaded = true; const all = ANN_ALL(); let k = 0;
   const one = () => { const n = all[k++]; if (!n) return; fetch('audio/' + n + '.mp3?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => SFX.ctx.decodeAudioData(b)).then(d => { SFX.buf[n] = d; }).catch(() => {}).then(one); };
   for (let q = 0; q < 5; q++) one();
 }
 function annPick(list, key) { const n = list.length; ANN.rot[key] = ((ANN.rot[key] == null ? Math.floor(Math.random() * n) : ANN.rot[key]) + 1) % n; return list[ANN.rot[key]]; }
-function annPlay(file, pri) {
+function annPlay(file) {
   const b = SFX.buf[file]; if (!b) return false; const now = SFX.ctx.currentTime;
-  if (now < ANN.until) { if (pri <= ANN.pri) return false; try { ANN.src.stop(); } catch (e) {} }
-  const s = SFX.ctx.createBufferSource(), g = SFX.ctx.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g); g.connect(SFX.master); s.start(); ANN.src = s; ANN.until = now + b.duration + .25; ANN.pri = pri; ANN.said = file; (ANN.log || (ANN.log = [])).push(file); return true;
+  const s = SFX.ctx.createBufferSource(), g = SFX.ctx.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g); g.connect(SFX.master); s.start(); ANN.src = s; ANN.until = now + b.duration; ANN.who = file[0] === 'j' ? 'j' : 'r';
+  (ANN.log || (ANN.log = [])).push([file, +now.toFixed(2), +b.duration.toFixed(2)]); return true;
 }
+const annFree = now => now >= ANN.until + (ANN.who === 'r' ? .45 : .6);
 function ann(id, pri = 1, gap = 0) {
   if (!id || !ANN.on || !SFX.ctx || !SFX.on) return; const now = SFX.ctx.currentTime;
   if (gap && ANN.last[id] && now - ANN.last[id] < gap) return;
-  const js = AJ[id] || [], rk = id.indexOf('lead') === 0 || id === 'youlead' ? 'lead' : id, rs = AR[rk] || [];
-  const rf = rs.length && (pri >= 3 || Math.random() < .6) ? annPick(rs, 'r' + rk) : null;
-  if (js.length) { if (!annPlay(annPick(js, 'j' + id), pri)) return; ANN.last[id] = now; ANN.q = rf ? { f: rf, pri: pri >= 4 ? 3.5 : .8 } : null; }
-  else if (rf && annPlay(rf, .8)) ANN.last[id] = now;
+  const js = AJ[id] || [], rk = id.replace(/-.*$/, ''), rs = AR[rk] || [];
+  const rf = rs.length && Math.random() < (pri >= 4 ? .5 : pri >= 3 ? .4 : .3) ? annPick(rs, 'r' + rk) : null;
+  ANN.nev = (ANN.nev || 0) + 1; if (rf) ANN.nrf = (ANN.nrf || 0) + 1;
+  if (!js.length) { if (rf && annFree(now) && !ANN.pend && !ANN.q && annPlay(rf)) ANN.last[id] = now; return; }
+  if (pri < 2 && ANN.who === 'j' && now < ANN.until + 1.6) return;   // small calls leave Jim room to breathe, and Rusty room to speak
+  if (pri < 3 && ANN.q) return;                                      // Rusty is about to answer: only the big moments go first
+  const jf = annPick(js, 'j' + id); if (!SFX.buf[jf]) return; ANN.last[id] = now;
+  if (annFree(now) && !ANN.pend) { annPlay(jf); ANN.q = rf; return; }
+  if (!ANN.pend || pri >= ANN.pend.pri) ANN.pend = { jf, rf, pri, exp: now + (pri >= 4 ? 30 : pri >= 3 ? 6 : 2.5) };
 }
-// every frame of a race: Rusty's answer once Jim has finished, and something obvious when it has gone quiet
+// every frame: what is waiting to be said, in turn; and something obvious from Rusty when it has been quiet a while
 function annTick(st) {
-  if (!ANN.on || !SFX.ctx || !SFX.on) return; const now = SFX.ctx.currentTime;
-  if (ANN.q) { if (now >= ANN.until + .12) { const q = ANN.q; ANN.q = null; annPlay(q.f, q.pri); } return; }
-  if (!st || st.phase !== 'go' || st.t < 9 || now < ANN.until + ANN.gapI) return;
+  if (!ANN.on || !SFX.ctx || !SFX.on) return; const now = SFX.ctx.currentTime; if (now < ANN.until) return;
+  if (ANN.pend) { if (now > ANN.pend.exp) ANN.pend = null; else { if (annFree(now)) { const p = ANN.pend; ANN.pend = null; annPlay(p.jf); ANN.q = p.rf; } return; } }
+  if (ANN.q) { if (now >= ANN.until + .55) { const q = ANN.q; ANN.q = null; annPlay(q); } return; }
+  if (!st || st.phase !== 'go' || st.t < 12 || now < ANN.until + ANN.gapI) return;
   let k = 0; try { k = +localStorage.getItem('mb.cq') || 0; } catch (e) {}
-  for (let n = 0; n < AIDLE.length; n++) { const f = AIDLE[(k + n) % AIDLE.length]; if (annPlay(f, .5)) { try { localStorage.setItem('mb.cq', String((k + n + 1) % AIDLE.length)); } catch (e) {} break; } }
-  ANN.gapI = 3 + Math.random() * 4; if (now >= ANN.until) ANN.until = now;
+  for (let n = 0; n < AIDLE.length; n++) { const f = AIDLE[(k + n) % AIDLE.length]; if (annPlay(f)) { try { localStorage.setItem('mb.cq', String((k + n + 1) % AIDLE.length)); } catch (e) {} break; } }
+  ANN.gapI = 12 + Math.random() * 9; if (now >= ANN.until) ANN.until = now;
 }
-const annFor = t => /fl(ies|y) off/.test(t) ? ['fly', 2, 7] : /tractor/.test(t) ? ['tractor', 2, 6] : /husky gives/.test(t) ? ['husky', 2, 6] : /UNDER PROTEST/.test(t) ? ['protest', 3, 0] : /almond/.test(t) ? ['almond', 1, 8] : /ghost/.test(t) ? ['ghost', 2, 8] : /Husky Treat/.test(t) ? ['treat', 1, 8] : null;
-function annToggle() { ANN.on = !ANN.on; ANN.q = null; try { localStorage.setItem('mb.ann', ANN.on ? '1' : '0'); } catch (e) {} if (!ANN.on && ANN.src) { try { ANN.src.stop(); } catch (e) {} } return ANN.on; }
+const annFor = t => /fl(ies|y) off/.test(t) ? ['fly', 2, 14] : /tractor/.test(t) ? ['tractor', 2, 12] : /husky gives/.test(t) ? ['husky', 2, 12] : /UNDER PROTEST/.test(t) ? ['protest', 3, 0] : /almond/.test(t) ? ['almond', 1, 18] : /ghost/.test(t) ? ['ghost', 2, 18] : /Husky Treat/.test(t) ? ['treat', 1, 18] : null;
+function annToggle() { ANN.on = !ANN.on; ANN.q = null; ANN.pend = null; try { localStorage.setItem('mb.ann', ANN.on ? '1' : '0'); } catch (e) {} if (!ANN.on && ANN.src) { try { ANN.src.stop(); } catch (e) {} } return ANN.on; }
 function sndToggle() {
   SFX.on = !SFX.on; try { localStorage.setItem('mb.snd', SFX.on ? '1' : '0'); } catch (e) {}
   if (SFX.master) SFX.master.gain.value = SFX.on ? 1 : 0; return SFX.on;
@@ -855,9 +864,11 @@ const Race = {
       annTick(st);
       if (!me.fin) st.clock = st.t;
       if (st.lapFx) { st.lapFx = 0; ui.banner(me.lap === st.laps - 1 ? 'Final lap!' : 'Lap ' + (me.lap + 1) + ' of ' + st.laps, 1500); ann(me.lap === st.laps - 1 ? 'final' : 'lap', me.lap === st.laps - 1 ? 3 : 2); }
-      if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); ann(st.photo ? 'photo' : standing(st)[0] === me && !st.watch ? 'win' : 'over', 4); }
+      if (!st.annWin) { const w = standing(st)[0]; if (w && w.fin) { st.annWin = true; ann(w.mi < 6 ? 'win-' + w.mi : 'win-x', 4); } }
+      if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); if (st.photo) ann('photo', 4); else if (standing(st)[0] !== me) ann('over', 3); }
       // the announcer: a new leader, and a close finish
-      if (st.phase === 'go' && st.t > 5) { const sd = standing(st), L = sd[0]; if (st.annLead == null) st.annLead = L.mi; else if (L.mi !== st.annLead && !L.fin) { st.annLead = L.mi; if (st.t - (st.annLeadT || 0) > 7) { st.annLeadT = st.t; ann(L.me && !st.watch ? 'youlead' : L.mi < 6 ? 'lead-' + L.mi : 'lead-x', 1); } }
+      if (st.phase === 'go' && st.t > 5) { const sd = standing(st), L = sd[0]; if (st.annLead == null) st.annLead = L.mi; else if (L.mi !== st.annLead && !L.fin) { st.annLead = L.mi; if (st.t - (st.annLeadT || 0) > 7) { st.annLeadT = st.t; ann(L.mi < 6 ? 'lead-' + L.mi : 'lead-x', 1); } }
+        if (st.t - (st.annPlT || 0) > 4) { st.annPlT = st.t; const was = st.annPl; st.annPl = {}; let best = null; sd.forEach((r, k) => { st.annPl[r.mi] = k; if (was && k > 0 && !r.fin && was[r.mi] - k >= 2 && (!best || was[r.mi] - k > best.g)) best = { r, g: was[r.mi] - k }; }); if (best && st.t - (st.annBackT || -99) > 13) { st.annBackT = st.t; ann(best.r.mi < 6 ? 'back-' + best.r.mi : 'back-x', 1); } }
         if (!st.annClose && (L.lap || 0) === st.laps - 1 && L.s > path.sFinish - 70 && sd[1] && (sd[1].lap || 0) === (L.lap || 0) && L.s - sd[1].s < 1.6) { st.annClose = true; ann('close', 2); } }
       if (me.air > 0 && !st.annJump) { st.annJump = true; ann('jump', 1, 20); }
       if (st.phase === 'done' && st.t - st.doneAt > (st.watch ? 3.4 : 2.6) && !st.shown) { st.shown = true; Game.raceOver(st); }
@@ -1285,4 +1296,4 @@ export function frame(now) {
 }
 function tick(now) { if (!window.__mbStop) frame(now); requestAnimationFrame(tick); }
 resize(); Game.title(); requestAnimationFrame(tick);
-window.__mb = { annInfo: () => ({ loaded: [].concat(...Object.values(AJ), ...Object.values(AR), AIDLE).filter(n => SFX.buf[n]).length, said: Object.keys(ANN.last), log: ANN.log || [] }), ANN, ann, setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
+window.__mb = { annInfo: () => ({ all: ANN_ALL().length, loaded: ANN_ALL().filter(n => SFX.buf[n]).length, missing: ANN_ALL().filter(n => !SFX.buf[n]), said: Object.keys(ANN.last), log: ANN.log || [] }), ANN, ann, setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };

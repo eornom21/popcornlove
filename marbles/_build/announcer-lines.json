@@ -17,42 +17,6 @@
    "[excited] Down they go! We are underway at the Aggie Run!"
   ]
  ],
- "j-lead0": [
-  [
-   "J",
-   "[excited] Amber Tiger takes the lead!"
-  ]
- ],
- "j-lead1": [
-  [
-   "J",
-   "[excited] And it's Red Agate out in front!"
-  ]
- ],
- "j-lead2": [
-  [
-   "J",
-   "[excited] Here comes Purple Swirl, into the lead!"
-  ]
- ],
- "j-lead3": [
-  [
-   "J",
-   "[excited] Midnight Galaxy goes to the front!"
-  ]
- ],
- "j-lead4": [
-  [
-   "J",
-   "[excited] Sandy Gulch has the lead!"
-  ]
- ],
- "j-lead5": [
-  [
-   "J",
-   "[excited] Look at Timber Twister, storming into first!"
-  ]
- ],
  "j-leadx1": [
   [
    "J",
@@ -63,18 +27,6 @@
   [
    "J",
    "[excited] There's a change at the front!"
-  ]
- ],
- "j-youlead1": [
-  [
-   "J",
-   "[excited] YOU are in the lead! Don't look back!"
-  ]
- ],
- "j-youlead2": [
-  [
-   "J",
-   "[excited] You're out in front! Hold on tight!"
   ]
  ],
  "j-fly1": [
@@ -149,12 +101,6 @@
    "[excited] They are side by side! This is going down to the wire!"
   ]
  ],
- "j-win": [
-  [
-   "J",
-   "[shouting] YOU WIN! Unbelievable! Do you believe in marbles?!"
-  ]
- ],
  "j-over1": [
   [
    "J",
@@ -194,385 +140,385 @@
  "j-cup": [
   [
    "J",
-   "[shouting] The Cup is yours! Hoist it high!"
+   "[shouting] We have a Cup champion! Hoist it high!"
   ]
  ],
  "r-start1": [
   [
    "R",
-   "[deadpan] Jim, I've got a feeling one of these six marbles wins it."
+   "[matter-of-fact] Jim, I've got a feeling one of these six marbles wins it."
   ]
  ],
  "r-start2": [
   [
    "R",
-   "[deadpan] Well, Jim, the marbles are here. The track is here. We're gonna have a race."
+   "[matter-of-fact] Well, Jim, the marbles are here, the track is here, we're gonna have a race."
   ]
  ],
  "r-start3": [
   [
    "R",
-   "[deadpan] Big day for these marbles, Jim. Biggest day since yesterday."
+   "[matter-of-fact] Big day for these marbles, Jim. Biggest day since yesterday."
   ]
  ],
  "r-fly1": [
   [
    "R",
-   "[deadpan] See, Jim, what happened there is, the marble left the track. You wanna stay on the track."
+   "[matter-of-fact] See, Jim, what happened there is, the marble left the track. You wanna stay on the track."
   ]
  ],
  "r-fly2": [
   [
    "R",
-   "[chuckles] That's a rookie mistake, Jim. Flying."
+   "[matter-of-fact] That's a rookie mistake, Jim: flying."
   ]
  ],
  "r-fly3": [
   [
    "R",
-   "[deadpan] You can't win the race from over there, Jim. The race is over here."
+   "[matter-of-fact] You can't win the race from over there, Jim. The race is over here."
   ]
  ],
  "r-nut1": [
   [
    "R",
-   "[deadpan] Formerly a walnut orchard, Jim. The walnuts remember."
+   "[matter-of-fact] Formerly a walnut orchard, Jim. The walnuts remember."
   ]
  ],
  "r-nut2": [
   [
    "R",
-   "[deadpan] The thing about a walnut, Jim, is it does not move. The marble has to move."
+   "[matter-of-fact] The thing about a walnut, Jim, is it does not move. The marble has to move."
   ]
  ],
  "r-tractor": [
   [
    "R",
-   "[deadpan] That tractor has the right of way, Jim. Always has."
+   "[matter-of-fact] That tractor has the right of way, Jim. Always has."
   ]
  ],
  "r-lead1": [
   [
    "R",
-   "[deadpan] New leader, Jim, and I'll tell you why. It went faster than the other one."
+   "[matter-of-fact] New leader, Jim, and I'll tell you why. It went faster than the other one."
   ]
  ],
  "r-lead2": [
   [
    "R",
-   "[deadpan] The thing about first place, Jim, is nobody's ahead of you."
+   "[matter-of-fact] The thing about first place, Jim, is nobody's ahead of you."
   ]
  ],
  "r-lead3": [
   [
    "R",
-   "[deadpan] That's how you take a lead, Jim. You get in front."
+   "[matter-of-fact] That's how you take a lead, Jim. You get in front."
   ]
  ],
  "r-final": [
   [
    "R",
-   "[deadpan] Final lap, Jim. This is the lap where it ends."
+   "[matter-of-fact] Final lap, Jim. This is the lap where it ends."
   ]
  ],
  "r-lap": [
   [
    "R",
-   "[deadpan] Same track, Jim. They liked it so much they're doing it again."
+   "[matter-of-fact] Same track, Jim. They liked it so much they're doing it again."
   ]
  ],
  "r-close": [
   [
    "R",
-   "[deadpan] It doesn't get any closer than this, Jim. Well. It could. But it hasn't."
+   "[matter-of-fact] It doesn't get any closer than this, Jim. Well, it could, but it hasn't."
   ]
  ],
  "r-protest": [
   [
    "R",
-   "[chuckles] You know who loves a protest, Jim? Uncle Dave."
+   "[matter-of-fact] You know who loves a protest, Jim? Uncle Dave."
   ]
  ],
  "r-win": [
   [
    "R",
-   "[deadpan] And that, Jim, is why you race the race."
+   "[matter-of-fact] And that, Jim, is why you race the race."
   ]
  ],
  "r-lose1": [
   [
    "R",
-   "[deadpan] There's always the next race, Jim. That's how races work."
+   "[matter-of-fact] There's always the next race, Jim. That's how races work."
   ]
  ],
  "r-lose2": [
   [
    "R",
-   "[deadpan] Somebody had to win, Jim. And somebody did."
+   "[matter-of-fact] Somebody had to win, Jim. And somebody did."
   ]
  ],
  "r-photo": [
   [
    "R",
-   "[deadpan] We'll look at the photo, Jim, and the photo will tell us who won. That's what a photo does."
+   "[matter-of-fact] We'll look at the photo, Jim, and the photo will tell us who won. That's what a photo does."
   ]
  ],
  "r-husky": [
   [
    "R",
-   "[chuckles] Good dog, Jim. Bad for racing. But a good dog."
+   "[matter-of-fact] Good dog, Jim. Bad for racing, but a good dog."
   ]
  ],
  "r-puddle": [
   [
    "R",
-   "[deadpan] Irrigation, Jim. Great for almonds. Terrible for marbles."
+   "[matter-of-fact] Irrigation, Jim: great for almonds, terrible for marbles."
   ]
  ],
  "r-ghost": [
   [
    "R",
-   "[deadpan] That's Uncle John, Jim. He goes where he wants."
+   "[matter-of-fact] That's Uncle John, Jim. He goes where he wants."
   ]
  ],
  "r-jump": [
   [
    "R",
-   "[deadpan] Marbles were not meant to fly, Jim. And yet."
+   "[matter-of-fact] Marbles were not meant to fly, Jim, and yet."
   ]
  ],
  "r-almond": [
   [
    "R",
-   "[deadpan] You hate to get hit by an almond, Jim. Any nut, really."
+   "[matter-of-fact] You hate to get hit by an almond, Jim, or any nut, really."
   ]
  ],
  "r-treat": [
   [
    "R",
-   "[deadpan] That dog is not on the roster, Jim. I checked."
+   "[matter-of-fact] That dog is not on the roster, Jim. I checked."
   ]
  ],
  "r-cup": [
   [
    "R",
-   "[deadpan] A cup, Jim. For a marble. It can't even hold it."
+   "[matter-of-fact] A cup, Jim, for a marble. It can't even hold it."
   ]
  ],
  "r-g01": [
   [
    "R",
-   "[deadpan] Ya know, Jim, one thing is clear. These marbles came to win."
+   "[matter-of-fact] Ya know, Jim, one thing is clear: these marbles came to win."
   ]
  ],
  "r-g02": [
   [
    "R",
-   "[deadpan] Jim, in a race like this, the marble that crosses the line first? That's your winner."
+   "[matter-of-fact] Jim, in a race like this, the marble that crosses the line first? That's your winner."
   ]
  ],
  "r-g03": [
   [
    "R",
-   "[deadpan] What you gotta love about these marbles, Jim, is how round they are."
+   "[matter-of-fact] What you gotta love about these marbles, Jim, is how round they are."
   ]
  ],
  "r-g04": [
   [
    "R",
-   "[deadpan] I've said it before, Jim, and I'll say it again. Gravity. It's undefeated."
+   "[matter-of-fact] I've said it before, Jim, and I'll say it again: gravity is undefeated."
   ]
  ],
  "r-g05": [
   [
    "R",
-   "[deadpan] You can't teach rolling, Jim. You either have it, or you're a cube."
+   "[matter-of-fact] You can't teach rolling, Jim. You either have it, or you're a cube."
   ]
  ],
  "r-g06": [
   [
    "R",
-   "[deadpan] If I'm a marble right now, Jim, I'm thinking one thing. Roll."
+   "[matter-of-fact] If I'm a marble right now, Jim, I'm thinking one thing: roll."
   ]
  ],
  "r-g07": [
   [
    "R",
-   "[deadpan] Jim, these marbles have been getting ready for this moment since they were sand."
+   "[matter-of-fact] Jim, these marbles have been getting ready for this moment since they were sand."
   ]
  ],
  "r-g08": [
   [
    "R",
-   "[deadpan] You look at that marble, Jim, and you see a competitor. No arms. No legs. All heart."
+   "[matter-of-fact] You look at that marble, Jim, and you see a competitor. No arms, no legs, all heart."
   ]
  ],
  "r-g09": [
   [
    "R",
-   "[deadpan] It's a downhill course, Jim, and I'll tell you what. That favors the marbles going down."
+   "[matter-of-fact] It's a downhill course, Jim, and I'll tell you what. That favors the marbles going down."
   ]
  ],
  "r-g10": [
   [
    "R",
-   "[deadpan] I talked to that marble before the race, Jim. Didn't say a word. That's focus."
+   "[matter-of-fact] I talked to that marble before the race, Jim. Didn't say a word. That's focus."
   ]
  ],
  "r-g11": [
   [
    "R",
-   "[deadpan] Folks at home may not realize this, Jim, but that track is not flat."
+   "[matter-of-fact] Folks at home may not realize this, Jim, but that track is not flat."
   ]
  ],
  "r-g12": [
   [
    "R",
-   "[deadpan] This is a game of inches, Jim. And also feet. Several feet."
+   "[matter-of-fact] This is a game of inches, Jim, and also feet. Several feet."
   ]
  ],
  "r-g13": [
   [
    "R",
-   "[deadpan] Speed, Jim. If you have it, you go fast."
+   "[matter-of-fact] Speed, Jim: if you have it, you go fast."
   ]
  ],
  "r-g14": [
   [
    "R",
-   "[deadpan] At the end of the day, Jim, it's about who wants it more. And marbles don't want things. So it's wide open."
+   "[matter-of-fact] At the end of the day, Jim, it's about who wants it more. And marbles don't want things, so it's wide open."
   ]
  ],
  "r-g15": [
   [
    "R",
-   "[deadpan] They're giving a hundred and ten percent out there, Jim. Which, for glass, is remarkable."
+   "[matter-of-fact] They're giving a hundred and ten percent out there, Jim. Which, for glass, is remarkable."
   ]
  ],
  "r-g16": [
   [
    "R",
-   "[deadpan] You can't win this race in the first turn, Jim. But you can sure fall off the track there."
+   "[matter-of-fact] You can't win this race in the first turn, Jim. But you can sure fall off the track there."
   ]
  ],
  "r-g17": [
   [
    "R",
-   "[deadpan] That's a veteran marble, Jim. Been rolling its whole life."
+   "[matter-of-fact] That's a veteran marble, Jim. Been rolling its whole life."
   ]
  ],
  "r-g18": [
   [
    "R",
-   "[deadpan] The key to this sport, Jim, is momentum. And not hitting things."
+   "[matter-of-fact] The key to this sport, Jim, is momentum, and not hitting things."
   ]
  ],
  "r-g19": [
   [
    "R",
-   "[deadpan] I'll tell you what, Jim. Somebody is going to win this race. Write that down."
+   "[matter-of-fact] I'll tell you what, Jim. Somebody is going to win this race. Write that down."
   ]
  ],
  "r-g20": [
   [
    "R",
-   "[deadpan] Jim, my sources tell me this race ends at the finish line."
+   "[matter-of-fact] Jim, my sources tell me this race ends at the finish line."
   ]
  ],
  "r-g21": [
   [
    "R",
-   "[deadpan] The marble in last place, Jim, needs to pass some marbles. That's the adjustment."
+   "[matter-of-fact] The marble in last place, Jim, needs to pass some marbles. That's the adjustment."
   ]
  ],
  "r-g22": [
   [
    "R",
-   "[deadpan] You hate to see a marble stop, Jim. Stopping is the opposite of racing."
+   "[matter-of-fact] You hate to see a marble stop, Jim. Stopping is the opposite of racing."
   ]
  ],
  "r-g23": [
   [
    "R",
-   "[deadpan] These are the moments marbles dream of, Jim. If marbles dream. We don't know."
+   "[matter-of-fact] These are the moments marbles dream of, Jim, if marbles dream. We don't know."
   ]
  ],
  "r-g24": [
   [
    "R",
-   "[deadpan] I raced marbles myself, Jim. Wasn't any good. Turns out I'm a person."
+   "[matter-of-fact] I raced marbles myself, Jim. Wasn't any good, turns out I'm a person."
   ]
  ],
  "r-g25": [
   [
    "R",
-   "[deadpan] The crowd is on its feet, Jim. Mostly because they were painted that way."
+   "[matter-of-fact] The crowd is on its feet, Jim. Mostly because they were painted that way."
   ]
  ],
  "r-g26": [
   [
    "R",
-   "[deadpan] You can throw the record books out the window, Jim. I did. Hit a husky."
+   "[matter-of-fact] You can throw the record books out the window, Jim. I did, and hit a husky."
   ]
  ],
  "r-g27": [
   [
    "R",
-   "[deadpan] Jim, I want to go on record. All of this is under protest."
+   "[matter-of-fact] Jim, I want to go on record. All of this is under protest."
   ]
  ],
  "r-g28": [
   [
    "R",
-   "[deadpan] They say you miss a hundred percent of the turns you don't take, Jim."
+   "[matter-of-fact] They say you miss a hundred percent of the turns you don't take, Jim."
   ]
  ],
  "r-g29": [
   [
    "R",
-   "[deadpan] It's a marble race, Jim. And these, right here, are marbles."
+   "[matter-of-fact] It's a marble race, Jim. And these, right here, are marbles."
   ]
  ],
  "r-g30": [
   [
    "R",
-   "[deadpan] The physics out there are incredible, Jim. I don't understand any of it."
+   "[matter-of-fact] The physics out there are incredible, Jim. I don't understand any of it."
   ]
  ],
  "r-g31": [
   [
    "R",
-   "[deadpan] That marble has a great motor, Jim. Figure of speech. There's no motor."
+   "[matter-of-fact] That marble has a great motor, Jim. Figure of speech, there's no motor."
   ]
  ],
  "r-g32": [
   [
    "R",
-   "[deadpan] Jim, if these marbles keep rolling like this, they will reach the bottom."
+   "[matter-of-fact] Jim, if these marbles keep rolling like this, they will reach the bottom."
   ]
  ],
  "r-g33": [
   [
    "R",
-   "[deadpan] A lot of people ask me, Jim, what makes a great marble. I tell them. Glass."
+   "[matter-of-fact] A lot of people ask me, Jim, what makes a great marble. I tell them: glass."
   ]
  ],
  "r-g34": [
   [
    "R",
-   "[deadpan] You gotta take it one turn at a time, Jim. They come in that order."
+   "[matter-of-fact] You gotta take it one turn at a time, Jim. They come in that order."
   ]
  ],
  "r-g35": [
   [
    "R",
-   "[deadpan] I've seen a lot of races, Jim. This is one of them."
+   "[matter-of-fact] I've seen a lot of races, Jim. This is one of them."
   ]
  ],
  "r-g36": [
   [
    "R",
-   "[deadpan] The hill doesn't care who you are, Jim. The hill just goes down."
+   "[matter-of-fact] The hill doesn't care who you are, Jim. The hill just goes down."
   ]
  ],
  "x-1": [
@@ -582,7 +528,7 @@
   ],
   [
    "R",
-   "[deadpan] Well, Jim, you wanna go down the hill. Faster than the others."
+   "[matter-of-fact] Well, Jim, you wanna go down the hill, faster than the others."
   ]
  ],
  "x-2": [
@@ -592,7 +538,7 @@
   ],
   [
    "R",
-   "[deadpan] This is my second one, Jim."
+   "[matter-of-fact] This is my second one, Jim."
   ]
  ],
  "x-3": [
@@ -602,7 +548,7 @@
   ],
   [
    "R",
-   "[deadpan] I make nothing of it, Jim. I'm just happy to be here."
+   "[matter-of-fact] I make nothing of it, Jim. I'm just happy to be here."
   ]
  ],
  "x-4": [
@@ -612,7 +558,7 @@
   ],
   [
    "R",
-   "[deadpan] It's a track, Jim. There are marbles on it."
+   "[matter-of-fact] It's a track, Jim. There are marbles on it."
   ]
  ],
  "x-5": [
@@ -622,7 +568,7 @@
   ],
   [
    "R",
-   "[deadpan] A marble wins, Jim. I'd bet the orchard on it."
+   "[matter-of-fact] A marble wins, Jim. I'd bet the orchard on it."
   ]
  ],
  "x-6": [
@@ -632,7 +578,7 @@
   ],
   [
    "R",
-   "[deadpan] Three keys, Jim. Roll. Keep rolling. Don't stop rolling."
+   "[matter-of-fact] Three keys, Jim: roll, keep rolling, and don't stop rolling."
   ]
  ],
  "x-7": [
@@ -642,7 +588,7 @@
   ],
   [
    "R",
-   "[deadpan] Yes, Jim. About a minute ago."
+   "[matter-of-fact] Yes, Jim. About a minute ago."
   ]
  ],
  "x-8": [
@@ -652,7 +598,175 @@
   ],
   [
    "R",
-   "[deadpan] I like all of them, Jim. They're marbles. What's not to like."
+   "[matter-of-fact] I like all of them, Jim. They're marbles, what's not to like?"
+  ]
+ ],
+ "j-lead0a": [
+  [
+   "J",
+   "[excited] Blue Cat's Eye takes the lead!"
+  ]
+ ],
+ "j-lead0b": [
+  [
+   "J",
+   "[excited] And now it's the Blue out in front!"
+  ]
+ ],
+ "j-lead1a": [
+  [
+   "J",
+   "[excited] Green Cat's Eye takes the lead!"
+  ]
+ ],
+ "j-lead1b": [
+  [
+   "J",
+   "[excited] And now it's the Green out in front!"
+  ]
+ ],
+ "j-lead2a": [
+  [
+   "J",
+   "[excited] Amber Tiger takes the lead!"
+  ]
+ ],
+ "j-lead2b": [
+  [
+   "J",
+   "[excited] And now it's the Tiger out in front!"
+  ]
+ ],
+ "j-lead3a": [
+  [
+   "J",
+   "[excited] Red Agate takes the lead!"
+  ]
+ ],
+ "j-lead3b": [
+  [
+   "J",
+   "[excited] And now it's the Agate out in front!"
+  ]
+ ],
+ "j-lead4a": [
+  [
+   "J",
+   "[excited] Purple Swirl takes the lead!"
+  ]
+ ],
+ "j-lead4b": [
+  [
+   "J",
+   "[excited] And now it's the Swirl out in front!"
+  ]
+ ],
+ "j-lead5a": [
+  [
+   "J",
+   "[excited] Midnight Galaxy takes the lead!"
+  ]
+ ],
+ "j-lead5b": [
+  [
+   "J",
+   "[excited] And now it's the Galaxy out in front!"
+  ]
+ ],
+ "j-back0": [
+  [
+   "J",
+   "[excited] The Blue is coming from the back!"
+  ]
+ ],
+ "j-back1": [
+  [
+   "J",
+   "[excited] Here comes the Green, charging through the pack!"
+  ]
+ ],
+ "j-back2": [
+  [
+   "J",
+   "[excited] Look out, the Tiger is on the move!"
+  ]
+ ],
+ "j-back3": [
+  [
+   "J",
+   "[excited] The Agate is flying up from the back!"
+  ]
+ ],
+ "j-back4": [
+  [
+   "J",
+   "[excited] Here comes the Swirl, picking them off one by one!"
+  ]
+ ],
+ "j-back5": [
+  [
+   "J",
+   "[excited] The Galaxy is making a move from way back!"
+  ]
+ ],
+ "j-win0": [
+  [
+   "J",
+   "[shouting] Blue Cat's Eye wins it! What a run by the Blue!"
+  ]
+ ],
+ "j-win1": [
+  [
+   "J",
+   "[shouting] Green Cat's Eye takes the checkered flag!"
+  ]
+ ],
+ "j-win2": [
+  [
+   "J",
+   "[shouting] Amber Tiger wins! The Tiger takes it!"
+  ]
+ ],
+ "j-win3": [
+  [
+   "J",
+   "[shouting] Red Agate wins it! Unbelievable!"
+  ]
+ ],
+ "j-win4": [
+  [
+   "J",
+   "[shouting] Purple Swirl takes the win! Do you believe in marbles?!"
+  ]
+ ],
+ "j-win5": [
+  [
+   "J",
+   "[shouting] Midnight Galaxy wins it! The Galaxy is your winner!"
+  ]
+ ],
+ "j-backx": [
+  [
+   "J",
+   "[excited] There's a marble charging up from the back!"
+  ]
+ ],
+ "j-winx": [
+  [
+   "J",
+   "[shouting] We have a winner! What a race!"
+  ]
+ ],
+ "r-back1": [
+  [
+   "R",
+   "[matter-of-fact] You pass enough marbles, Jim, and you run out of marbles to pass."
+  ]
+ ],
+ "r-back2": [
+  [
+   "R",
+   "[matter-of-fact] That's the thing about starting in the back, Jim: plenty of room to move up."
   ]
  ]
 }
