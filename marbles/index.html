@@ -91,7 +91,7 @@ body[data-watch="1"] .pad{display:none}
 #bgo{display:none;width:96px;height:96px;border-radius:50%;font-size:26px;background:rgba(24,150,60,.9);box-shadow:inset 0 0 0 3px #fff,0 0 16px rgba(80,255,140,.5)}
 body[data-ctl="gas"] #bgo{display:block;order:5}body[data-ctl="gas"] #bl{order:1}body[data-ctl="gas"] #br{order:2}body[data-ctl="gas"] #bbrake{order:3;width:70px}
 body[data-ctl="gas"] #bitem{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:106px}
-body[data-ctl="drag"] #bl,body[data-ctl="drag"] #br{display:none}
+body[data-ctl="drag"] #bl,body[data-ctl="drag"] #br{display:none}@media (pointer:coarse){body[data-ctl="drag"] #bbrake{display:none}}
 @media (max-width:350px){body[data-ctl="gas"] .steer{width:60px;height:60px}body[data-ctl="gas"] #bbrake{width:60px}body[data-ctl="gas"] #bgo{width:82px;height:82px}}
 #title,#results,#records,#podium,#design,#pick{touch-action:pan-y;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #ask{position:fixed;inset:0;background:rgba(6,10,26,.7);display:none;place-items:center;z-index:30;padding:24px;pointer-events:auto}#ask.on{display:grid}#ask .panel{max-width:360px;text-align:center}#askt{font-size:19px;font-weight:800}
