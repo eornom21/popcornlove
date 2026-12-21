@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v29';
+export const BUILD = 'mb-v30';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -674,7 +674,7 @@ function stepRace(st, dt) {
     let as = path.ga[i] - course.roll * G * (1 + r.pace) - course.drag * r.vs * r.vs - Math.abs(r.vu) * .05;
     if (r.boost > 0) as += 9; if (r.husky > 0) as += 11; if (r.ghost > 0) as += 2.5;
     if (brake && r.vs > 5) as -= 10;
-    if (r.brk > 0 && !auto && r.vs > 2.5) as -= r.brk * (12 + r.vs * 1.3);   // Finger: the further the finger is pulled down, the harder it slows
+    if (r.brk > 0 && !auto && r.vs > 2.5) as -= r.brk * (18 + r.vs * 1.6);   // Finger: the further the finger is pulled down, the harder it slows
     if (st.plain && auto && !r.fin && st.t > 3) as += (r.wob / 6 - .5) * .7 + Math.sin(st.t * (.21 + r.line * .22) + r.wob * 3.1) * 1.3 + Math.sin(st.t * .57 + r.wob * 1.7) * .6;
     // swiping up gets a marble rolling again; it fades out as the marble nears its usual pace
     const ped = !auto && r.ctl && r.ctl !== 'auto';
@@ -861,7 +861,7 @@ const Race = {
       if (!st.beeped && st.count < 3) { st.beeped = true; [0, 1, 2].forEach(k => setTimeout(() => blip(660, .14, .45), k * 1000)); }
       ui.count(st.count > 0 ? (n > 3 ? '' : n) : '');
       if (st.count <= 0) {
-        st.phase = 'go'; st.started = true; document.body.dataset.grid = '0'; if (!st.watch) { const n = store.get('tips', 0); if (n < 4) { store.set('tips', n + 1); setTimeout(() => { if (Race.st === st && !st.slowOn) { ui.hint(st.ctl === 'gas' ? (TOUCH ? 'Hold GO to go fast. Arrows steer.' : 'Hold the up arrow to go fast. Left and right steer.') : st.ctl === 'drag' ? (TOUCH ? 'Hold a finger on the track: your marble follows it. Above the circle goes, below it slows.' : 'Hold the mouse down: your marble follows it. Let go to slow down.') : TOUCH ? 'Hold \u25C0 \u25B6 to steer onto the yellow arrows for speed' : 'Arrow keys steer: hit the yellow arrows for speed'); setTimeout(() => { if (Race.st === st && !st.slowOn) ui.hint(''); }, 4500); } }, 1200); } } if (!(st.net && !st.net.host)) st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55); setTimeout(() => ann('off', 3), 450);
+        st.phase = 'go'; st.started = true; document.body.dataset.grid = '0'; if (!st.watch) { const n = store.get('tips', 0); if (n < 4) { store.set('tips', n + 1); setTimeout(() => { if (Race.st === st && !st.slowOn) { ui.hint(st.ctl === 'gas' ? (TOUCH ? 'Hold GO to go fast. Arrows steer.' : 'Hold the up arrow to go fast. Left and right steer.') : st.ctl === 'drag' ? (TOUCH ? 'Thumb on the circle at the bottom: slide to steer, top half goes, bottom half slows.' : 'Hold the mouse down: your marble follows it. Let go to slow down.') : TOUCH ? 'Hold \u25C0 \u25B6 to steer onto the yellow arrows for speed' : 'Arrow keys steer: hit the yellow arrows for speed'); setTimeout(() => { if (Race.st === st && !st.slowOn) ui.hint(''); }, 4500); } }, 1200); } } if (!(st.net && !st.net.host)) st.t = 0; ui.count('GO!'); setTimeout(() => ui.count(''), 700); blip(990, .45, .55); setTimeout(() => ann('off', 3), 450);
         
         st.racers.forEach(r => { r.t0 = rnd(0, .06); r.v0 = rnd(.3, .9); }); play('clack', .5, .6);
       }
@@ -1031,7 +1031,7 @@ const ui = {
     const sw = (id, cur) => $(id).innerHTML = CU_COLS.map(c => `<button class="sw ${c === cur ? 'on' : ''}" data-c="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join(''); sw('dcola', d.a); sw('dcolb', d.b);
   },
   pick(i) { $('pname').textContent = MARBLES[i].name; $('pkind').textContent = MARBLES[i].custom ? 'Your own design' : MARBLES[i].kind === 'cat' ? "Clear glass cat's eye" : i === 3 ? 'Banded agate' : i === 4 ? 'Old-time glass swirl' : 'Goldstone sparkle'; $('bdesign').textContent = Game.hasCu() ? 'Change my design' : 'Design your own'; $('pdots').innerHTML = MARBLES.slice(0, Game.hasCu() ? 7 : 6).map((m, k) => dot(k, k === i ? 'sel' : '')).join(''); },
-  ctl(el) { const C = [['auto', 'Easy', 'Your marble rolls by itself. You steer; swipe up after a stop.'], ['gas', 'Pedal', 'Hold the green GO button to go fast. Arrows steer.'], ['drag', 'Finger', 'Touch the screen: the marble follows your finger. Finger above the circle goes, level with it holds your speed, below it slows.']]; $(el).innerHTML = '<span>Controls</span>' + C.map(c => `<button class="chipb ${c[0] === Game.ctl ? 'on' : ''}" data-ctl="${c[0]}">${c[1]}</button>`).join('') + `<p>${C.find(c => c[0] === Game.ctl)[2]}</p>`; },
+  ctl(el) { const C = [['auto', 'Easy', 'Your marble rolls by itself. You steer; swipe up after a stop.'], ['gas', 'Pedal', 'Hold the green GO button to go fast. Arrows steer.'], ['drag', 'Finger', 'Thumb on the circle at the bottom: slide left and right to steer. Top half goes, the middle line holds your speed, bottom half slows.']]; $(el).innerHTML = '<span>Controls</span>' + C.map(c => `<button class="chipb ${c[0] === Game.ctl ? 'on' : ''}" data-ctl="${c[0]}">${c[1]}</button>`).join('') + `<p>${C.find(c => c[0] === Game.ctl)[2]}</p>`; },
   style(el) { const p = Game.plain; $(el).innerHTML = '<span>Race</span>' + [[0, 'The works'], [1, 'Just racing']].map(c => `<button class="chipb ${!!c[0] === p ? 'on' : ''}" data-plain="${c[0]}">${c[1]}</button>`).join('') + `<p>${p ? 'A clean track. No items, walnuts, puddles, jumps or tractors.' : 'Items, walnuts, puddles, jumps, tractors and the rest.'}</p>`; },
   laps(el, n) { $(el).innerHTML = '<span>Laps</span>' + [1, 2, 4].map(k => `<button class="chipb ${k === n ? 'on' : ''}" data-laps="${k}">${k}</button>`).join(''); },
   courses(g) {
@@ -1061,7 +1061,7 @@ const ui = {
   tutorial(done, short) {
     let T = [['The start', 'All six marbles line up side by side. The gate lifts and they roll.', 'gate', ''],
       ['Steering', 'Hold \u25C0 or \u25B6 to move across the track. On a computer: the left and right arrow keys.', 'steer', ''],
-      ['Speed', 'Easy: your marble rolls by itself; swipe up (or the up arrow) for a kick after a stop. Pedal: hold GO. Finger: hold a finger on the track; a circle shows under it. Above the circle goes, level holds your speed, below slows. Pick one on the course screen. The Speed bar on the right shows how fast you are going.', '', 'SWIPE'],
+      ['Speed', 'Easy: your marble rolls by itself; swipe up (or the up arrow) for a kick after a stop. Pedal: hold GO. Finger: keep a thumb on the circle at the bottom of the screen. Slide left and right to steer; the top half goes, the middle line holds your speed, the bottom half slows. Pick one on the course screen. The Speed bar on the right shows how fast you are going.', '', 'SWIPE'],
       ['Brake', 'Too fast into a banked turn and you fly off the track. You restart where you left it, but slower. Hold BRAKE before the tight ones. On a computer: the down arrow.', '', 'BRAKE'],
       ['Cherry lugs', 'Roll through a lug to pick something up, then tap the gold button to use it (on a computer: the space bar). Cherries: speed. Almond: knocks the marble ahead. Walnut: drop it behind you. The further back you are, the better the pick.', '', 'lug almond walnut'],
       ['The good stuff', "Husky Treat: a husky drags you up the field. Protest: the leader is held up, Uncle Dave style. Uncle John's ghost: glide through everything.", '', 'husky protest ghost'],
@@ -1121,14 +1121,16 @@ let swipeX = null, dragId = null, dragY = 0, dragLow = 0; const xToU = x => { co
 const keys = {};
 // Finger: a circle appears centred on the thumb. Thumb above its middle: go. Level with it: hold speed. Below: slow, harder the further down.
 const JOY = document.getElementById('joy');
-const JOY_R = 90;
+const JOY_R = 90, joyY = () => innerHeight - 128;        // the circle is fixed near the bottom of the screen, so the thumb stays out of the view of the marbles
+let joyX = null;
+const joyDraw = z => { if (!JOY) return; JOY.style.left = (joyX == null ? innerWidth / 2 : joyX) + 'px'; JOY.style.top = joyY() + 'px'; JOY.dataset.z = z; };
 const dragSet = (st, x, y) => {
-  if (y - dragY < -JOY_R) dragY = y + JOY_R; else if (y - dragY > JOY_R) dragY = y - JOY_R;   // a thumb that reaches the rim takes the circle with it, so it is never left behind
-  const d = y - dragY;                                       // from the circle's middle, down is positive
+  const d = y - joyY();                                      // from the circle's middle, down is positive
   st.gas = d < -12; st.neu = d >= -12 && d <= 12; st.brk = d > 12 ? clamp((d - 12) / 50, .2, 1) : 0; st.brake = false;
-  if (JOY) { JOY.style.display = 'block'; JOY.style.left = x + 'px'; JOY.style.top = dragY + 'px'; JOY.dataset.z = st.gas ? 'go' : st.neu ? 'hold' : 'slow'; }
+  joyX = x; joyDraw(st.gas ? 'go' : st.neu ? 'hold' : 'slow');
 };
-const dragEnd = st => { if (st) { st.gas = false; st.brake = false; st.brk = 0; st.neu = false; st.tgt = null; } if (JOY) JOY.style.display = 'none'; };
+const dragEnd = st => { if (st) { st.gas = false; st.brake = false; st.brk = 0; st.neu = false; st.tgt = null; } joyDraw('idle'); };
+setInterval(() => { if (!JOY) return; const st = Race.st, on = mode === Race && st && !st.watch && st.ctl === 'drag' && st.phase !== 'done'; JOY.style.display = on ? 'block' : 'none'; if (on && dragId == null) joyDraw('idle'); if (!on) joyX = null; }, 300);
 const setSteer = () => { const st = Race.st; if (st && !st.watch) st.steer = ((held.r || keys.ArrowRight || keys.d) ? 1 : 0) - ((held.l || keys.ArrowLeft || keys.a) ? 1 : 0); };
 canvas.addEventListener('pointerdown', e => {
   sndInit(); Net.lastTouch = Date.now(); canvas.setPointerCapture(e.pointerId);
