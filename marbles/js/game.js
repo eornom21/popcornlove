@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v21';
+export const BUILD = 'mb-v22';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -152,19 +152,47 @@ function loop(name, vol) {
   L.g.gain.setTargetAtTime(vol, SFX.ctx.currentTime, .15); return L;
 }
 function loopRate(name, r) { const L = SFX.loops[name]; if (L) L.s.playbackRate.setTargetAtTime(r, SFX.ctx.currentTime, .1); }
-// the announcer: short recorded lines; one at a time, a more important one may cut in
-const ANN = { on: true, until: 0, pri: 0, src: null, last: {} };
+// the announcers: Jim calls the race, Rusty says the obvious. One line at a time; Jim may cut in on Rusty.
+const ANN = { on: true, until: 0, pri: 0, src: null, last: {}, q: null, rot: {}, gapI: 4 };
 try { ANN.on = localStorage.getItem('mb.ann') !== '0'; } catch (e) {}
-const ANN_CLIPS = ['off', 'lead-0', 'lead-1', 'lead-2', 'lead-3', 'lead-4', 'lead-5', 'lead-x', 'fly', 'tractor', 'husky', 'protest', 'jump', 'final', 'photo', 'win', 'over', 'almond', 'ghost', 'close', 'cup', 'youlead', 'treat'];
-function annLoad() { if (ANN.loaded || !SFX.ctx) return; ANN.loaded = true; ANN_CLIPS.forEach(n => fetch('audio/a-' + n + '.mp3?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => SFX.ctx.decodeAudioData(b)).then(d => { SFX.buf['a-' + n] = d; }).catch(() => {})); }
+const seq = (p, a) => a.map(x => p + x);
+const AJ = { off: seq('j-start', [1, 2, 3]), 'lead-0': ['j-lead0'], 'lead-1': ['j-lead1'], 'lead-2': ['j-lead2'], 'lead-3': ['j-lead3'], 'lead-4': ['j-lead4'], 'lead-5': ['j-lead5'], 'lead-x': seq('j-leadx', [1, 2]), youlead: seq('j-youlead', [1, 2]),
+  fly: seq('j-fly', [1, 2, 3]), tractor: ['j-tractor'], husky: ['j-husky'], protest: ['j-protest'], jump: ['j-jump'], final: seq('j-final', [1, 2]), lap: ['j-lap'], photo: ['j-photo'], close: ['j-close'], win: ['j-win'], over: seq('j-over', [1, 2]),
+  almond: ['j-almond'], ghost: ['j-ghost'], treat: ['j-treat'], nut: ['j-nut'], cup: ['j-cup'] };
+const AR = { off: seq('r-start', [1, 2, 3]), lead: seq('r-lead', [1, 2, 3]), fly: seq('r-fly', [1, 2, 3]), nut: seq('r-nut', [1, 2]), tractor: ['r-tractor'], final: ['r-final'], lap: ['r-lap'], close: ['r-close'], protest: ['r-protest'], win: ['r-win'],
+  over: seq('r-lose', [1, 2]), photo: ['r-photo'], husky: ['r-husky'], puddle: ['r-puddle'], ghost: ['r-ghost'], jump: ['r-jump'], almond: ['r-almond'], treat: ['r-treat'], cup: ['r-cup'] };
+const AIDLE = []; for (let k = 1; k <= 36; k++) { AIDLE.push('r-g' + (k < 10 ? '0' : '') + k); if (k % 4 === 2 && k / 4 < 8) AIDLE.push('x-' + Math.ceil(k / 4)); }
+function annLoad() {
+  if (ANN.loaded || !SFX.ctx) return; ANN.loaded = true;
+  const first = [].concat(...Object.values(AJ)), rest = [].concat(...Object.values(AR), AIDLE), all = first.concat(rest); let k = 0;
+  const one = () => { const n = all[k++]; if (!n) return; fetch('audio/' + n + '.mp3?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => SFX.ctx.decodeAudioData(b)).then(d => { SFX.buf[n] = d; }).catch(() => {}).then(one); };
+  for (let q = 0; q < 5; q++) one();
+}
+function annPick(list, key) { const n = list.length; ANN.rot[key] = ((ANN.rot[key] == null ? Math.floor(Math.random() * n) : ANN.rot[key]) + 1) % n; return list[ANN.rot[key]]; }
+function annPlay(file, pri) {
+  const b = SFX.buf[file]; if (!b) return false; const now = SFX.ctx.currentTime;
+  if (now < ANN.until) { if (pri <= ANN.pri) return false; try { ANN.src.stop(); } catch (e) {} }
+  const s = SFX.ctx.createBufferSource(), g = SFX.ctx.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g); g.connect(SFX.master); s.start(); ANN.src = s; ANN.until = now + b.duration + .25; ANN.pri = pri; ANN.said = file; (ANN.log || (ANN.log = [])).push(file); return true;
+}
 function ann(id, pri = 1, gap = 0) {
-  if (!id || !ANN.on || !SFX.ctx || !SFX.on) return; const b = SFX.buf['a-' + id], now = SFX.ctx.currentTime; if (!b) return;
+  if (!id || !ANN.on || !SFX.ctx || !SFX.on) return; const now = SFX.ctx.currentTime;
   if (gap && ANN.last[id] && now - ANN.last[id] < gap) return;
-  if (now < ANN.until) { if (pri <= ANN.pri) return; try { ANN.src.stop(); } catch (e) {} }
-  const s = SFX.ctx.createBufferSource(), g = SFX.ctx.createGain(); s.buffer = b; g.gain.value = 1.15; s.connect(g); g.connect(SFX.master); s.start(); ANN.src = s; ANN.until = now + b.duration + .35; ANN.pri = pri; ANN.last[id] = now;
+  const js = AJ[id] || [], rk = id.indexOf('lead') === 0 || id === 'youlead' ? 'lead' : id, rs = AR[rk] || [];
+  const rf = rs.length && (pri >= 3 || Math.random() < .6) ? annPick(rs, 'r' + rk) : null;
+  if (js.length) { if (!annPlay(annPick(js, 'j' + id), pri)) return; ANN.last[id] = now; ANN.q = rf ? { f: rf, pri: pri >= 4 ? 3.5 : .8 } : null; }
+  else if (rf && annPlay(rf, .8)) ANN.last[id] = now;
+}
+// every frame of a race: Rusty's answer once Jim has finished, and something obvious when it has gone quiet
+function annTick(st) {
+  if (!ANN.on || !SFX.ctx || !SFX.on) return; const now = SFX.ctx.currentTime;
+  if (ANN.q) { if (now >= ANN.until + .12) { const q = ANN.q; ANN.q = null; annPlay(q.f, q.pri); } return; }
+  if (!st || st.phase !== 'go' || st.t < 9 || now < ANN.until + ANN.gapI) return;
+  let k = 0; try { k = +localStorage.getItem('mb.cq') || 0; } catch (e) {}
+  for (let n = 0; n < AIDLE.length; n++) { const f = AIDLE[(k + n) % AIDLE.length]; if (annPlay(f, .5)) { try { localStorage.setItem('mb.cq', String((k + n + 1) % AIDLE.length)); } catch (e) {} break; } }
+  ANN.gapI = 3 + Math.random() * 4; if (now >= ANN.until) ANN.until = now;
 }
 const annFor = t => /fl(ies|y) off/.test(t) ? ['fly', 2, 7] : /tractor/.test(t) ? ['tractor', 2, 6] : /husky gives/.test(t) ? ['husky', 2, 6] : /UNDER PROTEST/.test(t) ? ['protest', 3, 0] : /almond/.test(t) ? ['almond', 1, 8] : /ghost/.test(t) ? ['ghost', 2, 8] : /Husky Treat/.test(t) ? ['treat', 1, 8] : null;
-function annToggle() { ANN.on = !ANN.on; try { localStorage.setItem('mb.ann', ANN.on ? '1' : '0'); } catch (e) {} if (!ANN.on && ANN.src) { try { ANN.src.stop(); } catch (e) {} } return ANN.on; }
+function annToggle() { ANN.on = !ANN.on; ANN.q = null; try { localStorage.setItem('mb.ann', ANN.on ? '1' : '0'); } catch (e) {} if (!ANN.on && ANN.src) { try { ANN.src.stop(); } catch (e) {} } return ANN.on; }
 function sndToggle() {
   SFX.on = !SFX.on; try { localStorage.setItem('mb.snd', SFX.on ? '1' : '0'); } catch (e) {}
   if (SFX.master) SFX.master.gain.value = SFX.on ? 1 : 0; return SFX.on;
@@ -385,7 +413,7 @@ function chevTex() {
     for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(14, 118 - k * 40); g.lineTo(64, 84 - k * 40); g.lineTo(114, 118 - k * 40); g.stroke(); }
   });
 }
-function buildWorld(course) {
+function buildWorld(course, plain) {
   const scene = new THREE.Scene(), env = themeEnv(scene, course.theme), path = buildPath(course), n = path.n;
   const groundY = path.minY - 9;
   // the run itself
@@ -476,7 +504,7 @@ function buildWorld(course) {
   // jumps, a split lane, a tunnel and the things that move: placed on the straight stretches, in the order the course lists them
   const zones = [], inZone = (sv, pad = 2) => zones.some(z => sv > z[0] - pad && sv < z[1] + pad), jumps = [], splits = [], tunnels = [], movers = [];
   { const str = []; let a = -1; for (let sv = 72; sv < path.sFinish - 46; sv += 1) { const flat = Math.abs(path.kap[Math.round(sv / DS)]) < .011; if (flat && a < 0) a = sv; if ((!flat || sv >= path.sFinish - 47) && a >= 0) { if (sv - a >= 14) str.push([a, sv]); a = -1; } }
-    const need = { jump: 24, split: 42, tractor: 14, sprinkler: 16, husky: 26 }, todo = (course.feat || []).slice();
+    const need = { jump: 24, split: 42, tractor: 14, sprinkler: 16, husky: 26 }, todo = plain ? [] : (course.feat || []).slice();
     for (const [a0, b0] of str) { const k = todo.findIndex(f => b0 - a0 >= need[f]); if (k < 0) continue; const f = todo.splice(k, 1)[0], mid = (a0 + b0) / 2, ph = a0 * .37;
       if (f === 'jump') { jumps.push({ s: a0 + 9 }); zones.push([a0 + 2, a0 + 26]); }
       else if (f === 'split') { const s0 = mid - 19; splits.push({ s0, s1: s0 + 38 }); zones.push([s0 - 6, s0 + 40]); }
@@ -522,6 +550,7 @@ function buildWorld(course) {
   const pads = [], ctx = chevTex(), pm2 = new THREE.MeshBasicMaterial({ map: ctx, transparent: true, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide });
   let last = 60;
   for (let s = 70; s < path.sFinish - 40; s += 6) {
+    if (plain) break;
     const i = Math.round(s / DS); if (Math.abs(path.kap[i]) > .012 || s - last < 34 || inZone(s, 4)) continue; last = s;
     const u = [-.85, 0, .85][pads.length % 3] * (pads.length % 2 ? 1 : -1);
     const g2 = new THREE.BufferGeometry(), v = []; const uvs = [], ix = []; for (let q = 0; q <= 4; q++) { for (const sx of [-.6, .6]) { surfPos(path, s + q * .65, u + sx, .09, _p); v.push(_p.x, _p.y, _p.z); uvs.push(sx < 0 ? 0 : 1, q / 4); } if (q < 4) { const a = q * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
@@ -546,13 +575,15 @@ function buildWorld(course) {
   const addNut = (sn, un, temp) => { const m = new THREE.Mesh(nutG, nutM); m.scale.set(1, .86, 1.08); m.castShadow = true; surfPos(path, sn, un, .28, _p); m.position.copy(_p); m.rotation.set(sn, un * 3, sn * 2); scene.add(m); const n = { s: sn, u: un, temp: !!temp, dead: 0, mesh: m }; nuts.push(n); return n; };
   let row = 0;
   for (let sb = 62; sb < path.sFinish - 30; sb += 58) {
+    if (plain) break;
     if (inZone(sb, 3)) continue; const us = row % 2 ? [-2.1, -.7, .7, 2.1] : [-1.6, 0, 1.6]; row++;
     us.forEach(ub => { const sp = new THREE.Sprite(lugM); sp.scale.set(1.9, 1.9, 1); surfPos(path, sb, ub, 1.05, _p); sp.position.copy(_p); scene.add(sp); boxes.push({ s: sb, u: ub, dead: 0, sp, y: _p.y }); });
   }
   const seeded = (k) => { const x = Math.sin(k * 127.1 + course.id.length * 31.7) * 43758.5453; return x - Math.floor(x); };
-  for (let k = 0, sn = 48; sn < path.sFinish - 24; sn += 32 + seeded(k) * 26, k++) { if (inZone(sn) || boxes.some(b => Math.abs(b.s - sn) < 7) || pads.some(pd => Math.abs(pd.s - sn) < 6)) continue; addNut(sn, (seeded(k + 50) * 2 - 1) * 1.9, false); if (seeded(k + 90) > 2) addNut(sn + 1.2, (seeded(k + 70) * 2 - 1) * 1.9, false); }
+  for (let k = 0, sn = 48; sn < path.sFinish - 24; sn += 32 + seeded(k) * 26, k++) { if (plain) break; if (inZone(sn) || boxes.some(b => Math.abs(b.s - sn) < 7) || pads.some(pd => Math.abs(pd.s - sn) < 6)) continue; addNut(sn, (seeded(k + 50) * 2 - 1) * 1.9, false); if (seeded(k + 90) > 2) addNut(sn + 1.2, (seeded(k + 70) * 2 - 1) * 1.9, false); }
   const pudM = new THREE.MeshPhysicalMaterial({ color: 0x4a7fb5, roughness: .04, metalness: .2, transparent: true, opacity: .78, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide, envMapIntensity: 1.6 });
   for (let k = 0, sp2 = 96; sp2 < path.sFinish - 40; sp2 += 88 + seeded(k + 7) * 40, k++) {
+    if (plain) break;
     if (inZone(sp2, 6) || boxes.some(b => Math.abs(b.s - sp2) < 9)) continue; const up = (seeded(k + 20) > .5 ? 1 : -1) * (.5 + seeded(k + 33) * .9), hw = 1.05, len = 4.6, v = [], ix = [];
     for (let q = 0; q <= 6; q++) { const wq = hw * Math.sin((q + .35) / 6.7 * Math.PI) ** .6; for (const sx of [-1, 1]) { surfPos(path, sp2 + q * len / 6, up + sx * wq, .05, _p); v.push(_p.x, _p.y, _p.z); } if (q < 6) { const a = q * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     const g3 = new THREE.BufferGeometry(); g3.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g3.setIndex(ix); g3.computeVertexNormals(); scene.add(new THREE.Mesh(g3, pudM)); puddles.push({ s: sp2, u: up, len, hw });
@@ -572,7 +603,7 @@ function makeRacers(order, me) { // order: marble numbers left to right at the g
   return order.map((mi, k) => ({ mi, me: mi === me, grid: k, s: 0, u: 0, vs: 0, vu: 0, go: false, t0: 0, fin: 0, boost: 0, husky: 0, ghost: 0, stun: 0, inv: 0, flag: 0, off: 0, item: null, useAt: 0, offs: 0, push: 0, remote: false, who: '',
     skill: rnd(.5, .97), pace: rnd(-.05, .05), wob: rnd(0, 6), line: rnd(.3, .9), pos: new THREE.Vector3(), prev: new THREE.Vector3(), fp: new THREE.Vector3(), fv: new THREE.Vector3() }));
 }
-const LIM = W - R - .1, FLY = 5.0, CRUISE = 16, PUSH_TOP = 17, GAS_TOP = 23, COAST = 10, RAMP_H = .95, SPLIT_HW = .72;
+const LIM = W - R - .1, FLY = 5.0, LAP_VS = 13, CRUISE = 16, PUSH_TOP = 17, GAS_TOP = 23, COAST = 10, RAMP_H = .95, SPLIT_HW = .72;
 // where a mover is at a given moment of the race (the same on both phones of a live race)
 function moverAt(m, t, o) { if (m.kind === 'tractor') { o.s = m.s; o.u = 2.35 * Math.sin(t * .9 + m.ph); } else if (m.kind === 'sprinkler') { o.s = m.s; o.u = 1.7 * Math.sin(t * .8 + m.ph); } else { o.s = m.s0 + (m.s1 - m.s0) * (.5 + .5 * Math.sin(t * .28 + m.ph)); o.u = 1.6 * Math.sin(t * .62 + m.ph); } return o; }
 const _mv = { s: 0, u: 0 }, _mx = new THREE.Matrix4(), NOIN = { steer: 0, brake: false };
@@ -640,7 +671,7 @@ function stepRace(st, dt) {
     if (!r.fin) for (const o of rs) { const d = o.s - r.s; if (o !== r && d > 1.1 && d < 5 && Math.abs(o.u - r.u) < .6 && !(o.off > 0)) { as += 1.7; break; } }
     if (st.watch) { if (!r.fin) as += clamp((st.mean - D(r)) * .06, -1.6, 1.6); } else if (!r.me && !r.remote && meR && !r.fin) { const gap = D(meR) - D(r); as += clamp(gap * .025, -1, .6) * st.band; }
     if (!r.fin) { const back = st.lead - D(r); if (back > 8) as += Math.min((r.me || r.remote) && !st.watch ? 3.5 : 2.2, (back - 8) * .12); }
-    if (!safe && !(r.air > 0)) for (const p of Wd.puddles) if (r.s > p.s && r.s < p.s + p.len && Math.abs(r.u - p.u) < p.hw) { as -= r.vs * 1.15; if (r.me && !r.wet) play('clack', .25, .4); r.wet = .3; }
+    if (!safe && !(r.air > 0)) for (const p of Wd.puddles) if (r.s > p.s && r.s < p.s + p.len && Math.abs(r.u - p.u) < p.hw) { as -= r.vs * 1.15; if (r.me && !r.wet) { play('clack', .25, .4); ann('puddle', 1, 45); } r.wet = .3; }
     if (r.wet > 0) r.wet -= dt;
     if (r.fin) as -= 3 + r.vs * 1.2;
     r.vs = Math.max(r.fin ? 0 : 1.5, r.vs + as * dt); r.vu += au * dt;
@@ -659,7 +690,7 @@ function stepRace(st, dt) {
       r.u = (r.u < 0 ? -1 : 1) * SPLIT_HW; if (r.vu * r.u < 0) r.vu *= -.3; }
     // the tractor, the husky and the sprinkler's wet patch
     if (!(r.air > 0) && !r.fin) for (const m of Wd.movers) { moverAt(m, st.t, _mv);
-      if (m.kind === 'sprinkler') { if (!safe && r.s > _mv.s && r.s < _mv.s + m.len && Math.abs(r.u - _mv.u) < m.hw) { r.vs = Math.max(2, r.vs * (1 - 2.4 * dt)); if (r.me && !r.wet) play('clack', .25, .4); r.wet = .3; } continue; }
+      if (m.kind === 'sprinkler') { if (!safe && r.s > _mv.s && r.s < _mv.s + m.len && Math.abs(r.u - _mv.u) < m.hw) { r.vs = Math.max(2, r.vs * (1 - 2.4 * dt)); if (r.me && !r.wet) { play('clack', .25, .4); ann('puddle', 1, 45); } r.wet = .3; } continue; }
       if (safe || r.mcool > 0 || r.inv > 0) continue; const hs = m.kind === 'tractor' ? 1.15 : .9;
       if (Math.abs(r.s - _mv.s) < hs && Math.abs(r.u - _mv.u) < hs) { const sg = r.u >= _mv.u ? 1 : -1; r.mcool = 1.2; st.hits++; if (r.me) play('clack', .9, .5);
         if (m.kind === 'tractor') { r.vs *= .3; r.vu += sg * 5; r.stun = Math.max(r.stun, .6); st.say(MARBLES[r.mi].name + ' meets the tractor'); } else { r.vs *= .78; r.vu += sg * 6; st.say('The husky gives ' + MARBLES[r.mi].name + ' a nudge'); } } }
@@ -667,10 +698,10 @@ function stepRace(st, dt) {
     for (const b of Wd.boxes) if (!(r.air > 0) && !b.dead && sOld <= b.s && r.s >= b.s && Math.abs(r.u - b.u) < .9) { b.dead = 1.4; if (!r.item && !r.fin) giveItem(st, r); }
     for (const n of Wd.nuts) if (!(r.air > 0) && !n.dead && Math.abs(r.s - n.s) < .78 && Math.abs(r.u - n.u) < .78 && !(r.ghost > 0)) {
       n.dead = n.temp ? 1e9 : 6; if (r.husky > 0) continue;
-      r.nutHits = (r.nutHits || 0) + 1; r.vs *= .5; r.vu += (r.u >= n.u ? 1 : -1) * 3.6; r.stun = Math.max(r.stun, .35); st.hits++; if (r.me) play('clack', .8, .55);
+      r.nutHits = (r.nutHits || 0) + 1; r.vs *= .5; r.vu += (r.u >= n.u ? 1 : -1) * 3.6; r.stun = Math.max(r.stun, .35); st.hits++; if (r.me) { play('clack', .8, .55); ann('nut', 1, 14); }
     }
     if (!r.fin && r.s >= path.sFinish && (r.lap || 0) < (st.laps || 1) - 1) { // not the last lap: the lift takes it back to the top
-      r.lap = (r.lap || 0) + 1; r.s = path.sStart + Math.min(3, r.s - path.sFinish); r.vs = 5; r.vu = 0; r.u = clamp(r.u, -1.6, 1.6); r.placed = false; r.lastPad = null; r.inv = Math.max(r.inv, .5);
+      r.lap = (r.lap || 0) + 1; r.s = path.sStart + Math.min(3, r.s - path.sFinish); r.vs = Math.min(r.vs, LAP_VS); r.vu *= .5; r.u = clamp(r.u, -2, 2); r.placed = false; r.lastPad = null;
       const last = r.lap === st.laps - 1; if (r.me) { st.lapFx = 1; play('cheer', .5, 1.1); } if (!st.lapSaid || st.lapSaid < r.lap) { st.lapSaid = r.lap; st.say(MARBLES[r.mi].name + (last ? ' starts the final lap!' : ' leads into lap ' + (r.lap + 1))); }
       continue;
     }
@@ -730,9 +761,9 @@ const ord = n => n + (['th', 'st', 'nd', 'rd'][n % 10 > 3 || (n > 10 && n < 14) 
 function standing(st) { return st.racers.slice().sort((a, b) => (a.fin && b.fin) ? a.fin - b.fin : a.fin ? -1 : b.fin ? 1 : ((b.lap || 0) - (a.lap || 0)) * 1e5 + b.s - a.s); }
 
 const Race = {
-  start(course, order, me, watch, net, laps) {
+  start(course, order, me, watch, net, laps, plain) {
     document.body.dataset.ctl = watch ? 'auto' : Game.ctl;
-    const world = buildWorld(course), st = this.st = { world, racers: makeRacers(order, me), watch: !!watch, camLead: false, shots: [], tags: [], flies: 0, hits: 0, brake: false, t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
+    const world = buildWorld(course, !!plain), st = this.st = { world, plain: !!plain, racers: makeRacers(order, me), watch: !!watch, camLead: false, shots: [], tags: [], flies: 0, hits: 0, brake: false, t: 0, steer: 0, started: false, order: [], band: 1, phase: 'grid', clock: 0, flash: 0, fps: [], camP: new THREE.Vector3() };
     marbles.forEach((m, k) => { m.visible = order.includes(k); world.scene.add(m); m.scale.setScalar(1); });
     st.racers.forEach((r, k) => { r.s = world.path.sStart; r.u = (k - 2.5) * 1.02; r.lap = 0; }); st.laps = [1, 2, 4].includes(laps) ? laps : 1;
     if (net) { st.net = net; net.inps = net.inps || {}; st.racers.forEach(r => { if (net.names[r.mi]) { r.remote = true; r.who = net.names[r.mi]; } }); net.who = Object.values(net.names).join(' and '); }
@@ -821,8 +852,9 @@ const Race = {
         for (const b of st.world.boxes) if (b.dead > 0) b.dead = Math.max(0, b.dead - dt); for (const n of st.world.nuts) if (n.dead > 0 && n.dead < 1e8) n.dead = Math.max(0, n.dead - dt);
       }
       if (st.net) Net.tick(st);
+      annTick(st);
       if (!me.fin) st.clock = st.t;
-      if (st.lapFx) { st.lapFx = 0; const fx = $('lapfx'); fx.classList.add('on'); setTimeout(() => fx.classList.remove('on'), 90); ui.banner(me.lap === st.laps - 1 ? 'Final lap!' : 'Lap ' + (me.lap + 1) + ' of ' + st.laps, 1500); if (me.lap === st.laps - 1) ann('final', 3); }
+      if (st.lapFx) { st.lapFx = 0; ui.banner(me.lap === st.laps - 1 ? 'Final lap!' : 'Lap ' + (me.lap + 1) + ' of ' + st.laps, 1500); ann(me.lap === st.laps - 1 ? 'final' : 'lap', me.lap === st.laps - 1 ? 3 : 2); }
       if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); ann(st.photo ? 'photo' : standing(st)[0] === me && !st.watch ? 'win' : 'over', 4); }
       // the announcer: a new leader, and a close finish
       if (st.phase === 'go' && st.t > 5) { const sd = standing(st), L = sd[0]; if (st.annLead == null) st.annLead = L.mi; else if (L.mi !== st.annLead && !L.fin) { st.annLead = L.mi; if (st.t - (st.annLeadT || 0) > 7) { st.annLeadT = st.t; ann(L.me && !st.watch ? 'youlead' : L.mi < 6 ? 'lead-' + L.mi : 'lead-x', 1); } }
@@ -875,7 +907,7 @@ let mode = null;
 function setMode(m) { if (mode && mode.end) mode.end(); mode = m; }
 const store = { get(k, d) { try { const v = localStorage.getItem('mb.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('mb.' + k, JSON.stringify(v)); } catch (e) {} } };
 export const Game = {
-  me: store.get('me', 0), ctl: ['auto', 'gas', 'drag'].includes(store.get('ctl', 'auto')) ? store.get('ctl', 'auto') : 'auto', cupSet: 0, ci: store.get('course', 0), laps: store.get('laps', 2), watch: false,
+  me: store.get('me', 0), ctl: ['auto', 'gas', 'drag'].includes(store.get('ctl', 'auto')) ? store.get('ctl', 'auto') : 'auto', cupSet: 0, ci: store.get('course', 0), laps: store.get('laps', 2), plain: !!store.get('plain', false), watch: false,
   hasCu() { return !!store.get('cu', null); },
   design() { sndInit(); const d = cuClean(store.get('cu', null)); this.cuDraft = d; setCustom(6, d); setMode(Pick); Pick.hi = true; Pick.start(6); Pick.show(6); ui.design(d); ui.show('design'); },
   designSave() { const d = cuClean(this.cuDraft); d.n = ($('dname').value || '').trim() || 'My marble'; store.set('cu', cuClean(d)); setCustom(6, store.get('cu')); this.me = 6; store.set('me', 6); lbSend(); this.pickMarble(); },
@@ -887,11 +919,11 @@ export const Game = {
   go(ci) {
     this.ci = ci; store.set('course', ci); sndInit();
     const order = this.cup ? this.cup.field.slice().sort(() => Math.random() - .5) : fieldFor(this.me);
-    ui.loading(true); setTimeout(() => { setMode(Race); Race.start(COURSES[ci], order, this.me, this.watch, null, this.laps); ui.loading(false); }, 60);
+    ui.loading(true); setTimeout(() => { setMode(Race); Race.start(COURSES[ci], order, this.me, this.watch, null, this.laps, this.plain); ui.loading(false); }, 60);
   },
   raceOver(st) {
     const res = standing(st), me = st.racers.find(r => r.me), place = res.indexOf(me) + 1, t = me.fin; let best = null;
-    if (!st.watch && !st.net) { const key = 'best.' + st.world.course.id + (st.laps > 1 ? '.' + st.laps : ''); best = store.get(key, null); if (best == null || t < best) { store.set(key, t); best = null; } }
+    if (!st.watch && !st.net) { const key = 'best.' + st.world.course.id + (st.laps > 1 ? '.' + st.laps : '') + (st.plain ? '.p' : ''); best = store.get(key, null); if (best == null || t < best) { store.set(key, t); best = null; } }
     const got = tally(st, res, me, place, t, best == null && !st.watch && !st.net);
     if (this.cup) { res.forEach((r, k) => { this.cup.pts[r.mi] += CUP_PTS[k]; }); this.cup.i++; }
     ui.results(res, me, place, t, best, st, got, this.cup);
@@ -927,7 +959,7 @@ function tally(st, res, me, place, t, newBest) {
   if (place <= 3 && !me.offs && !me.nutHits) give('clean');
   if (st.laps === 4) give('four');
   if (st.net) { if (st.racers.some(o => o.remote && place < res.indexOf(o) + 1)) give('feud'); }
-  if (newBest && !st.net) lb.b[cid + '.' + st.laps] = Math.round(t * 100) / 100;
+  if (newBest && !st.net) lb.b[cid + '.' + st.laps + (st.plain ? 'p' : '')] = Math.round(t * 100) / 100;
   store.set('tro', tro); lb.t = Object.keys(tro).length; store.set('lb', lb); lbSend();
   return got;
 }
@@ -952,7 +984,7 @@ const Podium = {
     ui.podium(cup, rank, me, won, fresh); ui.show('podium'); play('fanfare', .9); play('cheer', .8); setTimeout(() => ann('cup', 4), 900);
   },
   update(dt) {
-    this.t += dt; const a = Math.sin(this.t * .35) * .5, tall = camera.aspect < 1, d = tall ? 23 : 8; camera.position.set(Math.sin(a) * d, tall ? 3 : 3.1, Math.cos(a) * d); camera.lookAt(0, tall ? -3.9 : 1.1, 0);
+    annTick(null); this.t += dt; const a = Math.sin(this.t * .35) * .5, tall = camera.aspect < 1, d = tall ? 23 : 8; camera.position.set(Math.sin(a) * d, tall ? 3 : 3.1, Math.cos(a) * d); camera.lookAt(0, tall ? -3.9 : 1.1, 0);
     marbles.forEach(m => { if (m.visible) m.rotation.y += dt * .8; }); this.cupM.rotation.y += dt * .9;
     const p = this.conf.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - this.vel[i] * dt; if (y < 0) y = 9; p.setY(i, y); p.setX(i, p.getX(i) + Math.sin(this.t * 2 + i) * dt * .4); } p.needsUpdate = true;
     Yard.env.follow(camera, this.grp.position);
@@ -976,10 +1008,11 @@ const ui = {
   },
   pick(i) { $('pname').textContent = MARBLES[i].name; $('pkind').textContent = MARBLES[i].custom ? 'Your own design' : MARBLES[i].kind === 'cat' ? "Clear glass cat's eye" : i === 3 ? 'Banded agate' : i === 4 ? 'Old-time glass swirl' : 'Goldstone sparkle'; $('bdesign').textContent = Game.hasCu() ? 'Change my design' : 'Design your own'; $('pdots').innerHTML = MARBLES.slice(0, Game.hasCu() ? 7 : 6).map((m, k) => dot(k, k === i ? 'sel' : '')).join(''); },
   ctl(el) { const C = [['auto', 'Easy', 'Your marble rolls by itself. You steer; swipe up after a stop.'], ['gas', 'Pedal', 'Hold the green GO button to go fast. Arrows steer.'], ['drag', 'Finger', 'Touch the screen: the marble follows your finger. Let go to slow down.']]; $(el).innerHTML = '<span>Controls</span>' + C.map(c => `<button class="chipb ${c[0] === Game.ctl ? 'on' : ''}" data-ctl="${c[0]}">${c[1]}</button>`).join('') + `<p>${C.find(c => c[0] === Game.ctl)[2]}</p>`; },
+  style(el) { const p = Game.plain; $(el).innerHTML = '<span>Race</span>' + [[0, 'The works'], [1, 'Just racing']].map(c => `<button class="chipb ${!!c[0] === p ? 'on' : ''}" data-plain="${c[0]}">${c[1]}</button>`).join('') + `<p>${p ? 'A clean track. No items, walnuts, puddles, jumps or tractors.' : 'Items, walnuts, puddles, jumps, tractors and the rest.'}</p>`; },
   laps(el, n) { $(el).innerHTML = '<span>Laps</span>' + [1, 2, 4].map(k => `<button class="chipb ${k === n ? 'on' : ''}" data-laps="${k}">${k}</button>`).join(''); },
   courses(g) {
     const cupL = Game.cupWant ? (CUPS[Game.cupSet] || CUPS[0]).c : null; $('ctitle').textContent = Game.cupWant ? CUPS[Game.cupSet].n : 'Pick your course'; $('cupsel').style.display = Game.cupWant ? '' : 'none'; $('cupsel').innerHTML = CUPS.map((c, k) => `<button class="chipb ${k === Game.cupSet ? 'on' : ''}" data-cup="${k}">${c.n.replace('The ', '')}</button>`).join(''); $('cupnote').style.display = Game.cupWant ? '' : 'none'; document.body.dataset.cuppick = Game.cupWant ? '1' : '0';
-    this.ctl('cctl'); this.laps('claps', Game.laps); const bk = c => 'best.' + c.id + (Game.laps > 1 ? '.' + Game.laps : '');
+    this.ctl('cctl'); this.style('cstyle'); this.laps('claps', Game.laps); const bk = c => 'best.' + c.id + (Game.laps > 1 ? '.' + Game.laps : '') + (Game.plain ? '.p' : '');
     $('clist').innerHTML = (cupL || COURSES.map((c, i) => i)).map(i => [COURSES[i], i]).map(([c, i]) => `<button class="ccard" data-c="${i}" style="background-image:linear-gradient(180deg,rgba(0,0,0,0) 30%,rgba(0,0,0,.78)),url(img/thumb-${c.id}.webp)"><b>${c.name}</b><i>${c.level}</i><span>${c.blurb}</span>${store.get(bk(c), null) != null ? `<em>Your best ${fmt(store.get(bk(c)))}</em>` : ''}</button>`).join('');
   },
   feed(t) { const f = $('feed'); f.textContent = t; f.classList.toggle('on', !!t); clearTimeout(this.ft); if (t) this.ft = setTimeout(() => f.classList.remove('on'), 2600); },
@@ -1045,7 +1078,7 @@ $('clist').addEventListener('click', e => { const b = e.target.closest('.ccard')
 on('bdesign', () => Game.design()); on('dsave', () => Game.designSave()); on('dback', () => { setCustom(6, store.get('cu', null)); Game.pickMarble(); });
 $('design').addEventListener('click', e => { const k = e.target.closest('button[data-k]'), c = e.target.closest('button[data-c]'); if (!k && !c) return; const d = Game.cuDraft; d.n = $('dname').value || d.n; if (k) d.k = k.dataset.k; else if (c.parentNode.id === 'dcola') d.a = c.dataset.c; else d.b = c.dataset.c; setCustom(6, d); Pick.show(6); ui.design(d); });
 on('rreplay', () => Race.replay()); on('rpskip', () => Race.replayEnd());
-document.querySelectorAll('.bann').forEach(b => { const set = () => document.querySelectorAll('.bann').forEach(x => x.textContent = ANN.on ? 'Announcer on' : 'Announcer off'); set(); b.addEventListener('click', () => { sndInit(); annToggle(); set(); }); });
+document.querySelectorAll('.bann').forEach(b => { const set = () => document.querySelectorAll('.bann').forEach(x => x.textContent = ANN.on ? 'Announcers on' : 'Announcers off'); set(); b.addEventListener('click', () => { sndInit(); annToggle(); set(); }); });
 on('bcup', () => Game.cupPick()); $('cupsel').addEventListener('click', e => { const b = e.target.closest('button[data-cup]'); if (b) { Game.cupSet = +b.dataset.cup; ui.courses(); } }); on('cupgo', () => Game.cupStart()); on('brec', () => Game.records()); on('poagain', () => { Game.title(); Game.cupPick(); });
 $('pdots').addEventListener('click', e => { const k = [...$('pdots').children].indexOf(e.target); if (k >= 0) Pick.set(k); });
 document.querySelectorAll('.bsnd').forEach(b => { const set = () => b.textContent = SFX.on ? 'Sound on' : 'Sound off'; set(); b.addEventListener('click', () => { sndInit(); sndToggle(); document.querySelectorAll('.bsnd').forEach(x => x.textContent = SFX.on ? 'Sound on' : 'Sound off'); }); });
@@ -1125,7 +1158,7 @@ const Net = {
   beat(force) { if (!this.who) return; const now = Date.now(); if (!force && (now - this.lastBeat < 60000 || now - this.lastTouch > 600000)) return; this.lastBeat = now; this.put('mr:on:' + this.who, { t: Math.floor(now / 60000) }); if (!this.val('mr:in:' + this.who)) this.put('mr:in:' + this.who, { c: 1 }); },
   draw() {
     if (document.body.dataset.scr !== 'lobby') return;
-    ui.laps('llaps', Game.laps); ui.ctl('lctl');
+    ui.laps('llaps', Game.laps); ui.ctl('lctl'); ui.style('lstyle');
     $('lcourse').innerHTML = COURSES.map((c, i) => `<button class="chipb ${i === this.ci ? 'on' : ''}" data-ci="${i}">${c.name}</button>`).join('');
     const ks = this.known().sort((a, b) => (this.here(b) ? 1 : 0) - (this.here(a) ? 1 : 0) || (a < b ? -1 : 1)), rtc = !!window.RTCPeerConnection, room = this.link && this.link.host ? this.link.links : [], inRoom = p => room.some(l => l.who === p && l.mi != null), waiting = this.link && !this.link.host;
     $('llist').innerHTML = !rtc ? '<p class="lnote">This device can\u2019t connect to another one for a live race.</p>' : waiting ? `<p class="lnote" style="padding:14px 0">Connected. Waiting for ${esc(this.link.who)} to start the race\u2026</p>` : ks.length ? ks.map(p => { const calling = !!this.calls[p], inn = inRoom(p); return `<div class="lrow"><span class="ldot ${this.here(p) ? 'on' : ''}"></span><b>${esc(p)}</b><small>${inn ? 'in the race' : this.here(p) ? 'here now' : 'not in the game right now'}</small>${inn ? '<span class="lin">\u2713 In</span>' : `<button class="btn ${calling || !this.here(p) ? 'ghost' : ''}" data-p="${esc(p)}">${calling ? 'Calling\u2026 cancel' : !this.here(p) ? 'Try anyway' : room.length ? 'Add' : 'Challenge'}</button>`}</div>`; }).join('') : (this.down ? '<p class="lnote">Can\u2019t reach the family list. Check your connection; it tries again by itself.</p>' : '<p class="lnote">Nobody else has opened Aggie Run and typed the code yet. Once they do, they show up here.</p>');
@@ -1175,14 +1208,14 @@ const Net = {
     const L = this.link; if (!L || !L.host) return; const ready = L.links.filter(l => l.mi != null).slice(0, 5); if (!ready.length) return;
     const mine = Game.me, taken = [mine], names = {}, cus = {}; if (mine === 6) cus[6] = store.get('cu', null);
     ready.forEach((l, k) => { let m = l.mi; if (m === 6 && l.cu) { m = 7 + k; cus[m] = l.cu; setCustom(m, l.cu); } else { m = ((m % 6) + 6) % 6; while (taken.includes(m)) m = (m + 1) % 6; } l.slot = m; taken.push(m); names[m] = l.who; });
-    const order = fieldFor(...taken); L.laps = Game.laps; L.racing = ready; const t0 = performance.now() + 15000; L.links.forEach(l => { l.rx = t0; });   // give every phone time to load the course before counting silence
-    for (const l of ready) { const nm = Object.assign({}, names); delete nm[l.slot]; nm[mine] = this.who; this.send({ t: 'go', ci: this.ci, order, you: l.slot, laps: L.laps, cus, names: nm }, l); }
+    const order = fieldFor(...taken); L.laps = Game.laps; L.plain = !!Game.plain; L.racing = ready; const t0 = performance.now() + 15000; L.links.forEach(l => { l.rx = t0; });   // give every phone time to load the course before counting silence
+    for (const l of ready) { const nm = Object.assign({}, names); delete nm[l.slot]; nm[mine] = this.who; this.send({ t: 'go', ci: this.ci, order, you: l.slot, laps: L.laps, plain: L.plain ? 1 : 0, cus, names: nm }, l); }
     this.begin(L, order, mine, names, this.ci);
   },
   got(m, ln) {
     const L = this.link; if (!L) return; const st = Race.st; ln.rx = performance.now();
     if (m.t === 'hi' && L.host) { ln.mi = (m.mi | 0); ln.cu = ln.mi === 6 && m.cu ? cuClean(m.cu) : null; if (mode !== Race) { play('cheer', .4, 1.4); this.draw(); } }
-    else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; const cus = m.cus && typeof m.cus === 'object' ? m.cus : {}; for (let q = 6; q < 12; q++) if (cus[q]) setCustom(q, cuClean(cus[q]));
+    else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; L.plain = !!m.plain; const cus = m.cus && typeof m.cus === 'object' ? m.cus : {}; for (let q = 6; q < 12; q++) if (cus[q]) setCustom(q, cuClean(cus[q]));
       const ord2 = Array.isArray(m.order) ? m.order.map(x => x | 0).filter(x => x >= 0 && x < 12).slice(0, 6) : [], names = {}; if (m.names && typeof m.names === 'object') for (const k in m.names) if (ord2.includes(+k)) names[+k] = String(m.names[k]).slice(0, 20);
       if (ord2.length === 6 && ord2.includes(m.you | 0)) this.begin(L, ord2, m.you | 0, names, m.ci); }
     else if (m.t === 'in' && L.host && st && st.net && ln.slot != null) { const inp = st.net.inps[ln.slot] = st.net.inps[ln.slot] || { steer: 0, brake: false }; inp.steer = clamp(+m.s || 0, -1, 1); inp.brake = !!m.b; inp.ctl = ['gas', 'drag'].includes(m.c) ? m.c : 'auto'; inp.gas = !!m.g; inp.tgt = m.x == null ? null : clamp(+m.x || 0, -2.6, 2.6); const r = st.racers.find(x => x.mi === ln.slot); if (r && r.remote) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
@@ -1191,7 +1224,7 @@ const Net = {
   },
   begin(L, order, myMi, names, ci) {
     if (ci != null) L.ci = ci; this.rxG = 0; Game.watch = false; ui.invite(); ui.loading(true);
-    setTimeout(() => { setMode(Race); Race.start(COURSES[L.ci] || COURSES[0], order, myMi, false, { host: L.host, names, inps: {} }, L.laps); ui.loading(false); }, 60);
+    setTimeout(() => { setMode(Race); Race.start(COURSES[L.ci] || COURSES[0], order, myMi, false, { host: L.host, names, inps: {} }, L.laps, L.plain); ui.loading(false); }, 60);
   },
   // the caller's phone sends where everything is, about fifteen times a second
   tick(st) {
@@ -1231,6 +1264,7 @@ const Net = {
 };
 $('llist').addEventListener('click', e => { const b = e.target.closest('button[data-p]'); if (b) { sndInit(); Net.call(b.dataset.p); } });
 document.addEventListener('click', e => { const b = e.target.closest('button[data-ctl]'); if (!b) return; Game.ctl = b.dataset.ctl; store.set('ctl', Game.ctl); ui.ctl(b.parentNode.id); });
+document.addEventListener('click', e => { const b = e.target.closest('button[data-plain]'); if (!b) return; Game.plain = b.dataset.plain === '1'; store.set('plain', Game.plain); if (b.parentNode.id === 'cstyle') ui.courses(); else ui.style(b.parentNode.id); });
 document.addEventListener('click', e => { const b = e.target.closest('button[data-laps]'); if (!b) return; Game.laps = +b.dataset.laps; store.set('laps', Game.laps); if (b.parentNode.id === 'llaps') Net.draw(); else if (b.parentNode.id === 'reclaps') ui.records(); else ui.courses(); });
 $('lcourse').addEventListener('click', e => { const b = e.target.closest('button[data-ci]'); if (b) { Net.ci = +b.dataset.ci; Net.draw(); } });
 setInterval(() => Net.poll(), 1000);
@@ -1251,4 +1285,4 @@ export function frame(now) {
 }
 function tick(now) { if (!window.__mbStop) frame(now); requestAnimationFrame(tick); }
 resize(); Game.title(); requestAnimationFrame(tick);
-window.__mb = { annInfo: () => ({ loaded: ANN_CLIPS.filter(n => SFX.buf['a-' + n]).length, said: Object.keys(ANN.last) }), setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
+window.__mb = { annInfo: () => ({ loaded: [].concat(...Object.values(AJ), ...Object.values(AR), AIDLE).filter(n => SFX.buf[n]).length, said: Object.keys(ANN.last), log: ANN.log || [] }), ANN, ann, setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };

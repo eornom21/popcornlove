@@ -1,0 +1,658 @@
+{
+ "j-start1": [
+  [
+   "J",
+   "[excited] And they're OFF! Six marbles, one hill, and gravity has the wheel!"
+  ]
+ ],
+ "j-start2": [
+  [
+   "J",
+   "[excited] The gate is UP, and here they come!"
+  ]
+ ],
+ "j-start3": [
+  [
+   "J",
+   "[excited] Down they go! We are underway at the Aggie Run!"
+  ]
+ ],
+ "j-lead0": [
+  [
+   "J",
+   "[excited] Amber Tiger takes the lead!"
+  ]
+ ],
+ "j-lead1": [
+  [
+   "J",
+   "[excited] And it's Red Agate out in front!"
+  ]
+ ],
+ "j-lead2": [
+  [
+   "J",
+   "[excited] Here comes Purple Swirl, into the lead!"
+  ]
+ ],
+ "j-lead3": [
+  [
+   "J",
+   "[excited] Midnight Galaxy goes to the front!"
+  ]
+ ],
+ "j-lead4": [
+  [
+   "J",
+   "[excited] Sandy Gulch has the lead!"
+  ]
+ ],
+ "j-lead5": [
+  [
+   "J",
+   "[excited] Look at Timber Twister, storming into first!"
+  ]
+ ],
+ "j-leadx1": [
+  [
+   "J",
+   "[excited] We have a new leader!"
+  ]
+ ],
+ "j-leadx2": [
+  [
+   "J",
+   "[excited] There's a change at the front!"
+  ]
+ ],
+ "j-youlead1": [
+  [
+   "J",
+   "[excited] YOU are in the lead! Don't look back!"
+  ]
+ ],
+ "j-youlead2": [
+  [
+   "J",
+   "[excited] You're out in front! Hold on tight!"
+  ]
+ ],
+ "j-fly1": [
+  [
+   "J",
+   "[shouting] Oh! It's off the track! It is OFF the track!"
+  ]
+ ],
+ "j-fly2": [
+  [
+   "J",
+   "[shouting] Over the edge! That marble is gone!"
+  ]
+ ],
+ "j-fly3": [
+  [
+   "J",
+   "[gasps] Oh my! Up and over the wall!"
+  ]
+ ],
+ "j-tractor": [
+  [
+   "J",
+   "[shouting] Tractor! TRACTOR on the track!"
+  ]
+ ],
+ "j-husky": [
+  [
+   "J",
+   "[laughing] Oh, the husky gets a piece of that one!"
+  ]
+ ],
+ "j-protest": [
+  [
+   "J",
+   "[shouting] UNDER PROTEST! The leader is being held, under protest!"
+  ]
+ ],
+ "j-jump": [
+  [
+   "J",
+   "[excited] Airborne! Look at that hang time!"
+  ]
+ ],
+ "j-final1": [
+  [
+   "J",
+   "[excited] This is it, folks. The final lap!"
+  ]
+ ],
+ "j-final2": [
+  [
+   "J",
+   "[excited] One lap to go! One lap, for all the marbles!"
+  ]
+ ],
+ "j-lap": [
+  [
+   "J",
+   "[excited] Across the line, and around we go again!"
+  ]
+ ],
+ "j-photo": [
+  [
+   "J",
+   "[shouting] Photo finish! We are going to the photo!"
+  ]
+ ],
+ "j-close": [
+  [
+   "J",
+   "[excited] They are side by side! This is going down to the wire!"
+  ]
+ ],
+ "j-win": [
+  [
+   "J",
+   "[shouting] YOU WIN! Unbelievable! Do you believe in marbles?!"
+  ]
+ ],
+ "j-over1": [
+  [
+   "J",
+   "[excited] And that's the race! What a finish!"
+  ]
+ ],
+ "j-over2": [
+  [
+   "J",
+   "[excited] They're across the line, and it is all over!"
+  ]
+ ],
+ "j-almond": [
+  [
+   "J",
+   "[excited] An almond is away! Incoming!"
+  ]
+ ],
+ "j-ghost": [
+  [
+   "J",
+   "[excited] Uncle John's ghost is on the course!"
+  ]
+ ],
+ "j-treat": [
+  [
+   "J",
+   "[excited] A Husky Treat! Here comes the big dog!"
+  ]
+ ],
+ "j-nut": [
+  [
+   "J",
+   "[groans] Ohh! Right into a walnut!"
+  ]
+ ],
+ "j-cup": [
+  [
+   "J",
+   "[shouting] The Cup is yours! Hoist it high!"
+  ]
+ ],
+ "r-start1": [
+  [
+   "R",
+   "[deadpan] Jim, I've got a feeling one of these six marbles wins it."
+  ]
+ ],
+ "r-start2": [
+  [
+   "R",
+   "[deadpan] Well, Jim, the marbles are here. The track is here. We're gonna have a race."
+  ]
+ ],
+ "r-start3": [
+  [
+   "R",
+   "[deadpan] Big day for these marbles, Jim. Biggest day since yesterday."
+  ]
+ ],
+ "r-fly1": [
+  [
+   "R",
+   "[deadpan] See, Jim, what happened there is, the marble left the track. You wanna stay on the track."
+  ]
+ ],
+ "r-fly2": [
+  [
+   "R",
+   "[chuckles] That's a rookie mistake, Jim. Flying."
+  ]
+ ],
+ "r-fly3": [
+  [
+   "R",
+   "[deadpan] You can't win the race from over there, Jim. The race is over here."
+  ]
+ ],
+ "r-nut1": [
+  [
+   "R",
+   "[deadpan] Formerly a walnut orchard, Jim. The walnuts remember."
+  ]
+ ],
+ "r-nut2": [
+  [
+   "R",
+   "[deadpan] The thing about a walnut, Jim, is it does not move. The marble has to move."
+  ]
+ ],
+ "r-tractor": [
+  [
+   "R",
+   "[deadpan] That tractor has the right of way, Jim. Always has."
+  ]
+ ],
+ "r-lead1": [
+  [
+   "R",
+   "[deadpan] New leader, Jim, and I'll tell you why. It went faster than the other one."
+  ]
+ ],
+ "r-lead2": [
+  [
+   "R",
+   "[deadpan] The thing about first place, Jim, is nobody's ahead of you."
+  ]
+ ],
+ "r-lead3": [
+  [
+   "R",
+   "[deadpan] That's how you take a lead, Jim. You get in front."
+  ]
+ ],
+ "r-final": [
+  [
+   "R",
+   "[deadpan] Final lap, Jim. This is the lap where it ends."
+  ]
+ ],
+ "r-lap": [
+  [
+   "R",
+   "[deadpan] Same track, Jim. They liked it so much they're doing it again."
+  ]
+ ],
+ "r-close": [
+  [
+   "R",
+   "[deadpan] It doesn't get any closer than this, Jim. Well. It could. But it hasn't."
+  ]
+ ],
+ "r-protest": [
+  [
+   "R",
+   "[chuckles] You know who loves a protest, Jim? Uncle Dave."
+  ]
+ ],
+ "r-win": [
+  [
+   "R",
+   "[deadpan] And that, Jim, is why you race the race."
+  ]
+ ],
+ "r-lose1": [
+  [
+   "R",
+   "[deadpan] There's always the next race, Jim. That's how races work."
+  ]
+ ],
+ "r-lose2": [
+  [
+   "R",
+   "[deadpan] Somebody had to win, Jim. And somebody did."
+  ]
+ ],
+ "r-photo": [
+  [
+   "R",
+   "[deadpan] We'll look at the photo, Jim, and the photo will tell us who won. That's what a photo does."
+  ]
+ ],
+ "r-husky": [
+  [
+   "R",
+   "[chuckles] Good dog, Jim. Bad for racing. But a good dog."
+  ]
+ ],
+ "r-puddle": [
+  [
+   "R",
+   "[deadpan] Irrigation, Jim. Great for almonds. Terrible for marbles."
+  ]
+ ],
+ "r-ghost": [
+  [
+   "R",
+   "[deadpan] That's Uncle John, Jim. He goes where he wants."
+  ]
+ ],
+ "r-jump": [
+  [
+   "R",
+   "[deadpan] Marbles were not meant to fly, Jim. And yet."
+  ]
+ ],
+ "r-almond": [
+  [
+   "R",
+   "[deadpan] You hate to get hit by an almond, Jim. Any nut, really."
+  ]
+ ],
+ "r-treat": [
+  [
+   "R",
+   "[deadpan] That dog is not on the roster, Jim. I checked."
+  ]
+ ],
+ "r-cup": [
+  [
+   "R",
+   "[deadpan] A cup, Jim. For a marble. It can't even hold it."
+  ]
+ ],
+ "r-g01": [
+  [
+   "R",
+   "[deadpan] Ya know, Jim, one thing is clear. These marbles came to win."
+  ]
+ ],
+ "r-g02": [
+  [
+   "R",
+   "[deadpan] Jim, in a race like this, the marble that crosses the line first? That's your winner."
+  ]
+ ],
+ "r-g03": [
+  [
+   "R",
+   "[deadpan] What you gotta love about these marbles, Jim, is how round they are."
+  ]
+ ],
+ "r-g04": [
+  [
+   "R",
+   "[deadpan] I've said it before, Jim, and I'll say it again. Gravity. It's undefeated."
+  ]
+ ],
+ "r-g05": [
+  [
+   "R",
+   "[deadpan] You can't teach rolling, Jim. You either have it, or you're a cube."
+  ]
+ ],
+ "r-g06": [
+  [
+   "R",
+   "[deadpan] If I'm a marble right now, Jim, I'm thinking one thing. Roll."
+  ]
+ ],
+ "r-g07": [
+  [
+   "R",
+   "[deadpan] Jim, these marbles have been getting ready for this moment since they were sand."
+  ]
+ ],
+ "r-g08": [
+  [
+   "R",
+   "[deadpan] You look at that marble, Jim, and you see a competitor. No arms. No legs. All heart."
+  ]
+ ],
+ "r-g09": [
+  [
+   "R",
+   "[deadpan] It's a downhill course, Jim, and I'll tell you what. That favors the marbles going down."
+  ]
+ ],
+ "r-g10": [
+  [
+   "R",
+   "[deadpan] I talked to that marble before the race, Jim. Didn't say a word. That's focus."
+  ]
+ ],
+ "r-g11": [
+  [
+   "R",
+   "[deadpan] Folks at home may not realize this, Jim, but that track is not flat."
+  ]
+ ],
+ "r-g12": [
+  [
+   "R",
+   "[deadpan] This is a game of inches, Jim. And also feet. Several feet."
+  ]
+ ],
+ "r-g13": [
+  [
+   "R",
+   "[deadpan] Speed, Jim. If you have it, you go fast."
+  ]
+ ],
+ "r-g14": [
+  [
+   "R",
+   "[deadpan] At the end of the day, Jim, it's about who wants it more. And marbles don't want things. So it's wide open."
+  ]
+ ],
+ "r-g15": [
+  [
+   "R",
+   "[deadpan] They're giving a hundred and ten percent out there, Jim. Which, for glass, is remarkable."
+  ]
+ ],
+ "r-g16": [
+  [
+   "R",
+   "[deadpan] You can't win this race in the first turn, Jim. But you can sure fall off the track there."
+  ]
+ ],
+ "r-g17": [
+  [
+   "R",
+   "[deadpan] That's a veteran marble, Jim. Been rolling its whole life."
+  ]
+ ],
+ "r-g18": [
+  [
+   "R",
+   "[deadpan] The key to this sport, Jim, is momentum. And not hitting things."
+  ]
+ ],
+ "r-g19": [
+  [
+   "R",
+   "[deadpan] I'll tell you what, Jim. Somebody is going to win this race. Write that down."
+  ]
+ ],
+ "r-g20": [
+  [
+   "R",
+   "[deadpan] Jim, my sources tell me this race ends at the finish line."
+  ]
+ ],
+ "r-g21": [
+  [
+   "R",
+   "[deadpan] The marble in last place, Jim, needs to pass some marbles. That's the adjustment."
+  ]
+ ],
+ "r-g22": [
+  [
+   "R",
+   "[deadpan] You hate to see a marble stop, Jim. Stopping is the opposite of racing."
+  ]
+ ],
+ "r-g23": [
+  [
+   "R",
+   "[deadpan] These are the moments marbles dream of, Jim. If marbles dream. We don't know."
+  ]
+ ],
+ "r-g24": [
+  [
+   "R",
+   "[deadpan] I raced marbles myself, Jim. Wasn't any good. Turns out I'm a person."
+  ]
+ ],
+ "r-g25": [
+  [
+   "R",
+   "[deadpan] The crowd is on its feet, Jim. Mostly because they were painted that way."
+  ]
+ ],
+ "r-g26": [
+  [
+   "R",
+   "[deadpan] You can throw the record books out the window, Jim. I did. Hit a husky."
+  ]
+ ],
+ "r-g27": [
+  [
+   "R",
+   "[deadpan] Jim, I want to go on record. All of this is under protest."
+  ]
+ ],
+ "r-g28": [
+  [
+   "R",
+   "[deadpan] They say you miss a hundred percent of the turns you don't take, Jim."
+  ]
+ ],
+ "r-g29": [
+  [
+   "R",
+   "[deadpan] It's a marble race, Jim. And these, right here, are marbles."
+  ]
+ ],
+ "r-g30": [
+  [
+   "R",
+   "[deadpan] The physics out there are incredible, Jim. I don't understand any of it."
+  ]
+ ],
+ "r-g31": [
+  [
+   "R",
+   "[deadpan] That marble has a great motor, Jim. Figure of speech. There's no motor."
+  ]
+ ],
+ "r-g32": [
+  [
+   "R",
+   "[deadpan] Jim, if these marbles keep rolling like this, they will reach the bottom."
+  ]
+ ],
+ "r-g33": [
+  [
+   "R",
+   "[deadpan] A lot of people ask me, Jim, what makes a great marble. I tell them. Glass."
+  ]
+ ],
+ "r-g34": [
+  [
+   "R",
+   "[deadpan] You gotta take it one turn at a time, Jim. They come in that order."
+  ]
+ ],
+ "r-g35": [
+  [
+   "R",
+   "[deadpan] I've seen a lot of races, Jim. This is one of them."
+  ]
+ ],
+ "r-g36": [
+  [
+   "R",
+   "[deadpan] The hill doesn't care who you are, Jim. The hill just goes down."
+  ]
+ ],
+ "x-1": [
+  [
+   "J",
+   "[excited] Rusty, what's the strategy out there?"
+  ],
+  [
+   "R",
+   "[deadpan] Well, Jim, you wanna go down the hill. Faster than the others."
+  ]
+ ],
+ "x-2": [
+  [
+   "J",
+   "Rusty, you've seen a lot of these races."
+  ],
+  [
+   "R",
+   "[deadpan] This is my second one, Jim."
+  ]
+ ],
+ "x-3": [
+  [
+   "J",
+   "[excited] What do you make of this one, Rusty?"
+  ],
+  [
+   "R",
+   "[deadpan] I make nothing of it, Jim. I'm just happy to be here."
+  ]
+ ],
+ "x-4": [
+  [
+   "J",
+   "Rusty, talk to me about the conditions."
+  ],
+  [
+   "R",
+   "[deadpan] It's a track, Jim. There are marbles on it."
+  ]
+ ],
+ "x-5": [
+  [
+   "J",
+   "[excited] Any predictions, Rusty?"
+  ],
+  [
+   "R",
+   "[deadpan] A marble wins, Jim. I'd bet the orchard on it."
+  ]
+ ],
+ "x-6": [
+  [
+   "J",
+   "Rusty, give me your three keys to the race."
+  ],
+  [
+   "R",
+   "[deadpan] Three keys, Jim. Roll. Keep rolling. Don't stop rolling."
+  ]
+ ],
+ "x-7": [
+  [
+   "J",
+   "[excited] Rusty, have you ever seen anything like this?"
+  ],
+  [
+   "R",
+   "[deadpan] Yes, Jim. About a minute ago."
+  ]
+ ],
+ "x-8": [
+  [
+   "J",
+   "Rusty, who do you like today?"
+  ],
+  [
+   "R",
+   "[deadpan] I like all of them, Jim. They're marbles. What's not to like."
+  ]
+ ]
+}

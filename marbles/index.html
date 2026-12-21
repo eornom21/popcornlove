@@ -87,7 +87,7 @@ body[data-watch="1"] .pad{display:none}
 #banner.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
 #hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 120px);transform:translateX(-50%);background:rgba(10,16,34,.8);border-radius:99px;padding:9px 18px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;white-space:normal;text-align:center;width:max-content;max-width:88vw;border-radius:18px;z-index:5}
 #hint.on{opacity:1}
-.ctlrow{flex-wrap:wrap}.ctlrow p{flex-basis:100%;text-align:center;font-size:12.5px;opacity:.92;text-shadow:0 1px 5px #000;margin-top:2px}#lctl{justify-content:flex-start}#lctl p{text-align:left}
+.ctlrow{flex-wrap:wrap}.ctlrow p{flex-basis:100%;text-align:center;font-size:12.5px;opacity:.92;text-shadow:0 1px 5px #000;margin-top:2px}#lctl,#lstyle{justify-content:flex-start}#lctl p,#lstyle p{text-align:left}
 #bgo{display:none;width:96px;height:96px;border-radius:50%;font-size:26px;background:rgba(24,150,60,.9);box-shadow:inset 0 0 0 3px #fff,0 0 16px rgba(80,255,140,.5)}
 body[data-ctl="gas"] #bgo{display:block;order:5}body[data-ctl="gas"] #bl{order:1}body[data-ctl="gas"] #br{order:2}body[data-ctl="gas"] #bbrake{order:3;width:70px}
 body[data-ctl="gas"] #bitem{position:absolute;right:calc(env(safe-area-inset-right) + 18px);bottom:106px}
@@ -123,7 +123,7 @@ body[data-cup="1"] #rcourse,body[data-cup="1"] #rmarble{display:none}
 #results{overflow:auto}
 .lapsrow{display:flex;gap:8px;align-items:center;justify-content:center;margin:2px 0 12px}.lapsrow span{font-weight:800;text-shadow:0 2px 6px #000;margin-right:2px}.lapsrow .chipb{min-width:52px;background:rgba(10,16,34,.72)}.lapsrow .chipb.on{background:#ffe066;color:#1b1300}#llaps{justify-content:flex-start}
 #hlap{font-size:15px;font-weight:800;text-shadow:0 2px 8px #000;background:rgba(10,16,34,.55);border-radius:12px;padding:6px 10px;margin-right:6px;white-space:nowrap}
-#lapfx{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .5s ease-out;z-index:4}#lapfx.on{opacity:.38;transition:opacity .06s}
+
 #hint.pulse{background:#c0392b;animation:hpulse .7s ease-in-out infinite alternate}@keyframes hpulse{to{transform:translateX(-50%) scale(1.08)}}
 #count{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font-size:120px;color:#fff;text-shadow:0 6px 0 #a8321a,0 12px 30px rgba(0,0,0,.7);pointer-events:none;z-index:5}
 #count.pop{animation:pop .5s}@keyframes pop{0%{transform:translate(-50%,-50%) scale(1.8);opacity:.2}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
@@ -189,14 +189,14 @@ body[data-watch="1"] #pushw{display:none}
 
 <section class="scr" id="course">
   <h2 id="ctitle">Pick your course</h2><p class="lnote" id="cupnote" style="display:none;text-align:center;margin-bottom:8px;text-shadow:0 2px 6px #000">Three races. 10 points for a win, then 7, 5, 3, 2, 1. The Monroe Cup is the first three courses, the Ferguson Cup the other three.</p>
-  <div class="lapsrow" id="cupsel" style="display:none"></div><div class="lapsrow ctlrow" id="cctl"></div><div class="lapsrow" id="claps"></div>
+  <div class="lapsrow" id="cupsel" style="display:none"></div><div class="lapsrow ctlrow" id="cctl"></div><div class="lapsrow ctlrow" id="cstyle"></div><div class="lapsrow" id="claps"></div>
   <div id="clist"></div>
   <div class="row" style="margin-top:14px"><button class="btn cuponly" id="cupgo">Start the Cup</button><button class="btn ghost" id="cback">Change marble</button><button class="btn ghost bhome">Main menu</button></div>
 </section>
 
 <section class="scr" id="lobby">
   <h2>Challenge someone</h2>
-  <div class="panel" style="margin-top:12px"><p class="lnote" id="lnote2" style="margin-bottom:8px">Pick the course, then tap a name. You all race live, each on your own screen.</p><div id="lcourse"></div><div class="lapsrow" id="llaps"></div><div class="lapsrow ctlrow" id="lctl"></div><div id="llist"></div></div>
+  <div class="panel" style="margin-top:12px"><p class="lnote" id="lnote2" style="margin-bottom:8px">Pick the course, then tap a name. You all race live, each on your own screen.</p><div id="lcourse"></div><div class="lapsrow" id="llaps"></div><div class="lapsrow ctlrow" id="lctl"></div><div class="lapsrow ctlrow" id="lstyle"></div><div id="llist"></div></div>
   <div class="row" style="margin-top:14px"><button class="btn" id="lstart" style="display:none">Start the race</button><button class="btn ghost" id="lback">Back</button></div>
 </section>
 
@@ -247,7 +247,7 @@ body[data-watch="1"] #pushw{display:none}
 <div id="tut"><div class="panel"><small id="tutn"></small><div id="tutpic"></div><h2 id="tuth"></h2><p id="tutp"></p>
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="tutskip">Skip</button><button class="btn" id="tutnext">Next</button></div></div></div>
 <div id="invite"><b id="invt"></b><div class="row" style="margin-top:8px"><button class="btn" id="invy">Race</button><button class="btn ghost" id="invn">Not now</button></div></div>
-<div id="lapfx"></div><div id="ask" role="dialog" aria-modal="true"><div class="panel"><p id="askt"></p><div class="row" style="margin-top:14px"><button class="btn" id="askn"></button><button class="btn ghost" id="asky"></button></div></div></div><div id="banner"></div><div id="hint"></div><div id="count"></div><div id="load">To the start line…</div><div id="toast"></div>
+<div id="ask" role="dialog" aria-modal="true"><div class="panel"><p id="askt"></p><div class="row" style="margin-top:14px"><button class="btn" id="askn"></button><button class="btn ghost" id="asky"></button></div></div></div><div id="banner"></div><div id="hint"></div><div id="count"></div><div id="load">To the start line…</div><div id="toast"></div>
 
 <script type="module">
 import { BUILD } from './js/game.js';
