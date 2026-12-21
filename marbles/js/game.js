@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v31';
+export const BUILD = 'mb-v32';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -639,6 +639,7 @@ function makeRacers(order, me) { // order: marble numbers left to right at the g
   return order.map((mi, k) => ({ mi, me: mi === me, grid: k, s: 0, u: 0, vs: 0, vu: 0, go: false, t0: 0, fin: 0, boost: 0, husky: 0, ghost: 0, stun: 0, inv: 0, flag: 0, off: 0, item: null, useAt: 0, offs: 0, push: 0, remote: false, who: '',
     skill: rnd(.5, .97), pace: rnd(-.05, .05), wob: rnd(0, 6), line: rnd(.3, .9), pos: new THREE.Vector3(), prev: new THREE.Vector3(), fp: new THREE.Vector3(), fv: new THREE.Vector3() }));
 }
+const LVL = { Easy: 0, Medium: 1, Fast: 1.5, Hard: 2 };   // how much a course asks of the person steering: the pull outward in a bend, how easily you fly off, and how much the inside line is worth
 const LIM = W - R - .1, FLY = 5.0, LAP_VS = 21, CRUISE = 16, PUSH_TOP = 17, GAS_TOP = 23, COAST = 10, RAMP_H = .95, SPLIT_HW = .72;
 // where a mover is at a given moment of the race (the same on both phones of a live race)
 function moverAt(m, t, o) { if (m.kind === 'tractor') { o.s = m.s; o.u = 2.35 * Math.sin(t * .9 + m.ph); } else if (m.kind === 'sprinkler') { o.s = m.s; o.u = 1.7 * Math.sin(t * .8 + m.ph); } else { o.s = m.s0 + (m.s1 - m.s0) * (.5 + .5 * Math.sin(t * .28 + m.ph)); o.u = 1.6 * Math.sin(t * .62 + m.ph); } return o; }
@@ -674,8 +675,8 @@ function stepRace(st, dt) {
     let steer = 0, brake = false;
     if (!auto) { const inp = r.remote ? (st.net.inps[r.mi] || NOIN) : st; r.ctl = inp.ctl || 'auto'; steer = r.ctl === 'drag' && inp.tgt != null ? clamp((inp.tgt - r.u) * 60 - r.vu * 13, -80, 80) : inp.steer ? clamp((inp.steer * 4.2 - r.vu) * 14, -45, 45) : 0; brake = inp.brake; r.gas = !!inp.gas; r.brk = r.ctl === 'drag' ? clamp(+inp.brk || 0, 0, 1) : 0; const nz = r.ctl === 'drag' && !!inp.neu; if (nz && !r.neu) r.hold = r.vs; r.neu = nz; }
     else if (!r.fin) {
-      let tgt = Math.sin(st.t * .5 + r.wob) * .5; if (st.plain) tgt = Math.sin(st.t * (.33 + r.line * .3) + r.wob) * 1.25 + Math.sin(st.t * .9 + r.wob * 2.3) * .5;
-      const ka = path.kap[Math.min(path.n - 1, i + 30)]; if (Math.abs(ka) > .01) tgt = -Math.sign(ka) * U0 * r.line * .4 + tgt * .4;
+      let tgt = Math.sin(st.t * .5 + r.wob) * .5; const lvA = LVL[st.world.course.level] || 0; if (st.plain) tgt = Math.sin(st.t * (.33 + r.line * .3) + r.wob) * 1.25 + Math.sin(st.t * .9 + r.wob * 2.3) * .5;
+      const ka = path.kap[Math.min(path.n - 1, i + 30)]; if (Math.abs(ka) > .01) tgt = -Math.sign(ka) * U0 * r.line * (.4 + .25 * lvA) + tgt * .4;   // on harder courses the computer marbles cut the bends closer
       for (const p of Wd.pads) { const d = p.s - r.s; if (d > 2 && d < 26 && r.skill > .62) { tgt = p.u; break; } }
       if (!r.item) { let bd = 1e9; for (const b of Wd.boxes) { const d = b.s - r.s; if (!b.dead && d > 1 && d < 30 && Math.abs(b.u - r.u) < bd) { bd = Math.abs(b.u - r.u); tgt = b.u; } } }
       if (!safe) {
@@ -695,15 +696,16 @@ function stepRace(st, dt) {
     if (r.mcool > 0) r.mcool -= dt;
     if (r.stun > 0) { steer = 0; brake = false; }
     const aN = Math.max(2, path.gu[i] + r.vs * r.vs * path.ku[i]);
-    let au = path.gr[i] - r.vs * r.vs * path.kr[i] - aN * dhOf(r.u) - course.grip * r.vu + steer * (course.grip > 2 ? 1 : .7);
+    const lv = LVL[course.level] || 0; let au = path.gr[i] - r.vs * r.vs * path.kr[i] * (auto ? 1 : 1 + .16 * lv) - aN * dhOf(r.u) - course.grip * r.vu + steer * (course.grip > 2 ? 1 : .7);
     let as = path.ga[i] - course.roll * G * (1 + r.pace) - course.drag * r.vs * r.vs - Math.abs(r.vu) * .05;
     if (r.boost > 0) as += 9; if (r.husky > 0) as += 11; if (r.ghost > 0) as += 2.5;
     if (brake && r.vs > 5) as -= 10;
     if (r.brk > 0 && !auto && r.vs > 2.5) as -= r.brk * (18 + r.vs * 1.6);   // Finger: the further the finger is pulled down, the harder it slows
+    if (auto && !r.fin && !st.watch && st.t > 3) as += .3 * (LVL[st.world.course.level] || 0);
     if (st.plain && auto && !r.fin && st.t > 3) as += (r.wob / 6 - .5) * .7 + Math.sin(st.t * (.21 + r.line * .22) + r.wob * 3.1) * 1.3 + Math.sin(st.t * .57 + r.wob * 1.7) * .6;
     // swiping up gets a marble rolling again; it fades out as the marble nears its usual pace
     const ped = !auto && r.ctl && r.ctl !== 'auto';
-    if (!r.fin) { if (ped) { if (r.gas) as += (r.ctl === 'drag' ? 9.5 : 6.5) * clamp((GAS_TOP - r.vs) / 7, 0, 1); else if (r.brk > 0) ; else if (!r.neu) as -= clamp((r.vs - COAST) * .7, 0, 5); else as += clamp((Math.min(r.hold || 0, GAS_TOP) - r.vs) * 3, 0, 7); as += 4 * clamp((8 - r.vs) / 5, 0, 1) * (1 - (r.brk || 0)); } else as += 5.5 * clamp((13 - r.vs) / 7, 0, 1); }
+    if (!r.fin) { if (ped) { if (r.gas) as += (r.ctl === 'drag' ? 9.5 : 6.5) * clamp((GAS_TOP - r.vs) / 7, 0, 1); else if (r.brk > 0) ; else if (!r.neu) as -= r.ctl === 'drag' ? clamp((r.vs - 7) * 1.2, 0, 9) : clamp((r.vs - COAST) * .7, 0, 5); else as += clamp((Math.min(r.hold || 0, GAS_TOP) - r.vs) * 3, 0, 7); as += 4 * clamp((8 - r.vs) / 5, 0, 1) * (1 - (r.brk || 0)); } else as += 5.5 * clamp((13 - r.vs) / 7, 0, 1); }
     if (!auto && !ped && r.push > 0) { as += r.push * 3.2 * clamp((PUSH_TOP - r.vs) / 4, 0, 1); r.push = Math.max(0, r.push - 1.8 * dt); }
     if (r.stun > 0) as -= 3 + r.vs * 1.6;
     if (!r.fin) for (const o of rs) { const d = o.s - r.s; if (o !== r && d > 1.1 && d < 5 && Math.abs(o.u - r.u) < .6 && !(o.off > 0)) { as += 1.7; break; } }
@@ -713,10 +715,10 @@ function stepRace(st, dt) {
     if (r.wet > 0) r.wet -= dt;
     if (r.fin) as -= 3 + r.vs * 1.2;
     r.vs = Math.max(r.fin ? 0 : 1.5, r.vs + as * dt); r.vu += au * dt;
-    const sOld = r.s; r.s += r.vs * dt / clamp(1 - r.u * path.kr[i], .6, 1.6); r.u += r.vu * dt;
+    const sOld = r.s; r.s += r.vs * dt / clamp(1 - r.u * path.kr[i] * (1 + .45 * lv), .5, 1.7); r.u += r.vu * dt;
     if (Math.abs(r.u) > LIM) {
       const outv = r.vu * Math.sign(r.u);
-      if (outv > (course.fly || FLY) && !(r.inv > 0) && !(r.husky > 0) && !(r.air > 0) && !r.fin && r.s > path.sStart + 20) { flyOff(st, r, i); continue; }
+      if (outv > (course.fly || FLY) * (auto ? 1 : 1 - .09 * lv) && !(r.inv > 0) && !(r.husky > 0) && !(r.air > 0) && !r.fin && r.s > path.sStart + 20) { flyOff(st, r, i); continue; }
       r.u = Math.sign(r.u) * LIM; if (Math.abs(r.vu) > 2) { if (r.me) play('clack', .3, .7); r.vs *= .985; } r.vu *= -.35;
     }
     if (r.s > path.L - 2) { r.s = path.L - 2; r.vs = 0; }
