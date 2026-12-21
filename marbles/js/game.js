@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v20';
+export const BUILD = 'mb-v21';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -822,7 +822,7 @@ const Race = {
       }
       if (st.net) Net.tick(st);
       if (!me.fin) st.clock = st.t;
-      if (st.lapFx) { st.lapFx = 0; const fx = $('lapfx'); fx.classList.add('on'); setTimeout(() => fx.classList.remove('on'), 260); ui.banner(me.lap === st.laps - 1 ? 'Final lap!' : 'Lap ' + (me.lap + 1) + ' of ' + st.laps, 1500); if (me.lap === st.laps - 1) ann('final', 3); }
+      if (st.lapFx) { st.lapFx = 0; const fx = $('lapfx'); fx.classList.add('on'); setTimeout(() => fx.classList.remove('on'), 90); ui.banner(me.lap === st.laps - 1 ? 'Final lap!' : 'Lap ' + (me.lap + 1) + ' of ' + st.laps, 1500); if (me.lap === st.laps - 1) ann('final', 3); }
       if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); ann(st.photo ? 'photo' : standing(st)[0] === me && !st.watch ? 'win' : 'over', 4); }
       // the announcer: a new leader, and a close finish
       if (st.phase === 'go' && st.t > 5) { const sd = standing(st), L = sd[0]; if (st.annLead == null) st.annLead = L.mi; else if (L.mi !== st.annLead && !L.fin) { st.annLead = L.mi; if (st.t - (st.annLeadT || 0) > 7) { st.annLeadT = st.t; ann(L.me && !st.watch ? 'youlead' : L.mi < 6 ? 'lead-' + L.mi : 'lead-x', 1); } }
