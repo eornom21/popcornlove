@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v34';
+export const BUILD = 'mb-v35';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -122,13 +122,39 @@ const SFX = { ctx: null, buf: {}, on: true, loops: {} };
 try { SFX.on = localStorage.getItem('mb.snd') !== '0'; } catch (e) {}
 const SOUNDS = ['crowd', 'cheer', 'roll', 'clack', 'fanfare'];
 function sndInit() {
-  if (SFX.ctx) { if (SFX.ctx.state === 'suspended') SFX.ctx.resume(); return; }
+  if (SFX.ctx) { sndWake(); return; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-  SFX.ctx = new AC(); SFX.master = SFX.ctx.createGain(); SFX.master.gain.value = SFX.on ? 1 : 0; SFX.master.connect(SFX.ctx.destination);
+  sndCtx(AC);
   SOUNDS.forEach(n => fetch('audio/' + n + '.mp3?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => SFX.ctx.decodeAudioData(b))
     .then(d => { SFX.buf[n] = d; if (SFX.want && SFX.want[n]) loop(n, SFX.want[n]); }).catch(() => {}));
   annLoad();
 }
+// An iPhone mutes web sound with the ring switch unless the page says it is 'playback', and it stops the sound
+// (state 'interrupted', or 'running' but silent) when the app leaves the screen. So: say playback, pause when hidden,
+// wake on every touch, and if a wake has not worked by the next touch, start a fresh context with the clips already loaded.
+function sndCtx(AC) {
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  SFX.ctx = new AC(); SFX.master = SFX.ctx.createGain(); SFX.master.gain.value = SFX.on ? 1 : 0; SFX.master.connect(SFX.ctx.destination); SFX.loops = {}; SFX.dead = false; SFX.away = false;
+}
+function sndWake() {
+  const c = SFX.ctx; if (!c) return;
+  if (SFX.dead) {
+    const AC = window.AudioContext || window.webkitAudioContext; try { c.close(); } catch (e) {}
+    sndCtx(AC); ANN.until = 0; ANN.src = null; ANN.q = null; ANN.pend = null; ANN.last = {};
+    for (const n in (SFX.want || {})) loop(n, SFX.want[n]); return;
+  }
+  if (c.state !== 'running' || SFX.away) {
+    SFX.away = false; try { const p = c.resume(); if (p && p.catch) p.catch(() => {}); } catch (e) {}
+    clearTimeout(SFX.wk); SFX.wk = setTimeout(() => { if (SFX.ctx === c && c.state !== 'running' && !document.hidden) SFX.dead = true; }, 800);
+  }
+}
+document.addEventListener('visibilitychange', () => {
+  const c = SFX.ctx; if (!c) return;
+  if (document.hidden) { SFX.away = true; try { const p = c.suspend(); if (p && p.catch) p.catch(() => {}); } catch (e) {} }
+  else sndWake();
+});
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, sndWake, true));
+window.addEventListener('pageshow', sndWake);
 function play(name, vol = 1, rate = 1) {
   if (!SFX.ctx) return;
   const b = SFX.buf[name];
@@ -1356,4 +1382,4 @@ export function frame(now) {
 }
 function tick(now) { if (!window.__mbStop) frame(now); requestAnimationFrame(tick); }
 resize(); Game.title(); requestAnimationFrame(tick);
-window.__mb = { annInfo: () => ({ all: ANN_ALL().length, loaded: ANN_ALL().filter(n => SFX.buf[n]).length, missing: ANN_ALL().filter(n => !SFX.buf[n]), said: Object.keys(ANN.last), log: ANN.log || [] }), ANN, ann, setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
+window.__mb = { SFX, annInfo: () => ({ all: ANN_ALL().length, loaded: ANN_ALL().filter(n => SFX.buf[n]).length, missing: ANN_ALL().filter(n => !SFX.buf[n]), said: Object.keys(ANN.last), log: ANN.log || [] }), ANN, ann, setCustom, fieldFor, Podium, tally, TROPHIES, store, Game, Race, Pick, useItem, Net, COURSES, MARBLES, buildPath, courseClash, frame, renderer, setQuality, stepRace, standing, camera, get mode() { return mode; } };
