@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v25';
+export const BUILD = 'mb-v26';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -647,7 +647,7 @@ function stepRace(st, dt) {
     for (const k of ['boost', 'husky', 'ghost', 'stun', 'inv', 'flag']) if (r[k] > 0) r[k] -= dt;
     const f = clamp(r.s / DS, 0, path.n - 1), i = Math.floor(f), auto = !(r.me || r.remote) || st.watch, safe = r.ghost > 0 || r.husky > 0;
     let steer = 0, brake = false;
-    if (!auto) { const inp = r.remote ? (st.net.inps[r.mi] || NOIN) : st; r.ctl = inp.ctl || 'auto'; steer = r.ctl === 'drag' && inp.tgt != null ? clamp((inp.tgt - r.u) * 60 - r.vu * 13, -80, 80) : inp.steer ? clamp((inp.steer * 4.2 - r.vu) * 14, -45, 45) : 0; brake = inp.brake; r.gas = !!inp.gas; }
+    if (!auto) { const inp = r.remote ? (st.net.inps[r.mi] || NOIN) : st; r.ctl = inp.ctl || 'auto'; steer = r.ctl === 'drag' && inp.tgt != null ? clamp((inp.tgt - r.u) * 60 - r.vu * 13, -80, 80) : inp.steer ? clamp((inp.steer * 4.2 - r.vu) * 14, -45, 45) : 0; brake = inp.brake; r.gas = !!inp.gas; r.brk = r.ctl === 'drag' ? clamp(+inp.brk || 0, 0, 1) : 0; }
     else if (!r.fin) {
       let tgt = Math.sin(st.t * .5 + r.wob) * .5; if (st.plain) tgt = Math.sin(st.t * (.33 + r.line * .3) + r.wob) * 1.25 + Math.sin(st.t * .9 + r.wob * 2.3) * .5;
       const ka = path.kap[Math.min(path.n - 1, i + 30)]; if (Math.abs(ka) > .01) tgt = -Math.sign(ka) * U0 * r.line * .4 + tgt * .4;
@@ -674,10 +674,11 @@ function stepRace(st, dt) {
     let as = path.ga[i] - course.roll * G * (1 + r.pace) - course.drag * r.vs * r.vs - Math.abs(r.vu) * .05;
     if (r.boost > 0) as += 9; if (r.husky > 0) as += 11; if (r.ghost > 0) as += 2.5;
     if (brake && r.vs > 5) as -= 10;
+    if (r.brk > 0 && !auto && r.vs > 2.5) as -= r.brk * (12 + r.vs * 1.3);   // Finger: the further the finger is pulled down, the harder it slows
     if (st.plain && auto && !r.fin && st.t > 3) as += (r.wob / 6 - .5) * .7 + Math.sin(st.t * (.21 + r.line * .22) + r.wob * 3.1) * 1.3 + Math.sin(st.t * .57 + r.wob * 1.7) * .6;
     // swiping up gets a marble rolling again; it fades out as the marble nears its usual pace
     const ped = !auto && r.ctl && r.ctl !== 'auto';
-    if (!r.fin) { if (ped) { if (r.gas) as += 6.5 * clamp((GAS_TOP - r.vs) / 7, 0, 1); else as -= clamp((r.vs - COAST) * .7, 0, 5); as += 4 * clamp((8 - r.vs) / 5, 0, 1); } else as += 5.5 * clamp((13 - r.vs) / 7, 0, 1); }
+    if (!r.fin) { if (ped) { if (r.gas) as += 6.5 * clamp((GAS_TOP - r.vs) / 7, 0, 1); else as -= clamp((r.vs - COAST) * .7, 0, 5); as += 4 * clamp((8 - r.vs) / 5, 0, 1) * (1 - (r.brk || 0)); } else as += 5.5 * clamp((13 - r.vs) / 7, 0, 1); }
     if (!auto && !ped && r.push > 0) { as += r.push * 3.2 * clamp((PUSH_TOP - r.vs) / 4, 0, 1); r.push = Math.max(0, r.push - 1.8 * dt); }
     if (r.stun > 0) as -= 3 + r.vs * 1.6;
     if (!r.fin) for (const o of rs) { const d = o.s - r.s; if (o !== r && d > 1.1 && d < 5 && Math.abs(o.u - r.u) < .6 && !(o.off > 0)) { as += 1.7; break; } }
@@ -1116,26 +1117,26 @@ addEventListener('popstate', () => { try { history.pushState({ mb: 1 }, ''); } c
 addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); goBack(); } });
 
 // pointer and keys
-let swipeX = null, dragId = null, dragY = 0; const xToU = x => { const st = Race.st; if (!st) return 0; const me = st.racers.find(r => r.me), pa = st.world.path; surfPos(pa, me.s, -2.6, R, _p); const a = _p.clone().project(camera).x; surfPos(pa, me.s, 2.6, R, _p); const b = _p.clone().project(camera).x, nx = x / innerWidth * 2 - 1; return Math.abs(b - a) < .02 ? 0 : clamp(-2.6 + (nx - a) / (b - a) * 5.2, -2.6, 2.6); }; const held = { l: false, r: false }, strokes = {};
+let swipeX = null, dragId = null, dragY = 0, dragLow = 0; const xToU = x => { const st = Race.st; if (!st) return 0; const me = st.racers.find(r => r.me), pa = st.world.path; surfPos(pa, me.s, -2.6, R, _p); const a = _p.clone().project(camera).x; surfPos(pa, me.s, 2.6, R, _p); const b = _p.clone().project(camera).x, nx = x / innerWidth * 2 - 1; return Math.abs(b - a) < .02 ? 0 : clamp(-2.6 + (nx - a) / (b - a) * 5.2, -2.6, 2.6); }; const held = { l: false, r: false }, strokes = {};
 const keys = {};
 const setSteer = () => { const st = Race.st; if (st && !st.watch) st.steer = ((held.r || keys.ArrowRight || keys.d) ? 1 : 0) - ((held.l || keys.ArrowLeft || keys.a) ? 1 : 0); };
 canvas.addEventListener('pointerdown', e => {
   sndInit(); Net.lastTouch = Date.now(); canvas.setPointerCapture(e.pointerId);
-  if (mode === Race && Race.st && Race.st.ctl === 'drag' && !Race.st.watch) { dragId = e.pointerId; dragY = e.clientY; Race.st.gas = true; Race.st.brake = false; Race.st.tgt = xToU(e.clientX); }
+  if (mode === Race && Race.st && Race.st.ctl === 'drag' && !Race.st.watch) { dragId = e.pointerId; dragY = e.clientY; Race.st.gas = true; Race.st.brake = false; Race.st.brk = 0; Race.st.tgt = xToU(e.clientX); }
   else if (mode === Race && Race.st) strokes[e.pointerId] = { y: e.clientY, t: performance.now() };
   else if (mode === Pick && document.body.dataset.scr === 'pick') swipeX = e.clientX;
 });
 // an upward stroke is a push: it counts as the finger moves, so a long fast swipe gives several
 canvas.addEventListener('pointermove', e => {
   if (dragId === e.pointerId && mode === Race && Race.st) { const st = Race.st; st.tgt = xToU(e.clientX);   // pulling the finger back down the screen slows the marble; pushing it up again lets it go
-    if (!st.brake) { if (e.clientY < dragY) dragY = e.clientY; else if (e.clientY - dragY > 45) { st.brake = true; st.gas = false; dragY = e.clientY; } }
-    else { if (e.clientY > dragY) dragY = e.clientY; else if (dragY - e.clientY > 28) { st.brake = false; st.gas = true; dragY = e.clientY; } }
+    if (!st.brake) { if (e.clientY < dragY) dragY = e.clientY; else if (e.clientY - dragY > 12) { st.brake = true; st.gas = false; dragLow = e.clientY; } }
+    if (st.brake) { if (e.clientY > dragLow) dragLow = e.clientY; if (dragLow - e.clientY > 22) { st.brake = false; st.gas = true; st.brk = 0; dragY = e.clientY; } else st.brk = clamp((dragLow - dragY - 6) / 55, .25, 1); }
     return; }
   const k = strokes[e.pointerId]; if (!k || mode !== Race) return; const dy = k.y - e.clientY, ms = performance.now() - k.t;
   if (dy > 70) { Race.push(clamp(.45 + dy / Math.max(40, ms) * .45, .5, 1.7)); k.y = e.clientY; k.t = performance.now(); } else if (dy < -10) { k.y = e.clientY; k.t = performance.now(); }
 });
 const pup = e => {
-  if (dragId === e.pointerId) { dragId = null; if (Race.st) { Race.st.gas = false; Race.st.brake = false; Race.st.tgt = null; } }
+  if (dragId === e.pointerId) { dragId = null; if (Race.st) { Race.st.gas = false; Race.st.brake = false; Race.st.brk = 0; Race.st.tgt = null; } }
   const k = strokes[e.pointerId]; if (k && mode === Race) { const dy = k.y - e.clientY, ms = performance.now() - k.t; if (dy > 24) Race.push(clamp(.3 + dy / Math.max(40, ms) * .45, .35, 1.7)); }
   delete strokes[e.pointerId];
   if (mode === Pick && swipeX != null) { const dx = e.clientX - swipeX; if (Math.abs(dx) > 40) Pick.set(Pick.i + (dx < 0 ? 1 : -1)); swipeX = null; }
@@ -1244,7 +1245,7 @@ const Net = {
     else if (m.t === 'go' && !L.host) { L.laps = [1, 2, 4].includes(m.laps) ? m.laps : 1; L.plain = !!m.plain; const cus = m.cus && typeof m.cus === 'object' ? m.cus : {}; for (let q = 6; q < 12; q++) if (cus[q]) setCustom(q, cuClean(cus[q]));
       const ord2 = Array.isArray(m.order) ? m.order.map(x => x | 0).filter(x => x >= 0 && x < 12).slice(0, 6) : [], names = {}; if (m.names && typeof m.names === 'object') for (const k in m.names) if (ord2.includes(+k)) names[+k] = String(m.names[k]).slice(0, 20);
       if (ord2.length === 6 && ord2.includes(m.you | 0)) this.begin(L, ord2, m.you | 0, names, m.ci); }
-    else if (m.t === 'in' && L.host && st && st.net && ln.slot != null) { const inp = st.net.inps[ln.slot] = st.net.inps[ln.slot] || { steer: 0, brake: false }; inp.steer = clamp(+m.s || 0, -1, 1); inp.brake = !!m.b; inp.ctl = ['gas', 'drag'].includes(m.c) ? m.c : 'auto'; inp.gas = !!m.g; inp.tgt = m.x == null ? null : clamp(+m.x || 0, -2.6, 2.6); const r = st.racers.find(x => x.mi === ln.slot); if (r && r.remote) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
+    else if (m.t === 'in' && L.host && st && st.net && ln.slot != null) { const inp = st.net.inps[ln.slot] = st.net.inps[ln.slot] || { steer: 0, brake: false }; inp.steer = clamp(+m.s || 0, -1, 1); inp.brake = !!m.b; inp.brk = clamp(+m.k || 0, 0, 1); inp.ctl = ['gas', 'drag'].includes(m.c) ? m.c : 'auto'; inp.gas = !!m.g; inp.tgt = m.x == null ? null : clamp(+m.x || 0, -2.6, 2.6); const r = st.racers.find(x => x.mi === ln.slot); if (r && r.remote) { if (m.p > 0 && st.started && !r.fin) r.push = Math.min(4, r.push + Math.min(4, +m.p)); if (m.u) useItem(st, r); } }
     else if (m.t === 'st' && !L.host && st && st.net) this.snap(st, m);
     else if (m.t === 'say' && !L.host) { const tx = String(m.x).slice(0, 90); ui.feed(st && st.mine ? st.mine(tx) : tx); const an = annFor(tx); if (an) ann(an[0], an[1], an[2]); }
   },
@@ -1264,7 +1265,7 @@ const Net = {
         bx: W2.boxes.map(b => b.dead ? 1 : 0).join(''), nd: W2.nuts.map(n => n.dead ? 1 : 0).join(''), nt: W2.nuts.filter(n => n.temp).map(n => [r2(n.s), r2(n.u)]), sh: st.shots.map(sh => [r2(sh.s), r2(sh.u)]) });
     } else {
       if (now - this.lastSend < 50) return; this.lastSend = now;
-      this.send({ t: 'in', c: st.ctl, g: st.gas ? 1 : 0, x: st.tgt == null ? null : r2(st.tgt), s: st.steer, b: st.brake ? 1 : 0, p: r2(this.pend.push), u: this.pend.use ? 1 : 0 }); this.pend.push = 0; this.pend.use = false;
+      this.send({ t: 'in', c: st.ctl, g: st.gas ? 1 : 0, x: st.tgt == null ? null : r2(st.tgt), s: st.steer, b: st.brake ? 1 : 0, k: r2(st.brk || 0), p: r2(this.pend.push), u: this.pend.use ? 1 : 0 }); this.pend.push = 0; this.pend.use = false;
     }
   },
   snap(st, m) {
