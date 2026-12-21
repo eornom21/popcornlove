@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v18';
+export const BUILD = 'mb-v19';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -577,8 +577,8 @@ const LIM = W - R - .1, FLY = 5.0, CRUISE = 16, PUSH_TOP = 17, GAS_TOP = 23, COA
 function moverAt(m, t, o) { if (m.kind === 'tractor') { o.s = m.s; o.u = 2.35 * Math.sin(t * .9 + m.ph); } else if (m.kind === 'sprinkler') { o.s = m.s; o.u = 1.7 * Math.sin(t * .8 + m.ph); } else { o.s = m.s0 + (m.s1 - m.s0) * (.5 + .5 * Math.sin(t * .28 + m.ph)); o.u = 1.6 * Math.sin(t * .62 + m.ph); } return o; }
 const _mv = { s: 0, u: 0 }, _mx = new THREE.Matrix4(), NOIN = { steer: 0, brake: false };
 function giveItem(st, r) {
-  const k = standing(st).indexOf(r) + 1, T = k === 1 ? [['cherry', 45], ['walnut', 45], ['almond', 10]] : k <= 3 ? [['cherry', 36], ['almond', 30], ['walnut', 14], ['ghost', 20]] : [['cherry', 22], ['almond', 18], ['husky', 27], ['protest', 21], ['ghost', 12]];
-  let x = Math.random() * T.reduce((a, t) => a + t[1], 0); for (const t of T) { if ((x -= t[1]) <= 0) { r.item = t[0]; break; } }
+  const k = standing(st).indexOf(r) + 1, T = k === 1 ? [['cherry', 45], ['walnut', 45], ['almond', 10]] : k <= 3 ? [['cherry', 36], ['almond', 30], ['walnut', 14], ['ghost', 20]] : [['cherry', 34], ['almond', 20], ['husky', 27], ['protest', st.t - (st.protT || -99) > 25 ? 7 : 0], ['ghost', 12]];
+  let x = Math.random() * T.reduce((a, t) => a + t[1], 0); for (const t of T) { if ((x -= t[1]) <= 0) { r.item = t[0]; break; } } if (r.item === 'protest') st.protT = st.t;
   r.useAt = st.t + rnd(.5, 2.6); if (r.me && !st.watch) { ui.item(r.item); play('clack', .5, 1.7); }
 }
 function useItem(st, r) {
@@ -589,7 +589,7 @@ function useItem(st, r) {
   else if (it === 'ghost') { r.ghost = 3.6; st.say("Uncle John's ghost carries " + name); }
   else if (it === 'walnut') st.world.addNut(r.s - 1.3, r.u, true);
   else if (it === 'almond') st.shots.push({ s: r.s + 1, u: r.u, v: r.vs + 15, own: r, life: 4 });
-  else if (it === 'protest') { r.usedProtest = true; const L = res[0]; if (L === r || L.fin) r.boost = 1.4; else { st.say('UNDER PROTEST! ' + MARBLES[L.mi].name + ' is held up'); if (!(L.husky > 0)) { L.stun = 1.7; L.flag = 1.9; } } }
+  else if (it === 'protest') { r.usedProtest = true; const L = res[0]; if (L === r || L.fin) r.boost = 1.4; else { st.say('UNDER PROTEST! ' + MARBLES[L.mi].name + ' is held up'); if (!(L.husky > 0)) { L.stun = .8; L.flag = 1.1; } } }
 }
 function flyOff(st, r, i) {
   const path = st.world.path, sg = Math.sign(r.u); r.off = 1.5; r.offs++; r.fp.copy(r.pos); r.fv.copy(path.T[i]).multiplyScalar(r.vs * .3).addScaledVector(path.Rt[i], sg * 5.5).addScaledVector(Y, 6);
