@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v27';
+export const BUILD = 'mb-v28';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -678,7 +678,7 @@ function stepRace(st, dt) {
     if (st.plain && auto && !r.fin && st.t > 3) as += (r.wob / 6 - .5) * .7 + Math.sin(st.t * (.21 + r.line * .22) + r.wob * 3.1) * 1.3 + Math.sin(st.t * .57 + r.wob * 1.7) * .6;
     // swiping up gets a marble rolling again; it fades out as the marble nears its usual pace
     const ped = !auto && r.ctl && r.ctl !== 'auto';
-    if (!r.fin) { if (ped) { if (r.gas) as += 6.5 * clamp((GAS_TOP - r.vs) / 7, 0, 1); else if (r.brk > 0) ; else if (!r.neu) as -= clamp((r.vs - COAST) * .7, 0, 5); else as += clamp((Math.min(r.hold || 0, GAS_TOP) - r.vs) * 3, 0, 7); as += 4 * clamp((8 - r.vs) / 5, 0, 1) * (1 - (r.brk || 0)); } else as += 5.5 * clamp((13 - r.vs) / 7, 0, 1); }
+    if (!r.fin) { if (ped) { if (r.gas) as += (r.ctl === 'drag' ? 9.5 : 6.5) * clamp((GAS_TOP - r.vs) / 7, 0, 1); else if (r.brk > 0) ; else if (!r.neu) as -= clamp((r.vs - COAST) * .7, 0, 5); else as += clamp((Math.min(r.hold || 0, GAS_TOP) - r.vs) * 3, 0, 7); as += 4 * clamp((8 - r.vs) / 5, 0, 1) * (1 - (r.brk || 0)); } else as += 5.5 * clamp((13 - r.vs) / 7, 0, 1); }
     if (!auto && !ped && r.push > 0) { as += r.push * 3.2 * clamp((PUSH_TOP - r.vs) / 4, 0, 1); r.push = Math.max(0, r.push - 1.8 * dt); }
     if (r.stun > 0) as -= 3 + r.vs * 1.6;
     if (!r.fin) for (const o of rs) { const d = o.s - r.s; if (o !== r && d > 1.1 && d < 5 && Math.abs(o.u - r.u) < .6 && !(o.off > 0)) { as += 1.7; break; } }
@@ -1124,7 +1124,7 @@ const JOY = document.getElementById('joy');
 const dragSet = (st, x, y) => {
   if (y - dragY < -60) dragY = y + 60;                       // the circle trails a finger that travels far up the screen
   const d = y - (dragY + 45);                                // from the circle's middle, down is positive
-  st.gas = d < -18; st.neu = d >= -18 && d <= 18; st.brk = d > 18 ? clamp((d - 18) / 60, .15, 1) : 0; st.brake = false;
+  st.gas = d < -10; st.neu = d >= -10 && d <= 10; st.brk = d > 10 ? clamp((d - 10) / 40, .3, 1) : 0; st.brake = false;
   if (JOY) { JOY.style.display = 'block'; JOY.style.left = x + 'px'; JOY.style.top = (dragY + 45) + 'px'; JOY.dataset.z = st.gas ? 'go' : st.neu ? 'hold' : 'slow'; }
 };
 const dragEnd = st => { if (st) { st.gas = false; st.brake = false; st.brk = 0; st.neu = false; st.tgt = null; } if (JOY) JOY.style.display = 'none'; };
