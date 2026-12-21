@@ -255,7 +255,7 @@ const $ = id => document.getElementById(id);
 $('vno').textContent = 'Version ' + BUILD.replace('mb-v', '');
 const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2600); };
 // the family code is checked by the Monroe Xmas service; nothing secret lives in this page
-const PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave', 'Taylor'];
+const PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave', 'Taylor', 'Miguel', 'Arcelia'];
 const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem('mb.' + k) || ''; localStorage.setItem('mb.' + k, v); } catch (e) { return ''; } };
 const askWho = () => { $('gform').hidden = true; $('gwho').hidden = false; $('gnames').innerHTML = PEOPLE.map(p => `<button class="chipb" data-n="${p}">${p}</button>`).join(''); };
 if (ls('code') && !ls('who')) askWho();
