@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v28';
+export const BUILD = 'mb-v29';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -1119,13 +1119,14 @@ addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault();
 // pointer and keys
 let swipeX = null, dragId = null, dragY = 0, dragLow = 0; const xToU = x => { const st = Race.st; if (!st) return 0; const me = st.racers.find(r => r.me), pa = st.world.path; surfPos(pa, me.s, -2.6, R, _p); const a = _p.clone().project(camera).x; surfPos(pa, me.s, 2.6, R, _p); const b = _p.clone().project(camera).x, nx = x / innerWidth * 2 - 1; return Math.abs(b - a) < .02 ? 0 : clamp(-2.6 + (nx - a) / (b - a) * 5.2, -2.6, 2.6); }; const held = { l: false, r: false }, strokes = {};
 const keys = {};
-// Finger: a circle sits a little below where the finger came down. Finger above it: go. Level with it: hold speed. Below it: slow, harder the further down.
+// Finger: a circle appears centred on the thumb. Thumb above its middle: go. Level with it: hold speed. Below: slow, harder the further down.
 const JOY = document.getElementById('joy');
+const JOY_R = 90;
 const dragSet = (st, x, y) => {
-  if (y - dragY < -60) dragY = y + 60;                       // the circle trails a finger that travels far up the screen
-  const d = y - (dragY + 45);                                // from the circle's middle, down is positive
-  st.gas = d < -10; st.neu = d >= -10 && d <= 10; st.brk = d > 10 ? clamp((d - 10) / 40, .3, 1) : 0; st.brake = false;
-  if (JOY) { JOY.style.display = 'block'; JOY.style.left = x + 'px'; JOY.style.top = (dragY + 45) + 'px'; JOY.dataset.z = st.gas ? 'go' : st.neu ? 'hold' : 'slow'; }
+  if (y - dragY < -JOY_R) dragY = y + JOY_R; else if (y - dragY > JOY_R) dragY = y - JOY_R;   // a thumb that reaches the rim takes the circle with it, so it is never left behind
+  const d = y - dragY;                                       // from the circle's middle, down is positive
+  st.gas = d < -12; st.neu = d >= -12 && d <= 12; st.brk = d > 12 ? clamp((d - 12) / 50, .2, 1) : 0; st.brake = false;
+  if (JOY) { JOY.style.display = 'block'; JOY.style.left = x + 'px'; JOY.style.top = dragY + 'px'; JOY.dataset.z = st.gas ? 'go' : st.neu ? 'hold' : 'slow'; }
 };
 const dragEnd = st => { if (st) { st.gas = false; st.brake = false; st.brk = 0; st.neu = false; st.tgt = null; } if (JOY) JOY.style.display = 'none'; };
 const setSteer = () => { const st = Race.st; if (st && !st.watch) st.steer = ((held.r || keys.ArrowRight || keys.d) ? 1 : 0) - ((held.l || keys.ArrowLeft || keys.a) ? 1 : 0); };
