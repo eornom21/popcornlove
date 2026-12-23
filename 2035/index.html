@@ -9,7 +9,11 @@
 <meta name="theme-color" content="#120A24">
 <meta property="og:title" content="The 2035 Record Book">
 <meta property="og:description" content="Every game, every title and every $5 owed since 2013.">
-<meta property="og:image" content="https://popcornlove.net/2035/img/hero-1600.webp">
+<meta property="og:image" content="https://popcornlove.net/2035/img/og.jpg">
+<meta property="og:type" content="website">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="2035">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
@@ -108,6 +112,7 @@ a.plate:hover{filter:brightness(1.06)}
 
 /* ---------- tiles ---------- */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:759px){.tiles>.tile:last-child:nth-child(odd){grid-column:1/-1}}
 @media(min-width:760px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1000px){.tiles.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .tile{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;text-decoration:none;min-width:0}
@@ -334,7 +339,7 @@ footer a{color:var(--chalk)}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261223a"></script>
+<script src="data.js?v=20261223b"></script>
 <script>
 (function(){
 'use strict';
@@ -420,7 +425,7 @@ function plaque(){
 var V = {};
 V.home = function(){
   var ppl = everyone().map(function(k){return P[k];});
-  var vets = ppl.filter(function(p){return p.g>=39;});
+  var vets = ppl.filter(function(p){return p.seasons.length>=5;});
   function top(arr,fn){ return arr.slice().sort(function(a,b){return fn(b)-fn(a);})[0]; }
   var mostT = top(ppl,function(p){return p.titles.length;});
   var bestPct = top(vets,function(p){return p.pct;});
@@ -659,7 +664,9 @@ V.managers = function(id){
     ['Robbed or gifted',signed(p.luck)+' wins','Real record against the record the points earned'],
     ['Best week',p.high?f2(p.high[0]):'',p.high?p.high[1]+', week '+p.high[2]:''],
     ['Worst week',p.lowScore?f2(p.lowScore[0]):'',p.lowScore?p.lowScore[1]+', week '+p.lowScore[2]:''],
-    ['$5 ledger',p.last<RB.meta.penaltyStart?money(p.net):money(p.netReal),p.last<RB.meta.penaltyStart?'if the penalties had existed':'real money since '+RB.meta.penaltyStart+'; '+p.low+' low-point weeks since '+p.first]
+    ['Draft grades',p.draft?p.draft.gpa.toFixed(2):'',p.draft?'Grade-point average over '+p.draft.n+' drafts (A is 4)':''],
+    (function(){ var real=p.last>=RB.meta.penaltyStart, n=real?p.netReal:p.net;
+      return ['$5 ledger',(n>0?'+':'')+money(n), real ? (n>0?'Ahead':n<0?'Behind':'Even')+' on the weekly $5 penalties since '+RB.meta.penaltyStart+'; '+p.low+' low-point weeks since '+p.first : 'Where the weekly $5 penalties would have left this team; they started in '+RB.meta.penaltyStart]; })()
   ].map(function(x){return '<div class="tile"><span class="lab">'+x[0]+'</span><span class="big">'+x[1]+'</span><span class="sub">'+esc(x[2])+'</span></div>';}).join('');
   return '<div class="wrap"><div class="mhead">'+face(id,168)+'<div><h1 class="d">'+esc(p.name)+'</h1><p>'+esc(p.team)+(p.active?'':', last played in '+p.last)+'. In the league '+(p.first===p.last?'in '+p.first:'from '+p.first+(p.active?'':' to '+p.last))+'.</p></div></div>'+
     '<section><div class="tiles">'+tiles+'</div></section><section><h2>Season by season</h2>'+t+(p.teamNames.length>1?'<p class="note">Team names: '+names+'.</p>':'')+'</section><section><h2>Against everyone else</h2>'+t2+'<p class="note">Playoff games included. Tap a record for every meeting.</p></section></div>';
@@ -669,7 +676,7 @@ V.drafts = function(y){
   var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223a'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223b'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';

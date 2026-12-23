@@ -333,6 +333,10 @@ def main():
     alltime = {'steals': sorted(skill, key=lambda p: -p['sur'])[:20], 'busts': sorted([p for p in skill if p['rd'] <= 3], key=lambda p: p['sur'])[:20],
                'lateSteals': sorted([p for p in skill if p['rd'] >= 8], key=lambda p: -p['sur'])[:15], 'people': people}
     draft = {'boards': boards, 'grades': grades, 'alltime': alltime}
+    for pid, d in people.items():
+        if pid in P: P[pid]['draft'] = {'gpa': d['gpa'], 'n': d['n']}
+    js = 'window.RB=' + json.dumps(data, separators=(',', ':')) + ';'
+    open(os.path.join(SITE, 'data.js'), 'w').write(js)
     open(os.path.join(SITE, 'draft.js'), 'w').write('window.RB_DRAFT=' + json.dumps(draft, separators=(',', ':')) + ';')
     print('data.js', len(js) // 1024, 'KB; games', len(allgames), '; through', meta['through'])
     return data
