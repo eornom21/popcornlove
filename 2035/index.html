@@ -64,6 +64,7 @@ h1,h2,h3{margin:0}
 .brand span{font:600 15px/1 var(--f-text);color:var(--chalk)}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 300px;margin:0 -16px;padding:0 16px;-webkit-overflow-scrolling:touch}
 nav::-webkit-scrollbar{display:none}
+@media(max-width:1179px){nav{flex-basis:100%}}
 nav a{flex:none;text-decoration:none;font:600 15px/1 var(--f-text);color:var(--mute);padding:10px 10px 12px;border-bottom:3px solid transparent;white-space:nowrap}
 nav a:hover{color:var(--chalk)}
 nav a[aria-current="page"]{color:var(--gold);border-bottom-color:var(--gold)}
@@ -339,7 +340,7 @@ footer a{color:var(--chalk)}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261223c"></script>
+<script src="data.js?v=20261223d"></script>
 <script>
 (function(){
 'use strict';
@@ -676,7 +677,7 @@ V.drafts = function(y){
   var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223c'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223d'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
@@ -722,7 +723,8 @@ function route(){
   var ha=document.getElementById('ha'), hb=document.getElementById('hb');
   if(ha&&hb){ var go=function(){ location.hash='#/h2h/'+ha.value+'/'+hb.value; }; ha.onchange=go; hb.onchange=go; }
 }
-document.getElementById('nav').innerHTML = '<a href="#/">Home</a>'+SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(s[1])+'</a>';}).join('');
+var NAVNAME = {standings:'Standings', ledger:'$5 ledger'};  // shorter names so the menu fits on one line on a computer
+document.getElementById('nav').innerHTML = '<a href="#/">Home</a>'+SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(NAVNAME[s[0]]||s[1])+'</a>';}).join('');
 var b = RB.meta.built.split('-'), months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 document.getElementById('foot').innerHTML = 'Scores come from the league\u2019s Yahoo pages, '+YEARS[0]+' through week '+NOW[1]+' of '+NOW[0]+' ('+RB.meta.games.toLocaleString('en-US')+' games). Updated '+months[+b[1]-1]+' '+(+b[2])+', '+b[0]+'. This page isn\u2019t run by Yahoo. <a href="https://loser-bracket.natemonroe21.workers.dev/">Loser bracket</a>';
 window.addEventListener('hashchange',route);
