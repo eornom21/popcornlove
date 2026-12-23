@@ -339,7 +339,7 @@ footer a{color:var(--chalk)}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261223b"></script>
+<script src="data.js?v=20261223c"></script>
 <script>
 (function(){
 'use strict';
@@ -658,7 +658,7 @@ V.managers = function(id){
   var names = p.teamNames.map(function(n){return esc(n[1])+' <span class="mute">('+n[0]+')</span>';}).join(', ');
   var tiles = [
     ['Regular season',rec(p.w,p.l,p.t),pct3(p.pct)+' win rate over '+p.seasons.length+' seasons'],
-    ['Titles',p.titles.length,p.titles.length?p.titles.join(', '):(p.seconds.length?'Lost the final in '+p.seconds.join(', '):'Still looking for the first one')],
+    ['Titles',p.titles.length,p.titles.length?p.titles.join(', '):(p.seconds.length?'Runner-up in '+p.seconds.join(', '):(p.active?'Still looking for the first one':'None'))],
     ['Playoffs',p.playoffs.length+' of '+p.seasons.length,'Playoff record '+rec(p.pw,p.pl)],
     ['Points a game',f1(p.ppg),'Allowed '+f1(p.papg)],
     ['Robbed or gifted',signed(p.luck)+' wins','Real record against the record the points earned'],
@@ -668,7 +668,7 @@ V.managers = function(id){
     (function(){ var real=p.last>=RB.meta.penaltyStart, n=real?p.netReal:p.net;
       return ['$5 ledger',(n>0?'+':'')+money(n), real ? (n>0?'Ahead':n<0?'Behind':'Even')+' on the weekly $5 penalties since '+RB.meta.penaltyStart+'; '+p.low+' low-point weeks since '+p.first : 'Where the weekly $5 penalties would have left this team; they started in '+RB.meta.penaltyStart]; })()
   ].map(function(x){return '<div class="tile"><span class="lab">'+x[0]+'</span><span class="big">'+x[1]+'</span><span class="sub">'+esc(x[2])+'</span></div>';}).join('');
-  return '<div class="wrap"><div class="mhead">'+face(id,168)+'<div><h1 class="d">'+esc(p.name)+'</h1><p>'+esc(p.team)+(p.active?'':', last played in '+p.last)+'. In the league '+(p.first===p.last?'in '+p.first:'from '+p.first+(p.active?'':' to '+p.last))+'.</p></div></div>'+
+  return '<div class="wrap"><div class="mhead">'+face(id,168)+'<div><h1 class="d">'+esc(p.name)+'</h1><p>'+esc(p.team)+'. In the league '+(p.first===p.last?'in '+p.first:'from '+p.first+(p.active?'':' to '+p.last))+'.</p>'+(id==='keith'?'<p class="note">The league\'s <a href="#/rules">Bad Beat Jackpot</a> carries his name.</p>':'')+'</div></div>'+
     '<section><div class="tiles">'+tiles+'</div></section><section><h2>Season by season</h2>'+t+(p.teamNames.length>1?'<p class="note">Team names: '+names+'.</p>':'')+'</section><section><h2>Against everyone else</h2>'+t2+'<p class="note">Playoff games included. Tap a record for every meeting.</p></section></div>';
 };
 
@@ -676,7 +676,7 @@ V.drafts = function(y){
   var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223b'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223c'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
