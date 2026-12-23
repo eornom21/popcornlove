@@ -131,12 +131,6 @@
    "[excited] A Husky Treat! Here comes the big dog!"
   ]
  ],
- "j-nut": [
-  [
-   "J",
-   "[groans] Ohh! Right into a walnut!"
-  ]
- ],
  "j-cup": [
   [
    "J",
@@ -177,18 +171,6 @@
   [
    "R",
    "[matter-of-fact] You can't win the race from over there, Jim. The race is over here."
-  ]
- ],
- "r-nut1": [
-  [
-   "R",
-   "[matter-of-fact] Formerly a walnut orchard, Jim. The walnuts remember."
-  ]
- ],
- "r-nut2": [
-  [
-   "R",
-   "[matter-of-fact] The thing about a walnut, Jim, is it does not move. The marble has to move."
   ]
  ],
  "r-tractor": [
@@ -767,6 +749,216 @@
   [
    "R",
    "[matter-of-fact] That's the thing about starting in the back, Jim: plenty of room to move up."
+  ]
+ ],
+ "j-fly0a": [
+  [
+   "J",
+   "[shouting] The Blue is off the track! Blue Cat's Eye goes over the wall!"
+  ]
+ ],
+ "j-fly0b": [
+  [
+   "J",
+   "[gasps] Trouble for the Blue! It's over the edge!"
+  ]
+ ],
+ "j-ahead0": [
+  [
+   "J",
+   "[excited] The Blue is pulling away from the field!"
+  ]
+ ],
+ "j-still0": [
+  [
+   "J",
+   "[excited] It's still the Blue showing the way."
+  ]
+ ],
+ "j-second0": [
+  [
+   "J",
+   "[excited] The Blue moves up into second!"
+  ]
+ ],
+ "j-fly1a": [
+  [
+   "J",
+   "[shouting] Oh! That's the Green! The Green is off the track!"
+  ]
+ ],
+ "j-fly1b": [
+  [
+   "J",
+   "[gasps] The Green runs wide, and it's off the track!"
+  ]
+ ],
+ "j-ahead1": [
+  [
+   "J",
+   "[excited] Look at the Green go! It's opening up a gap!"
+  ]
+ ],
+ "j-still1": [
+  [
+   "J",
+   "[excited] The Green continues to lead."
+  ]
+ ],
+ "j-second1": [
+  [
+   "J",
+   "[excited] Now it's the Green in second place!"
+  ]
+ ],
+ "j-fly2a": [
+  [
+   "J",
+   "[shouting] Over the edge goes the Tiger! Amber Tiger is off the track!"
+  ]
+ ],
+ "j-fly2b": [
+  [
+   "J",
+   "[gasps] Too hot into the turn, and the Tiger is off!"
+  ]
+ ],
+ "j-ahead2": [
+  [
+   "J",
+   "[excited] The Tiger is stretching that lead!"
+  ]
+ ],
+ "j-still2": [
+  [
+   "J",
+   "[excited] Still the Tiger out in front."
+  ]
+ ],
+ "j-second2": [
+  [
+   "J",
+   "[excited] The Tiger takes over second!"
+  ]
+ ],
+ "j-fly3a": [
+  [
+   "J",
+   "[shouting] The Agate is gone! Red Agate, up and over the wall!"
+  ]
+ ],
+ "j-fly3b": [
+  [
+   "J",
+   "[gasps] There goes the Agate, right over the wall!"
+  ]
+ ],
+ "j-ahead3": [
+  [
+   "J",
+   "[excited] The Agate is running away with this one!"
+  ]
+ ],
+ "j-still3": [
+  [
+   "J",
+   "[excited] The Agate holds on to the lead."
+  ]
+ ],
+ "j-second3": [
+  [
+   "J",
+   "[excited] Here's the Agate, up into second!"
+  ]
+ ],
+ "j-fly4a": [
+  [
+   "J",
+   "[shouting] Oh no! The Swirl flies off the track!"
+  ]
+ ],
+ "j-fly4b": [
+  [
+   "J",
+   "[gasps] The Swirl can't hold it! Off the track!"
+  ]
+ ],
+ "j-ahead4": [
+  [
+   "J",
+   "[excited] Nobody can stay with the Swirl right now!"
+  ]
+ ],
+ "j-still4": [
+  [
+   "J",
+   "[excited] Up front, it's still the Swirl."
+  ]
+ ],
+ "j-second4": [
+  [
+   "J",
+   "[excited] The Swirl slips through into second!"
+  ]
+ ],
+ "j-fly5a": [
+  [
+   "J",
+   "[shouting] And the Galaxy is off! Midnight Galaxy leaves the track!"
+  ]
+ ],
+ "j-fly5b": [
+  [
+   "J",
+   "[gasps] Oh my! The Galaxy is over the edge!"
+  ]
+ ],
+ "j-ahead5": [
+  [
+   "J",
+   "[excited] The Galaxy is pulling clear at the front!"
+  ]
+ ],
+ "j-still5": [
+  [
+   "J",
+   "[excited] The Galaxy is still your leader."
+  ]
+ ],
+ "j-second5": [
+  [
+   "J",
+   "[excited] Second place now belongs to the Galaxy!"
+  ]
+ ],
+ "j-aheadx": [
+  [
+   "J",
+   "[excited] The leader is pulling away from the field!"
+  ]
+ ],
+ "j-stillx": [
+  [
+   "J",
+   "[excited] No change at the front. Same leader."
+  ]
+ ],
+ "j-secondx": [
+  [
+   "J",
+   "[excited] We have a new marble in second place!"
+  ]
+ ],
+ "j-tight1": [
+  [
+   "J",
+   "[excited] There is nothing between the top two right now!"
+  ]
+ ],
+ "j-tight2": [
+  [
+   "J",
+   "[excited] They are nose to tail at the front of this race!"
   ]
  ]
 }

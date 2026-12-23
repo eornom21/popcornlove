@@ -2,7 +2,7 @@
 // Watch a race or play one: six marbles line up behind a gate, it lifts, and they run a banked course.
 import * as THREE from './three.module.min.js';
 
-export const BUILD = 'mb-v35';
+export const BUILD = 'mb-v36';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -185,9 +185,10 @@ try { ANN.on = localStorage.getItem('mb.ann') !== '0'; } catch (e) {}
 const seq = (p, a) => a.map(x => p + x);
 const AJ = { off: seq('j-start', [1, 2, 3]), 'lead-x': seq('j-leadx', [1, 2]), 'back-x': ['j-backx'], 'win-x': ['j-winx'],
   fly: seq('j-fly', [1, 2, 3]), tractor: ['j-tractor'], husky: ['j-husky'], protest: ['j-protest'], jump: ['j-jump'], final: seq('j-final', [1, 2]), lap: ['j-lap'], photo: ['j-photo'], close: ['j-close'], over: seq('j-over', [1, 2]),
-  almond: ['j-almond'], ghost: ['j-ghost'], treat: ['j-treat'], nut: ['j-nut'], cup: ['j-cup'] };
-for (let k = 0; k < 6; k++) { AJ['lead-' + k] = ['j-lead' + k + 'a', 'j-lead' + k + 'b']; AJ['back-' + k] = ['j-back' + k]; AJ['win-' + k] = ['j-win' + k]; }
-const AR = { off: seq('r-start', [1, 2, 3]), lead: seq('r-lead', [1, 2, 3]), back: seq('r-back', [1, 2]), fly: seq('r-fly', [1, 2, 3]), nut: seq('r-nut', [1, 2]), tractor: ['r-tractor'], final: ['r-final'], lap: ['r-lap'], close: ['r-close'], protest: ['r-protest'],
+  almond: ['j-almond'], ghost: ['j-ghost'], treat: ['j-treat'], cup: ['j-cup'],
+  'fly-x': seq('j-fly', [1, 2, 3]), 'ahead-x': ['j-aheadx'], 'still-x': ['j-stillx'], 'second-x': ['j-secondx'], tight: seq('j-tight', [1, 2]) };
+for (let k = 0; k < 6; k++) { AJ['lead-' + k] = ['j-lead' + k + 'a', 'j-lead' + k + 'b']; AJ['back-' + k] = ['j-back' + k]; AJ['win-' + k] = ['j-win' + k]; AJ['fly-' + k] = ['j-fly' + k + 'a', 'j-fly' + k + 'b']; AJ['ahead-' + k] = ['j-ahead' + k]; AJ['still-' + k] = ['j-still' + k]; AJ['second-' + k] = ['j-second' + k]; }
+const AR = { off: seq('r-start', [1, 2, 3]), lead: seq('r-lead', [1, 2, 3]), back: seq('r-back', [1, 2]), fly: seq('r-fly', [1, 2, 3]), tractor: ['r-tractor'], final: ['r-final'], lap: ['r-lap'], close: ['r-close'], protest: ['r-protest'],
   win: ['r-win', 'r-lose2'], over: seq('r-lose', [1, 2]), photo: ['r-photo'], husky: ['r-husky'], puddle: ['r-puddle'], ghost: ['r-ghost'], jump: ['r-jump'], almond: ['r-almond'], treat: ['r-treat'], cup: ['r-cup'] };
 const AIDLE = []; for (let k = 1; k <= 36; k++) { AIDLE.push('r-g' + (k < 10 ? '0' : '') + k); if (k % 4 === 2 && k / 4 < 8) AIDLE.push('x-' + Math.ceil(k / 4)); }
 const ANN_ALL = () => [].concat(...Object.values(AJ), ...Object.values(AR), AIDLE).filter((n, k, a) => a.indexOf(n) === k);
@@ -212,7 +213,7 @@ function ann(id, pri = 1, gap = 0) {
   if (!js.length) { if (rf && annFree(now) && !ANN.pend && !ANN.q && annPlay(rf)) ANN.last[id] = now; return; }
   if (pri < 2 && ANN.who === 'j' && now < ANN.until + 1.6) return;   // small calls leave Jim room to breathe, and Rusty room to speak
   if (pri < 3 && ANN.q) return;                                      // Rusty is about to answer: only the big moments go first
-  const jf = annPick(js, 'j' + id); if (!SFX.buf[jf]) return; ANN.last[id] = now;
+  const jf = annPick(js, 'j' + id); if (!SFX.buf[jf]) return; ANN.last[id] = now; if (rk === 'fly') ANN.flyT = now;
   if (annFree(now) && !ANN.pend) { annPlay(jf); ANN.q = rf; return; }
   if (!ANN.pend || pri >= ANN.pend.pri) ANN.pend = { jf, rf, pri, exp: now + (pri >= 4 ? 30 : pri >= 3 ? 6 : 2.5) };
 }
@@ -226,7 +227,8 @@ function annTick(st) {
   for (let n = 0; n < AIDLE.length; n++) { const f = AIDLE[(k + n) % AIDLE.length]; if (annPlay(f)) { try { localStorage.setItem('mb.cq', String((k + n + 1) % AIDLE.length)); } catch (e) {} break; } }
   ANN.gapI = 12 + Math.random() * 9; if (now >= ANN.until) ANN.until = now;
 }
-const annFor = t => /fl(ies|y) off/.test(t) ? ['fly', 2, 14] : /tractor/.test(t) ? ['tractor', 2, 12] : /husky gives/.test(t) ? ['husky', 2, 12] : /UNDER PROTEST/.test(t) ? ['protest', 3, 0] : /almond/.test(t) ? ['almond', 1, 18] : /ghost/.test(t) ? ['ghost', 2, 18] : /Husky Treat/.test(t) ? ['treat', 1, 18] : null;
+const annWho = t => { const k = MARBLES.findIndex(m => t.indexOf(m.name) === 0); return k >= 0 && k < 6 ? k : 'x'; };
+const annFor = t => /fl(ies|y) off/.test(t) ? (SFX.ctx && SFX.ctx.currentTime - (ANN.flyT == null ? -99 : ANN.flyT) < 5 ? null : ['fly-' + annWho(t), 2, 10]) : /tractor/.test(t) ? ['tractor', 2, 12] : /husky gives/.test(t) ? ['husky', 2, 12] : /UNDER PROTEST/.test(t) ? ['protest', 3, 0] : /almond/.test(t) ? ['almond', 1, 18] : /ghost/.test(t) ? ['ghost', 2, 18] : /Husky Treat/.test(t) ? ['treat', 1, 18] : null;
 function annToggle() { ANN.on = !ANN.on; ANN.q = null; ANN.pend = null; try { localStorage.setItem('mb.ann', ANN.on ? '1' : '0'); } catch (e) {} if (!ANN.on && ANN.src) { try { ANN.src.stop(); } catch (e) {} } return ANN.on; }
 function sndToggle() {
   SFX.on = !SFX.on; try { localStorage.setItem('mb.snd', SFX.on ? '1' : '0'); } catch (e) {}
@@ -634,7 +636,7 @@ function buildWorld(course, plain) {
     us.forEach(ub => { const sp = new THREE.Sprite(lugM); sp.scale.set(1.9, 1.9, 1); surfPos(path, sb, ub, 1.05, _p); sp.position.copy(_p); scene.add(sp); boxes.push({ s: sb, u: ub, dead: 0, sp, y: _p.y }); });
   }
   const seeded = (k) => { const x = Math.sin(k * 127.1 + course.id.length * 31.7) * 43758.5453; return x - Math.floor(x); };
-  for (let k = 0, sn = 48; sn < path.sFinish - 24; sn += 37 + seeded(k) * 30, k++) { if (plain) break; if (inZone(sn) || boxes.some(b => Math.abs(b.s - sn) < 7) || pads.some(pd => Math.abs(pd.s - sn) < 6)) continue; addNut(sn, (seeded(k + 50) * 2 - 1) * 1.9, false); if (seeded(k + 90) > 2) addNut(sn + 1.2, (seeded(k + 70) * 2 - 1) * 1.9, false); }
+  for (let k = 0, sn = 48; NUTS_ON && sn < path.sFinish - 24; sn += 37 + seeded(k) * 30, k++) { if (plain) break; if (inZone(sn) || boxes.some(b => Math.abs(b.s - sn) < 7) || pads.some(pd => Math.abs(pd.s - sn) < 6)) continue; addNut(sn, (seeded(k + 50) * 2 - 1) * 1.9, false); if (seeded(k + 90) > 2) addNut(sn + 1.2, (seeded(k + 70) * 2 - 1) * 1.9, false); }
   const pudM = new THREE.MeshPhysicalMaterial({ color: 0x4a7fb5, roughness: .04, metalness: .2, transparent: true, opacity: .78, polygonOffset: true, polygonOffsetFactor: -3, side: THREE.DoubleSide, envMapIntensity: 1.6 });
   for (let k = 0, sp2 = 96; sp2 < path.sFinish - 40; sp2 += 101 + seeded(k + 7) * 46, k++) {
     if (plain) break;
@@ -647,8 +649,8 @@ function buildWorld(course, plain) {
   // what sits in the features: walnuts under each jump, and the fast lane's strips and walnuts
   const addPad = (sv, u) => { const g2 = new THREE.BufferGeometry(), v = [], uvs = [], ix = []; for (let q = 0; q <= 4; q++) { for (const sx of [-.6, .6]) { surfPos(path, sv + q * .65, u + sx, .09, _p); v.push(_p.x, _p.y, _p.z); uvs.push(sx < 0 ? 0 : 1, q / 4); } if (q < 4) { const a = q * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
     g2.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2)); g2.setIndex(ix); scene.add(new THREE.Mesh(g2, pm2)); pads.push({ s: sv, u }); };
-  for (const j of jumps) for (const uu of [-2, -1, 0, 1, 2]) addNut(j.s + 6, uu, false);
-  for (const sp of splits) { addPad(sp.s0 + 6, -1.7); addPad(sp.s0 + 24, -1.7); addNut(sp.s0 + 15, -1.3, false); addNut(sp.s0 + 31, -2.2, false); }
+  if (NUTS_ON) for (const j of jumps) for (const uu of [-2, -1, 0, 1, 2]) addNut(j.s + 6, uu, false);
+  for (const sp of splits) { addPad(sp.s0 + 6, -1.7); addPad(sp.s0 + 24, -1.7); if (NUTS_ON) { addNut(sp.s0 + 15, -1.3, false); addNut(sp.s0 + 31, -2.2, false); } }
   scene.add = sadd; [...blobs, ...shotMeshes, ...movers.flatMap(m => [m.sh, m.sp, m.wet])].forEach(o => { if (o) delete o.userData.gh; });
   { frameAt(path, path.sLap, F); const ps = F.p.clone(), hs = Math.atan2(F.t.x, F.t.z); frameAt(path, path.sFinish, F); const M0 = new THREE.Matrix4().makeTranslation(F.p.x, F.p.y, F.p.z).multiply(new THREE.Matrix4().makeRotationY(Math.atan2(F.t.x, F.t.z) - hs)).multiply(new THREE.Matrix4().makeTranslation(-ps.x, -ps.y, -ps.z));
     const i1 = Math.round(path.sFinish / DS), c = new THREE.Vector3();
@@ -665,6 +667,7 @@ function makeRacers(order, me) { // order: marble numbers left to right at the g
   return order.map((mi, k) => ({ mi, me: mi === me, grid: k, s: 0, u: 0, vs: 0, vu: 0, go: false, t0: 0, fin: 0, boost: 0, husky: 0, ghost: 0, stun: 0, inv: 0, flag: 0, off: 0, item: null, useAt: 0, offs: 0, push: 0, remote: false, who: '',
     skill: rnd(.5, .97), pace: rnd(-.05, .05), wob: rnd(0, 6), line: rnd(.3, .9), pos: new THREE.Vector3(), prev: new THREE.Vector3(), fp: new THREE.Vector3(), fv: new THREE.Vector3() }));
 }
+const NUTS_ON = false;   // Nate, 12/22: no walnuts anywhere
 const LVL = { Easy: 0, Medium: 1, Fast: 1.5, Hard: 2 };   // how much a course asks of the person steering: the pull outward in a bend, how easily you fly off, and how much the inside line is worth
 const LIM = W - R - .1, LIMH = W - .12, FLY = 5.0,   // LIMH: how far up the wall a person's marble can ride, almost on the rim
    LAP_VS = 21, CRUISE = 16, PUSH_TOP = 17, GAS_TOP = 23, COAST = 10, RAMP_H = .95, SPLIT_HW = .72;
@@ -672,7 +675,7 @@ const LIM = W - R - .1, LIMH = W - .12, FLY = 5.0,   // LIMH: how far up the wal
 function moverAt(m, t, o) { if (m.kind === 'tractor') { o.s = m.s; o.u = 2.35 * Math.sin(t * .9 + m.ph); } else if (m.kind === 'sprinkler') { o.s = m.s; o.u = 1.7 * Math.sin(t * .8 + m.ph); } else { o.s = m.s0 + (m.s1 - m.s0) * (.5 + .5 * Math.sin(t * .28 + m.ph)); o.u = 1.6 * Math.sin(t * .62 + m.ph); } return o; }
 const _mv = { s: 0, u: 0 }, _mx = new THREE.Matrix4(), NOIN = { steer: 0, brake: false };
 function giveItem(st, r) {
-  const k = standing(st).indexOf(r) + 1, T = k === 1 ? [['cherry', 45], ['walnut', 45], ['almond', 10]] : k <= 3 ? [['cherry', 36], ['almond', 30], ['walnut', 14], ['ghost', 20]] : [['cherry', 34], ['almond', 20], ['husky', 27], ['protest', st.t - (st.protT || -99) > 25 ? 7 : 0], ['ghost', 12]];
+  const k = standing(st).indexOf(r) + 1, T = k === 1 ? [['cherry', 72], ['ghost', 28]] : k <= 3 ? [['cherry', 40], ['almond', 38], ['ghost', 22]] : [['cherry', 34], ['almond', 20], ['husky', 27], ['protest', st.t - (st.protT || -99) > 25 ? 7 : 0], ['ghost', 12]];
   let x = Math.random() * T.reduce((a, t) => a + t[1], 0); for (const t of T) { if ((x -= t[1]) <= 0) { r.item = t[0]; break; } } if (r.item === 'protest') st.protT = st.t;
   r.useAt = st.t + rnd(.5, 2.6); if (r.me && !st.watch) { ui.item(r.item); play('clack', .5, 1.7); }
 }
@@ -939,7 +942,19 @@ const Race = {
       if (!st.annWin) { const w = standing(st)[0]; if (w && w.fin) { st.annWin = true; ann(w.mi < 6 ? 'win-' + w.mi : 'win-x', 4); } }
       if (me.fin && st.phase !== 'done') { st.phase = 'done'; st.doneAt = st.t; play('cheer', 1); if (standing(st)[0] === me) play('fanfare', .8); ui.hint(''); if (st.photo) ann('photo', 4); else if (standing(st)[0] !== me) ann('over', 3); }
       // the announcer: a new leader, and a close finish
-      if (st.phase === 'go' && st.t > 5) { const sd = standing(st), L = sd[0]; if (st.annLead == null) st.annLead = L.mi; else if (L.mi !== st.annLead && !L.fin) { st.annLead = L.mi; if (st.t - (st.annLeadT || 0) > 7) { st.annLeadT = st.t; ann(L.mi < 6 ? 'lead-' + L.mi : 'lead-x', 1); } }
+      if (st.phase === 'go' && st.t > 5) { const sd = standing(st), L = sd[0]; if (st.annLead == null) st.annLead = L.mi; else if (L.mi !== st.annLead && !L.fin) { st.annLead = L.mi; if (st.t - (st.annLeadT || 0) > 5) { st.annLeadT = st.t; ann(L.mi < 6 ? 'lead-' + L.mi : 'lead-x', 1); } st.annSince = st.t; st.annGap0 = null; }
+        // more on the front of the race: who is pulling away, who still leads, who is now second, and when the top two are together
+        { const S2 = sd[1], who = r => r.mi < 6 ? r.mi : 'x', LLn = st.world.path.sFinish - st.world.path.sLap, Dd = r => (r.lap || 0) * LLn + r.s, gap = S2 ? Dd(L) - Dd(S2) : 0, quiet = st.t - (st.annLeadT || 0);
+          if (st.annSince == null) st.annSince = st.t;
+          if (S2 && !L.fin && !(L.off > 0)) {
+            if (st.annSec == null) st.annSec = S2.mi; else if (S2.mi !== st.annSec) { const up = S2.mi !== st.annLead0; st.annSec = S2.mi; if (up && !(S2.off > 0) && quiet > 3 && st.t - (st.annSecT || -99) > 9) { st.annSecT = st.t; ann('second-' + who(S2), 1); } }
+            if (quiet > 9 && st.t - st.annSince > 5) {
+              if (gap > 9 && st.t - (st.annAheadT || -99) > 18) { st.annAheadT = st.annLeadT = st.t; ann('ahead-' + who(L), 1); }
+              else if (gap < 1.3 && st.t - (st.annTightT || -99) > 20) { st.annTightT = st.annLeadT = st.t; ann('tight', 1); }
+              else if (quiet > 15 && st.t - st.annSince > 12) { st.annLeadT = st.t; ann('still-' + who(L), 1); }
+            }
+          }
+          st.annLead0 = L.mi; }
         if (st.t - (st.annPlT || 0) > 4) { st.annPlT = st.t; const was = st.annPl; st.annPl = {}; let best = null; sd.forEach((r, k) => { st.annPl[r.mi] = k; if (was && k > 0 && !r.fin && was[r.mi] - k >= 2 && (!best || was[r.mi] - k > best.g)) best = { r, g: was[r.mi] - k }; }); if (best && st.t - (st.annBackT || -99) > 13) { st.annBackT = st.t; ann(best.r.mi < 6 ? 'back-' + best.r.mi : 'back-x', 1); } }
         if (!st.annClose && (L.lap || 0) === st.laps - 1 && L.s > path.sFinish - 70 && sd[1] && (sd[1].lap || 0) === (L.lap || 0) && L.s - sd[1].s < 1.6) { st.annClose = true; ann('close', 2); } }
       if (me.air > 0 && !st.annJump) { st.annJump = true; ann('jump', 1, 20); }
@@ -1024,7 +1039,7 @@ const cupRank = cup => cup.field.slice().sort((a, b) => cup.pts[b] - cup.pts[a] 
 // six marbles for a race: the six stock ones, with any custom ones (slots 6 and 7) taking the place of stock ones nobody picked
 function fieldFor(...must) { const f = [0, 1, 2, 3, 4, 5].sort(() => Math.random() - .5); for (const m of must) if (m > 5 && !f.includes(m)) { const k = f.findIndex(x => !must.includes(x)); f[k] = m; } return f; }
 export const TROPHIES = [
-  ['first', 'First win', 'Win a race you played', '\u{1F947}'], ['clean', 'Clean run', 'Top three with no fly-offs and no walnuts', '\u2728'],
+  ['first', 'First win', 'Win a race you played', '\u{1F947}'], ['clean', 'Clean run', 'Top three without leaving the track', '\u2728'],
   ['comeback', 'Last to first', 'Win after running sixth', '\u{1F680}'], ['protest', 'Under protest', 'Use Protest and win', '\u{1F4E3}'],
   ['whisker', 'By a whisker', 'Win a photo finish', '\u{1F4F8}'], ['hat', 'Hat trick', 'Three wins in a row', '\u{1F3A9}'],
   ['sweep', 'Every course', 'A win on each course', '\u{1F5FA}\uFE0F'], ['four', 'Four-lapper', 'Finish a four-lap race', '\u{1F501}'],
@@ -1091,7 +1106,7 @@ const ui = {
   },
   pick(i) { $('pname').textContent = MARBLES[i].name; $('pkind').textContent = MARBLES[i].custom ? 'Your own design' : MARBLES[i].kind === 'cat' ? "Clear glass cat's eye" : i === 3 ? 'Banded agate' : i === 4 ? 'Old-time glass swirl' : 'Goldstone sparkle'; $('bdesign').textContent = Game.hasCu() ? 'Change my design' : 'Design your own'; $('pdots').innerHTML = MARBLES.slice(0, Game.hasCu() ? 7 : 6).map((m, k) => dot(k, k === i ? 'sel' : '')).join(''); },
   ctl(el) { const C = [['auto', 'Easy', 'Your marble rolls by itself. You steer; swipe up after a stop.'], ['gas', 'Pedal', 'Hold the green GO button to go fast. Arrows steer.'], ['drag', 'Finger', 'Thumb on the circle at the bottom: slide left and right to steer. Top half goes, the middle line holds your speed, bottom half slows.']]; $(el).innerHTML = '<span>Controls</span>' + C.map(c => `<button class="chipb ${c[0] === Game.ctl ? 'on' : ''}" data-ctl="${c[0]}">${c[1]}</button>`).join('') + `<p>${C.find(c => c[0] === Game.ctl)[2]}</p>`; },
-  style(el) { const p = Game.plain; $(el).innerHTML = '<span>Race</span>' + [[0, 'The works'], [1, 'Just racing']].map(c => `<button class="chipb ${!!c[0] === p ? 'on' : ''}" data-plain="${c[0]}">${c[1]}</button>`).join('') + `<p>${p ? 'A clean track. No items, walnuts, puddles, jumps or tractors.' : 'Items, walnuts, puddles, jumps, tractors and the rest.'}</p>`; },
+  style(el) { const p = Game.plain; $(el).innerHTML = '<span>Race</span>' + [[0, 'The works'], [1, 'Just racing']].map(c => `<button class="chipb ${!!c[0] === p ? 'on' : ''}" data-plain="${c[0]}">${c[1]}</button>`).join('') + `<p>${p ? 'A clean track. No items, puddles, jumps or tractors.' : 'Items, walnuts, puddles, jumps, tractors and the rest.'}</p>`; },
   laps(el, n) { $(el).innerHTML = '<span>Laps</span>' + [1, 2, 4].map(k => `<button class="chipb ${k === n ? 'on' : ''}" data-laps="${k}">${k}</button>`).join(''); },
   courses(g) {
     const cupL = Game.cupWant ? (CUPS[Game.cupSet] || CUPS[0]).c : null; $('ctitle').textContent = Game.cupWant ? CUPS[Game.cupSet].n : 'Pick your course'; $('cupsel').style.display = Game.cupWant ? '' : 'none'; $('cupsel').innerHTML = CUPS.map((c, k) => `<button class="chipb ${k === Game.cupSet ? 'on' : ''}" data-cup="${k}">${c.n.replace('The ', '')}</button>`).join(''); $('cupnote').style.display = Game.cupWant ? '' : 'none'; document.body.dataset.cuppick = Game.cupWant ? '1' : '0';
@@ -1122,9 +1137,9 @@ const ui = {
       ['Steering', 'Hold \u25C0 or \u25B6 to move across the track. On a computer: the left and right arrow keys.', 'steer', ''],
       ['Speed', 'Easy: your marble rolls by itself; swipe up (or the up arrow) for a kick after a stop. Pedal: hold GO. Finger: keep a thumb on the circle at the bottom of the screen. Slide left and right to steer; the top half goes, the middle line holds your speed, the bottom half slows. Pick one on the course screen. The Speed bar on the right shows how fast you are going.', '', 'SWIPE'],
       ['Brake', 'Too fast into a banked turn and you fly off the track. You restart where you left it, but slower. Hold BRAKE before the tight ones. On a computer: the down arrow.', '', 'BRAKE'],
-      ['Cherry lugs', 'Roll through a lug to pick something up, then tap the gold button to use it (on a computer: the space bar). Cherries: speed. Almond: knocks the marble ahead. Walnut: drop it behind you. The further back you are, the better the pick.', '', 'lug almond walnut'],
+      ['Cherry lugs', 'Roll through a lug to pick something up, then tap the gold button to use it (on a computer: the space bar). Cherries: speed. Almond: knocks the marble ahead. The further back you are, the better the pick.', '', 'lug almond'],
       ['The good stuff', "Husky Treat: a husky drags you up the field. Protest: the leader is held up, Uncle Dave style. Uncle John's ghost: glide through everything.", '', 'husky protest ghost'],
-      ['Watch out for', 'Loose walnuts and irrigation puddles slow you down. Yellow arrows and tucking in behind another marble speed you up.', 'boost', ''],
+      ['Watch out for', 'Irrigation puddles slow you down. Yellow arrows and tucking in behind another marble speed you up.', 'boost', ''],
       ['Rather just watch?', 'Choose Watch a race on the front screen, pick a marble to cheer for, and sit back.', 'watch', '']];
     if (short) T = [T[1], T[3], T[4]];
     let k = 0; const el = $('tut'), draw = () => { $('tutn').textContent = (k + 1) + ' of ' + T.length; $('tuth').textContent = T[k][0]; $('tutp').textContent = T[k][1]; $('tutpic').className = T[k][2] ? 'tp-' + T[k][2] : 'tp-emoji'; $('tutpic').innerHTML = T[k][3] === 'BRAKE' ? '<b>BRAKE</b>' : T[k][3] === 'SWIPE' ? '<span>\u261D\uFE0F \u2B06\uFE0F</span>' : T[k][3] ? T[k][3].split(' ').map(n => `<img src="img/i-${n}.webp" alt="">`).join('') : ''; $('tutnext').textContent = k === T.length - 1 ? 'Got it' : 'Next'; };
