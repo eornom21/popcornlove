@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>2035 Record Book</title>
+<meta name="description" content="Every game, every title and every $5 owed in the 2035 fantasy league since 2013.">
+<meta name="theme-color" content="#120A24">
+<meta property="og:title" content="The 2035 Record Book">
+<meta property="og:description" content="Every game, every title and every $5 owed since 2013.">
+<meta property="og:image" content="https://popcornlove.net/2035/img/hero-1600.webp">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<link rel="preload" href="fonts/league-gothic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'League Gothic';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/league-gothic-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Semi Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/cinzel-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Cinzel';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cinzel-latin-700-normal.woff2) format('woff2')}
+:root{
+  --night:#120A24; --panel:#1B1135; --panel2:#251848; --line:#35255F;
+  --gold:#E7B94C; --gold-hi:#FFE7A3; --gold-lo:#8F6414;
+  --chalk:#F4F0E6; --mute:#AEA4C6; --win:#58CF97; --loss:#FF7A7A; --royal:#A78BFA;
+  --f-display:'League Gothic','Arial Narrow',Impact,sans-serif;
+  --f-text:'Barlow',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-num:'Barlow Semi Condensed','Barlow',system-ui,sans-serif;
+  --f-plate:'Cinzel',Georgia,'Times New Roman',serif;
+  --wrap:1120px;
+}
+*{box-sizing:border-box}
+html{background:var(--night);color-scheme:dark;-webkit-text-size-adjust:100%;scroll-padding-top:110px}
+body{margin:0;font:16px/1.5 var(--f-text);color:var(--chalk);background:var(--night);min-height:100vh}
+img{max-width:100%;display:block}
+a{color:inherit}
+a:focus-visible,button:focus-visible,select:focus-visible,summary:focus-visible,th:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:var(--wrap);margin:0 auto;padding:0 16px}
+h1,h2,h3{margin:0}
+.d{font-family:var(--f-display);font-weight:400;text-transform:uppercase;letter-spacing:.012em;line-height:.9}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.mute{color:var(--mute)}
+.gold{color:var(--gold)}
+.pos{color:var(--win)} .neg{color:var(--loss)}
+.warn{color:#F5A45C}
+.grade{display:inline-block;font:400 30px/1 var(--f-display);min-width:26px}
+.grades b{display:inline-block;width:15px;text-align:center;font:700 13.5px var(--f-num)}
+
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(18,10,36,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding-top:8px}
+.brand{display:flex;align-items:baseline;gap:8px;text-decoration:none;padding:2px 0 6px}
+.brand b{font:400 34px/1 var(--f-display);color:var(--gold);letter-spacing:.02em}
+.brand span{font:600 15px/1 var(--f-text);color:var(--chalk)}
+nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 300px;margin:0 -16px;padding:0 16px;-webkit-overflow-scrolling:touch}
+nav::-webkit-scrollbar{display:none}
+nav a{flex:none;text-decoration:none;font:600 15px/1 var(--f-text);color:var(--mute);padding:10px 10px 12px;border-bottom:3px solid transparent;white-space:nowrap}
+nav a:hover{color:var(--chalk)}
+nav a[aria-current="page"]{color:var(--gold);border-bottom-color:var(--gold)}
+
+/* ---------- hero and banners ---------- */
+.hero{position:relative;min-height:min(80vh,680px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.hero img.bg,.banner img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero::after,.banner::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,var(--night) 3%,rgba(18,10,36,.78) 30%,rgba(18,10,36,.12) 64%,rgba(18,10,36,.25) 100%)}
+.hero .wrap{width:100%;padding-bottom:30px}
+.hero h1{font-size:clamp(76px,19vw,190px);text-wrap:balance;text-shadow:0 2px 30px rgba(0,0,0,.6)}
+.hero p{font-size:clamp(17px,2.4vw,21px);max-width:36ch;margin:12px 0 0;text-shadow:0 1px 12px rgba(0,0,0,.8)}
+.banner{position:relative;min-height:clamp(170px,30vw,330px);display:grid;align-items:end;overflow:hidden;isolation:isolate}
+.banner .wrap{width:100%;padding-bottom:16px}
+.banner h1{font-size:clamp(50px,11vw,104px);text-shadow:0 2px 24px rgba(0,0,0,.7)}
+.banner p{margin:6px 0 0;max-width:60ch;color:var(--chalk);text-shadow:0 1px 10px rgba(0,0,0,.9)}
+main{padding-bottom:64px}
+section{margin-top:34px}
+section>h2,.h2{font:400 clamp(32px,6vw,46px)/.95 var(--f-display);text-transform:uppercase;letter-spacing:.012em;margin:0 0 12px}
+section>p.lede,.lede{color:var(--mute);max-width:68ch;margin:-4px 0 14px}
+
+/* ---------- the plaque ---------- */
+.plaque{border-radius:14px;padding:16px 12px 18px;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(255,255,255,.08),transparent 60%),repeating-linear-gradient(91deg,rgba(0,0,0,.16) 0 2px,transparent 2px 7px),repeating-linear-gradient(89deg,rgba(255,255,255,.025) 0 1px,transparent 1px 11px),linear-gradient(180deg,#52301a,#2c170a);
+  box-shadow:inset 0 0 0 2px #1a0d05,inset 0 0 0 6px #6a4424,inset 0 0 0 7px #24130a,0 18px 44px rgba(0,0,0,.55)}
+.plate{position:relative;display:block;text-decoration:none;text-align:center;padding:9px 16px 8px;border-radius:3px;color:#2a1b04;font-family:var(--f-plate);
+  background:linear-gradient(165deg,#fff3c6 0%,#ecc661 20%,#c8942c 52%,#f2d581 76%,#a8771b 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.6)}
+.plate::before,.plate::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6cf,#7a5510 72%);box-shadow:0 0 0 .5px rgba(0,0,0,.45)}
+.plate::before{left:5px}.plate::after{right:5px}
+.plate .yr{display:block;font-size:11px;font-weight:700;letter-spacing:.16em}
+.plate .nm{display:block;font-size:clamp(15px,4.2vw,19px);font-weight:700;line-height:1.12;text-shadow:0 1px 0 rgba(255,255,255,.5)}
+.plate .tm{display:block;font:500 11.5px/1.25 var(--f-text);opacity:.82;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate.head{max-width:420px;margin:2px auto 14px;padding:11px 22px 10px}
+.plate.head .nm{font-size:clamp(17px,4.6vw,22px);letter-spacing:.06em}
+.plate.blank{background:linear-gradient(165deg,#f3ead0 0%,#d9c58f 30%,#b9a063 60%,#e0cf9c 100%);color:#5a4a23}
+.plates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(min-width:640px){.plates{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:900px){.plates{grid-template-columns:repeat(5,minmax(0,1fr))}}
+a.plate:hover{filter:brightness(1.06)}
+
+/* ---------- people ---------- */
+.face{flex:none;border-radius:24%;object-fit:cover;background:var(--panel2)}
+.who{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:600 15px/1.2 var(--f-text);color:var(--chalk);vertical-align:middle}
+.who:hover span{text-decoration:underline;text-decoration-color:var(--gold)}
+.who small{display:block;font:500 12px/1.2 var(--f-text);color:var(--mute)}
+
+/* ---------- tiles ---------- */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){.tiles.six{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:13px 14px 12px;text-decoration:none;min-width:0}
+a.tile:hover{border-color:var(--gold)}
+.tile .lab{font:600 13px/1.25 var(--f-text);color:var(--mute)}
+.tile .big{font:400 clamp(40px,9vw,54px)/.9 var(--f-display);color:var(--gold);letter-spacing:.01em}
+.tile .who{font-size:14px}
+.tile .sub{font:500 12.5px/1.3 var(--f-text);color:var(--mute)}
+
+/* ---------- section cards ---------- */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:760px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1000px){.cards{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.card{position:relative;display:grid;align-items:end;aspect-ratio:4/3;border-radius:14px;overflow:hidden;text-decoration:none;isolation:isolate;border:1px solid var(--line)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform .25s ease}
+.card::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(to top,rgba(18,10,36,.94) 8%,rgba(18,10,36,.25) 58%,transparent)}
+.card:hover img{transform:scale(1.04)}
+.card:hover{border-color:var(--gold)}
+.card b{display:block;font:400 clamp(26px,5.6vw,34px)/.92 var(--f-display);text-transform:uppercase;padding:0 12px}
+.card span{display:block;font:500 12.5px/1.3 var(--f-text);color:var(--mute);padding:3px 12px 11px}
+@media(prefers-reduced-motion:reduce){.card img{transition:none}}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel);-webkit-overflow-scrolling:touch}
+table{border-collapse:separate;border-spacing:0;width:100%;font:500 15px/1.25 var(--f-num);font-variant-numeric:tabular-nums}
+th,td{padding:9px 11px;text-align:right;white-space:nowrap;border-bottom:1px solid var(--line)}
+tbody tr:last-child td{border-bottom:0}
+th{font:600 12.5px/1.2 var(--f-text);color:var(--mute);background:var(--panel2);vertical-align:bottom}
+th[data-k]{cursor:pointer;user-select:none}
+th[aria-sort]{color:var(--gold)}
+th[aria-sort="descending"]::after{content:" \25BE"} th[aria-sort="ascending"]::after{content:" \25B4"}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;z-index:1}
+td:first-child{background:var(--panel)}
+td.l,th.l{text-align:left}
+td.c,th.c{text-align:center}
+tr.hl td{background:rgba(231,185,76,.07)} tr.hl td:first-child{background:#241a3a}
+td .who{font-size:14.5px}
+td small{color:var(--mute);font:500 12px var(--f-text)}
+.note{font-size:13.5px;color:var(--mute);margin:8px 2px 0;max-width:80ch}
+
+/* ---------- ranked record lists ---------- */
+.lists{display:grid;gap:26px 22px}
+@media(min-width:860px){.lists{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rl h3{font:400 30px/.95 var(--f-display);text-transform:uppercase;letter-spacing:.012em;margin:0 0 2px}
+.rl p{margin:0 0 8px;color:var(--mute);font-size:13.5px}
+.rl ol{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.rl li{display:grid;grid-template-columns:22px 30px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.rl li:last-child{border-bottom:0}
+.rl li:first-child{padding:12px;background:linear-gradient(90deg,rgba(231,185,76,.14),transparent 70%)}
+.rl .rk{font:600 13px var(--f-num);color:var(--mute);text-align:center}
+.rl li:first-child .rk{color:var(--gold)}
+.rl .rb{min-width:0}
+.rl .rb b{display:block;font:600 15px/1.2 var(--f-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl .rb small{display:block;font:500 12.5px/1.25 var(--f-text);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl .val{font:600 17px var(--f-num);font-variant-numeric:tabular-nums;text-align:right}
+.rl li:first-child .val{font:400 34px/.9 var(--f-display);color:var(--gold)}
+.rl details summary{cursor:pointer;color:var(--mute);font-size:13.5px;padding:8px 2px;list-style:none}
+.rl details summary::-webkit-details-marker{display:none}
+.rl details[open] summary{display:none}
+.rl details ol{border-top-left-radius:0;border-top-right-radius:0;border-top:0;margin-top:-1px}
+
+/* ---------- controls ---------- */
+.bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 12px}
+select,.btn{font:600 15px/1 var(--f-text);color:var(--chalk);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:42px}
+.btn{cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn[aria-pressed="true"],.btn.on{border-color:var(--gold);color:var(--gold)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:2px 16px}
+.chips::-webkit-scrollbar{display:none}
+.chips a{flex:none;text-decoration:none;font:600 15px/1 var(--f-num);padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--mute)}
+.chips a[aria-current="true"]{background:var(--gold);color:#221503;border-color:var(--gold)}
+
+/* ---------- head to head ---------- */
+.grid td,.grid th{padding:0;text-align:center;border-bottom:1px solid var(--night)}
+.grid td a{display:block;padding:8px 4px;min-width:46px;text-decoration:none;font:600 14px var(--f-num)}
+.grid th{padding:6px 4px;background:var(--panel2);cursor:default}
+.grid th .face,.grid td .face{margin:0 auto}
+.grid td.self{background:repeating-linear-gradient(135deg,var(--panel) 0 6px,var(--panel2) 6px 12px)}
+.tape{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 12px;text-align:center}
+.tape .side{display:grid;justify-items:center;gap:6px;min-width:0}
+.tape .side b{font:400 clamp(26px,6vw,40px)/.9 var(--f-display);text-transform:uppercase}
+.tape .vs{font:400 clamp(44px,12vw,96px)/.85 var(--f-display);color:var(--gold);white-space:nowrap}
+.tape .side .face{width:clamp(72px,20vw,128px);height:clamp(72px,20vw,128px)}
+.kv{display:grid;grid-template-columns:1fr auto 1fr;gap:6px 12px;margin:14px 0 0;font:600 16px var(--f-num);font-variant-numeric:tabular-nums}
+.kv span:nth-child(3n+1){text-align:right}.kv span:nth-child(3n+2){text-align:center;font:500 13px var(--f-text);color:var(--mute);align-self:center}.kv span:nth-child(3n){text-align:left}
+.kv .lead{color:var(--gold)}
+
+/* ---------- games ---------- */
+.games{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.game{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font:500 14.5px/1.25 var(--f-text)}
+.game:last-child{border-bottom:0}
+.game .a{text-align:right}.game .b{text-align:left}
+.game .sc{font:600 15px var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
+.game .w{color:var(--chalk);font-weight:700}.game .lz{color:var(--mute)}
+.game small{display:block;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game .tag{grid-column:1/-1;text-align:center;font:600 12px var(--f-text);color:var(--gold);margin-bottom:-4px}
+details.wk{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:8px;overflow:hidden}
+details.wk summary{cursor:pointer;padding:11px 14px;font:600 15px var(--f-text);display:flex;justify-content:space-between;gap:10px}
+details.wk summary small{color:var(--mute);font-weight:500}
+details.wk .games{border:0;border-top:1px solid var(--line);border-radius:0}
+
+/* ---------- manager pages ---------- */
+.mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:640px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:960px){.mgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.mcard{display:block;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:8px 8px 11px;text-decoration:none;min-width:0}
+.mcard:hover{border-color:var(--gold)}
+.mcard .face{width:100%!important;height:auto!important;aspect-ratio:1;border-radius:11px}
+.mcard b{display:block;font:400 clamp(28px,7.4vw,36px)/.95 var(--f-display);text-transform:uppercase;margin:9px 4px 2px}
+.mcard small{display:block;color:var(--mute);font:500 12.5px/1.35 var(--f-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0 4px}
+.mhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:22px}
+.mhead .face{width:clamp(96px,26vw,168px);height:clamp(96px,26vw,168px);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.mhead h1{font-size:clamp(54px,13vw,110px)}
+.mhead p{margin:4px 0 0;color:var(--mute)}
+.rings{display:inline-flex;gap:3px;vertical-align:middle}
+.ring{width:13px;height:13px;border-radius:50%;border:3px solid var(--gold);box-shadow:inset 0 0 0 1px var(--gold-lo)}
+
+/* ---------- rules ---------- */
+.rules{max-width:760px}
+.rules h2{font:400 32px/.95 var(--f-display);text-transform:uppercase;letter-spacing:.012em;margin:26px 0 8px;color:var(--gold)}
+.rules ul{margin:0;padding-left:20px}.rules li{margin:5px 0}
+.rules table{font-size:15px}
+.rules td:first-child,.rules th:first-child{position:static}
+.rules td{white-space:normal;vertical-align:top}.rules td:first-child{font-weight:600}.rules .money td:last-child{white-space:nowrap}.rules .tw{max-width:none}.rules .money{max-width:460px}
+.money td:last-child{font-weight:700}
+
+footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;color:var(--mute);font-size:13.5px}
+footer a{color:var(--chalk)}
+@media print{
+  .top,.banner,.hero,footer,.noprint{display:none!important}
+  html,body{background:#fff;color:#000}
+  .rules h2{color:#000;margin-top:14px}.rules{font-size:12.5px}
+  .tw{border-color:#999;background:#fff} th{background:#eee;color:#000} td:first-child{background:#fff} td,th{border-color:#bbb;padding:4px 8px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#/"><b>2035</b><span>Record Book</span></a>
+    <nav id="nav" aria-label="Sections"></nav>
+  </div>
+</header>
+<main id="app"><div class="wrap"><p style="padding:40px 0">Loading the record book…</p></div></main>
+<footer><div class="wrap" id="foot"></div></footer>
+<template id="rules-src">
+<p class="lede" style="margin-top:22px">The 2026 rules in one place. Money and penalties come from the commissioner's posts to the league. Scoring and roster settings come from the league's Yahoo settings page.</p>
+<p class="noprint"><button class="btn" onclick="window.print()">Print this page</button></p>
+
+<h2>The league</h2>
+<ul>
+<li>14 teams on Yahoo, head to head, one point per catch.</li>
+<li>Regular season is weeks 1 to 14. Playoffs are weeks 15 to 17.</li>
+<li>The draft is live in Yahoo's draft room on Labor Day weekend: 14 rounds, 90 seconds a pick, order drawn at random.</li>
+</ul>
+
+<h2>Money</h2>
+<p>Entry is $75 a team, $1,050 in all, which pays the first five prizes. The jackpot is paid for by the weekly penalties. Zelle is preferred and Venmo works. Pay the commissioner.</p>
+<div class="tw money"><table><tbody>
+<tr><td class="l">1st place</td><td>$400</td></tr>
+<tr><td class="l">2nd place</td><td>$250</td></tr>
+<tr><td class="l">3rd place</td><td>$150</td></tr>
+<tr><td class="l">Loser-bracket champion</td><td>$150</td></tr>
+<tr><td class="l">Highest score in a regular-season week</td><td>$100</td></tr>
+<tr><td class="l">Keith Monroe Bad Beat Jackpot</td><td>$70</td></tr>
+</tbody></table></div>
+
+<h2>Weekly $5 penalties</h2>
+<p>Regular season only. The commissioner keeps the tab and everything is settled when the season ends.</p>
+<ul>
+<li><b>Low points.</b> The fewest points in the league that week owes $5 to the Keith Monroe Bad Beat Jackpot.</li>
+<li><b>Weekly Bad Beat Winner.</b> The lowest-scoring team that still won its game owes $5 to the Weekly Bad Beat Loser.</li>
+<li><b>Weekly Bad Beat Loser.</b> The highest-scoring team that still lost its game is owed that $5.</li>
+</ul>
+
+<h2>Keith Monroe Bad Beat Jackpot</h2>
+<p>Fourteen weeks of low-points penalties make a $70 pot. It goes to the team with the most regular-season points that wins no other prize money: not 1st, 2nd or 3rd place, not the loser bracket, and not the high week.</p>
+
+<h2>Championship bracket</h2>
+<ul>
+<li>The top 8 teams. Quarterfinals in week 15, semifinals in week 16, the final and the 3rd-place game in week 17.</li>
+<li>Teams are reseeded after each round, so the highest seed left plays the lowest seed left.</li>
+<li>If a playoff game ends in a tie, the team with the better regular-season record against that opponent wins.</li>
+<li>Everything works the way the Yahoo app shows it.</li>
+</ul>
+
+<h2>Loser bracket</h2>
+<ul>
+<li>Teams 9 to 14 play for a winner-take-all prize.</li>
+<li>Week 15: seeds 9 and 10 have byes. 11 plays 14, and 12 plays 13.</li>
+<li>Week 16: 9 plays the lowest seed left, and 10 plays the other winner.</li>
+<li>Week 17: the final. A tie goes to the higher seed.</li>
+<li>Yahoo doesn't show these matchups. Set your lineup in the app anyway. Scores and the bracket are on the <a href="https://loser-bracket.natemonroe21.workers.dev/">loser bracket page</a>.</li>
+</ul>
+
+<h2>Waivers in the playoffs</h2>
+<ul>
+<li>Only teams still alive for a money prize may add players, even though the app will let anyone.</li>
+<li><b>Championship bracket:</b> add players in the app as usual. Once you are out of the money, no more adds, even though the app still lets you.</li>
+<li><b>Loser bracket:</b> the app won't let you add players. Send the request through the Waivers tab on the loser bracket page and the commissioner makes the move. Once you lose, no more waivers.</li>
+</ul>
+
+<h2>Waivers and trades in the regular season</h2>
+<ul>
+<li>Waiver order is reset every week from the standings. A dropped player sits on waivers for one day. Free agents go on waivers when their game kicks off and clear on Wednesday morning.</li>
+<li>No limit on adds or trades. Trades are not reviewed and go through at once.</li>
+<li>The trade deadline in 2026 was November 28. Draft picks can't be traded.</li>
+<li>Commissioner's ruling, October 2023: "Real world morals and ethics do not apply to Fantasy Football."</li>
+</ul>
+
+<h2>Rosters</h2>
+<p>Start one QB, two RB, two WR, one TE, one flex (RB, WR or TE), one K and one DEF. Five bench spots and one injured-reserve spot.</p>
+
+<h2>Scoring</h2>
+<div class="tw"><table><tbody>
+<tr><td class="l">Passing</td><td class="l">1 point per 25 yards, 6 per touchdown, -2 per interception</td></tr>
+<tr><td class="l">Rushing</td><td class="l">1 point per 10 yards, 6 per touchdown</td></tr>
+<tr><td class="l">Receiving</td><td class="l">1 point per catch, 1 per 10 yards, 6 per touchdown</td></tr>
+<tr><td class="l">Other offense</td><td class="l">2 per two-point conversion, -2 per fumble lost, 6 per fumble-return touchdown</td></tr>
+<tr><td class="l">Field goals made</td><td class="l">3 points up to 39 yards, 4 from 40 to 49, 5 from 50 or more</td></tr>
+<tr><td class="l">Field goals missed</td><td class="l">-3 up to 39 yards, -2 from 40 to 49, -1 from 50 or more</td></tr>
+<tr><td class="l">Extra points</td><td class="l">1 made, -1 missed</td></tr>
+<tr><td class="l">Defense</td><td class="l">1 per sack, 2 per interception, fumble recovery, safety, blocked kick or returned extra point, 6 per touchdown</td></tr>
+<tr><td class="l">Points allowed</td><td class="l">10 for a shutout, 8 for 1 to 13, 6 for 14 to 20, 4 for 21 to 27, 2 for 28 to 34, 0 for 35 or more</td></tr>
+</tbody></table></div>
+<p class="note">Last checked against Yahoo on December 23, 2026.</p>
+</template>
+<script src="data.js?v=20261223a"></script>
+<script>
+(function(){
+'use strict';
+var RB = window.RB;
+if(!RB){ document.getElementById('app').innerHTML = '<div class="wrap"><p style="padding:40px 0">The record book data did not load. Refresh the page to try again.</p></div>'; return; }
+var P = RB.people, YEARS = RB.meta.years, S = RB.seasons, R = RB.records, C = RB.champions;
+var app = document.getElementById('app');
+var SECTIONS = [
+  ['champions','Champions','belt','Who won it, and who lost the final'],
+  ['standings','All-time standings','scoreboard','Every manager, every season added up'],
+  ['h2h','Head to head','helmets','Who owns whom'],
+  ['records','Records','hall','Highest, lowest, closest, worst'],
+  ['robbed','Robbed','raccoon','Your record against the record your points earned'],
+  ['ledger','The $5 ledger','ledger','Low points and bad beats, back to 2013'],
+  ['seasons','Seasons','shelf','Standings, brackets and scores, year by year'],
+  ['managers','Managers','hero','Career numbers for everyone who has played'],
+  ['drafts','Drafts','draftroom','Every pick of every draft, graded'],
+  ['rules','Rules','rules','How the league works, on one page']
+];
+
+/* ---------- helpers ---------- */
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+function f2(n){ return n==null?'':Number(n).toFixed(2); }
+function f1(n){ return n==null?'':Number(n).toFixed(1); }
+function money(n){ return (n<0?'-':'')+'$'+Math.abs(n); }
+function signed(n,d){ var v=Number(n).toFixed(d==null?1:d); return (n>0?'+':'')+v; }
+function rec(w,l,t){ return w+'-'+l+(t?'-'+t:''); }
+function pct3(x){ var s=Number(x).toFixed(3); return s.charAt(0)==='0'?s.slice(1):s; }
+function ord(n){ var s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function face(pid,size){ var p=P[pid]; size=size||28; return '<img class="face" src="img/m-'+p.mascot+'-'+(size>80?512:160)+'.webp" width="'+size+'" height="'+size+'" alt="" loading="lazy" style="width:'+size+'px;height:'+size+'px;background:'+p.color+'">'; }
+function who(pid,sub,size){ return '<a class="who" href="#/managers/'+pid+'">'+face(pid,size)+'<span>'+esc(P[pid].name)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></a>'; }
+function name(pid){ return esc(P[pid].name); }
+function img(n,cls){ return '<img class="'+(cls||'bg')+'" src="img/'+n+'-800.webp" srcset="img/'+n+'-800.webp 800w, img/'+n+'-1600.webp 1600w" sizes="100vw" alt="">'; }
+function banner(art,title,sub){ return '<div class="banner">'+img(art)+'<div class="wrap"><h1 class="d">'+esc(title)+'</h1>'+(sub?'<p>'+esc(sub)+'</p>':'')+'</div></div>'; }
+function kindLabel(k,w){ return k==='reg'?'Week '+w : k==='QF'?'Quarterfinal' : k==='SF'?'Semifinal' : k==='F'?'Final' : k==='3rd'?'3rd-place game' : k==='cons'?'Consolation, week '+w : k+'-place game'; }
+function when(o){ return o.y+', '+kindLabel(o.k,o.w); }
+function teamOf(y,pid){ var t=S[y].teams.filter(function(t){return t.p===pid;})[0]; return t?t.name:''; }
+function byTid(y){ var m={}; S[y].teams.forEach(function(t){m[t.tid]=t;}); return m; }
+function active(){ return Object.keys(P).filter(function(k){return P[k].active;}); }
+function everyone(){ return Object.keys(P); }
+var lastDone = C.filter(function(c){return c.done;}).slice(-1)[0];
+var NOW = RB.meta.through;  // [year, week]
+var OFFICIAL = ['reg','QF','SF','F','3rd'];
+
+/* sortable tables: cols = [{k,label,get,fmt,cls,dir}] */
+var TABLES = {};
+function table(id,cols,rows,opts){
+  opts=opts||{}; TABLES[id]={cols:cols,rows:rows,sort:opts.sort||null,dir:opts.dir||'desc',hl:opts.hl};
+  return '<div class="tw"><table id="'+id+'">'+thead(id)+'<tbody>'+tbody(id)+'</tbody></table></div>';
+}
+function thead(id){ var T=TABLES[id]; return '<thead><tr>'+T.cols.map(function(c,i){
+  var s = T.sort===c.k ? ' aria-sort="'+(T.dir==='desc'?'descending':'ascending')+'"' : '';
+  return '<th scope="col"'+(c.cls?' class="'+c.cls+'"':'')+(c.get&&!c.nosort?' data-k="'+c.k+'" tabindex="0"':'')+s+(c.title?' title="'+esc(c.title)+'"':'')+'>'+c.label+'</th>'; }).join('')+'</tr></thead>'; }
+function tbody(id){ var T=TABLES[id], rows=T.rows.slice();
+  if(T.sort){ var col=T.cols.filter(function(c){return c.k===T.sort;})[0]; var m=T.dir==='desc'?-1:1;
+    rows.sort(function(a,b){ var x=col.get(a), y=col.get(b); if(x==null) return 1; if(y==null) return -1; return x<y?-m:x>y?m:0; }); }
+  return rows.map(function(r,i){ return '<tr'+(T.hl&&T.hl(r)?' class="hl"':'')+'>'+T.cols.map(function(c){ var v=c.fmt?c.fmt(r,i):c.get(r); return '<td'+(c.cls?' class="'+c.cls+'"':'')+'>'+(v==null?'':v)+'</td>'; }).join('')+'</tr>'; }).join(''); }
+function sortBy(th){ var tb=th.closest('table'), T=TABLES[tb.id], k=th.getAttribute('data-k'); if(!T) return;
+  var col=T.cols.filter(function(c){return c.k===k;})[0];
+  if(T.sort===k) T.dir = T.dir==='desc'?'asc':'desc'; else { T.sort=k; T.dir=col.dir||'desc'; }
+  tb.querySelector('thead').outerHTML = thead(tb.id); tb.querySelector('tbody').innerHTML = tbody(tb.id); }
+document.addEventListener('click',function(e){ var th=e.target.closest('th[data-k]'); if(th) sortBy(th); });
+document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('th[data-k]')){ e.preventDefault(); sortBy(e.target); } });
+
+/* ranked list: items rendered by fn(item) -> {pid, title, sub, val} */
+function rlist(title,desc,items,fn,show){
+  show=show||5; var li=items.map(function(it,i){ var o=fn(it); return '<li><span class="rk">'+(i+1)+'</span>'+face(o.pid,30)+'<div class="rb"><b>'+o.title+'</b><small>'+o.sub+'</small></div><span class="val">'+o.val+'</span></li>'; });
+  var more = li.length>show ? '<details><summary>Show the top '+li.length+'</summary><ol start="'+(show+1)+'">'+li.slice(show).join('')+'</ol></details>' : '';
+  return '<div class="rl"><h3>'+esc(title)+'</h3>'+(desc?'<p>'+esc(desc)+'</p>':'')+'<ol>'+li.slice(0,show).join('')+'</ol>'+more+'</div>';
+}
+function gameRow(y,g,T,tag){ var a=T[g[0]], b=T[g[2]], sa=g[1], sb=g[3]; var aw=sa>sb, bw=sb>sa;
+  return '<div class="game">'+(tag?'<div class="tag">'+esc(tag)+'</div>':'')+'<div class="a '+(aw?'w':'lz')+'">'+name(a.p)+'<small>'+esc(a.name)+'</small></div><div class="sc"><span class="'+(aw?'w':'lz')+'">'+f2(sa)+'</span> <span class="mute">to</span> <span class="'+(bw?'w':'lz')+'">'+f2(sb)+'</span></div><div class="b '+(bw?'w':'lz')+'">'+name(b.p)+'<small>'+esc(b.name)+'</small></div></div>'; }
+
+/* ---------- the plaque ---------- */
+function plaque(){
+  var plates = C.map(function(c){
+    if(!c.done) return '<a class="plate blank" href="#/seasons/'+c.y+'"><span class="yr">'+c.y+'</span><span class="nm">&nbsp;</span><span class="tm">Not yet engraved</span></a>';
+    return '<a class="plate" href="#/seasons/'+c.y+'"><span class="yr">'+c.y+'</span><span class="nm">'+name(c.champ)+'</span><span class="tm">'+esc(c.champTeam)+'</span></a>'; }).join('');
+  return '<div class="plaque"><div class="plate head"><span class="nm">2035 League Champions</span></div><div class="plates">'+plates+'</div></div>';
+}
+
+/* ---------- views ---------- */
+var V = {};
+V.home = function(){
+  var ppl = everyone().map(function(k){return P[k];});
+  var vets = ppl.filter(function(p){return p.g>=39;});
+  function top(arr,fn){ return arr.slice().sort(function(a,b){return fn(b)-fn(a);})[0]; }
+  var mostT = top(ppl,function(p){return p.titles.length;});
+  var bestPct = top(vets,function(p){return p.pct;});
+  var robbed = top(ppl,function(p){return -p.luck;});
+  var lowKing = top(ppl,function(p){return p.low;});
+  var hs = R.highScore[0], cl = R.closest[0];
+  var tiles = [
+    ['#/champions','Most titles',mostT.titles.length,who(mostT.id),mostT.titles.join(', ')],
+    ['#/standings','Best regular-season record',pct3(bestPct.pct),who(bestPct.id),rec(bestPct.w,bestPct.l,bestPct.t)+' over '+bestPct.seasons.length+' seasons'],
+    ['#/records','Highest score ever',f2(hs.s),who(hs.p),when(hs)],
+    ['#/records','Closest game ever',f2(cl.m),who(cl.p),'beat '+P[cl.op].name+', '+when(cl)],
+    ['#/robbed','Most robbed',signed(robbed.luck)+' wins',who(robbed.id),'real record against the record the points earned'],
+    ['#/ledger','Most low-point weeks',lowKing.low,who(lowKing.id),'since 2013']
+  ].map(function(t){ return '<a class="tile" href="'+t[0]+'"><span class="lab">'+t[1]+'</span><span class="big">'+t[2]+'</span>'+t[3].replace('<a class="who" href="#/managers/'+'','<span class="who" data-x="').replace('</a>','</span>')+'<span class="sub">'+esc(t[4])+'</span></a>'; }).join('');
+  var cur = S[NOW[0]], live='';
+  if(!cur.done){
+    var T=byTid(NOW[0]); var rounds={QF:'Quarterfinals',SF:'Semifinals',F:'Final','3rd':'3rd-place game'};
+    var rows = cur.bracket.filter(function(b){return !b.bye && rounds[b.r];}).map(function(b){
+      var a=T[b.a], bb=T[b.b]; var done=b.done; return '<div class="game"><div class="tag">'+rounds[b.r]+(done?'':', week '+b.w)+'</div><div class="a '+(done&&b.win===b.a?'w':done?'lz':'')+'">'+name(a.p)+'<small>'+esc(a.name)+'</small></div><div class="sc">'+(done?f2(b.pa)+' <span class="mute">to</span> '+f2(b.pb):'<span class="mute">plays</span>')+'</div><div class="b '+(done&&b.win===b.b?'w':done?'lz':'')+'">'+name(bb.p)+'<small>'+esc(bb.name)+'</small></div></div>'; }).join('');
+    live = '<section><h2>'+NOW[0]+' playoffs</h2><p class="lede">The '+NOW[0]+' plate gets engraved when the final is over. Scores here are final through week '+NOW[1]+'.</p><div class="games">'+rows+'</div><p class="note">The bottom six are playing for their own prize on the <a href="https://loser-bracket.natemonroe21.workers.dev/">loser bracket page</a>.</p></section>';
+  }
+  var cards = SECTIONS.map(function(s){ return '<a class="card" href="#/'+s[0]+'"><img src="img/'+s[2]+'-800.webp" alt="" loading="lazy"><div><b>'+esc(s[1])+'</b><span>'+esc(s[3])+'</span></div></a>'; }).join('');
+  return '<div class="hero">'+img('hero')+'<div class="wrap"><h1 class="d">The Record Book</h1><p>Every game, every title and every $5 owed in the 2035 league since '+YEARS[0]+'.</p></div></div>'+
+    '<div class="wrap"><section><h2>Title history</h2>'+plaque()+'</section>'+live+
+    '<section><h2>The short version</h2><div class="tiles six">'+tiles+'</div></section>'+
+    '<section><h2>Look something up</h2><div class="cards">'+cards+'</div></section></div>';
+};
+
+V.champions = function(){
+  var counts = everyone().map(function(k){return P[k];}).filter(function(p){return p.titles.length||p.seconds.length||p.thirds.length;})
+    .sort(function(a,b){return b.titles.length-a.titles.length||b.seconds.length-a.seconds.length||b.thirds.length-a.thirds.length;});
+  var t1 = table('t-titles',[
+    {k:'n',label:'Manager',fmt:function(p){return who(p.id);} ,cls:'l'},
+    {k:'t',label:'Titles',get:function(p){return p.titles.length;},fmt:function(p){return p.titles.length?'<b class="gold">'+p.titles.length+'</b> <small>'+p.titles.join(', ')+'</small>':'0';},cls:'l'},
+    {k:'s',label:'Lost the final',get:function(p){return p.seconds.length;},fmt:function(p){return p.seconds.length?p.seconds.length+' <small>'+p.seconds.join(', ')+'</small>':'0';},cls:'l'},
+    {k:'th',label:'Third',get:function(p){return p.thirds.length;},fmt:function(p){return p.thirds.length?p.thirds.length+' <small>'+p.thirds.join(', ')+'</small>':'0';},cls:'l'},
+    {k:'po',label:'Playoff record',get:function(p){return p.pw-p.pl;},fmt:function(p){return rec(p.pw,p.pl);}}
+  ],counts);
+  var done = C.filter(function(c){return c.done;}).slice().reverse();
+  var t2 = table('t-champs',[
+    {k:'y',label:'Year',get:function(c){return c.y;},fmt:function(c){return '<a href="#/seasons/'+c.y+'"><b>'+c.y+'</b></a>';}},
+    {k:'c',label:'Champion',fmt:function(c){return who(c.champ,c.champTeam);},cls:'l'},
+    {k:'sc',label:'Final',fmt:function(c){return f2(c.score[0])+' to '+f2(c.score[1]);}},
+    {k:'r',label:'Lost the final',fmt:function(c){return who(c.second);},cls:'l'},
+    {k:'t',label:'Third',fmt:function(c){return c.third?who(c.third):'';},cls:'l'},
+    {k:'seed',label:'Champ\u2019s seed',get:function(c){return c.champSeed;},fmt:function(c){return c.champSeed+' <small>'+rec(c.champRec[0],c.champRec[1],c.champRec[2])+'</small>';},dir:'asc'},
+    {k:'pr',label:'Champ\u2019s points rank',get:function(c){return c.champPfRank;},fmt:function(c){return ord(c.champPfRank)+' of '+c.n;},dir:'asc'}
+  ],done);
+  var lowSeed = done.slice().sort(function(a,b){return b.champSeed-a.champSeed;})[0];
+  var lowPts = done.slice().sort(function(a,b){return b.champPfRank-a.champPfRank;})[0];
+  var both = done.filter(function(c){return c.pointsLeader[0]===c.champ;});
+  var facts = '<div class="tiles">'+
+    '<div class="tile"><span class="lab">Lowest seed to win it</span><span class="big">'+ord(lowSeed.champSeed)+'</span>'+who(lowSeed.champ)+'<span class="sub">'+lowSeed.y+'</span></div>'+
+    '<div class="tile"><span class="lab">Fewest points by a champion</span><span class="big">'+ord(lowPts.champPfRank)+'</span>'+who(lowPts.champ)+'<span class="sub">in regular-season points, '+lowPts.y+'</span></div>'+
+    '<div class="tile"><span class="lab">Scored the most and won the title</span><span class="big">'+both.length+' of '+done.length+'</span><span class="sub">'+(both.length?both.map(function(c){return P[c.champ].name+' '+c.y;}).join(', '):'It has never happened')+'</span></div></div>';
+  return banner('belt','Champions','One belt. '+done.length+' finished seasons.')+'<div class="wrap"><section>'+plaque()+'</section><section><h2>Who has the hardware</h2>'+t1+'<p class="note">Playoff record counts quarterfinals, semifinals and finals.</p></section><section><h2>Year by year</h2>'+t2+'</section><section>'+facts+'</section></div>';
+};
+
+V.standings = function(){
+  var all = location.hash.indexOf('all')>0;
+  var rows = (all?everyone():active()).map(function(k){return P[k];});
+  var t = table('t-all',[
+    {k:'n',label:'Manager',fmt:function(p){return who(p.id,p.team);},cls:'l'},
+    {k:'yrs',label:'Seasons',get:function(p){return p.seasons.length;}},
+    {k:'rec',label:'Record',get:function(p){return p.w-p.l;},fmt:function(p){return rec(p.w,p.l,p.t);}},
+    {k:'pct',label:'Win %',get:function(p){return p.pct;},fmt:function(p){return pct3(p.pct);}},
+    {k:'ppg',label:'Points a game',get:function(p){return p.ppg;},fmt:function(p){return f1(p.ppg);}},
+    {k:'pa',label:'Allowed a game',get:function(p){return p.papg;},fmt:function(p){return f1(p.papg);}},
+    {k:'ti',label:'Titles',get:function(p){return p.titles.length;}},
+    {k:'po',label:'Playoffs',get:function(p){return p.playoffs.length;},title:'Seasons in the championship bracket'},
+    {k:'pr',label:'Playoff record',get:function(p){return p.pw-p.pl;},fmt:function(p){return rec(p.pw,p.pl);}},
+    {k:'af',label:'Average finish',get:function(p){return p.avgFinish;},fmt:function(p){return p.avgFinish==null?'':f1(p.avgFinish);},dir:'asc'}
+  ],rows,{sort:'pct',dir:'desc'});
+  return banner('scoreboard','All-time standings','Regular seasons, '+YEARS[0]+' to '+NOW[0]+'. Tap a column to sort.')+'<div class="wrap"><section><div class="bar"><a class="btn'+(all?'':' on')+'" href="#/standings">Current 14</a><a class="btn'+(all?' on':'')+'" href="#/standings/all">Everyone who has played</a></div>'+t+
+  '<p class="note">Records are regular season only. '+NOW[0]+' is counted through week '+Math.min(NOW[1],S[NOW[0]].regWeeks)+'. The league had 10 teams in 2013, 12 in 2014 and 2015, and 14 since 2016.</p></section></div>';
+};
+
+function pairGames(a,b){ var out=[]; YEARS.forEach(function(y){ var T=byTid(y); S[y].weeks.forEach(function(W){ if(!W.final) return; W.games.forEach(function(g){ var pa=T[g[0]].p, pb=T[g[2]].p; if(OFFICIAL.indexOf(g[4])<0) return;
+  if(pa===a&&pb===b) out.push({y:y,w:W.w,k:g[4],sa:g[1],sb:g[3],ta:T[g[0]].name,tb:T[g[2]].name}); else if(pa===b&&pb===a) out.push({y:y,w:W.w,k:g[4],sa:g[3],sb:g[1],ta:T[g[2]].name,tb:T[g[0]].name}); }); }); }); return out; }
+V.h2h = function(a,b){
+  var H=RB.h2h, ids = active().concat(everyone().filter(function(k){return !P[k].active;}));
+  function opts(sel){ return ids.map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+name(k)+'</option>';}).join(''); }
+  var pick = '<div class="bar noprint"><select id="ha" aria-label="First manager">'+opts(a||'nate')+'</select><span class="mute">against</span><select id="hb" aria-label="Second manager">'+opts(b||'brad')+'</select></div>';
+  var body='';
+  if(a&&b&&P[a]&&P[b]&&a!==b){
+    var h=(H[a]||{})[b]||[0,0,0,0,0,0,0], gs=pairGames(a,b).reverse();
+    var lead = h[0]+h[5]>h[1]+h[6] ? 'a' : h[0]+h[5]<h[1]+h[6] ? 'b' : '';
+    function L(x,y,isA){ return '<span'+((isA&&x>y)||(!isA&&x>y)?' class="lead"':'')+'>'+x+'</span>'; }
+    var kv = [[h[0],'Regular-season wins',h[1]],[h[5],'Playoff wins',h[6]],[f1(h[3]/Math.max(gs.length,1)),'Points a game',f1(h[4]/Math.max(gs.length,1))]];
+    var big = gs.slice().sort(function(x,y){return Math.abs(y.sa-y.sb)-Math.abs(x.sa-x.sb);})[0];
+    body = '<section><div class="tape"><div class="side">'+face(a,128)+'<b>'+name(a)+'</b></div><div class="vs">'+(h[0]+h[5])+'\u2013'+(h[1]+h[6])+(h[2]?'\u2013'+h[2]:'')+'</div><div class="side">'+face(b,128)+'<b>'+name(b)+'</b></div></div>'+
+      '<div class="kv">'+kv.map(function(r){ var x=parseFloat(r[0]), y=parseFloat(r[2]); return '<span'+(x>y?' class="lead"':'')+'>'+r[0]+'</span><span>'+r[1]+'</span><span'+(y>x?' class="lead"':'')+'>'+r[2]+'</span>'; }).join('')+'</div></section>'+
+      (gs.length?'<section><h2>Every meeting</h2><div class="games">'+gs.map(function(g){ var aw=g.sa>g.sb,bw=g.sb>g.sa; return '<div class="game"><div class="a '+(aw?'w':'lz')+'">'+f2(g.sa)+'<small>'+esc(g.ta)+'</small></div><div class="sc mute" style="text-align:center;font:600 13px var(--f-text)">'+g.y+'<br>'+kindLabel(g.k,g.w)+'</div><div class="b '+(bw?'w':'lz')+'">'+f2(g.sb)+'<small>'+esc(g.tb)+'</small></div></div>'; }).join('')+'</div></section>':'<section><p class="lede">These two have never played each other.</p></section>');
+  }
+  var gridIds = active();
+  var grid = '<div class="tw"><table class="grid"><thead><tr><th></th>'+gridIds.map(function(k){return '<th title="'+name(k)+'">'+face(k,26)+'</th>';}).join('')+'</tr></thead><tbody>'+
+    gridIds.map(function(r){ return '<tr><th scope="row" style="text-align:left;padding:5px 10px;position:sticky;left:0;z-index:1">'+who(r)+'</th>'+gridIds.map(function(c){ if(r===c) return '<td class="self"></td>'; var h=(H[r]||{})[c]; if(!h) return '<td></td>'; var w=h[0]+h[5], l=h[1]+h[6], p=(w+l)?w/(w+l):.5;
+      var bg = p>.5 ? 'rgba(231,185,76,'+((p-.5)*1.1+.06).toFixed(2)+')' : p<.5 ? 'rgba(255,122,122,'+((.5-p)*.7+.04).toFixed(2)+')' : 'transparent';
+      return '<td style="background:'+bg+'"><a href="#/h2h/'+r+'/'+c+'" title="'+name(r)+' against '+name(c)+'">'+w+'-'+l+'</a></td>'; }).join('')+'</tr>'; }).join('')+'</tbody></table></div>';
+  return banner('helmets','Head to head','Pick two managers, or tap a square in the grid.')+'<div class="wrap"><section>'+pick+'</section>'+body+'<section><h2>The whole grid</h2><p class="lede">Read across: each row is that manager\u2019s wins and losses against the manager in the column, playoffs included. Gold means a winning record.</p>'+grid+'</section></div>';
+};
+
+V.records = function(){
+  function single(it){ return {pid:it.p,title:name(it.p),sub:when(it)+', '+(it.s>it.os?'beat':it.s<it.os?'lost to':'tied')+' '+name(it.op)+' ('+f2(it.os)+')',val:f2(it.s)}; }
+  function match(it,val){ return {pid:it.p,title:name(it.p)+' over '+name(it.op),sub:when(it)+', '+f2(it.s)+' to '+f2(it.os),val:val}; }
+  function seas(r,val){ return {pid:r.p,title:name(r.p)+' <span class="mute">'+r.y+'</span>',sub:esc(r.name)+', '+rec(r.w,r.l,r.t)+(r.rank?', finished '+ord(r.rank):''),val:val}; }
+  function strk(s){ return {pid:s.p,title:name(s.p),sub:(s.from[0]===s.to[0]?s.from[0]+', weeks '+s.from[1]+' to '+s.to[1]:s.from[0]+' week '+s.from[1]+' to '+s.to[0]+' week '+s.to[1])+(s.live?', still going':''),val:s.n}; }
+  var games = '<div class="lists">'+
+    rlist('Highest score','The most points anyone has put up in one week.',R.highScore,single)+
+    rlist('Lowest score','The basement.',R.lowScore,single)+
+    rlist('Biggest blowout','Largest margin of victory.',R.blowout,function(it){return match(it,f2(it.m));})+
+    rlist('Closest game','Smallest margin of victory.',R.closest,function(it){return match(it,f2(it.m));})+
+    rlist('Most points in a loss','Scored this many and still lost.',R.highLoss,single)+
+    rlist('Fewest points in a win','Scored this few and still won.',R.lowWin,single)+
+    rlist('Highest-scoring game','Both teams added together.',R.shootout,function(it){return match(it,f2(it.c));})+
+    rlist('Lowest-scoring game','Both teams added together.',R.snoozer,function(it){return match(it,f2(it.c));})+'</div>';
+  var seasons = '<div class="lists">'+
+    rlist('Best scoring season','Points a game, regular season.',R.seasonPPG,function(r){return seas(r,f1(r.ppg));})+
+    rlist('Worst scoring season','Points a game, regular season.',R.seasonPPGlow,function(r){return seas(r,f1(r.ppg));})+
+    rlist('Best record','',R.seasonBest,function(r){return seas(r,rec(r.w,r.l,r.t));})+
+    rlist('Worst record','',R.seasonWorst,function(r){return seas(r,rec(r.w,r.l,r.t));})+
+    rlist('Longest winning streak','Regular season, carried from one year to the next.',R.winStreak,strk)+
+    rlist('Longest losing streak','Regular season, carried from one year to the next.',R.loseStreak,strk)+'</div>';
+  var po = '<div class="lists">'+
+    rlist('Highest playoff score','',R.playoffHigh,single)+
+    rlist('Lowest playoff score','',R.playoffLow,single)+
+    rlist('Closest finals','',R.closestFinals,function(it){return match(it,f2(it.m));})+'</div>';
+  return banner('hall','Records','Regular season and playoffs, '+YEARS[0]+' to '+NOW[0]+'.')+'<div class="wrap"><section><h2>Single games</h2>'+games+'</section><section><h2>Seasons and streaks</h2>'+seasons+'</section><section><h2>Playoffs</h2>'+po+'<p class="note">Consolation and placement games are left out. The scoring rules have not changed since 2013, so every score here is measured the same way.</p></section></div>';
+};
+
+V.robbed = function(){
+  var rows = everyone().map(function(k){return P[k];});
+  var t = table('t-rob',[
+    {k:'n',label:'Manager',fmt:function(p){return who(p.id);},cls:'l'},
+    {k:'rec',label:'Real record',get:function(p){return p.pct;},fmt:function(p){return rec(p.w,p.l,p.t);}},
+    {k:'exp',label:'Record the points earned',get:function(p){return p.appct;},fmt:function(p){return f1(p.expw)+'-'+f1(p.g-p.expw);}},
+    {k:'luck',label:'Wins robbed or gifted',get:function(p){return p.luck;},fmt:function(p){return '<b class="'+(p.luck<0?'neg':'pos')+'">'+signed(p.luck)+'</b>';},dir:'asc'},
+    {k:'per',label:'Per season',get:function(p){return p.luck/p.seasons.length;},fmt:function(p){return signed(p.luck/p.seasons.length,2);},dir:'asc'},
+    {k:'pt',label:'Points titles',get:function(p){return p.pointsTitles.length;},fmt:function(p){return p.pointsTitles.length?p.pointsTitles.length+' <small>'+p.pointsTitles.join(', ')+'</small>':'0';},cls:'l'},
+    {k:'ti',label:'Real titles',get:function(p){return p.titles.length;}}
+  ],rows,{sort:'luck',dir:'asc'});
+  function seas(r){ return {pid:r.p,title:name(r.p)+' <span class="mute">'+r.y+'</span>',sub:rec(r.w,r.l,r.t)+' real, '+f1(r.expw)+'-'+f1(r.g-r.expw)+' earned',val:signed(r.luck)}; }
+  function miss(r){ return {pid:r.p,title:name(r.p)+' <span class="mute">'+r.y+'</span>',sub:rec(r.w,r.l,r.t)+', '+f2(r.pf)+' points',val:ord(r.pfRank)}; }
+  var done = C.filter(function(c){return c.done;});
+  var pc = done.slice().reverse().map(function(c){ var same=c.pointsLeader[0]===c.champ; return '<tr'+(same?' class="hl"':'')+'><td><b>'+c.y+'</b></td><td class="l">'+who(c.pointsLeader[0])+'</td><td>'+f2(c.pointsLeader[1])+'</td><td class="l">'+who(c.champ)+'</td><td>'+ord(c.champPfRank)+'</td></tr>'; }).join('');
+  return banner('raccoon','Robbed','Your real record against the record your points earned.')+'<div class="wrap">'+
+    '<section><p class="lede">How it works: every week, each score is compared with every other team\u2019s score that week, not just the one opponent on the schedule. Beat 10 of 13 and you earned most of a win, whoever you happened to play. Add those up and you get the record the points earned. The gap between that and the real record is how many wins the schedule took away or handed over.</p>'+t+'</section>'+
+    '<section><div class="lists">'+rlist('Most robbed seasons','Real wins below what the points earned.',R.seasonRobbed,seas)+rlist('Luckiest seasons','Real wins above what the points earned.',R.seasonLucky,seas)+
+    rlist('Best teams to miss the playoffs','Rank in regular-season points that year.',R.bestMiss,miss)+rlist('Worst teams to make the playoffs','Rank in regular-season points that year.',R.worstMake,miss)+'</div></section>'+
+    '<section><h2>Most points against the title</h2><p class="lede">Who scored the most in the regular season, and who took the belt.</p><div class="tw"><table><thead><tr><th>Year</th><th class="l">Most points</th><th>Points</th><th class="l">Champion</th><th>Champ\u2019s points rank</th></tr></thead><tbody>'+pc+'</tbody></table></div></section></div>';
+};
+
+V.ledger = function(y){
+  y = S[y]?+y:null;
+  var start = RB.meta.penaltyStart;
+  var rows = everyone().map(function(k){return P[k];});
+  var t = table('t-led',[
+    {k:'n',label:'Manager',fmt:function(p){return who(p.id);},cls:'l'},
+    {k:'low',label:'Low points',get:function(p){return p.low;},title:'Fewest points in the league that week: owes $5'},
+    {k:'bbw',label:'Bad beat winner',get:function(p){return p.bbw;},title:'Lowest-scoring winner that week: owes $5'},
+    {k:'bbl',label:'Bad beat loser',get:function(p){return p.bbl;},title:'Highest-scoring loser that week: is owed $5'},
+    {k:'real',label:'Real money, '+start+' on',get:function(p){return p.netReal;},fmt:function(p){return p.last<start?'<span class="mute">n/a</span>':'<b class="'+(p.netReal<0?'neg':p.netReal>0?'pos':'')+'">'+money(p.netReal)+'</b>';},dir:'asc'},
+    {k:'net',label:'If it had run since '+YEARS[0],get:function(p){return p.net;},fmt:function(p){return '<span class="'+(p.net<0?'neg':p.net>0?'pos':'')+'">'+money(p.net)+'</span>';},dir:'asc'},
+    {k:'hi',label:'Weekly high scores',get:function(p){return p.hi;}}
+  ],rows,{sort:'net',dir:'asc'});
+  var chips = '<div class="chips">'+YEARS.slice().reverse().map(function(yy){return '<a href="#/ledger/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
+  var detail='';
+  if(y){ var T=byTid(y), Sx=S[y];
+    var wk = Sx.penalties.map(function(p){ function c(x){ return x?who(T[x[0]].p)+' <small>'+f2(x[1])+'</small>':''; } return '<tr><td><b>Week '+p.w+'</b></td><td class="l">'+c(p.low)+'</td><td class="l">'+c(p.bbw)+'</td><td class="l">'+c(p.bbl)+'</td></tr>'; }).join('');
+    var tot = Sx.teams.filter(function(t){return t.low||t.bbw||t.bbl;}).sort(function(a,b){return a.net-b.net;}).map(function(t){ return '<tr><td class="l">'+who(t.p)+'</td><td>'+t.low+'</td><td>'+t.bbw+'</td><td>'+t.bbl+'</td><td><b class="'+(t.net<0?'neg':t.net>0?'pos':'')+'">'+(t.net<0?'owes '+money(-t.net):t.net>0?'is owed '+money(t.net):'even')+'</b></td></tr>'; }).join('');
+    detail = '<section><h2>'+y+', week by week</h2>'+(Sx.realPenalties?'':'<p class="lede">The penalties did not exist yet in '+y+'. This is what they would have been.</p>')+'<div class="tw"><table><thead><tr><th>Week</th><th class="l">Low points</th><th class="l">Bad beat winner</th><th class="l">Bad beat loser</th></tr></thead><tbody>'+wk+'</tbody></table></div></section>'+
+      '<section><h2>'+y+' totals</h2><div class="tw"><table><thead><tr><th class="l">Manager</th><th>Low points</th><th>Bad beat winner</th><th>Bad beat loser</th><th>Net</th></tr></thead><tbody>'+tot+'</tbody></table></div><p class="note">The pot from low points was '+money(5*Sx.penalties.length)+' ('+Sx.penalties.length+' weeks at $5).</p></section>';
+  }
+  return banner('ledger','The $5 ledger','Low points and bad beats, regular season only.')+'<div class="wrap"><section><p class="lede">Three things cost or pay $5 every regular-season week. <b>Low points</b>: the fewest points in the league owes $5 to the Keith Monroe Bad Beat Jackpot. <b>Bad beat winner</b>: the lowest-scoring team that still won owes $5 to the <b>bad beat loser</b>, the highest-scoring team that still lost. The league voted these in for '+start+'. The last column shows what everyone would owe if they had been in force since '+YEARS[0]+'.</p>'+t+'</section><section><h2>Pick a season</h2>'+chips+'</section>'+detail+'</div>';
+};
+
+V.seasons = function(y){
+  y = S[y]?+y:NOW[0];
+  var Sx=S[y], T=byTid(y);
+  var chips = '<div class="chips">'+YEARS.slice().reverse().map(function(yy){return '<a href="#/seasons/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
+  var t = table('t-season',[
+    {k:'n',label:'Team',fmt:function(r){return who(r.p,r.name);},cls:'l'},
+    {k:'seed',label:Sx.done?'Finish':'Seed',get:function(r){return Sx.done?r.rank:r.regRank;},fmt:function(r){return Sx.done?(r.fin===1?'<b class="gold">Champion</b>':ord(r.rank)):ord(r.regRank);},dir:'asc'},
+    {k:'rec',label:'Record',get:function(r){return r.w-r.l;},fmt:function(r){return rec(r.w,r.l,r.t);}},
+    {k:'pf',label:'Points',get:function(r){return r.pf;},fmt:function(r){return f2(r.pf);}},
+    {k:'pa',label:'Against',get:function(r){return r.pa;},fmt:function(r){return f2(r.pa);}},
+    {k:'luck',label:'Robbed or gifted',get:function(r){return r.luck;},fmt:function(r){return '<span class="'+(r.luck<0?'neg':'pos')+'">'+signed(r.luck)+'</span>';},title:'Real wins compared with the wins the points earned'},
+    {k:'net',label:'$5 ledger',get:function(r){return r.net;},fmt:function(r){return r.net?money(r.net):'';}},
+    {k:'mv',label:'Moves',get:function(r){return r.moves;}}
+  ],Sx.teams,{hl:function(r){return r.made;}});
+  var rounds=[['QF','Quarterfinals'],['SF','Semifinals'],['F','Final'],['3rd','3rd-place game'],['5th','5th-place game'],['7th','7th-place game']];
+  var br = rounds.map(function(rd){ var gs=Sx.bracket.filter(function(b){return b.r===rd[0];}); if(!gs.length) return '';
+    return gs.map(function(b){ if(b.bye) return '<div class="game"><div class="tag">'+rd[1]+'</div><div class="a w">'+name(T[b.a].p)+'<small>'+esc(T[b.a].name)+'</small></div><div class="sc mute">bye</div><div class="b"></div></div>';
+      if(!b.done) return '<div class="game"><div class="tag">'+rd[1]+', week '+b.w+'</div><div class="a">'+name(T[b.a].p)+'<small>'+esc(T[b.a].name)+'</small></div><div class="sc mute">plays</div><div class="b">'+name(T[b.b].p)+'<small>'+esc(T[b.b].name)+'</small></div></div>';
+      return gameRow(y,[b.a,b.pa,b.b,b.pb],T,rd[1]+' ('+b.sa+' seed against '+b.sb+')'); }).join(''); }).join('');
+  var weeks = Sx.weeks.filter(function(W){return W.final;}).map(function(W){ var gs=W.games.slice(); var top=gs.reduce(function(m,g){return Math.max(m,g[1],g[3]);},0); var topT=null; gs.forEach(function(g){ if(g[1]===top) topT=T[g[0]]; if(g[3]===top) topT=T[g[2]]; });
+    return '<details class="wk"><summary><span>'+(W.kind==='reg'?'Week '+W.w:'Week '+W.w+', playoffs')+'</span><small>High: '+name(topT.p)+' '+f2(top)+'</small></summary><div class="games">'+gs.map(function(g){ return gameRow(y,g,T,g[4]==='reg'?'':kindLabel(g[4],W.w)); }).join('')+'</div></details>'; }).join('');
+  var hw=Sx.highWeek, lw=Sx.lowWeek, c=C.filter(function(c){return c.y===y;})[0];
+  var facts='<div class="tiles">'+(Sx.done?'<div class="tile"><span class="lab">Champion</span><span class="big">'+name(c.champ)+'</span><span class="sub">'+esc(c.champTeam)+', beat '+name(c.second)+' '+f2(c.score[0])+' to '+f2(c.score[1])+'</span></div>':'')+
+    (hw?'<div class="tile"><span class="lab">High week</span><span class="big">'+f2(hw[1])+'</span>'+who(T[hw[0]].p)+'<span class="sub">Week '+hw[2]+'</span></div>':'')+
+    (lw?'<div class="tile"><span class="lab">Low week</span><span class="big">'+f2(lw[1])+'</span>'+who(T[lw[0]].p)+'<span class="sub">Week '+lw[2]+'</span></div>':'')+'</div>';
+  return banner('shelf',y+' season',Sx.n+' teams, '+Sx.regWeeks+' regular-season weeks.'+(Sx.done?'':' Still being played.'))+'<div class="wrap"><section>'+chips+facts+'</section><section><h2>Standings</h2>'+t+'<p class="note">Shaded rows made the championship bracket. Points are regular season.</p></section>'+(br?'<section><h2>Championship bracket</h2><div class="games">'+br+'</div></section>':'')+'<section><h2>Every week</h2>'+weeks+'<p class="note"><a href="#/ledger/'+y+'">See the '+y+' $5 ledger</a> or <a href="#/drafts/'+y+'">the '+y+' draft</a>.</p></section></div>';
+};
+
+V.managers = function(id){
+  if(!id||!P[id]){
+    function card(k){ var p=P[k]; var rings=p.titles.length?'<span class="rings" title="'+p.titles.length+' titles">'+p.titles.map(function(){return '<i class="ring"></i>';}).join('')+'</span> ':''; return '<a class="mcard" href="#/managers/'+k+'">'+face(k,512)+'<div><b>'+esc(p.name)+'</b><small>'+esc(p.team)+'</small><small>'+rings+rec(p.w,p.l,p.t)+', '+p.seasons.length+' seasons</small></div></a>'; }
+    var former = everyone().filter(function(k){return !P[k].active;});
+    return banner('hero','Managers','Everyone who has played in the 2035 league.')+'<div class="wrap"><section><div class="mgrid">'+active().map(card).join('')+'</div></section>'+(former.length?'<section><h2>No longer in the league</h2><div class="mgrid">'+former.map(card).join('')+'</div></section>':'')+'</div>';
+  }
+  var p=P[id], H=RB.h2h[id]||{};
+  var rows = p.seasons.slice().reverse().map(function(y){ var t=S[y].teams.filter(function(t){return t.p===id;})[0]; t.y=y; return t; });
+  var t = table('t-mgr',[
+    {k:'y',label:'Year',get:function(r){return r.y;},fmt:function(r){return '<a href="#/seasons/'+r.y+'"><b>'+r.y+'</b></a>';}},
+    {k:'n',label:'Team',fmt:function(r){return esc(r.name);},cls:'l'},
+    {k:'rec',label:'Record',get:function(r){return r.w-r.l;},fmt:function(r){return rec(r.w,r.l,r.t);}},
+    {k:'pf',label:'Points',get:function(r){return r.pf;},fmt:function(r){return f2(r.pf)+' <small>'+ord(r.pfRank)+'</small>';}},
+    {k:'fin',label:'Finish',get:function(r){return r.rank;},fmt:function(r){return !S[r.y].done?'<span class="mute">in progress</span>':r.fin===1?'<b class="gold">Champion</b>':ord(r.rank);},dir:'asc'},
+    {k:'luck',label:'Robbed or gifted',get:function(r){return r.luck;},fmt:function(r){return '<span class="'+(r.luck<0?'neg':'pos')+'">'+signed(r.luck)+'</span>';}},
+    {k:'net',label:'$5 ledger',get:function(r){return r.net;},fmt:function(r){return r.net?money(r.net):'';}}
+  ],rows);
+  var opp = Object.keys(H).map(function(o){ var h=H[o]; return {o:o,w:h[0]+h[5],l:h[1]+h[6],t:h[2],pf:h[3],pa:h[4]}; }).filter(function(x){return x.w+x.l+x.t>0;});
+  var t2 = table('t-opp',[
+    {k:'n',label:'Against',fmt:function(x){return who(x.o);},cls:'l'},
+    {k:'rec',label:'Record',get:function(x){return x.w-x.l;},fmt:function(x){return '<a href="#/h2h/'+id+'/'+x.o+'">'+rec(x.w,x.l,x.t)+'</a>';}},
+    {k:'pct',label:'Win %',get:function(x){return (x.w+.5*x.t)/(x.w+x.l+x.t);},fmt:function(x){return pct3((x.w+.5*x.t)/(x.w+x.l+x.t));}},
+    {k:'g',label:'Games',get:function(x){return x.w+x.l+x.t;}},
+    {k:'d',label:'Points margin a game',get:function(x){return (x.pf-x.pa)/(x.w+x.l+x.t);},fmt:function(x){return signed((x.pf-x.pa)/(x.w+x.l+x.t));}}
+  ],opp,{sort:'pct',dir:'desc'});
+  var names = p.teamNames.map(function(n){return esc(n[1])+' <span class="mute">('+n[0]+')</span>';}).join(', ');
+  var tiles = [
+    ['Regular season',rec(p.w,p.l,p.t),pct3(p.pct)+' win rate over '+p.seasons.length+' seasons'],
+    ['Titles',p.titles.length,p.titles.length?p.titles.join(', '):(p.seconds.length?'Lost the final in '+p.seconds.join(', '):'Still looking for the first one')],
+    ['Playoffs',p.playoffs.length+' of '+p.seasons.length,'Playoff record '+rec(p.pw,p.pl)],
+    ['Points a game',f1(p.ppg),'Allowed '+f1(p.papg)],
+    ['Robbed or gifted',signed(p.luck)+' wins','Real record against the record the points earned'],
+    ['Best week',p.high?f2(p.high[0]):'',p.high?p.high[1]+', week '+p.high[2]:''],
+    ['Worst week',p.lowScore?f2(p.lowScore[0]):'',p.lowScore?p.lowScore[1]+', week '+p.lowScore[2]:''],
+    ['$5 ledger',p.last<RB.meta.penaltyStart?money(p.net):money(p.netReal),p.last<RB.meta.penaltyStart?'if the penalties had existed':'real money since '+RB.meta.penaltyStart+'; '+p.low+' low-point weeks since '+p.first]
+  ].map(function(x){return '<div class="tile"><span class="lab">'+x[0]+'</span><span class="big">'+x[1]+'</span><span class="sub">'+esc(x[2])+'</span></div>';}).join('');
+  return '<div class="wrap"><div class="mhead">'+face(id,168)+'<div><h1 class="d">'+esc(p.name)+'</h1><p>'+esc(p.team)+(p.active?'':', last played in '+p.last)+'. In the league '+(p.first===p.last?'in '+p.first:'from '+p.first+(p.active?'':' to '+p.last))+'.</p></div></div>'+
+    '<section><div class="tiles">'+tiles+'</div></section><section><h2>Season by season</h2>'+t+(p.teamNames.length>1?'<p class="note">Team names: '+names+'.</p>':'')+'</section><section><h2>Against everyone else</h2>'+t2+'<p class="note">Playoff games included. Tap a record for every meeting.</p></section></div>';
+};
+
+V.drafts = function(y){
+  var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
+  var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
+  var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223a'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+    return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
+  var D=window.RB_DRAFT;
+  var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
+  function gcls(g){ return g==='A'?'gold':g==='B'?'pos':g==='F'?'neg':g==='D'?'warn':''; }
+  function sgn(n){ return '<span class="'+(n<0?'neg':'pos')+'">'+signed(n,0)+'</span>'; }
+  if(all){
+    var A=D.alltime; if(!A) return head+'<div class="wrap"><section>'+chips+'<p class="lede">Draft grades are not loaded yet.</p></section></div>';
+    var rows = Object.keys(A.people).map(function(k){ var o=A.people[k]; o.id=k; return o; });
+    var t = table('t-gpa',[
+      {k:'n',label:'Manager',fmt:function(o){return who(o.id);},cls:'l'},
+      {k:'gpa',label:'Draft GPA',get:function(o){return o.gpa;},fmt:function(o){return '<b class="gold">'+o.gpa.toFixed(2)+'</b>';}},
+      {k:'d',label:'Drafts',get:function(o){return o.n;}},
+      {k:'avg',label:'Average score',get:function(o){return o.avg;},fmt:function(o){return sgn(o.avg);}},
+      {k:'b',label:'Best draft',get:function(o){return o.best[2];},fmt:function(o){return '<a href="#/drafts/'+o.best[0]+'">'+o.best[0]+'</a> <b class="'+gcls(o.best[1])+'">'+o.best[1]+'</b>';}},
+      {k:'w',label:'Worst draft',get:function(o){return o.worst[2];},fmt:function(o){return '<a href="#/drafts/'+o.worst[0]+'">'+o.worst[0]+'</a> <b class="'+gcls(o.worst[1])+'">'+o.worst[1]+'</b>';},dir:'asc'},
+      {k:'g',label:'Every grade, oldest first',fmt:function(o){return '<span class="grades">'+o.grades.map(function(g){return '<b class="'+gcls(g[1])+'" title="'+g[0]+'">'+g[1]+'</b>';}).join('')+'</span>';},cls:'l'}
+    ],rows,{sort:'gpa',dir:'desc'});
+    function pk(p){ return {pid:p.p,title:esc(p.player)+' <span class="mute">'+p.y+'</span>',sub:'Round '+p.rd+', pick '+p.ov+', by '+P[p.p].name+(p.pts!=null?', '+f1(p.pts)+' points':''),val:signed(p.sur,0)}; }
+    return head+'<div class="wrap"><section>'+chips+how+'</section><section><h2>Who drafts best</h2>'+t+'<p class="note">GPA: A is 4, F is 0. '+NOW[0]+' is graded on the season so far.</p></section>'+
+      '<section><div class="lists">'+rlist('Best picks ever','Points above what that draft spot usually returns.',A.steals,pk,10)+rlist('Biggest busts','Picks in the first three rounds.',A.busts,pk,10)+rlist('Best late picks','Round 8 or later.',A.lateSteals,pk,10)+'</div></section></div>';
+  }
+  var B=D.boards[y]||[], G=D.grades[y], T=byTid(y), n=S[y].n;
+  var card='';
+  if(G){ var rc = G.teams.map(function(r){ var t=T[r.tid]; if(!t) return ''; return '<tr><td class="l">'+who(t.p,t.name)+'</td><td class="c"><b class="grade '+gcls(r.grade)+'">'+r.grade+'</b></td><td>'+sgn(r.score)+'</td><td class="l">'+esc(r.best[0])+' <small>round '+r.best[1]+', '+signed(r.best[2],0)+'</small></td><td class="l">'+esc(r.worst[0])+' <small>round '+r.worst[1]+', '+signed(r.worst[2],0)+'</small></td></tr>'; }).join('');
+    card = '<section><h2>'+y+' report card</h2>'+(G.through<G.full?'<p class="lede">Graded on the season so far, through week '+G.through+'.</p>':'')+'<div class="tw"><table><thead><tr><th class="l">Manager</th><th class="c">Grade</th><th>Score</th><th class="l">Best pick</th><th class="l">Worst pick</th></tr></thead><tbody>'+rc+'</tbody></table></div></section>'; }
+  var rounds={}; B.forEach(function(d){ (rounds[d[0]]=rounds[d[0]]||[]).push(d); });
+  var body = Object.keys(rounds).map(function(r){ return '<details class="wk"'+(r==='1'?' open':'')+'><summary><span>Round '+r+'</span><small>'+esc(rounds[r][0][2])+' to '+esc(rounds[r][rounds[r].length-1][2])+'</small></summary><div class="tw" style="border:0;border-top:1px solid var(--line);border-radius:0"><table><thead><tr><th class="l">Pick</th><th class="l">Player</th><th class="l">Taken by</th><th>Points</th><th title="Points above or below what this draft spot usually returns">Against the spot</th></tr></thead><tbody>'+rounds[r].map(function(d){ var t=T[d[3]]; return '<tr><td class="l mute">'+((+r-1)*n+d[1])+'</td><td class="l"><b>'+esc(d[2])+'</b>'+(d[4]?' <small>'+d[4]+'</small>':'')+'</td><td class="l">'+(t?who(t.p):'')+'</td><td>'+(d[5]==null?'':f1(d[5]))+'</td><td>'+(d[6]==null?'':sgn(d[6]))+'</td></tr>'; }).join('')+'</tbody></table></div></details>'; }).join('');
+  return head+'<div class="wrap"><section>'+chips+'</section>'+card+'<section><h2>'+y+' draft board</h2>'+(body||'<p class="lede">No draft board on file for '+y+'.</p>')+'</section><section>'+how+'</section></div>';
+};
+
+V.rules = function(){ return banner('rules','Rules','How the 2035 league works, on one page.')+'<div class="wrap"><div class="rules">'+document.getElementById('rules-src').innerHTML+'</div></div>'; };
+
+/* ---------- router ---------- */
+function route(){
+  var parts = location.hash.replace(/^#\/?/,'').split('/'), r = parts[0]||'home';
+  var fn = V[r]||V.home;
+  app.innerHTML = fn(parts[1],parts[2]);
+  document.querySelectorAll('#nav a').forEach(function(a){ var on = a.getAttribute('href')==='#/'+(r==='home'?'':r); if(on){a.setAttribute('aria-current','page'); if(a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});} else a.removeAttribute('aria-current'); });
+  var sec = SECTIONS.filter(function(s){return s[0]===r;})[0];
+  document.title = (r==='managers'&&P[parts[1]]?P[parts[1]].name+' | ':sec?sec[1]+' | ':'')+'2035 Record Book';
+  if(route.last!==r+(r==='managers'||r==='h2h'?parts[1]+parts[2]:'')) window.scrollTo(0,0);
+  route.last = r+(r==='managers'||r==='h2h'?parts[1]+parts[2]:'');
+  var ha=document.getElementById('ha'), hb=document.getElementById('hb');
+  if(ha&&hb){ var go=function(){ location.hash='#/h2h/'+ha.value+'/'+hb.value; }; ha.onchange=go; hb.onchange=go; }
+}
+document.getElementById('nav').innerHTML = '<a href="#/">Home</a>'+SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(s[1])+'</a>';}).join('');
+var b = RB.meta.built.split('-'), months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+document.getElementById('foot').innerHTML = 'Scores come from the league\u2019s Yahoo pages, '+YEARS[0]+' through week '+NOW[1]+' of '+NOW[0]+' ('+RB.meta.games.toLocaleString('en-US')+' games). Updated '+months[+b[1]-1]+' '+(+b[2])+', '+b[0]+'. This page isn\u2019t run by Yahoo. <a href="https://loser-bracket.natemonroe21.workers.dev/">Loser bracket</a>';
+window.addEventListener('hashchange',route);
+route();
+})();
+</script>
+</body>
+</html>
