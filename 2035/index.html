@@ -205,7 +205,7 @@ select,.btn{font:600 15px/1 var(--f-text);color:var(--chalk);background:var(--pa
 
 /* ---------- games ---------- */
 .games{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
-.game{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font:500 14.5px/1.25 var(--f-text)}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 124px minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);font:500 14.5px/1.25 var(--f-text)}
 .game:last-child{border-bottom:0}
 .game .a{text-align:right}.game .b{text-align:left}.game .a,.game .b{overflow-wrap:anywhere}
 .game .sc{font:600 15px var(--f-num);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -251,6 +251,58 @@ footer a{color:var(--chalk)}
   .rules h2{color:#000;margin-top:14px}.rules{font-size:12.5px}
   .tw{border-color:#999;background:#fff} th{background:#eee;color:#000} td:first-child{background:#fff} td,th{border-color:#bbb;padding:4px 8px}
 }
+
+/* ---- Dec 23 review round: both reviewers' "do first" items ---- */
+.top{padding-top:env(safe-area-inset-top)}
+.game .sc{text-align:center}
+@media(min-width:600px){.game{grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr)}}
+.games,details.wk{max-width:760px}
+.tw.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 44px),rgba(0,0,0,.28));mask-image:linear-gradient(90deg,#000 calc(100% - 44px),rgba(0,0,0,.28))}
+th.srt{color:var(--gold)} td.srt{background:rgba(231,185,76,.06)}
+th[data-k]{padding-top:13px;padding-bottom:13px;cursor:pointer}
+.chips a{padding:12px 14px}
+.rl details summary{padding:12px 2px}
+.rl .rb small{white-space:normal;overflow:visible;text-overflow:clip}
+tr.me td{background:rgba(231,185,76,.10)} tr.me td:first-child{box-shadow:inset 3px 0 0 var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;cursor:pointer}
+.btn.gold{background:var(--gold);color:#221503;border-color:var(--gold)}
+.btn.quiet{background:transparent;color:var(--mute)}
+.mebox{margin-top:22px}
+.mepick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media(min-width:620px){.mepick{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:980px){.mepick{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.mepick button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:64px;padding:10px 4px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--chalk);font:600 14.5px/1.15 var(--f-text);cursor:pointer}
+.mepick button:active{background:var(--panel2)}
+.meyou{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.meyou b{display:block;font:400 34px/1 var(--f-display);text-transform:uppercase}
+.meyou span{color:var(--mute);font-size:14.5px}
+.tools{margin:12px 0 0}
+.lk{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:10px 12px 6px;max-width:760px}
+.lkr{display:grid;grid-template-columns:118px minmax(0,1fr) 46px;gap:8px;align-items:center;padding:4px 0;text-decoration:none;color:inherit}
+.lkn{display:flex;align-items:center;gap:8px;min-width:0;font:600 14px/1.2 var(--f-text)}
+.lkn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lkr.me .lkn b{color:var(--gold)}
+.lkb{position:relative;height:16px;background:linear-gradient(var(--line),var(--line)) 50% 0/1px 100% no-repeat}
+.lkb i{position:absolute;top:2px;height:12px;border-radius:3px}
+.lkb i.neg{right:50%;background:var(--loss)} .lkb i.pos{left:50%;background:var(--win)}
+.lkv{font:600 14px/1 var(--f-num);text-align:right;font-variant-numeric:tabular-nums}
+.lkv.neg{color:var(--loss)} .lkv.pos{color:var(--win)}
+.lkx{display:grid;grid-template-columns:118px 1fr 1fr 46px;gap:8px;font:500 12px/1 var(--f-text);color:var(--mute);padding:6px 0 2px}
+.lkx span:first-child{grid-column:2} .lkx span:last-child{grid-column:3;text-align:right}
+.rv{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px;max-width:760px;overflow-x:auto}
+.rvw{display:flex;gap:3px;height:150px;align-items:stretch;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 1px no-repeat}
+.rvb{flex:1 0 7px;max-width:22px;position:relative}
+.rvb i{position:absolute;left:0;right:0;border-radius:3px}
+.rvb i.up{bottom:50%;background:var(--gold)} .rvb i.dn{top:50%;background:var(--royal)}
+.rvb i.ev{top:calc(50% - 2px);height:4px!important;background:var(--mute)}
+.rvb i.po{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--chalk)}
+.rvf{list-style:none;padding:0;margin:10px 0 0;color:var(--mute);font-size:14.5px;display:grid;gap:4px}
+.rvf b{color:var(--chalk)}
+.what{margin:10px 0 0;color:var(--mute);font-size:14.5px;max-width:68ch}
+.what summary{cursor:pointer;padding:11px 2px;font-weight:600;color:var(--chalk)}
+.what ul{margin:2px 0 0;padding-left:18px;display:grid;gap:6px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#221503;font:600 15px/1 var(--f-text);padding:11px 18px;border-radius:999px;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+@media print{.mebox,.tools,.toast{display:none}}
 </style>
 </head>
 <body>
@@ -344,7 +396,7 @@ footer a{color:var(--chalk)}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261223e"></script>
+<script src="data.js?v=20261223f"></script>
 <script>
 (function(){
 'use strict';
@@ -391,17 +443,23 @@ var OFFICIAL = ['reg','QF','SF','F','3rd'];
 
 /* sortable tables: cols = [{k,label,get,fmt,cls,dir}] */
 var TABLES = {};
+var NARROW = window.matchMedia ? window.matchMedia('(max-width:640px)') : {matches:false};
+/* on a phone the column a table is sorted by sits right after the name, so the answer is on the screen without swiping */
+function colsOf(T){ var cols=T.cols; if(NARROW.matches&&T.sort){ var i=-1, n=0, j; for(j=0;j<cols.length;j++){ if(cols[j].k===T.sort) i=j; } for(j=0;j<cols.length;j++){ if(cols[j].cls==='l'){ n=j; break; } }
+  if(i>n+1){ cols=cols.slice(); var c=cols.splice(i,1)[0]; cols.splice(n+1,0,c); } } return cols; }
+function me(){ try{ var m=localStorage.getItem('rb.me'); return m&&P[m]?m:''; }catch(e){ return ''; } }
+function isMe(r){ var m=me(); return !!m&&!!r&&(r.id===m||r.p===m||r.pid===m); }
 function table(id,cols,rows,opts){
   opts=opts||{}; TABLES[id]={cols:cols,rows:rows,sort:opts.sort||null,dir:opts.dir||'desc',hl:opts.hl};
   return '<div class="tw"><table id="'+id+'">'+thead(id)+'<tbody>'+tbody(id)+'</tbody></table></div>';
 }
-function thead(id){ var T=TABLES[id]; return '<thead><tr>'+T.cols.map(function(c,i){
+function thead(id){ var T=TABLES[id]; return '<thead><tr>'+colsOf(T).map(function(c,i){
   var s = T.sort===c.k ? ' aria-sort="'+(T.dir==='desc'?'descending':'ascending')+'"' : '';
-  return '<th scope="col"'+(c.cls?' class="'+c.cls+'"':'')+(c.get&&!c.nosort?' data-k="'+c.k+'" tabindex="0"':'')+s+(c.title?' title="'+esc(c.title)+'"':'')+'>'+c.label+'</th>'; }).join('')+'</tr></thead>'; }
+  return '<th scope="col" class="'+(c.cls||'')+(T.sort===c.k?' srt':'')+'"'+(c.get&&!c.nosort?' data-k="'+c.k+'" tabindex="0"':'')+s+(c.title?' title="'+esc(c.title)+'"':'')+'>'+c.label+'</th>'; }).join('')+'</tr></thead>'; }
 function tbody(id){ var T=TABLES[id], rows=T.rows.slice();
   if(T.sort){ var col=T.cols.filter(function(c){return c.k===T.sort;})[0]; var m=T.dir==='desc'?-1:1;
     rows.sort(function(a,b){ var x=col.get(a), y=col.get(b); if(x==null) return 1; if(y==null) return -1; return x<y?-m:x>y?m:0; }); }
-  return rows.map(function(r,i){ return '<tr'+(T.hl&&T.hl(r)?' class="hl"':'')+'>'+T.cols.map(function(c){ var v=c.fmt?c.fmt(r,i):c.get(r); return '<td'+(c.cls?' class="'+c.cls+'"':'')+'>'+(v==null?'':v)+'</td>'; }).join('')+'</tr>'; }).join(''); }
+  var CC=colsOf(T); return rows.map(function(r,i){ return '<tr class="'+(T.hl&&T.hl(r)?'hl':'')+(isMe(r)?' me':'')+'">'+CC.map(function(c){ var v=c.fmt?c.fmt(r,i):c.get(r); return '<td class="'+(c.cls||'')+(T.sort===c.k?' srt':'')+'">'+(v==null?'':v)+'</td>'; }).join('')+'</tr>'; }).join(''); }
 function sortBy(th){ var tb=th.closest('table'), T=TABLES[tb.id], k=th.getAttribute('data-k'); if(!T) return;
   var col=T.cols.filter(function(c){return c.k===k;})[0];
   if(T.sort===k) T.dir = T.dir==='desc'?'asc':'desc'; else { T.sort=k; T.dir=col.dir||'desc'; }
@@ -454,7 +512,7 @@ V.home = function(){
   }
   var cards = SECTIONS.map(function(s){ return '<a class="card" href="#/'+s[0]+'"><img src="img/'+s[2]+'-800.webp" alt="" loading="lazy"><div><b>'+esc(s[1])+'</b><span>'+esc(s[3])+'</span></div></a>'; }).join('');
   return '<div class="hero">'+img('hero')+'<div class="wrap"><h1 class="d">The Record Book</h1><p>Every game, every title and every $5 owed in the 2035 league since '+YEARS[0]+'.</p></div></div>'+
-    '<div class="wrap"><section><h2>Title history</h2>'+plaque()+'</section>'+live+
+    '<div class="wrap">'+meBox()+'<section><h2>Title history</h2>'+plaque()+'</section>'+live+
     '<section><h2>The short version</h2><div class="tiles six">'+tiles+'</div></section>'+
     '<section><h2>Look something up</h2><div class="cards">'+cards+'</div></section></div>';
 };
@@ -512,8 +570,8 @@ function pairGames(a,b){ var out=[]; YEARS.forEach(function(y){ var T=byTid(y); 
   if(pa===a&&pb===b) out.push({y:y,w:W.w,k:g[4],sa:g[1],sb:g[3],ta:T[g[0]].name,tb:T[g[2]].name}); else if(pa===b&&pb===a) out.push({y:y,w:W.w,k:g[4],sa:g[3],sb:g[1],ta:T[g[2]].name,tb:T[g[0]].name}); }); }); }); return out; }
 V.h2h = function(a,b){
   var H=RB.h2h, ids = active().concat(everyone().filter(function(k){return !P[k].active;}));
-  function opts(sel){ return ids.map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+name(k)+'</option>';}).join(''); }
-  var pick = '<div class="bar noprint"><select id="ha" aria-label="First manager">'+opts(a||'nate')+'</select><span class="mute">against</span><select id="hb" aria-label="Second manager">'+opts(b||'brad')+'</select></div>';
+  function opts(sel){ return (sel?'':'<option value="">Choose\u2026</option>')+ids.map(function(k){return '<option value="'+k+'"'+(k===sel?' selected':'')+'>'+name(k)+'</option>';}).join(''); }
+  var pick = '<div class="bar noprint"><select id="ha" aria-label="First manager">'+opts(a||me())+'</select><span class="mute">against</span><select id="hb" aria-label="Second manager">'+opts(b||'')+'</select></div>';
   var body='';
   if(a&&b&&P[a]&&P[b]&&a!==b){
     var h=(H[a]||{})[b]||[0,0,0,0,0,0,0], gs=pairGames(a,b).reverse();
@@ -523,8 +581,9 @@ V.h2h = function(a,b){
     var big = gs.slice().sort(function(x,y){return Math.abs(y.sa-y.sb)-Math.abs(x.sa-x.sb);})[0];
     body = '<section><div class="tape"><div class="side">'+face(a,128)+'<b>'+name(a)+'</b></div><div class="vs">'+(h[0]+h[5])+'\u2013'+(h[1]+h[6])+(h[2]?'\u2013'+h[2]:'')+'</div><div class="side">'+face(b,128)+'<b>'+name(b)+'</b></div></div>'+
       '<div class="kv">'+kv.map(function(r){ var x=parseFloat(r[0]), y=parseFloat(r[2]); return '<span'+(x>y?' class="lead"':'')+'>'+r[0]+'</span><span>'+r[1]+'</span><span'+(y>x?' class="lead"':'')+'>'+r[2]+'</span>'; }).join('')+'</div></section>'+
-      (gs.length?'<section><h2>Every meeting</h2><div class="games">'+gs.map(function(g){ var aw=g.sa>g.sb,bw=g.sb>g.sa; return '<div class="game"><div class="a '+(aw?'w':'lz')+'">'+f2(g.sa)+'<small>'+esc(g.ta)+'</small></div><div class="sc mute" style="text-align:center;font:600 13px var(--f-text)">'+g.y+'<br>'+kindLabel(g.k,g.w)+'</div><div class="b '+(bw?'w':'lz')+'">'+f2(g.sb)+'<small>'+esc(g.tb)+'</small></div></div>'; }).join('')+'</div></section>':'<section><p class="lede">These two have never played each other.</p></section>');
+      rivalry(a,b,gs)+(gs.length?'<section><h2>Every meeting</h2><div class="games">'+gs.map(function(g){ var aw=g.sa>g.sb,bw=g.sb>g.sa; return '<div class="game"><div class="a '+(aw?'w':'lz')+'">'+f2(g.sa)+'<small>'+esc(g.ta)+'</small></div><div class="sc mute" style="text-align:center;font:600 13px var(--f-text)">'+g.y+'<br>'+kindLabel(g.k,g.w)+'</div><div class="b '+(bw?'w':'lz')+'">'+f2(g.sb)+'<small>'+esc(g.tb)+'</small></div></div>'; }).join('')+'</div></section>':'<section><p class="lede">These two have never played each other.</p></section>');
   }
+  if(a&&b&&a===b) body='<section><p class="lede">Pick two different people.</p></section>';
   var gridIds = active();
   var grid = '<div class="tw"><table class="grid"><thead><tr><th></th>'+gridIds.map(function(k){return '<th title="'+name(k)+'">'+face(k,26)+'</th>';}).join('')+'</tr></thead><tbody>'+
     gridIds.map(function(r){ return '<tr><th scope="row" style="text-align:left;padding:5px 10px;position:sticky;left:0;z-index:1">'+who(r)+'</th>'+gridIds.map(function(c){ if(r===c) return '<td class="self"></td>'; var h=(H[r]||{})[c]; if(!h) return '<td></td>'; var w=h[0]+h[5], l=h[1]+h[6], p=(w+l)?w/(w+l):.5;
@@ -577,7 +636,7 @@ V.robbed = function(){
   var done = C.filter(function(c){return c.done;});
   var pc = done.slice().reverse().map(function(c){ var same=c.pointsLeader[0]===c.champ; return '<tr'+(same?' class="hl"':'')+'><td><b>'+c.y+'</b></td><td class="l">'+who(c.pointsLeader[0])+'</td><td>'+f2(c.pointsLeader[1])+'</td><td class="l">'+who(c.champ)+'</td><td>'+ord(c.champPfRank)+'</td></tr>'; }).join('');
   return banner('raccoon','Robbed','Your real record against the record your points earned.')+'<div class="wrap">'+
-    '<section><p class="lede">How it works: every week, each score is compared with every other team\u2019s score that week, not just the one opponent on the schedule. Beat 10 of 13 and you earned most of a win, whoever you happened to play. Add those up and you get the record the points earned. The gap between that and the real record is how many wins the schedule took away or handed over.</p>'+t+'</section>'+
+    '<section><p class="lede">How it works: every week, each score is compared with every other team\u2019s score that week, not just the one opponent on the schedule. Beat 10 of 13 and you earned most of a win, whoever you happened to play. Add those up and you get the record the points earned. The gap between that and the real record is how many wins the schedule took away or handed over.</p>'+luckBars(rows)+'</section><section><h2>The full table</h2>'+t+'</section>'+
     '<section><div class="lists">'+rlist('Most robbed seasons','Real wins below what the points earned.',R.seasonRobbed,seas)+rlist('Luckiest seasons','Real wins above what the points earned.',R.seasonLucky,seas)+
     rlist('Best teams to miss the playoffs','Rank in regular-season points that year.',R.bestMiss,miss)+rlist('Worst teams to make the playoffs','Rank in regular-season points that year.',R.worstMake,miss)+'</div></section>'+
     '<section><h2>Most points against the title</h2><p class="lede">Who scored the most in the regular season, and who took the belt.</p><div class="tw"><table><thead><tr><th>Year</th><th class="l">Most points</th><th>Points</th><th class="l">Champion</th><th>Champ\u2019s points rank</th></tr></thead><tbody>'+pc+'</tbody></table></div></section></div>';
@@ -681,7 +740,7 @@ V.drafts = function(y){
   var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223e'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223f'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
@@ -715,6 +774,49 @@ V.drafts = function(y){
 V.rules = function(){ return banner('rules','Rules','How the 2035 league works, on one page.')+'<div class="wrap"><div class="rules">'+document.getElementById('rules-src').innerHTML+'</div></div>'; };
 
 /* ---------- router ---------- */
+/* ---------- Dec 23 review round ---------- */
+var POS = {};
+window.addEventListener('scroll',function(){ POS[location.hash]=window.pageYOffset; },{passive:true});
+function toast(t){ var d=document.createElement('div'); d.className='toast'; d.setAttribute('role','status'); d.textContent=t; document.body.appendChild(d); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },2200); }
+function meBox(){ var m=me();
+  if(m) return '<section class="mebox noprint"><div class="meyou">'+face(m,56)+'<div><b>'+name(m)+'</b><span>'+esc(P[m].team)+'</span></div></div><div class="bar"><a class="btn gold" href="#/managers/'+m+'">Your page</a><a class="btn" href="#/h2h/'+m+'">Compare me</a><button class="btn quiet" type="button" data-notme>Not you?</button></div></section>';
+  return '<section class="mebox noprint"><h2>Who are you?</h2><p class="lede">Tap your name and this phone will remember you: your page is one tap away and your rows are marked in gold.</p><div class="mepick">'+active().map(function(k){ return '<button type="button" data-me="'+k+'">'+face(k,44)+'<span>'+name(k)+'</span></button>'; }).join('')+'</div></section>'; }
+function luckBars(rows){ var a=rows.slice().sort(function(x,y){return x.luck-y.luck;}), mx=Math.max.apply(null,a.map(function(p){return Math.abs(p.luck);}))||1;
+  return '<div class="lk">'+a.map(function(p){ var w=(Math.abs(p.luck)/mx*50).toFixed(1), c=p.luck<0?'neg':'pos';
+    return '<a class="lkr'+(isMe(p)?' me':'')+'" href="#/managers/'+p.id+'"><span class="lkn">'+face(p.id,24)+'<b>'+name(p.id)+'</b></span><span class="lkb"><i class="'+c+'" style="width:'+w+'%"></i></span><span class="lkv '+c+'">'+signed(p.luck)+'</span></a>'; }).join('')+
+    '<div class="lkx"><span>Robbed</span><span>Gifted</span></div></div>'; }
+function rivalry(a,b,gs){ if(!gs||gs.length<2) return '';
+  var g=gs.slice().reverse(), mx=Math.max.apply(null,g.map(function(x){return Math.abs(x.sa-x.sb);}))||1;
+  function wn(x){ return x.sa>x.sb?a:x.sb>x.sa?b:''; } function wh(x){ return x.y+', '+kindLabel(x.k,x.w); }
+  var lw=wn(gs[0]), st=0, i; for(i=0;i<gs.length;i++){ if(lw&&wn(gs[i])===lw) st++; else break; }
+  var big=gs.slice().sort(function(x,y){return Math.abs(y.sa-y.sb)-Math.abs(x.sa-x.sb);})[0], close=gs.filter(function(x){return x.sa!==x.sb;}).sort(function(x,y){return Math.abs(x.sa-x.sb)-Math.abs(y.sa-y.sb);})[0];
+  var bars=g.map(function(x){ var d=x.sa-x.sb, ht=Math.max(3,Math.abs(d)/mx*48).toFixed(1);
+    return '<span class="rvb" title="'+wh(x)+': '+f2(x.sa)+' to '+f2(x.sb)+'"><i class="'+(d>0?'up':d<0?'dn':'ev')+(x.k!=='reg'?' po':'')+'" style="height:'+ht+'%"></i></span>'; }).join('');
+  return '<section><h2>Game by game</h2><p class="lede">Oldest on the left. A gold bar up is a '+name(a)+' win and a purple bar down is a '+name(b)+' win. The taller the bar, the bigger the margin. A white ring marks a playoff game.</p>'+
+    '<div class="rv"><div class="rvw">'+bars+'</div></div><ul class="rvf">'+
+    (lw&&st>1?'<li><b>'+name(lw)+'</b> has won the last '+st+'.</li>':'')+
+    '<li>Biggest win: <b>'+name(wn(big))+'</b> by '+f2(Math.abs(big.sa-big.sb))+' ('+wh(big)+').</li>'+
+    (close?'<li>Closest: <b>'+name(wn(close))+'</b> by '+f2(Math.abs(close.sa-close.sb))+' ('+wh(close)+').</li>':'')+'</ul></section>'; }
+var WHAT = '<details class="what noprint"><summary>What do these mean?</summary><ul><li><b>Low points:</b> the lowest score in the league that week. Owes $5 to the pot.</li><li><b>Weekly Bad Beat Winner:</b> the lowest score that still won. Owes $5 to the Bad Beat Loser.</li><li><b>Weekly Bad Beat Loser:</b> the highest score that still lost. Gets that $5.</li></ul></details>';
+function after(r,parts){
+  Array.prototype.forEach.call(app.querySelectorAll('.tw'),function(el){ var f=function(){ el.classList.toggle('more', el.scrollWidth-el.clientWidth-el.scrollLeft>8); }; f(); el.addEventListener('scroll',f,{passive:true}); });
+  var c=app.querySelector('.chips a[aria-current="true"]'); if(c){ var box=c.parentElement; box.scrollLeft=c.offsetLeft-box.offsetLeft-(box.clientWidth-c.offsetWidth)/2; }
+  var host=null;
+  if(r==='managers'&&P[parts[1]]) host=app.querySelector('.mhead>div');
+  else if((r==='h2h'&&P[parts[1]]&&P[parts[2]]&&parts[1]!==parts[2])||r==='seasons') host=app.querySelector('.banner .wrap');
+  if(host){ host.insertAdjacentHTML('beforeend','<div class="bar noprint tools">'+(r==='managers'?'<select id="cmp" aria-label="Compare with someone"><option value="">Compare with\u2026</option>'+everyone().filter(function(k){return k!==parts[1];}).map(function(k){return '<option value="'+k+'">'+name(k)+'</option>';}).join('')+'</select>':'')+'<button class="btn" type="button" data-share>Share this page</button></div>');
+    var cmp=document.getElementById('cmp'); if(cmp) cmp.onchange=function(){ if(cmp.value){ route.fresh=true; location.hash='#/h2h/'+parts[1]+'/'+cmp.value; } }; }
+  if(r==='ledger'){ var tw=app.querySelector('.tw'); if(tw) tw.insertAdjacentHTML('afterend',WHAT); }
+}
+document.addEventListener('click',function(e){ var t=e.target, x;
+  if(t.closest&&t.closest('a[href^="#/"]')) route.fresh=true;
+  if((x=t.closest&&t.closest('[data-me]'))){ try{ localStorage.setItem('rb.me',x.getAttribute('data-me')); }catch(err){} route.fresh=true; location.hash='#/managers/'+x.getAttribute('data-me'); }
+  else if(t.closest&&t.closest('[data-notme]')){ try{ localStorage.removeItem('rb.me'); }catch(err){} route(); }
+  else if(t.closest&&t.closest('[data-share]')){ var u=location.href;
+    if(navigator.share) navigator.share({title:document.title,url:u}).catch(function(){});
+    else if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function(){ toast('Link copied'); },function(){ toast(u); });
+    else toast(u); }
+},true);
 function route(){
   var parts = location.hash.replace(/^#\/?/,'').split('/'), r = parts[0]||'home';
   var fn = V[r]||V.home;
@@ -722,10 +824,14 @@ function route(){
   document.querySelectorAll('#nav a').forEach(function(a){ var on = a.getAttribute('href')==='#/'+(r==='home'?'':r); if(on){a.setAttribute('aria-current','page'); if(a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});} else a.removeAttribute('aria-current'); });
   var sec = SECTIONS.filter(function(s){return s[0]===r;})[0];
   document.title = (r==='managers'&&P[parts[1]]?P[parts[1]].name+' | ':sec?sec[1]+' | ':'')+'2035 Record Book';
-  if(route.last!==r+(r==='managers'||r==='h2h'?parts[1]+parts[2]:'')) window.scrollTo(0,0);
+  var KEY = r+(r==='managers'||r==='h2h'?parts[1]+parts[2]:'');
+  if(route.fresh||!route.started){ if(route.last!==KEY) window.scrollTo(0,0); }
+  else { var Y=POS[location.hash]||0; window.scrollTo(0,Y); if(window.requestAnimationFrame) requestAnimationFrame(function(){ window.scrollTo(0,Y); }); }
+  route.fresh=false; route.started=true;
   route.last = r+(r==='managers'||r==='h2h'?parts[1]+parts[2]:'');
   var ha=document.getElementById('ha'), hb=document.getElementById('hb');
-  if(ha&&hb){ var go=function(){ location.hash='#/h2h/'+ha.value+'/'+hb.value; }; ha.onchange=go; hb.onchange=go; }
+  if(ha&&hb){ var go=function(){ if(ha.value&&hb.value){ route.fresh=true; location.hash='#/h2h/'+ha.value+'/'+hb.value; } }; ha.onchange=go; hb.onchange=go; }
+  after(r,parts);
 }
 var NAVNAME = {standings:'Standings', ledger:'$5 ledger'};  // shorter names so the menu fits on one line on a computer
 document.getElementById('nav').innerHTML = '<a href="#/">Home</a>'+SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(NAVNAME[s[0]]||s[1])+'</a>';}).join('');
