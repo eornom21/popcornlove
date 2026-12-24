@@ -19,7 +19,7 @@ The raw Yahoo pulls are private and are not in this repo (they carry manager nic
 
 ## Checking the layout
 - `python3 2035/_build/tests/spillcheck.py` loads every page in `tests/routes.txt` at seven widths in Chrome's engine and reports any text that sticks out of its box. It must end with "0 with a problem".
-- Chrome's engine is not enough. On 12/23/2026 Uncle Dave saw names run into the head-to-head grid while Chrome showed nothing wrong: Safari and Firefox size a table column as if a picture with `max-width:100%` had no width, so each name beside a mascot ran up to 18 px past its cell. `.face` now has `max-width:none`; keep it. On a Mac, `bash 2035/_build/tests/safari_check.sh 390` runs the same check in Safari's engine against the live page (it builds a small program from `tests/wk.swift`; nothing is downloaded).
+- Chrome's engine is not enough. On 12/23/2026 Uncle Dave saw names run into the head-to-head grid while Chrome showed nothing wrong: Safari sizes a table column as if a picture with `max-width:100%` had no width (measured in its engine; the CSS rule book says to, so Firefox may do the same, which was not tested), so each name beside a mascot ran up to 18 px past its cell. `.face` now has `max-width:none`; keep it. On a Mac, `bash 2035/_build/tests/safari_check.sh 390` runs the same check in Safari's engine against the live page (it builds a small program from `tests/wk.swift`; nothing is downloaded).
 - A size written into a tag (`style="width:28px"`) beats a stylesheet rule. A rule that must resize a mascot needs `!important` (the matchup card and the manager heading have it).
 
 Folders starting with `_` are not published. More notes: claude.ai project "Fantasy Football", doc `claude/record_book_site.md`.

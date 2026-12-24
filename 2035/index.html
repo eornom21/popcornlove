@@ -106,8 +106,9 @@ section>p.lede,.lede{color:var(--mute);max-width:68ch;margin:-4px 0 14px}
 a.plate:hover{filter:brightness(1.06)}
 
 /* ---------- people ---------- */
-/* max-width:none matters: Safari and Firefox size a table column as if a picture with a percentage max-width had no width at all,
-   so every name beside a mascot ran past its cell into the next one (Uncle Dave spotted it in the head-to-head grid, 12/23) */
+/* max-width:none matters: Safari sizes a table column as if a picture with a percentage max-width had no width at all (the CSS rule
+   book says to; Chrome doesn't), so every name beside a mascot ran past its cell into the next one (Uncle Dave spotted it in the
+   head-to-head grid, 12/23) */
 .face{flex:none;max-width:none;border-radius:24%;object-fit:cover;background:var(--panel2)}
 .who{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font:600 15px/1.2 var(--f-text);color:var(--chalk);vertical-align:middle}
 .who:hover span{text-decoration:underline;text-decoration-color:var(--gold)}
