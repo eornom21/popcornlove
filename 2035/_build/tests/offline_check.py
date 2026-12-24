@@ -14,7 +14,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Q, dir
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 base = 'http://127.0.0.1:%d/' % srv.server_address[1]
 routes = ['', 'managers', 'managers/dave', 'managers/keith', 'h2h/nate/mattm', 'standings/all', 'records', 'robbed', 'ledger/2025',
-          'seasons/2019', 'drafts/all', 'drafts/2024', 'champions', 'rules']
+          'seasons/2019', 'drafts/all', 'drafts/2024', 'bench', 'bench/2024', 'bench/2024/nate', 'champions', 'rules']
 import re, json
 want = len(json.loads(re.search(r'var FILES = (\{.*?\});', open(os.path.join(site, 'sw.js')).read()).group(1)))   # how many fonts and pictures sw.js keeps
 bad = []

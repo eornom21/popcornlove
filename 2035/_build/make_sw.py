@@ -17,11 +17,11 @@ rel = lambda pat: sorted(os.path.relpath(p, site).replace(os.sep, '/') for p in 
 keep = rel('fonts/*.woff2') + rel('img/m-*-160.webp') + rel('img/m-*-512.webp') + rel('img/*-800.webp')
 files = {p: hashlib.sha1(read(p, 'rb')).hexdigest()[:8] for p in keep}
 size = sum(os.path.getsize(os.path.join(site, p)) for p in keep)
-page = ['./', 'data.js?v=' + stamp, 'draft.js?v=' + stamp, 'manifest.webmanifest']
+page = ['./', 'data.js?v=' + stamp, 'draft.js?v=' + stamp, 'bench.js?v=' + stamp, 'manifest.webmanifest']
 js = '''/* 2035 Record Book: opens without a signal once it has been opened. Written by _build/make_sw.py; never edit by hand.
    - The page comes from the network whenever it answers within four seconds (so updates show at once), otherwise
      from the saved copy.
-   - The numbers (data.js, draft.js) are saved under their ?v= stamp. The saved copy of that very stamp is used at
+   - The numbers (data.js, draft.js, bench.js) are saved under their ?v= stamp. The saved copy of that very stamp is used at
      once and a fresh one is fetched for next time; a new stamp is always fetched. So a page is never paired with
      another version's numbers unless there is no signal and nothing else to show.
    - Fonts and pictures come from the saved copy first. Each is saved under a fingerprint of its contents (FILES).
@@ -82,7 +82,7 @@ self.addEventListener('fetch', function(e){
   var rel = url.pathname.slice(base.length);
   if(rel === 'sw.js') return;
   if(rel === '' || rel === 'index.html') fresh(e, scope, scope);
-  else if(rel === 'data.js' || rel === 'draft.js' || rel === 'manifest.webmanifest') stamped(e, req.url);
+  else if(rel === 'data.js' || rel === 'draft.js' || rel === 'bench.js' || rel === 'manifest.webmanifest') stamped(e, req.url);
   else if(rel.indexOf('img/') === 0 || rel.indexOf('fonts/') === 0) still(e, req, rel);
   // anything else under this folder is left to the browser
 });

@@ -408,10 +408,22 @@ a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
 .shrb .bar{justify-content:center;margin:14px 0 0}
 .shrb .note{text-align:center;margin:10px auto 0}
 @media print{.shr{display:none}}
+/* ---------- Dec 24: left on the bench ---------- */
+.bb .lkb{background:none}.bb .lkb i{left:0;background:var(--royal)}.bb .lkr.me .lkb i{background:var(--gold)}
+.lb0{background:#E7B94C;color:#160C2B;font-weight:700}.lb1{background:#3A2C73;color:var(--chalk)}.lb2{background:#7257D6;color:#fff}.lb3{background:#A48BF0;color:#160C2B}.lb4{background:#E4DBFF;color:#160C2B}
+.hc.flp,.hmk .flp{box-shadow:inset 0 0 0 2px var(--loss)}
+.bw{list-style:none;margin:0;padding:0;max-width:760px;display:grid;gap:8px}
+.bw li{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:11px 13px}
+.bw li.fl{border-color:var(--gold)}
+.bwt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;align-items:center}
+.bwt b{font:600 16px/1.25 var(--f-text)}.bwt span{grid-row:2;color:var(--mute);font-size:14.5px}
+.bwt i{grid-row:1/3;grid-column:2;font:700 16px/1 var(--f-num);font-style:normal;min-width:50px;text-align:center;padding:9px 8px;border-radius:8px;font-variant-numeric:tabular-nums}
+.bw p{margin:8px 0 0;font-size:15px;line-height:1.45}
 /* ---------- Dec 24: This season page and the video player ---------- */
 .nowh{padding-top:26px}
 .nowh h1{font:400 clamp(44px,11vw,84px)/.88 var(--f-display);text-transform:uppercase;letter-spacing:.012em;margin:0}
 .nowh p{color:var(--mute);margin:8px 0 0}
+.nowh>p:first-child{margin:0 0 12px}
 .pl{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#0B0618;aspect-ratio:16/9;border:1px solid rgba(231,185,76,.55);box-shadow:0 0 0 5px var(--panel),0 0 0 6px var(--line),0 22px 60px rgba(0,0,0,.5);margin:6px 6px 0;isolation:isolate}
 .pl video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0B0618}
 .pl .post{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -550,7 +562,7 @@ a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261224a"></script>
+<script src="data.js?v=20261224b"></script>
 <script>
 (function(){
 'use strict';
@@ -565,6 +577,7 @@ var SECTIONS = [
   ['h2h','Head to head','helmets','Who owns whom'],
   ['records','Records','hall','Highest, lowest, closest, worst'],
   ['robbed','Robbed','raccoon','Your record against the record your points earned'],
+  ['bench','Left on the bench','bench','Your lineups against the perfect ones'],
   ['ledger','The $5 ledger','ledger','Low points and bad beats, back to 2013'],
   ['seasons','Seasons','shelf','Standings, brackets and scores, year by year'],
   ['managers','Managers','cover','Career numbers for everyone who has played'],
@@ -797,6 +810,75 @@ V.robbed = function(){
     '<section><h2>Most points against the title</h2><p class="lede">Who scored the most in the regular season, and who took the belt.</p><div class="tw"><table><thead><tr><th>Year</th><th class="l">Most points</th><th>Points</th><th class="l">Champion</th><th>Champ\u2019s points rank</th></tr></thead><tbody>'+pc+'</tbody></table></div></section></div>';
 };
 
+/* ---------- Dec 24: points left on the bench ---------- */
+function swapLine(ins,outs){ function l(a){ return a.map(function(x){ return esc(x[0])+' <span class="mute">'+f2(x[1])+'</span>'; }).join(', '); }
+  if(!ins.length) return '<b class="gold">Perfect lineup</b>'; return 'Start '+l(ins)+(outs.length?'. Sit '+l(outs):' in the empty spot')+'.'; }
+function lbCls(v){ return v<.005?'lb0':v<10?'lb1':v<20?'lb2':v<35?'lb3':'lb4'; }
+var LBKEY='<div class="hmk"><span><i class="lb0"></i>Perfect lineup</span><span><i class="lb1"></i>Under 10 left</span><span><i class="lb2"></i>10 to 20</span><span><i class="lb3"></i>20 to 35</span><span><i class="lb4"></i>35 or more</span></div>';
+function benchBars(rows){ var a=rows.slice().sort(function(x,y){return x.bench.lb-y.bench.lb;}), mx=Math.max.apply(null,a.map(function(p){return p.bench.lb;}));
+  return '<div class="lk bb">'+a.map(function(p){ return '<a class="lkr'+(isMe(p)?' me':'')+'" href="#/managers/'+p.id+'"><span class="lkn">'+face(p.id,24)+'<b>'+name(p.id)+'</b></span><span class="lkb"><i style="width:'+(p.bench.lb/mx*100).toFixed(1)+'%"></i></span><span class="lkv">'+f1(p.bench.lb)+'</span></a>'; }).join('')+'</div>'; }
+function benchHow(){ return '<details class="what wide"><summary>How the perfect lineup is worked out</summary><ul><li>For every team, every week, it takes the players who were on the roster that week and finds the best legal lineup they could have made: one QB, two WR, two RB, one TE, one WR/RB/TE, one kicker, one defense.</li><li>The lineup score is the points you got divided by the points that perfect lineup would have scored. 100% is a perfect season.</li><li>Players in the injured-reserve spot don\u2019t count, and neither does anyone on waivers.</li><li>It is all hindsight. Nobody sets a perfect lineup every week. The point is who gets closest.</li><li>Rankings are regular season only.</li></ul></details>'; }
+function needBench(){ if(window.RB_BENCH) return false; var s=document.createElement('script'); s.src='bench.js?v=20261224b'; s.onload=route; s.onerror=function(){ window.RB_BENCH={}; route(); }; document.head.appendChild(s); return true; }
+V.bench = function(y,pid){ var L=RB.bench; if(y==='calls') return benchCalls(); y=S[y]?+y:null; if(y&&!S[y].teams.some(function(t){return t.lp!=null;})) y=null;
+  var chips='<div class="chips"><a href="#/bench"'+(!y?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/bench/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
+  var head=banner('bench','Left on the bench','The points you scored against the points you could have.');
+  if(y&&pid&&S[y].teams.some(function(t){return t.p===pid;})) return benchTeam(y,pid);
+  function wk(e){ return e.y+', '+(e.kind==='reg'?'week '+e.w:kindLabel(e.kind,e.w)); }
+  function lnk(e,t){ return '<a class="yl" href="#/bench/'+e.y+'/'+e.p+'">'+t+'</a>'; }
+  if(!y){ var rows=everyone().map(function(k){return P[k];}).filter(function(p){return p.bench;});
+    var t=table('t-bch',[{k:'n',label:'Manager',fmt:function(p){return who(p.id);},cls:'l'},
+      {k:'lp',label:'Lineup score',get:function(p){return p.bench.lp;},fmt:function(p){return '<b class="gold">'+f1(p.bench.lp)+'%</b>';},title:'Points scored as a share of the perfect lineup'},
+      {k:'lb',label:'Left a week',get:function(p){return p.bench.lb;},fmt:function(p){return f1(p.bench.lb);},dir:'asc'},
+      {k:'pf',label:'Perfect weeks',get:function(p){return p.bench.perf;},fmt:function(p){return p.bench.perf+' <small>of '+p.bench.n+'</small>';}},
+      {k:'co',label:'Losses the bench would have won',get:function(p){return p.bench.cost;},fmt:function(p){return p.bench.cost+' <small>of '+p.bench.loss+'</small>';}},
+      {k:'cs',label:'Per season',get:function(p){return p.bench.cost/p.seasons.length;},fmt:function(p){return f1(p.bench.cost/p.seasons.length);}}],rows,{sort:'lp',dir:'desc'});
+    function wkRow(e){ return {pid:e.p,title:name(e.p)+' '+lnk(e,'<span class="mute">'+wk(e)+'</span>'),sub:'Scored '+f2(e.got)+', could have had '+f2(e.top),val:f2(e.left)}; }
+    function po(e){ return {pid:e.p,title:name(e.p)+' '+lnk(e,'<span class="mute">'+wk(e)+'</span>'),sub:'Lost to '+name(e.op)+' '+f2(e.os)+' to '+f2(e.got)+'. '+swapLine(e.i,e.o),val:f2(e.top)}; }
+    function solo(e){ return {pid:e.p,title:esc(e.who),sub:name(e.p)+', '+lnk(e,wk(e))+(e.res==='L'?', and lost':e.res==='W'?', and won anyway':''),val:f2(e.pts)}; }
+    function sea(r){ return {pid:r.p,title:name(r.p)+' '+lnk(r,'<span class="mute">'+r.y+'</span>'),sub:f1(r.lb)+' left a week, '+rec(r.w,r.l,r.t),val:f1(r.lp)+'%'}; }
+    return head+'<div class="wrap"><section>'+chips+'<p class="lede">How close each manager comes to the best lineup the roster could have set. Across '+L.n.toLocaleString('en-US')+' lineups since '+YEARS[0]+', the league leaves '+f1(L.avg)+' points a week on the bench, and has set '+L.perfN+' perfect ones. '+L.flipN+' of '+L.lossN.toLocaleString('en-US')+' losses would have been wins with the perfect lineup.</p></section>'+
+      '<section><h2>Points left a week</h2><p class="lede">Average points left on the bench. Shorter is better.</p>'+benchBars(rows)+benchHow()+'</section><section><h2>The full table</h2>'+t+'</section>'+(L.calls?'<section><h2>Against the projection</h2><p class="lede">When somebody starts a player projected lower than one on the bench, it works '+pc0(L.calls.all)+' of the time. <a href="#/bench/calls">See who has the best feel for it</a></p></section>':'')+
+      '<section><h2>Every season</h2><p class="lede">Lineup score rank each year. 1 is the best lineup setter in the league that season. Tap a square for that team\u2019s weeks.</p>'+benchGrid(rows)+'</section>'+
+      '<section><div class="lists">'+(L.playoff.length?rlist('Playoff games the bench would have won','What the perfect lineup would have scored. Finals first.',L.playoff,po,6):'')+rlist('Most points left in a week','Regular season.',L.worst,wkRow)+rlist('Best games left on a bench','Points by one benched player who belonged in the lineup.',L.solo,solo)+rlist('Best perfect lineups','Nothing left on the bench.',L.perfect,function(e){ return {pid:e.p,title:name(e.p)+' '+lnk(e,'<span class="mute">'+wk(e)+'</span>'),sub:(e.got>e.os?'Beat ':'Still lost to ')+name(e.op)+', '+f2(e.os),val:f2(e.got)}; })+rlist('Best lineup seasons','Share of the perfect lineup.',L.bestSeason,sea)+rlist('Worst lineup seasons','Share of the perfect lineup.',L.worstSeason,sea)+'</div></section></div>'; }
+  var Sx=S[y], T=Sx.teams.filter(function(t){return t.lp!=null;});
+  var ty=table('t-bcy',[{k:'n',label:'Team',fmt:function(r){return who(r.p,r.name);},cls:'l'},
+    {k:'lp',label:'Lineup score',get:function(r){return r.lp;},fmt:function(r){return '<b class="gold">'+f1(r.lp)+'%</b>';}},{k:'lb',label:'Left a week',get:function(r){return r.lb;},fmt:function(r){return f1(r.lb);},dir:'asc'},
+    {k:'pf',label:'Perfect weeks',get:function(r){return r.lperf;}},{k:'co',label:'Losses the bench would have won',get:function(r){return r.lcost;}},{k:'rec',label:'Real record',get:function(r){return r.w-r.l;},fmt:function(r){return rec(r.w,r.l,r.t);}},
+    {k:'go',label:'Weeks',fmt:function(r){return '<a href="#/bench/'+y+'/'+r.p+'">See each week</a>';}}],T,{sort:'lp',dir:'desc'});
+  var grid=needBench()?'<p class="lede">Loading every week\u2026</p>':weekGrid(y,T);
+  return head+'<div class="wrap"><section>'+chips+'</section><section><h2>'+y+' lineups</h2>'+ty+benchHow()+'</section><section><h2>Week by week</h2><p class="lede">Points each team left on the bench. Best lineup score at the top. Tap a square for what the lineup should have been.</p>'+grid+'</section></div>'; };
+function pc0(a){ return a.n?Math.round(100*a.won/a.n)+'%':'0%'; }
+function sg1(v){ return (v>0?'+':v<0?'\u2212':'')+f1(Math.abs(v)); }
+function benchCalls(){ var L=RB.bench.calls, A=L.all, MIN=20;
+  var rows=everyone().map(function(k){return P[k];}).filter(function(p){return p.calls&&p.calls.n;}), avg=function(p){return p.calls.net/p.calls.n;};
+  var t=table('t-cal',[{k:'n',label:'Manager',fmt:function(p){return who(p.id);},cls:'l'},
+    {k:'pc',label:'Worked',get:function(p){return p.calls.won/p.calls.n;},fmt:function(p){return '<b class="gold">'+pc0(p.calls)+'</b>'+(p.calls.n<MIN?' <small>few</small>':'');}},
+    {k:'c',label:'Calls',get:function(p){return p.calls.n;},fmt:function(p){return p.calls.won+' <small>of '+p.calls.n+'</small>';}},
+    {k:'av',label:'Points per call',get:avg,fmt:function(p){return '<span class="'+(avg(p)<0?'neg':'pos')+'">'+sg1(avg(p))+'</span>';}},
+    {k:'to',label:'Total',get:function(p){return p.calls.net;},fmt:function(p){return '<span class="'+(p.calls.net<0?'neg':'pos')+'">'+sg1(p.calls.net)+'</span>';}},
+    {k:'of',label:'How often',get:function(p){return p.calls.n/p.calls.wk;},fmt:function(p){return 'every '+f1(p.calls.wk/p.calls.n)+' games';},title:'Games played for each call against the projection'}],rows,{sort:'pc',dir:'desc'});
+  var g='<div class="tw"><table><thead><tr><th class="l">Projected lower by</th><th>Calls</th><th>Worked</th><th>Points per call</th></tr></thead><tbody>'+L.gaps.map(function(x){ var a=x.net/x.n; return '<tr><td class="l">'+(x.lo===0?'Less than 1 point':x.hi===99?x.lo+' points or more':x.lo+' to '+x.hi+' points')+'</td><td>'+x.n+'</td><td><b class="gold">'+pc0(x)+'</b></td><td><span class="'+(a<0?'neg':'pos')+'">'+sg1(a)+'</span></td></tr>'; }).join('')+'</tbody></table></div>';
+  function row(e){ var c=e.c; return {pid:e.p,title:name(e.p)+' <a class="yl" href="#/bench/'+e.y+'/'+e.p+'"><span class="mute">'+e.y+', '+(e.kind==='reg'?'week '+e.w:kindLabel(e.kind,e.w))+'</span></a>',sub:'Started '+esc(c[0])+' ('+f2(c[2])+') over '+esc(c[3])+' ('+f2(c[5])+'). Projected '+f1(c[1])+' and '+f1(c[4])+'.',val:sg1(e.d)}; }
+  return '<div class="wrap nowh"><p><a href="#/bench">Left on the bench</a></p><h1>Against the projection</h1><p>Starting the player Yahoo liked less</p><section><p class="lede">Since '+YEARS[0]+', managers have started someone projected at least a point lower than a player on their bench '+A.n.toLocaleString('en-US')+' times. It worked '+pc0(A)+' of the time and '+(A.net<0?'cost ':'gained ')+f1(Math.abs(A.net/A.n))+' points a call.</p></section>'+
+    '<section><h2>Who has the feel for it</h2><p class="lede">\u201cWorked\u201d means the player who started outscored the one he kept on the bench.</p>'+t+'</section>'+
+    '<section><h2>The bigger the hunch</h2><p class="lede">How it goes as the gap in the projections grows.</p>'+g+'</section>'+
+    '<section><div class="lists">'+rlist('Best calls','Points gained over the player with the higher projection.',L.best,row)+rlist('Worst calls','Points lost.',L.worst,row)+'</div></section>'+
+    '<section><details class="what wide"><summary>How calls are counted</summary><ul><li>It takes the lineup with the most projected points that week and compares it with the lineup that was set. Each player started instead is paired with the player he kept out, same position first.</li><li>Only gaps of a point or more count in the rankings.</li><li>A benched player who scored exactly zero isn\u2019t counted, because he most likely didn\u2019t play.</li><li>Projections are the ones Yahoo shows on the old matchup pages. Regular season and playoffs both count.</li></ul></details></section></div>'; }
+function benchGrid(rows){ var ys=YEARS, m=me(), a=rows.slice().sort(function(x,y){return y.bench.lp-x.bench.lp;});
+  return '<div class="hm" style="--n:'+ys.length+'"><div class="hmr hmh" aria-hidden="true"><span></span>'+ys.map(function(y){return '<span>'+String(y).slice(2)+'</span>';}).join('')+'</div>'+a.map(function(p){ return '<div class="hmr'+(p.id===m?' me':'')+'"><a class="hmn" href="#/managers/'+p.id+'">'+face(p.id,20)+'<b>'+name(p.id)+'</b></a>'+ys.map(function(y){
+    var t=S[y].teams.filter(function(t){return t.p===p.id;})[0]; if(!t||t.lp==null) return '<span class="hc"></span>'; var n=S[y].n, c=t.lrank===1?1:t.lrank<=n*.29?2:t.lrank<=n*.6?3:4, say=esc(p.name)+', '+y+': '+f1(t.lp)+'%, '+ord(t.lrank)+' of '+n;
+    return '<a class="hc hf'+c+'" href="#/bench/'+y+'/'+p.id+'" title="'+say+'" aria-label="'+say+'">'+t.lrank+'</a>'; }).join('')+'</div>'; }).join('')+'</div><div class="hmk"><span><i class="hf1"></i>Best that year</span><span><i class="hf2"></i>Top of the league</span><span><i class="hf3"></i>Middle</span><span><i class="hf4"></i>Bottom</span></div>'; }
+function weekGrid(y,T){ var B=(window.RB_BENCH||{})[y]; if(!B) return '<p class="lede">The week-by-week numbers need a signal the first time.</p>'; var R=S[y].regWeeks, ws=[], i, m=me(); for(i=1;i<=R;i++) ws.push(i);
+  return '<div class="hm" style="--n:'+R+'"><div class="hmr hmh" aria-hidden="true"><span></span>'+ws.map(function(w){return '<span>'+w+'</span>';}).join('')+'</div>'+T.slice().sort(function(a,b){return b.lp-a.lp;}).map(function(t){ var by={}; (B[t.tid]||[]).forEach(function(r){ by[r[0]]=r; });
+    return '<div class="hmr'+(t.p===m?' me':'')+'"><a class="hmn" href="#/bench/'+y+'/'+t.p+'">'+face(t.p,20)+'<b>'+name(t.p)+'</b></a>'+ws.map(function(w){ var r=by[w]; if(!r) return '<span class="hc"></span>'; var v=r[2]-r[1], say=name(t.p)+', week '+w+': left '+f2(v)+(r[5]?', and it would have won':'');
+      return '<a class="hc '+lbCls(v)+(r[5]?' flp':'')+'" href="#/bench/'+y+'/'+t.p+'" title="'+say+'" aria-label="'+say+'">'+Math.round(v)+'</a>'; }).join('')+'</div>'; }).join('')+'</div>'+LBKEY.replace('</div>','<span><i class="flp"></i>A loss the bench would have won</span></div>'); }
+function benchTeam(y,pid){ var t=S[y].teams.filter(function(t){return t.p===pid;})[0], p=P[pid], wait=needBench(), B=((window.RB_BENCH||{})[y]||{})[t.tid]||[];
+  var ys=p.seasons.slice().reverse(), chips='<div class="chips">'+ys.map(function(yy){return '<a href="#/bench/'+yy+'/'+pid+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
+  var tiles=[['Lineup score',f1(t.lp)+'%',ord(t.lrank)+' of '+S[y].n+' in '+y],['Left a week',f1(t.lb),'Career: '+f1(p.bench.lb)],['Perfect weeks',t.lperf,'Career: '+p.bench.perf],['Losses the bench would have won',t.lcost,'Real record '+rec(t.w,t.l,t.t)]].filter(function(x){return x[0];}).map(function(x){return '<div class="tile"><span class="lab">'+x[0]+'</span><span class="big">'+x[1]+'</span><span class="sub">'+esc(String(x[2]))+'</span></div>';}).join('');
+  var list=wait?'<p class="lede">Loading every week\u2026</p>':B.length?'<ol class="bw">'+B.map(function(r){ var v=r[2]-r[1], won=r[1]>r[4];
+    return '<li class="'+(r[5]?'fl':'')+'"><div class="bwt"><b>'+(r[8]==='reg'?'Week '+r[0]:kindLabel(r[8],r[0]))+'</b><span>'+(won?'Beat ':r[1]<r[4]?'Lost to ':'Tied ')+name(r[3])+', '+f2(r[1])+' to '+f2(r[4])+'</span><i class="'+lbCls(v)+'">'+(v<.005?'0':f1(v))+'</i></div><p>'+swapLine(r[6],r[7])+(v<.005?'':' Perfect: <b>'+f2(r[2])+'</b>.')+(r[5]?' <b class="gold">That wins the game.</b>':'')+'</p></li>'; }).join('')+'</ol>':'<p class="lede">The week-by-week numbers need a signal the first time.</p>';
+  return '<div class="wrap nowh"><p><a href="#/bench/'+y+'">All '+y+' lineups</a></p><h1>'+esc(p.name)+', '+y+'</h1><p>Left on the bench</p><section>'+chips+'<div class="tiles">'+tiles+'</div></section><section><h2>Every week</h2><p class="lede">The number on the right is how many points stayed on the bench.</p>'+list+'</section></div>'; }
+
 V.ledger = function(y){
   y = S[y]?+y:null;
   var start = RB.meta.penaltyStart;
@@ -912,6 +994,7 @@ V.managers = function(id){
     {k:'pf',label:'Points',get:function(r){return r.pf;},fmt:function(r){return f2(r.pf)+' <small>'+ord(r.pfRank)+'</small>';}},
     {k:'fin',label:'Finish',get:function(r){return r.rank;},fmt:function(r){return !S[r.y].done?'<span class="mute">in progress</span>':r.fin===1?'<b class="gold">Champion</b>':ord(r.rank);},dir:'asc'},
     {k:'luck',label:'Robbed or gifted',get:function(r){return r.luck;},fmt:function(r){return '<span class="'+(r.luck<0?'neg':'pos')+'">'+signed(r.luck)+'</span>';}},
+    {k:'lp',label:'Lineup score',get:function(r){return r.lp;},fmt:function(r){return r.lp==null?'':'<a href="#/bench/'+r.y+'/'+id+'">'+f1(r.lp)+'%</a> <small>'+ord(r.lrank)+'</small>';}},
     {k:'net',label:'$5 ledger',get:function(r){return r.net;},fmt:function(r){return r.net?money(r.net):'';}}
   ],rows);
   var opp = Object.keys(H).map(function(o){ var h=H[o]; return {o:o,w:h[0]+h[5],l:h[1]+h[6],t:h[2],pf:h[3],pa:h[4]}; }).filter(function(x){return x.w+x.l+x.t>0;});
@@ -929,6 +1012,7 @@ V.managers = function(id){
     ['Playoffs',p.playoffs.length+' of '+p.seasons.length,'Playoff record '+rec(p.pw,p.pl)],
     ['Points a game',f1(p.ppg),'Allowed '+f1(p.papg)],
     ['Robbed or gifted',signed(p.luck)+' wins','Real record against the record the points earned'],
+    p.bench?['Lineup score',f1(p.bench.lp)+'%',ord(p.bench.rank)+' all time; leaves '+f1(p.bench.lb)+' points a week on the bench']:['','',''],
     ['Best week',p.high?f2(p.high[0]):'',p.high?p.high[1]+', week '+p.high[2]:''],
     ['Worst week',p.lowScore?f2(p.lowScore[0]):'',p.lowScore?p.lowScore[1]+', week '+p.lowScore[2]:''],
     ['Draft grades',p.draft?p.draft.gpa.toFixed(2):'',p.draft?'Grade-point average over '+p.draft.n+' drafts (A is 4)':''],
@@ -943,7 +1027,7 @@ V.drafts = function(y){
   var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224a'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224b'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
@@ -1215,7 +1299,7 @@ function route(){
   var ha=document.getElementById('ha'), hb=document.getElementById('hb');
   if(ha&&hb){ var go=function(){ if(ha.value&&hb.value){ route.fresh=true; location.hash='#/h2h/'+ha.value+'/'+hb.value; } }; ha.onchange=go; hb.onchange=go; }
 }
-var NAVNAME = {standings:'Standings', ledger:'$5 ledger'};  // shorter names so the menu fits on one line on a computer
+var NAVNAME = {standings:'Standings', ledger:'$5 ledger', bench:'Bench'};  // shorter names so the menu fits on one line on a computer
 document.getElementById('nav').innerHTML = '<a href="#/">Home</a>'+SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(NAVNAME[s[0]]||s[1])+'</a>';}).join('');
 var b = RB.meta.built.split('-'), months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 document.getElementById('foot').innerHTML = 'Scores come from the league\u2019s Yahoo pages, '+YEARS[0]+' through week '+NOW[1]+' of '+NOW[0]+' ('+RB.meta.games.toLocaleString('en-US')+' games). Updated '+months[+b[1]-1]+' '+(+b[2])+', '+b[0]+'. This page isn\u2019t run by Yahoo. <a href="https://loser-bracket.natemonroe21.workers.dev/">Loser bracket</a>';

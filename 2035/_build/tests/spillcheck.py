@@ -20,7 +20,7 @@ with sync_playwright() as p:
         pg.on('pageerror', lambda e: errs.append(str(e)))
         pg.goto(f'http://127.0.0.1:{port}/'); pg.wait_for_timeout(600)
         for rt in routes:
-            pg.evaluate("r => { location.hash = '#/' + r; }", rt); pg.wait_for_timeout(700 if rt.startswith('drafts') else 300)
+            pg.evaluate("r => { location.hash = '#/' + r; }", rt); pg.wait_for_timeout(700 if rt.startswith(('drafts','bench')) else 300)
             line = pg.evaluate(js); pages += 1
             if ': 0 spills' not in line or 'WIDER' in line: bad += 1; print(line)
         pg.close()

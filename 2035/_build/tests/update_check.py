@@ -19,7 +19,7 @@ class Q(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         hits.append(self.path)
-        if SLOW['on'] and re.search(r'^/2035/($|\?|index\.html|data\.js|draft\.js)', self.path): time.sleep(7)
+        if SLOW['on'] and re.search(r'^/2035/($|\?|index\.html|data\.js|draft\.js|bench\.js)', self.path): time.sleep(7)
         try: return super().do_GET()
         except (BrokenPipeError, ConnectionResetError): pass
 def serve(port=0):

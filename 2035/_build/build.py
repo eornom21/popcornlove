@@ -198,6 +198,58 @@ def people_tables(years, seasons, allgames, teamrows):
         P[pid] = d
     return P
 
+def bench_tables(years, seasons, P):
+    """Points left on the bench (bench.json, made by bench.py). Adds a lineup score to every team row and person, and returns (lists for data.js, every week for bench.js).
+       Rankings are regular season only. Championship-bracket games are looked at separately, for the playoff games a perfect lineup would have won."""
+    path = os.path.join(HERE, 'bench.json')
+    if not os.path.exists(path): return None, None
+    B = json.load(open(path)); weeks = {}; rows = []; agg = {}
+    for y in years:
+        T = {t['tid']: t for t in seasons[y]['teams']}; Y = weeks[str(y)] = {}
+        gm = {}
+        for W in seasons[y]['weeks']:
+            for g in W['games']: gm[(W['w'], g[0])] = (g[2], g[3], g[1]); gm[(W['w'], g[2])] = (g[0], g[1], g[3])
+        for tid, t in T.items():
+            mine = []
+            for w in range(1, 18):
+                b = B.get('%d.%d.%d' % (y, w, tid))
+                if not b or (w, tid) not in gm: continue
+                op, os_, ms = gm[(w, tid)]; res = 'W' if ms > os_ else 'L' if ms < os_ else 'T'
+                flip = res == 'L' and b['top'] > os_ + 1e-9
+                e = {'y': y, 'w': w, 'p': t['p'], 'op': T[op]['p'], 'got': b['got'], 'top': b['top'], 'left': r2(b['top'] - b['got']), 'os': os_, 'res': res, 'flip': flip, 'kind': b['kind'], 'i': b['i'], 'o': b['o'], 'yah': b['yah']}
+                mine.append(e); rows.append(e)
+                Y.setdefault(str(tid), []).append([w, b['got'], b['top'], T[op]['p'], os_, 1 if flip else 0, b['i'], b['o'], b['kind']])
+            reg = [e for e in mine if e['kind'] == 'reg']
+            if reg:
+                got, top = sum(e['got'] for e in reg), sum(e['top'] for e in reg)
+                t['lp'] = round(100 * got / top, 1); t['lb'] = r2((top - got) / len(reg)); t['lperf'] = sum(e['left'] < 0.005 for e in reg); t['lcost'] = sum(e['flip'] for e in reg)
+                a = agg.setdefault(t['p'], [0, 0, 0, 0, 0, 0.0, 0]); a[0] += got; a[1] += top; a[2] += len(reg); a[3] += t['lperf']; a[4] += t['lcost']; a[5] += sum(e['yah'] for e in reg)
+                a[6] += sum(e['res'] == 'L' for e in reg)
+        for i, t in enumerate(sorted([t for t in T.values() if 'lp' in t], key=lambda t: -t['lp'])): t['lrank'] = i + 1
+    for pid, a in agg.items():
+        P[pid]['bench'] = {'lp': round(100 * a[0] / a[1], 1), 'lb': r2((a[1] - a[0]) / a[2]), 'n': a[2], 'perf': a[3], 'cost': a[4], 'loss': a[6], 'yah': r2((a[0] - a[5]) / a[2])}
+    for i, pid in enumerate(sorted(agg, key=lambda k: -agg[k][0] / agg[k][1])): P[pid]['bench']['rank'] = i + 1
+    # going against the projection: starting someone projected at least a point under a player left on the bench
+    gap = lambda c: c[4] - c[1]; net = lambda c: c[2] - c[5]; allc = []
+    for e in rows:
+        for c in B['%d.%d.%d' % (e['y'], e['w'], next(t['tid'] for t in seasons[e['y']]['teams'] if t['p'] == e['p']))].get('c', []): allc.append((e, c))
+    big = [(e, c) for e, c in allc if gap(c) >= 1 - 1e-9]; wk = collections.Counter(e['p'] for e in rows)
+    def tally(x): return {'n': len(x), 'won': sum(net(c) > 0 for e, c in x), 'net': r2(sum(net(c) for e, c in x))}
+    for pid in agg: P[pid]['calls'] = dict(tally([z for z in big if z[0]['p'] == pid]), wk=wk[pid])
+    cs = lambda z: {'y': z[0]['y'], 'w': z[0]['w'], 'p': z[0]['p'], 'kind': z[0]['kind'], 'c': z[1], 'd': r2(net(z[1]))}
+    calls = {'all': tally(big), 'gaps': [dict(tally([z for z in allc if lo - 1e-9 <= gap(z[1]) < hi - 1e-9]), lo=lo, hi=hi) for lo, hi in ((0, 1), (1, 2), (2, 3), (3, 5), (5, 99))],
+             'best': [cs(z) for z in sorted(big, key=lambda z: -net(z[1]))[:12]], 'worst': [cs(z) for z in sorted(big, key=lambda z: net(z[1]))[:12]]}
+    slim = lambda e: {k: e[k] for k in ('y', 'w', 'p', 'op', 'got', 'top', 'left', 'os', 'kind', 'i', 'o')}
+    reg = [e for e in rows if e['kind'] == 'reg']
+    solo = [{'y': e['y'], 'w': e['w'], 'p': e['p'], 'who': n, 'pts': v, 'res': e['res'], 'kind': e['kind']} for e in rows for n, v in e['i']]
+    ts = [{'y': y, 'p': t['p'], 'lp': t['lp'], 'lb': t['lb'], 'perf': t['lperf'], 'cost': t['lcost'], 'w': t['w'], 'l': t['l'], 't': t['t']} for y in years if seasons[y]['regDone'] for t in seasons[y]['teams'] if 'lp' in t]
+    lists = {'calls': calls, 'worst': [slim(e) for e in sorted(reg, key=lambda e: -e['left'])[:12]],
+             'playoff': [slim(e) for e in sorted([e for e in rows if e['kind'] != 'reg' and e['flip']], key=lambda e: ({'F': 0, 'SF': 1, 'QF': 2, '3rd': 3}[e['kind']], -e['y']))],
+             'solo': sorted(solo, key=lambda e: -e['pts'])[:12], 'bestSeason': sorted(ts, key=lambda t: -t['lp'])[:12], 'worstSeason': sorted(ts, key=lambda t: t['lp'])[:12],
+             'perfect': [slim(e) for e in sorted([e for e in reg if e['left'] < 0.005], key=lambda e: -e['got'])[:12]],
+             'n': len(reg), 'perfN': sum(e['left'] < 0.005 for e in reg), 'flipN': sum(e['flip'] for e in reg), 'lossN': sum(e['res'] == 'L' for e in reg), 'avg': r2(sum(e['left'] for e in reg) / max(1, len(reg)))}
+    return lists, weeks
+
 def head_to_head(P, allgames):
     H = {a: {} for a in P}
     for g in allgames:
@@ -335,6 +387,8 @@ def main():
     draft = {'boards': boards, 'grades': grades, 'alltime': alltime}
     for pid, d in people.items():
         if pid in P: P[pid]['draft'] = {'gpa': d['gpa'], 'n': d['n']}
+    data['bench'], bw = bench_tables(years, seasons, P)
+    if bw: open(os.path.join(SITE, 'bench.js'), 'w').write('window.RB_BENCH=' + json.dumps(bw, separators=(',', ':')) + ';')
     js = 'window.RB=' + json.dumps(data, separators=(',', ':')) + ';'
     open(os.path.join(SITE, 'data.js'), 'w').write(js)
     open(os.path.join(SITE, 'draft.js'), 'w').write('window.RB_DRAFT=' + json.dumps(draft, separators=(',', ':')) + ';')

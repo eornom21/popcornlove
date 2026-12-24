@@ -8,6 +8,14 @@ h2h/dave/courtenay
 h2h/courtenay/dave
 records
 robbed
+bench
+bench/calls
+bench/2026
+bench/2019
+bench/2013
+bench/2026/nate
+bench/2024/dave
+bench/2014/courtenay
 ledger/2026
 ledger/2019
 seasons/2026
