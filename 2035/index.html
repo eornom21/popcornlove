@@ -408,6 +408,52 @@ a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
 .shrb .bar{justify-content:center;margin:14px 0 0}
 .shrb .note{text-align:center;margin:10px auto 0}
 @media print{.shr{display:none}}
+/* ---------- Dec 24: This season page and the video player ---------- */
+.nowh{padding-top:26px}
+.nowh h1{font:400 clamp(44px,11vw,84px)/.88 var(--f-display);text-transform:uppercase;letter-spacing:.012em;margin:0}
+.nowh p{color:var(--mute);margin:8px 0 0}
+.pl{position:relative;margin:0;border-radius:16px;overflow:hidden;background:#0B0618;aspect-ratio:16/9;border:1px solid rgba(231,185,76,.55);box-shadow:0 0 0 5px var(--panel),0 0 0 6px var(--line),0 22px 60px rgba(0,0,0,.5);margin:6px 6px 0;isolation:isolate}
+.pl video{position:absolute;inset:0;width:100%;height:100%;display:block;background:#0B0618}
+.pl .post{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pl .cover{position:absolute;inset:0;border:0;padding:0;margin:0;background:none;cursor:pointer;color:var(--chalk);display:flex;align-items:flex-end;text-align:left;width:100%}
+.pl .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,6,24,.95) 3%,rgba(11,6,24,.5) 32%,transparent 60%)}
+.pl .cover>span{position:relative;z-index:2}
+.pl .cap{padding:0 calc(clamp(58px,9vw,92px) + 30px) 14px 16px;display:block}
+.pl .cap b{display:block;font:400 clamp(28px,6.6vw,54px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.015em}
+.pl .cap small{display:block;font:500 clamp(13px,2vw,16px)/1.3 var(--f-text);color:#D8D0E8;margin-top:4px}
+.pl .big,.showc .big{position:absolute!important;right:16px;bottom:14px;width:clamp(58px,9vw,92px);height:clamp(58px,9vw,92px);margin:0;border-radius:50%;background:linear-gradient(175deg,#FFF1C2,#F1CF6E 26%,#E7B94C 55%,#B4832A);box-shadow:0 8px 30px rgba(0,0,0,.55),0 0 0 6px rgba(18,10,36,.45);display:flex;align-items:center;justify-content:center}
+.pl .big svg,.showc .big svg{width:42%;height:42%;margin-left:7%;fill:#221503}
+.pl .ctl{position:absolute;left:0;right:0;bottom:0;padding:30px 8px 4px;background:linear-gradient(to top,rgba(11,6,24,.94),rgba(11,6,24,.6) 60%,transparent);transition:opacity .2s;z-index:3}
+.pl.hush .ctl{opacity:0;pointer-events:none}.pl.hush{cursor:none}
+.pl .row{display:flex;align-items:center}
+.pl .row button{background:none;border:0;color:var(--chalk);width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font:700 14px var(--f-num)}
+.pl .row button:hover{color:var(--gold)}
+.pl .row svg{width:24px;height:24px;fill:currentColor}
+.pl .row .cc span{border:2px solid currentColor;border-radius:5px;padding:2px 4px 1px;line-height:1}
+.pl .row .cc[aria-pressed="true"]{color:var(--gold)}
+.pl .tm{font:600 14px var(--f-num);font-variant-numeric:tabular-nums;margin:0 auto 0 6px;white-space:nowrap}
+.pl input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:calc(100% - 16px);margin:0 8px;height:26px;background:none;cursor:pointer;--p:0%}
+.pl input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),rgba(244,240,230,.32) var(--p))}
+.pl input[type=range]::-moz-range-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--gold) var(--p),rgba(244,240,230,.32) var(--p))}
+.pl input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--gold-hi);margin-top:-6.5px;box-shadow:0 1px 6px rgba(0,0,0,.6)}
+.pl input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--gold-hi)}
+.pl input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:6px}
+.pl .oops{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(11,6,24,.9)}
+.pl [hidden]{display:none!important}
+.pl:fullscreen{border-radius:0;border:0;margin:0;box-shadow:none;width:100vw;height:100vh}
+.pl ::cue{font:600 1em Barlow,sans-serif;background:rgba(11,6,24,.86);color:#F4F0E6}
+.chaps{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+.chaps button{font:600 15px/1 var(--f-text);color:var(--chalk);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 13px;min-height:44px;cursor:pointer}
+.chaps button i{font:600 14px var(--f-num);color:var(--gold);margin-right:8px}
+.chaps button[aria-current="true"]{border-color:var(--gold);background:var(--panel2)}
+.showc{position:relative;display:block;aspect-ratio:16/9;max-height:440px;width:100%;border-radius:16px;overflow:hidden;border:1px solid rgba(231,185,76,.55);text-decoration:none;color:var(--chalk);isolation:isolate}
+.showc>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.showc::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(11,6,24,.95) 3%,rgba(11,6,24,.45) 34%,transparent 62%)}
+.showc .cap{position:absolute;left:16px;right:calc(clamp(58px,9vw,92px) + 30px);bottom:13px;z-index:2}
+.showc .big{z-index:2}
+.showc .cap b{display:block;font:400 clamp(28px,6.6vw,50px)/.9 var(--f-display);text-transform:uppercase;letter-spacing:.015em}
+.showc .cap small{display:block;font:500 clamp(13px,2vw,16px)/1.3 var(--f-text);color:#D8D0E8;margin-top:4px}
+@media print{.pl,.chaps,.showc{display:none}}
 </style>
 </head>
 <body>
@@ -503,7 +549,7 @@ a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261223h"></script>
+<script src="data.js?v=20261224a"></script>
 <script>
 (function(){
 'use strict';
@@ -512,6 +558,7 @@ if(!RB){ document.getElementById('app').innerHTML = '<div class="wrap"><p style=
 var P = RB.people, YEARS = RB.meta.years, S = RB.seasons, R = RB.records, C = RB.champions;
 var app = document.getElementById('app');
 var SECTIONS = [
+  ['now','This season','show','The Semifinal Show, the bracket and the standings'],
   ['champions','Champions','belt','Who won it, and who lost the final'],
   ['standings','All-time standings','scoreboard','Every manager, every season added up'],
   ['h2h','Head to head','helmets','Who owns whom'],
@@ -619,7 +666,7 @@ V.home = function(){
   }
   var cards = SECTIONS.map(function(s){ return '<a class="card" href="#/'+s[0]+'"><img src="img/'+s[2]+'-800.webp" alt="" loading="lazy"><div><b>'+esc(s[1])+'</b><span>'+esc(s[3])+'</span></div></a>'; }).join('');
   return '<div class="hero">'+img('cover')+'<div class="wrap"><h1 class="d">The Record Book</h1><p>Every game, every title and every $5 owed in the 2035 league since '+YEARS[0]+'.</p></div></div>'+
-    '<div class="wrap">'+meBox()+'<section><h2>Title history</h2>'+plaque()+'</section>'+live+
+    '<div class="wrap">'+showCard()+meBox()+'<section><h2>Title history</h2>'+plaque()+'</section>'+live+
     '<section><h2>The short version</h2><div class="tiles six">'+tiles+'</div></section>'+
     '<section><h2>Look something up</h2><div class="cards">'+cards+'</div></section>'+appBox()+'</div>';
 };
@@ -773,6 +820,54 @@ V.ledger = function(y){
   return banner('ledger','The $5 ledger','Low points and bad beats, regular season only.')+'<div class="wrap"><section><p class="lede">Three things cost or pay $5 every regular-season week. <b>Low points</b>: the fewest points in the league owes $5 to the Keith Monroe Bad Beat Jackpot. <b>Bad beat winner</b>: the lowest-scoring team that still won owes $5 to the <b>bad beat loser</b>, the highest-scoring team that still lost. The league voted these in for '+start+'. The last column shows what everyone would owe if they had been in force since '+YEARS[0]+'.</p>'+t+'</section><section><h2>Pick a season</h2>'+chips+'</section>'+detail+'</div>';
 };
 
+/* ---------- Dec 24: This season, and the video player ---------- */
+var SHOW = {src:'show/semifinal.mp4', vtt:'show/semifinal.vtt', art:'show', title:'The Semifinal Show', sub:'Both semifinals, the loser bracket and the picks', len:242.5,
+  link:'https://popcornlove.net/2035/show/', chaps:[[0,'Welcome'],[27.4,'Nate and Matt M'],[92.9,'Katie and Arjuna'],[146,'Loser bracket'],[206.5,'Quick picks']]};
+function clock(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
+var ICO = {play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>', pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
+  snd:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zM15.5 8.2a5 5 0 0 1 0 7.6l1.3 1.5a7 7 0 0 0 0-10.6z"/></svg>', off:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9zM21.4 9.4 20 8l-2.3 2.3L15.4 8 14 9.4l2.3 2.3L14 14l1.4 1.4 2.3-2.3L20 15.4l1.4-1.4-2.3-2.3z"/></svg>',
+  full:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v2H6v4H4zM14 4h6v6h-2V6h-4zM4 14h2v4h4v2H4zM18 14h2v6h-6v-2h4z"/></svg>'};
+function pic(n){ return 'src="img/'+n+'-800.webp" srcset="img/'+n+'-800.webp 800w, img/'+n+'-1600.webp 1600w" sizes="(max-width:1100px) 100vw, 1100px"'; }
+function showCard(){ return '<section class="noprint"><h2>Now showing</h2><a class="showc" href="#/now/play"><img '+pic(SHOW.art)+' alt=""><span class="big">'+ICO.play+'</span><span class="cap"><b>'+SHOW.title+'</b><small>'+SHOW.sub+', '+clock(SHOW.len)+'</small></span></a></section>'; }
+function player(){ return '<div class="pl" id="pl"><video playsinline preload="none"><source src="'+SHOW.src+'" type="video/mp4"><track kind="captions" srclang="en" label="English" src="'+SHOW.vtt+'"></video>'+
+  '<img class="post" '+pic(SHOW.art)+' alt=""><button class="cover" type="button" aria-label="Play '+SHOW.title+'"><span class="big">'+ICO.play+'</span><span class="cap"><b>'+SHOW.title+'</b><small>'+SHOW.sub+', '+clock(SHOW.len)+'</small></span></button>'+
+  '<div class="ctl" hidden><input type="range" min="0" max="'+SHOW.len+'" step="0.1" value="0" aria-label="Place in the video"><div class="row"><button type="button" class="pp" aria-label="Pause">'+ICO.pause+'</button><button type="button" class="mu" aria-label="Mute" aria-pressed="false">'+ICO.snd+'</button><span class="tm">0:00 / '+clock(SHOW.len)+'</span><button type="button" class="cc" aria-label="Captions" aria-pressed="false"><span>CC</span></button><button type="button" class="fs" aria-label="Full screen">'+ICO.full+'</button></div></div>'+
+  '<div class="oops" hidden><p>The video needs a signal. Try again when you\u2019re back online.</p></div></div>'+
+  '<div class="chaps noprint">'+SHOW.chaps.map(function(c){ return '<button type="button" data-t="'+c[0]+'"><i>'+clock(c[0])+'</i>'+esc(c[1])+'</button>'; }).join('')+'<button type="button" id="showshare">Share the show</button></div>'; }
+function playerOn(go){ var B=document.getElementById('pl'); if(!B) return; var q=function(s){ return B.querySelector(s); }, v=q('video'), cov=q('.cover'), post=q('.post'), ctl=q('.ctl'), bar=q('input'), pp=q('.pp'), mu=q('.mu'), cc=q('.cc'), oops=q('.oops'), tm=q('.tm'), hid=0, drag=false;
+  var chaps=Array.prototype.slice.call(document.querySelectorAll('.chaps [data-t]'));
+  function dur(){ return v.duration&&isFinite(v.duration)?v.duration:SHOW.len; }
+  function paint(){ var t=drag?+bar.value:v.currentTime, d=dur(); if(!drag) bar.value=t; bar.style.setProperty('--p',(t/d*100).toFixed(2)+'%'); bar.setAttribute('aria-valuetext',clock(t)+' of '+clock(d)); tm.textContent=clock(t)+' / '+clock(d);
+    var on=-1; chaps.forEach(function(b,i){ if(+b.getAttribute('data-t')<=t+.2) on=i; }); chaps.forEach(function(b,i){ if(i===on&&!ctl.hidden) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }); }
+  function wake(){ B.classList.remove('hush'); clearTimeout(hid); hid=setTimeout(function(){ if(!v.paused&&!drag&&!ctl.contains(document.activeElement&&document.activeElement.matches(':focus-visible')?document.activeElement:null)) B.classList.add('hush'); },2600); }
+  function start(t){ oops.hidden=true; if(t!=null){ if(v.readyState>0) v.currentTime=t; else v.addEventListener('loadedmetadata',function f(){ v.removeEventListener('loadedmetadata',f); v.currentTime=t; }); }
+    var p=v.play(); if(p&&p.catch) p.catch(function(e){ if(e&&e.name==='NotSupportedError') oops.hidden=false; }); }
+  cov.onclick=function(){ start(null); };
+  v.addEventListener('playing',function(){ if(!cov.hidden){ var f=document.activeElement===cov; cov.hidden=true; post.hidden=true; ctl.hidden=false; if(f) pp.focus({preventScroll:true}); } oops.hidden=true; });
+  function pb(){ pp.innerHTML=v.paused?ICO.play:ICO.pause; pp.setAttribute('aria-label',v.paused?'Play':'Pause'); wake(); }
+  v.addEventListener('play',pb); v.addEventListener('pause',pb); v.addEventListener('timeupdate',paint); v.addEventListener('seeked',paint);
+  v.addEventListener('ended',function(){ v.currentTime=0; cov.hidden=false; post.hidden=false; ctl.hidden=true; paint(); });
+  v.lastElementChild.previousElementSibling.addEventListener('error',function(){ oops.hidden=false; }); v.addEventListener('error',function(){ oops.hidden=false; });
+  oops.onclick=function(){ oops.hidden=true; v.load(); start(null); };
+  pp.onclick=function(){ v.paused?start(null):v.pause(); };
+  v.addEventListener('click',function(){ if(B.classList.contains('hush')&&!B.mouse) wake(); else pp.onclick(); });
+  B.addEventListener('pointermove',function(e){ if(e.pointerType==='mouse'){ B.mouse=true; wake(); } }); B.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse') B.mouse=false; }); B.addEventListener('keydown',wake);
+  bar.addEventListener('input',function(){ drag=true; paint(); wake(); }); bar.addEventListener('change',function(){ v.currentTime=+bar.value; drag=false; wake(); });
+  mu.onclick=function(){ v.muted=!v.muted; mu.innerHTML=v.muted?ICO.off:ICO.snd; mu.setAttribute('aria-pressed',v.muted?'true':'false'); };
+  function caps(){ return v.textTracks&&v.textTracks[0]; }
+  cc.onclick=function(){ var t=caps(); if(!t) return; var on=t.mode!=='showing'; t.mode=on?'showing':'hidden'; cc.setAttribute('aria-pressed',on?'true':'false'); };
+  q('.fs').onclick=function(){ if(document.fullscreenElement) document.exitFullscreen(); else if(B.requestFullscreen) B.requestFullscreen().catch(function(){}); else if(v.webkitEnterFullscreen) v.webkitEnterFullscreen(); };
+  chaps.forEach(function(b){ b.onclick=function(){ start(+b.getAttribute('data-t')); var r=B.getBoundingClientRect(); if(r.top<60) window.scrollBy(0,r.top-80); }; });
+  document.getElementById('showshare').onclick=function(){ if(navigator.share) navigator.share({title:'The 2035 Semifinal Show',url:SHOW.link}).catch(function(){}); else if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(SHOW.link).then(function(){ toast('Link copied'); },function(){ toast(SHOW.link); }); else toast(SHOW.link); };
+  if(go) start(null); }
+V.now = function(){ var y=NOW[0], Sx=S[y], T=byTid(y), hw=Sx.highWeek, lw=Sx.lowWeek, pf=Sx.teams.slice().sort(function(a,b){return b.pf-a.pf;})[0];
+  var tiles=[['Most points, regular season',f2(pf.pf),who(pf.p),rec(pf.w,pf.l,pf.t)],['High week',f2(hw[1]),who(T[hw[0]].p),'Week '+hw[2]],['Low week',f2(lw[1]),who(T[lw[0]].p),'Week '+lw[2]]].map(function(t){ return '<div class="tile"><span class="lab">'+t[0]+'</span><span class="big">'+t[1]+'</span>'+t[2]+'<span class="sub">'+t[3]+'</span></div>'; }).join('');
+  var t=table('t-now',[{k:'n',label:'Team',fmt:function(r){return who(r.p,r.name);},cls:'l'},{k:'seed',label:'Seed',get:function(r){return r.regRank;},fmt:function(r){return ord(r.regRank);},dir:'asc'},{k:'rec',label:'Record',get:function(r){return r.w-r.l;},fmt:function(r){return rec(r.w,r.l,r.t);}},{k:'pf',label:'Points',get:function(r){return r.pf;},fmt:function(r){return f2(r.pf);}},{k:'net',label:'$5 ledger',get:function(r){return r.net;},fmt:function(r){return r.net?money(r.net):'';}}],Sx.teams,{hl:function(r){return r.made;}});
+  return '<div class="wrap nowh"><h1>The '+y+' season</h1><p>'+(Sx.done?'In the books.':'Scores are final through week '+NOW[1]+'.')+'</p><section>'+player()+'</section>'+
+    '<section><h2>Playoffs</h2>'+bracketHTML(Sx)+'<p class="note">The bottom six are playing for their own prize on the <a href="https://loser-bracket.natemonroe21.workers.dev/">loser bracket page</a>.</p></section>'+
+    '<section><h2>Regular season</h2><div class="tiles">'+tiles+'</div></section><section>'+t+'<p class="note">Shaded rows made the championship bracket.</p></section>'+
+    '<section class="bar noprint"><a class="btn" href="#/seasons/'+y+'">Every '+y+' score</a><a class="btn" href="#/ledger/'+y+'">$5 ledger</a><a class="btn" href="#/drafts/'+y+'">'+y+' draft</a></section></div>'; };
+
 V.seasons = function(y){
   y = S[y]?+y:NOW[0];
   var Sx=S[y], T=byTid(y);
@@ -847,7 +942,7 @@ V.drafts = function(y){
   var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223h'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224a'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
@@ -1075,6 +1170,7 @@ function after(r,parts){
     var cmp=document.getElementById('cmp'); if(cmp) cmp.onchange=function(){ if(cmp.value){ route.fresh=true; location.hash='#/h2h/'+parts[1]+'/'+cmp.value; } }; }
   if(r==='ledger'){ var tw=app.querySelector('.tw'); if(tw) tw.insertAdjacentHTML('afterend',WHAT); }
   if(r==='managers'&&P[parts[1]]){ var tl=app.querySelector('.tiles'), cl=careerLine(parts[1]); if(tl&&cl) (tl.closest('section')||tl).insertAdjacentHTML('afterend',cl); }
+  if(r==='now') playerOn(parts[1]==='play'&&route.fresh);
   pmPlace();
 }
 document.addEventListener('click',function(e){ var t=e.target, x;
@@ -1088,6 +1184,7 @@ document.addEventListener('click',function(e){ var t=e.target, x;
 },true);
 function route(){
   menuSet(false); shareClose();
+  var old=app.querySelector('video'); if(old) old.pause();
   var parts = location.hash.replace(/^#\/?/,'').split('/'), r = parts[0]||'home';
   var fn = V[r]||V.home;
   document.documentElement.setAttribute('data-r', V[r]?r:'home');

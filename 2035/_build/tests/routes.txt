@@ -1,4 +1,5 @@
 /
+now
 champions
 standings
 standings/all

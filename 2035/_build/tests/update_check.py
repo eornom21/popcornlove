@@ -9,7 +9,7 @@ It works on a throwaway copy of the folder, served at /2035/ as on the real site
      and the new version's install does not download a single font or picture again;
   4. after the phone closes and reopens the page, the new version is in charge and the old page copy is gone.
 It ends with "UPDATE OK" or a list of what went wrong."""
-import os, re, sys, time, shutil, tempfile, threading, subprocess, http.server, functools
+import json, os, re, sys, time, shutil, tempfile, threading, subprocess, http.server, functools
 from playwright.sync_api import sync_playwright
 site = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 root = tempfile.mkdtemp(prefix='rb-update-'); copy = os.path.join(root, '2035')
@@ -35,7 +35,7 @@ with sync_playwright() as p:
     pg.goto(base); pg.wait_for_timeout(3200)
     for i in range(40):
         st = pg.evaluate(state)
-        if st['active'] and 'rb-still:55' in st['caches'] or (st['active'] and i > 30): break
+        if st['active'] and ('rb-still:%d' % len(json.loads(re.search(r'var FILES = (\{.*?\});', open(os.path.join(copy, 'sw.js')).read(), re.S).group(1)))) in st['caches'] or (st['active'] and i > 30): break
         pg.wait_for_timeout(500)
     pg.reload(); pg.wait_for_timeout(1200); st = pg.evaluate(state)
     say(st['ctl'], 'first version installed and in charge after one reload (%s)' % st['caches'])
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     say(not [x for x in hits if re.search(r'^/2035/fonts/|-512\.webp|-800\.webp', x)], 'its install downloaded no font or picture again (%d font and picture requests)' % len([x for x in hits if re.search(r'^/2035/fonts/|-512\.webp|-800\.webp', x)]))
     # 4. close and reopen
     pg.close(); pg = ctx.new_page(); pg.goto(base); pg.wait_for_function("window.RB && document.getElementById('app').innerText.length > 400", timeout=20000); pg.wait_for_timeout(1500); st = pg.evaluate(state); got = pg.evaluate(shown)
-    say(st['ctl'] and ('rb-' + new + ':') in st['caches'] and ('rb-' + old + ':') not in st['caches'] and 'rb-still:55' in st['caches'], 'after closing and reopening, the new version is in charge and the old page copy is gone (%s)' % st['caches'])
+    say(st['ctl'] and ('rb-' + new + ':') in st['caches'] and ('rb-' + old + ':') not in st['caches'] and ('rb-still:%d' % len(json.loads(re.search(r'var FILES = (\{.*?\});', open(os.path.join(copy, 'sw.js')).read(), re.S).group(1)))) in st['caches'], 'after closing and reopening, the new version is in charge and the old page copy is gone (%s)' % st['caches'])
     say(got['mark'] == 'new numbers', 'and it still shows the new numbers')
     ctx.set_offline(True); pg.reload(); pg.wait_for_function("window.RB && document.getElementById('app').innerText.length > 400", timeout=20000); got = pg.evaluate(shown)
     say(got['mark'] == 'new numbers', 'with no signal it shows the new numbers too')

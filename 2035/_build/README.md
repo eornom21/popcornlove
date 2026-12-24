@@ -43,3 +43,7 @@ Nate did not like "2035 Record Book" in small type at the top left beside the bi
 - A size written into a tag (`style="width:28px"`) beats a stylesheet rule. A rule that must resize a mascot needs `!important` (the matchup card and the manager heading have it).
 
 Folders starting with `_` are not published. More notes: claude.ai project "Fantasy Football", doc `claude/record_book_site.md`.
+
+## This season page and the video player (Nate, 12/24/2026)
+
+`#/now` ("This season") carries the current video in the page's own player, then the bracket and standings. The front page has a "Now showing" card for the same video (`#/now/play` starts it). Everything about the video is in `SHOW` in `index.html`: file, captions, poster (`img/<art>-800.webp` and `-1600.webp`), length and chapter times. The files are in `show/`; `show/index.html` is the address to text (https://popcornlove.net/2035/show/): it carries the preview picture (`show/og.jpg`) and forwards to `#/now`. For a new video use new file names, change `SHOW`, the wording in `show/index.html` and `og.jpg`, bump the stamp, run make_sw.py. The video is not saved for offline use; with no signal the player says so. Keep videos under about 40 MB (GitHub refuses files over 100).
