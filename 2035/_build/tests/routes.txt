@@ -10,6 +10,8 @@ records
 robbed
 bench
 bench/calls
+waivers
+drafts/value
 bench/2026
 bench/2019
 bench/2013

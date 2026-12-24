@@ -6,7 +6,7 @@ and ../draft.js (the draft boards). Every number on the site is computed here, o
 
     python3 2035/_build/build.py
 """
-import json, os, glob, datetime, collections
+import json, os, glob, datetime, collections, math
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.dirname(HERE)
@@ -250,6 +250,57 @@ def bench_tables(years, seasons, P):
              'n': len(reg), 'perfN': sum(e['left'] < 0.005 for e in reg), 'flipN': sum(e['flip'] for e in reg), 'lossN': sum(e['res'] == 'L' for e in reg), 'avg': r2(sum(e['left'] for e in reg) / max(1, len(reg)))}
     return lists, weeks
 
+def draft_value(skill, people):
+    """Who finds value, and where in the draft. A late hit is a pick from round 8 on who finished as a starter at his position (his points beat the last starter's)."""
+    out = {'people': {}, 'late': 8}; one = []
+    for pid, info in people.items():
+        mine = [p for p in skill if p['p'] == pid]; n = info['n']
+        late = [p for p in mine if p['rd'] >= 8]; early = [p for p in mine if p['rd'] <= 3]; mid = [p for p in mine if 3 < p['rd'] < 8]
+        rk = [p for p in mine if p['dr']]
+        d = {'n': n, 'hit': sum(p['re'] is not None for p in late), 'latN': len(late), 'eOk': sum(p['sur'] >= 0 for p in early), 'eN': len(early),
+             'beat': sum(p['fr'] is not None and p['fr'] < p['dr'] for p in rk), 'rkN': len(rk),
+             'e': round(sum(p['sur'] for p in early) / n, 1), 'm': round(sum(p['sur'] for p in mid) / n, 1), 'l': round(sum(p['sur'] for p in late) / n, 1), 'pos': {}}
+        for pos in ('QB', 'RB', 'WR', 'TE'):
+            x = [p for p in mine if p['pos'] == pos]
+            if x: d['pos'][pos] = [len(x), round(sum(p['sur'] for p in x) / len(x), 1)]
+        out['people'][pid] = d
+        for y in sorted({p['y'] for p in late}):
+            h = sorted([p for p in late if p['y'] == y and p['re'] is not None], key=lambda p: -p['sur'])
+            if h: one.append({'p': pid, 'y': y, 'n': len(h), 'pts': round(sum(p['sur'] for p in h), 1), 'who': [[p['player'], p['rd']] for p in h]})
+    out['one'] = sorted(one, key=lambda r: (-r['n'], -r['pts']))[:10]
+    up = [p for p in skill if p['re'] is not None and p['dr'] and p['fr'] < p['dr']]
+    f = ('y', 'rd', 'ov', 'player', 'p', 'pos', 'pts', 'sur', 'dr', 'fr', 're')
+    out['climb'] = [{k: p[k] for k in f} for p in sorted(up, key=lambda p: -(p['dr'] - p['fr']))[:12]]
+    out['redraft'] = [{k: p[k] for k in f} for p in sorted(up, key=lambda p: -(p['ov'] - p['re']))[:12]]
+    out['bypos'] = {pos: [{k: p[k] for k in f} for p in sorted([p for p in skill if p['pos'] == pos and p['rd'] >= 5], key=lambda p: -p['sur'])[:5]] for pos in ('QB', 'RB', 'WR', 'TE')}
+    n = max(1, sum(p['rd'] >= 8 for p in skill)); out['all'] = {'hit': sum(p['rd'] >= 8 and p['re'] is not None for p in skill), 'latN': n, 'eOk': sum(p['rd'] <= 3 and p['sur'] >= 0 for p in skill), 'eN': sum(p['rd'] <= 3 for p in skill)}
+    return out
+
+def waiver_tables(years, seasons, P):
+    """Points off the waiver wire (waivers.json, made by waivers.py)."""
+    path = os.path.join(HERE, 'waivers.json')
+    if not os.path.exists(path): return None
+    W = json.load(open(path)); agg = collections.defaultdict(lambda: collections.Counter()); ts = []; zs = []
+    for y in years:
+        w = W['seasons'].get(str(y))
+        if not w: continue
+        rows = []
+        for t in seasons[y]['teams']:
+            d = w[str(t['tid'])]; t['wv'] = [d['moves'], d['pick'], d['kd'], round(100 * d['pick'] / max(1, d['all'] - d['kd']), 1), d['got']]
+            a = agg[t['p']]; a['n'] += 1; a['wk'] += d['wk']; a['moves'] += d['moves']; a['pick'] += d['pick']; a['kd'] += d['kd']; a['all'] += d['all']; a['got'] += d['got']
+            g = t['w'] + t['l'] + t['t']; rows.append((d['moves'], d['pick'], (t['w'] + .5 * t['t']) / g, t['pf']))
+            ts.append({'y': y, 'p': t['p'], 'moves': d['moves'], 'pick': d['pick'], 'w': t['w'], 'l': t['l'], 't': t['t'], 'wk': d['wk'], 'done': seasons[y]['regDone']})
+        for c in zip(*rows):
+            m = sum(c) / len(c); s = (sum((v - m) ** 2 for v in c) / len(c)) ** .5 or 1; zs.append([(v - m) / s for v in c])
+    cor = lambda i, j: round(sum(a * b for k in range(0, len(zs), 4) for a, b in zip(zs[k + i], zs[k + j])) / max(1, sum(len(zs[k]) for k in range(0, len(zs), 4))), 2)
+    for pid, a in agg.items():
+        P[pid]['wv'] = {'moves': a['moves'], 'n': a['n'], 'pick': r2(a['pick']), 'pw': r2(a['pick'] / a['wk']), 'kw': r2(a['kd'] / a['wk']), 'share': round(100 * a['pick'] / (a['all'] - a['kd']), 1), 'pm': r2(a['pick'] / max(1, a['moves'])), 'got': a['got']}
+    for i, pid in enumerate(sorted(agg, key=lambda k: -P[k]['wv']['pw'])): P[pid]['wv']['rank'] = i + 1
+    tot = collections.Counter()
+    for a in agg.values(): tot.update(a)
+    return {'best': W['best'], 'away': W['away'], 'topSeason': sorted(ts, key=lambda r: -r['pick'])[:12], 'mostMoves': sorted(ts, key=lambda r: -r['moves'])[:12], 'moves': tot['moves'], 'pw': r2(tot['pick'] / tot['wk']), 'share': round(100 * tot['pick'] / (tot['all'] - tot['kd']), 1),
+            'cMovesWin': cor(0, 2), 'cPickWin': cor(1, 2), 'cMovesPick': cor(0, 1)}
+
 def head_to_head(P, allgames):
     H = {a: {} for a in P}
     for g in allgames:
@@ -369,7 +420,7 @@ def main():
             x = gp.get((rd, pk))
             board.append([rd, pk, player, tid] + ([x[2], x[3], x[5]] if x else [None, None, None]))
             if x and tid in tp:
-                allpicks.append({'y': y, 'rd': rd, 'ov': (rd - 1) * raw[y]['n'] + pk, 'player': player, 'p': tp[tid], 'pos': x[2], 'pts': x[3], 'sur': x[5]})
+                allpicks.append({'dr': x[6], 'fr': x[7], 're': x[8], 'y': y, 'rd': rd, 'ov': (rd - 1) * raw[y]['n'] + pk, 'player': player, 'p': tp[tid], 'pos': x[2], 'pts': x[3], 'sur': x[5]})
         boards[str(y)] = board
         if g:
             rows = [dict(r, p=tp.get(r['tid'])) for r in g['teams']]
@@ -384,10 +435,14 @@ def main():
     skill = [p for p in allpicks if p['pos'] in ('QB', 'RB', 'WR', 'TE')]
     alltime = {'steals': sorted(skill, key=lambda p: -p['sur'])[:20], 'busts': sorted([p for p in skill if p['rd'] <= 3], key=lambda p: p['sur'])[:20],
                'lateSteals': sorted([p for p in skill if p['rd'] >= 8], key=lambda p: -p['sur'])[:15], 'people': people}
+    alltime['value'] = draft_value(skill, people)
+    slimpk = ('y', 'rd', 'ov', 'player', 'p', 'pos', 'pts', 'sur', 'dr', 'fr', 're')
+    for k in ('steals', 'busts', 'lateSteals'): alltime[k] = [{f: p[f] for f in slimpk} for p in alltime[k]]
     draft = {'boards': boards, 'grades': grades, 'alltime': alltime}
     for pid, d in people.items():
         if pid in P: P[pid]['draft'] = {'gpa': d['gpa'], 'n': d['n']}
     data['bench'], bw = bench_tables(years, seasons, P)
+    data['waiver'] = waiver_tables(years, seasons, P)
     if bw: open(os.path.join(SITE, 'bench.js'), 'w').write('window.RB_BENCH=' + json.dumps(bw, separators=(',', ':')) + ';')
     js = 'window.RB=' + json.dumps(data, separators=(',', ':')) + ';'
     open(os.path.join(SITE, 'data.js'), 'w').write(js)

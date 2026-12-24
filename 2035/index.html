@@ -66,6 +66,7 @@ html[data-r="home"] .brand{display:none}   /* the front page carries 2035 on the
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1 1 300px;margin:0 -16px;padding:0 16px;-webkit-overflow-scrolling:touch}
 nav::-webkit-scrollbar{display:none}
 @media(max-width:1179px){nav{flex-basis:100%}}
+@media(min-width:1180px){#nav a{padding-left:8px;padding-right:8px}}
 nav a{flex:none;text-decoration:none;font:600 15px/1 var(--f-text);color:var(--mute);padding:10px 10px 12px;border-bottom:3px solid transparent;white-space:nowrap}
 nav a:hover{color:var(--chalk)}
 nav a[aria-current="page"]{color:var(--gold);border-bottom-color:var(--gold)}
@@ -562,7 +563,7 @@ a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261224b"></script>
+<script src="data.js?v=20261224c"></script>
 <script>
 (function(){
 'use strict';
@@ -578,6 +579,7 @@ var SECTIONS = [
   ['records','Records','hall','Highest, lowest, closest, worst'],
   ['robbed','Robbed','raccoon','Your record against the record your points earned'],
   ['bench','Left on the bench','bench','Your lineups against the perfect ones'],
+  ['waivers','The waiver wire','waivers','Who works it, and what it brings'],
   ['ledger','The $5 ledger','ledger','Low points and bad beats, back to 2013'],
   ['seasons','Seasons','shelf','Standings, brackets and scores, year by year'],
   ['managers','Managers','cover','Career numbers for everyone who has played'],
@@ -590,7 +592,7 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){retur
 function f2(n){ return n==null?'':Number(n).toFixed(2); }
 function f1(n){ return n==null?'':Number(n).toFixed(1); }
 function money(n){ return (n<0?'-':'')+'$'+Math.abs(n); }
-function signed(n,d){ var v=Number(n).toFixed(d==null?1:d); return (n>0?'+':'')+v; }
+function signed(n,d){ var v=Number(n).toFixed(d==null?1:d); if(+v===0) return v.replace('-',''); return (n>0?'+':'')+v; }
 function rec(w,l,t){ return w+'-'+l+(t?'-'+t:''); }
 function pct3(x){ var s=Number(x).toFixed(3); return s.charAt(0)==='0'?s.slice(1):s; }
 function ord(n){ var s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
@@ -818,7 +820,7 @@ var LBKEY='<div class="hmk"><span><i class="lb0"></i>Perfect lineup</span><span>
 function benchBars(rows){ var a=rows.slice().sort(function(x,y){return x.bench.lb-y.bench.lb;}), mx=Math.max.apply(null,a.map(function(p){return p.bench.lb;}));
   return '<div class="lk bb">'+a.map(function(p){ return '<a class="lkr'+(isMe(p)?' me':'')+'" href="#/managers/'+p.id+'"><span class="lkn">'+face(p.id,24)+'<b>'+name(p.id)+'</b></span><span class="lkb"><i style="width:'+(p.bench.lb/mx*100).toFixed(1)+'%"></i></span><span class="lkv">'+f1(p.bench.lb)+'</span></a>'; }).join('')+'</div>'; }
 function benchHow(){ return '<details class="what wide"><summary>How the perfect lineup is worked out</summary><ul><li>For every team, every week, it takes the players who were on the roster that week and finds the best legal lineup they could have made: one QB, two WR, two RB, one TE, one WR/RB/TE, one kicker, one defense.</li><li>The lineup score is the points you got divided by the points that perfect lineup would have scored. 100% is a perfect season.</li><li>Players in the injured-reserve spot don\u2019t count, and neither does anyone on waivers.</li><li>It is all hindsight. Nobody sets a perfect lineup every week. The point is who gets closest.</li><li>Rankings are regular season only.</li></ul></details>'; }
-function needBench(){ if(window.RB_BENCH) return false; var s=document.createElement('script'); s.src='bench.js?v=20261224b'; s.onload=route; s.onerror=function(){ window.RB_BENCH={}; route(); }; document.head.appendChild(s); return true; }
+function needBench(){ if(window.RB_BENCH) return false; var s=document.createElement('script'); s.src='bench.js?v=20261224c'; s.onload=route; s.onerror=function(){ window.RB_BENCH={}; route(); }; document.head.appendChild(s); return true; }
 V.bench = function(y,pid){ var L=RB.bench; if(y==='calls') return benchCalls(); y=S[y]?+y:null; if(y&&!S[y].teams.some(function(t){return t.lp!=null;})) y=null;
   var chips='<div class="chips"><a href="#/bench"'+(!y?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/bench/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head=banner('bench','Left on the bench','The points you scored against the points you could have.');
@@ -878,6 +880,47 @@ function benchTeam(y,pid){ var t=S[y].teams.filter(function(t){return t.p===pid;
   var list=wait?'<p class="lede">Loading every week\u2026</p>':B.length?'<ol class="bw">'+B.map(function(r){ var v=r[2]-r[1], won=r[1]>r[4];
     return '<li class="'+(r[5]?'fl':'')+'"><div class="bwt"><b>'+(r[8]==='reg'?'Week '+r[0]:kindLabel(r[8],r[0]))+'</b><span>'+(won?'Beat ':r[1]<r[4]?'Lost to ':'Tied ')+name(r[3])+', '+f2(r[1])+' to '+f2(r[4])+'</span><i class="'+lbCls(v)+'">'+(v<.005?'0':f1(v))+'</i></div><p>'+swapLine(r[6],r[7])+(v<.005?'':' Perfect: <b>'+f2(r[2])+'</b>.')+(r[5]?' <b class="gold">That wins the game.</b>':'')+'</p></li>'; }).join('')+'</ol>':'<p class="lede">The week-by-week numbers need a signal the first time.</p>';
   return '<div class="wrap nowh"><p><a href="#/bench/'+y+'">All '+y+' lineups</a></p><h1>'+esc(p.name)+', '+y+'</h1><p>Left on the bench</p><section>'+chips+'<div class="tiles">'+tiles+'</div></section><section><h2>Every week</h2><p class="lede">The number on the right is how many points stayed on the bench.</p>'+list+'</section></div>'; }
+
+/* ---------- Dec 24: draft value, and the waiver wire ---------- */
+function draftValue(D,head,chips){ var V0=D.alltime&&D.alltime.value; if(!V0) return head+'<div class="wrap"><section>'+chips+'<p class="lede">Draft grades are not loaded yet.</p></section></div>';
+  var rows=Object.keys(V0.people).map(function(k){ var o=V0.people[k]; o.id=k; return o; }), A=V0.all, pct=function(a,b){return b?Math.round(100*a/b)+'%':'';};
+  function sg(v){ return '<span class="'+(v<0?'neg':'pos')+'">'+signed(v,0)+'</span>'; }
+  var t=table('t-dv',[{k:'n',label:'Manager',fmt:function(o){return who(o.id);},cls:'l'},
+    {k:'h',label:'Late hits a draft',get:function(o){return o.hit/o.n;},fmt:function(o){return '<b class="gold">'+f1(o.hit/o.n)+'</b>';},title:'Picks from round 8 on that finished as a starter at their position'},
+    {k:'hr',label:'Late picks that hit',get:function(o){return o.hit/o.latN;},fmt:function(o){return pct(o.hit,o.latN)+' <small>'+o.hit+' of '+o.latN+'</small>';}},
+    {k:'e',label:'Rounds 1 to 3',get:function(o){return o.e;},fmt:function(o){return sg(o.e);},title:'Points a draft against what those spots usually return'},
+    {k:'m',label:'Rounds 4 to 7',get:function(o){return o.m;},fmt:function(o){return sg(o.m);}},
+    {k:'l',label:'Round 8 on',get:function(o){return o.l;},fmt:function(o){return sg(o.l);}},
+    {k:'b',label:'Beat their draft rank',get:function(o){return o.beat/o.rkN;},fmt:function(o){return pct(o.beat,o.rkN);},title:'Taken as the 20th receiver, finished better than 20th'}],rows,{sort:'h',dir:'desc'});
+  function pcol(p,l){ return {k:p,label:l,get:function(o){return o.pos[p]?o.pos[p][1]:-99;},fmt:function(o){return o.pos[p]?sg(o.pos[p][1])+' <small>'+o.pos[p][0]+'</small>':'';}}; }
+  var t2=table('t-dp',[{k:'n',label:'Manager',fmt:function(o){return who(o.id);},cls:'l'},pcol('RB','Running backs'),pcol('WR','Receivers'),pcol('QB','Quarterbacks'),pcol('TE','Tight ends')],rows,{sort:'RB',dir:'desc'});
+  function pk(p){ return {pid:p.p,title:esc(p.player)+' <span class="mute">'+p.y+'</span>',sub:'Round '+p.rd+', by '+P[p.p].name+'. Taken as '+p.pos+p.dr+', finished '+p.pos+p.fr+(p.re?'. In a redraft he goes '+ord(p.re):'')+'.',val:'+'+(p.dr-p.fr)}; }
+  function pv(p){ var o=pk(p); o.val=signed(p.sur,0); return o; }
+  function on(r){ return {pid:r.p,title:P[r.p].name+' <a class="yl" href="#/drafts/'+r.y+'">'+r.y+'</a>',sub:r.who.map(function(x){return esc(x[0])+' (round '+x[1]+')';}).join(', '),val:String(r.n)}; }
+  return head+'<div class="wrap"><section>'+chips+'<p class="lede">Anybody can take the best player in round 1. This is who finds starters late. A <b>late hit</b> is a pick from round 8 on who finished the season as a starter at his position. '+A.hit+' of '+A.latN.toLocaleString('en-US')+' late picks have hit, '+pct(A.hit,A.latN)+'. In the first three rounds, '+pct(A.eOk,A.eN)+' have lived up to the spot.</p></section>'+
+    '<section><h2>Who finds steals</h2><p class="lede">The columns by round are points a draft against what those spots usually return.</p>'+t+'</section>'+
+    '<section><h2>Who drafts which position best</h2><p class="lede">Average points a pick against what that spot usually returns. The small number is how many they have taken.</p>'+t2+'</section>'+
+    '<section><div class="lists">'+rlist('Biggest climbs','From where he was taken at his position to where he finished.',V0.climb,pk,6)+rlist('Most late hits in one draft','Round 8 or later.',V0.one,on,5)+[['QB','Best quarterback values'],['RB','Best running back values'],['WR','Best receiver values'],['TE','Best tight end values']].map(function(x){return rlist(x[1],'Round 5 or later. Points above the spot.',V0.bypos[x[0]],pv,5);}).join('')+'</div></section>'+
+    '<section><details class="what wide"><summary>How value is worked out</summary><ul><li>Every player is scored on the fantasy points he put up that season under this league\u2019s scoring.</li><li>To compare positions fairly, only the points above the last starter at his position count. In a 14-team league that is the 14th quarterback, the 14th tight end, the 35th running back and the 35th receiver.</li><li>The redraft puts everybody in order by those points, knowing how the season ended.</li><li>Kickers and defenses are left out.</li><li>'+NOW[0]+' counts the season so far.</li></ul></details></section></div>'; }
+V.waivers = function(){ var W=RB.waiver, head=banner('waivers','The waiver wire','Who works it, and what it brings.'); if(!W) return head;
+  var rows=everyone().map(function(k){return P[k];}).filter(function(p){return p.wv;}), num=function(n){return Math.round(n).toLocaleString('en-US');};
+  var t=table('t-wv',[{k:'n',label:'Manager',fmt:function(p){return who(p.id);},cls:'l'},
+    {k:'pw',label:'Pickup points a week',get:function(p){return p.wv.pw;},fmt:function(p){return '<b class="gold">'+f1(p.wv.pw)+'</b>';},title:'Points in the starting lineup from players added off the wire'},
+    {k:'sh',label:'Share of scoring',get:function(p){return p.wv.share;},fmt:function(p){return Math.round(p.wv.share)+'%';},title:'Kickers and defenses left out'},
+    {k:'mv',label:'Moves a season',get:function(p){return p.wv.moves/p.wv.n;},fmt:function(p){return f1(p.wv.moves/p.wv.n);}},
+    {k:'to',label:'Moves, all time',get:function(p){return p.wv.moves;}},
+    {k:'tp',label:'Pickup points, all time',get:function(p){return p.wv.pick;},fmt:function(p){return num(p.wv.pick);}},
+    {k:'kd',label:'Kickers and defenses a week',get:function(p){return p.wv.kw;},fmt:function(p){return f1(p.wv.kw);},title:'Points from kickers and defenses picked up off the wire'}],rows,{sort:'pw',dir:'desc'});
+  var mx=Math.max.apply(null,rows.map(function(p){return p.wv.moves/p.wv.n;}));
+  var bars='<div class="lk bb">'+rows.slice().sort(function(a,b){return b.wv.moves/b.wv.n-a.wv.moves/a.wv.n;}).map(function(p){ var v=p.wv.moves/p.wv.n; return '<a class="lkr'+(isMe(p)?' me':'')+'" href="#/managers/'+p.id+'"><span class="lkn">'+face(p.id,24)+'<b>'+name(p.id)+'</b></span><span class="lkb"><i style="width:'+(v/mx*100).toFixed(1)+'%"></i></span><span class="lkv">'+f1(v)+'</span></a>'; }).join('')+'</div>';
+  function b(r){ return {pid:r[1],title:esc(r[2])+' <span class="mute">'+r[0]+'</span>',sub:'Picked up by '+P[r[1]].name+', started '+r[3]+' times',val:f1(r[4])}; }
+  function aw(r){ return {pid:r[1],title:esc(r[2])+' <span class="mute">'+r[0]+'</span>',sub:(r[6]?'Drafted and dropped by ':'Dropped by ')+P[r[1]].name+', then '+r[3]+(r[3]===1?' start':' starts')+' elsewhere'+(r[5]?', mostly for '+P[r[5]].name:''),val:f1(r[4])}; }
+  function ts(r){ return {pid:r.p,title:P[r.p].name+' <span class="mute">'+r.y+'</span>',sub:r.moves+' moves, '+rec(r.w,r.l,r.t),val:num(r.pick)}; }
+  function tm(r){ return {pid:r.p,title:P[r.p].name+' <span class="mute">'+r.y+'</span>',sub:num(r.pick)+' pickup points, '+rec(r.w,r.l,r.t),val:String(r.moves)}; }
+  return head+'<div class="wrap"><section><p class="lede">A pickup is a player added off waivers or free agency by a team that hadn\u2019t drafted him. Across '+W.moves.toLocaleString('en-US')+' moves since '+YEARS[0]+', pickups have put '+f1(W.pw)+' points a week in the average lineup, '+Math.round(W.share)+'% of the scoring outside kickers and defenses.</p></section>'+
+    '<section><h2>Who gets the most from it</h2>'+t+'</section><section><h2>Who makes the most moves</h2><p class="lede">Moves a season.</p>'+bars+'</section>'+
+    '<section><div class="lists">'+rlist('Best pickups ever','Points in the lineup for the team that added him.',W.best,b,8)+rlist('The ones who got away','Points for other teams after being dropped.',W.away,aw,8)+rlist('Best waiver seasons','Points from pickups.',W.topSeason,ts)+rlist('Busiest seasons','Moves.',W.mostMoves,tm)+'</div></section>'+
+    '<section><details class="what wide"><summary>How this is counted</summary><ul><li>Only points scored in the starting lineup count. A pickup who sat on the bench brought nothing.</li><li>Kickers and defenses are kept apart, because everybody streams them.</li><li>A drafted player who was dropped and added back by the same team still counts as drafted. Players who came in a trade aren\u2019t pickups.</li><li>Regular season only. Moves are Yahoo\u2019s own count.</li></ul></details></section></div>'; };
 
 V.ledger = function(y){
   y = S[y]?+y:null;
@@ -1012,6 +1055,7 @@ V.managers = function(id){
     ['Playoffs',p.playoffs.length+' of '+p.seasons.length,'Playoff record '+rec(p.pw,p.pl)],
     ['Points a game',f1(p.ppg),'Allowed '+f1(p.papg)],
     ['Robbed or gifted',signed(p.luck)+' wins','Real record against the record the points earned'],
+    p.wv?['Off the waiver wire',f1(p.wv.pw),'Points a week from pickups, '+ord(p.wv.rank)+' all time; '+f1(p.wv.moves/p.wv.n)+' moves a season']:['','',''],
     p.bench?['Lineup score',f1(p.bench.lp)+'%',ord(p.bench.rank)+' all time; leaves '+f1(p.bench.lb)+' points a week on the bench']:['','',''],
     ['Best week',p.high?f2(p.high[0]):'',p.high?p.high[1]+', week '+p.high[2]:''],
     ['Worst week',p.lowScore?f2(p.lowScore[0]):'',p.lowScore?p.lowScore[1]+', week '+p.lowScore[2]:''],
@@ -1024,15 +1068,16 @@ V.managers = function(id){
 };
 
 V.drafts = function(y){
-  var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
-  var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
+  var val = (y==='value'), all = (y==='all'||val); y = S[y]?+y:(all?null:NOW[0]);
+  var chips = '<div class="chips"><a href="#/drafts/all"'+(all&&!val?' aria-current="true"':'')+'>All time</a><a href="#/drafts/value"'+(val?' aria-current="true"':'')+'>Steals and value</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224b'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224c'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
   function gcls(g){ return g==='A'?'gold':g==='B'?'pos':g==='F'?'neg':g==='D'?'warn':''; }
   function sgn(n){ return '<span class="'+(n<0?'neg':'pos')+'">'+signed(n,0)+'</span>'; }
+  if(val) return draftValue(D,head,chips);
   if(all){
     var A=D.alltime; if(!A) return head+'<div class="wrap"><section>'+chips+'<p class="lede">Draft grades are not loaded yet.</p></section></div>';
     var rows = Object.keys(A.people).map(function(k){ var o=A.people[k]; o.id=k; return o; });
@@ -1299,8 +1344,8 @@ function route(){
   var ha=document.getElementById('ha'), hb=document.getElementById('hb');
   if(ha&&hb){ var go=function(){ if(ha.value&&hb.value){ route.fresh=true; location.hash='#/h2h/'+ha.value+'/'+hb.value; } }; ha.onchange=go; hb.onchange=go; }
 }
-var NAVNAME = {standings:'Standings', ledger:'$5 ledger', bench:'Bench'};  // shorter names so the menu fits on one line on a computer
-document.getElementById('nav').innerHTML = '<a href="#/">Home</a>'+SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(NAVNAME[s[0]]||s[1])+'</a>';}).join('');
+var NAVNAME = {standings:'Standings', ledger:'$5 ledger', bench:'Bench', waivers:'Waivers'};  // shorter names so the menu fits on one line on a computer
+document.getElementById('nav').innerHTML = SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(NAVNAME[s[0]]||s[1])+'</a>';}).join('');
 var b = RB.meta.built.split('-'), months=['January','February','March','April','May','June','July','August','September','October','November','December'];
 document.getElementById('foot').innerHTML = 'Scores come from the league\u2019s Yahoo pages, '+YEARS[0]+' through week '+NOW[1]+' of '+NOW[0]+' ('+RB.meta.games.toLocaleString('en-US')+' games). Updated '+months[+b[1]-1]+' '+(+b[2])+', '+b[0]+'. This page isn\u2019t run by Yahoo. <a href="https://loser-bracket.natemonroe21.workers.dev/">Loser bracket</a>';
 window.addEventListener('hashchange',route);

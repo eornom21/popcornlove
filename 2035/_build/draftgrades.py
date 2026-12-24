@@ -26,6 +26,9 @@ def fnum(x):
     except Exception: return 0.0
 
 GSIS_POS = {}
+# The id file has the position a player ended his career at. These were started at receiver in our lineups those years (checked 12/24/2026 against every roster).
+WAS_WR = {26652: range(2013, 2021), 27556: range(2014, 2019), 27570: range(2014, 2020), 28429: range(2015, 2021)}   # C. Patterson, K. Benjamin, J. Matthews, D. Funchess (Yahoo ids)
+WR_THEN = set()
 
 def season_points(nfl, year, last_week):
     """gsis id -> [name, position, points] for NFL regular-season weeks 1..last_week, in this league's scoring."""
@@ -37,6 +40,7 @@ def season_points(nfl, year, last_week):
         gp = GSIS_POS.get(r['player_id'])            # the id file's position wins; the stats file leaves some blank or lists two-way players on defense
         pos = gp if gp in SKILL else (r.get('position_group') or r.get('position'))
         if pos == 'FB': pos = 'RB'
+        if (year, r['player_id']) in WR_THEN: pos = 'WR'
         if pos not in SKILL: continue
         ints = fnum(r.get('interceptions', r.get('passing_interceptions')))
         pts = (fnum(r['passing_yards']) / 25 + 6 * fnum(r['passing_tds']) - 2 * ints
@@ -54,6 +58,8 @@ def main(nfl):
     ypos = {r['yahoo_id']: r['position'] for r in ids if r['yahoo_id'] not in ('', 'NA')}
     for r in ids:
         if r['gsis_id'] not in ('', 'NA'): GSIS_POS[r['gsis_id']] = 'RB' if r['position'] == 'FB' else r['position']
+    for yid, yrs in WAS_WR.items():
+        for y in yrs: WR_THEN.add((y, y2g[str(yid)]))
     name_pos = {}
     for r in ids: name_pos.setdefault(norm(r['name']), set()).add(r['position'])
     seasons = {}
@@ -72,17 +78,22 @@ def main(nfl):
         for pos, k in (('QB', n), ('TE', n), ('RB', round(2.5 * n)), ('WR', round(2.5 * n))):
             ranked = sorted((p for (nm, ps, p) in pts.values() if ps == pos), reverse=True)
             repl[pos] = ranked[k - 1] if len(ranked) >= k else 0.0
-        unmatched = 0
+        # where everybody finished: rank at his position, and rank in a redraft of the whole league by points above replacement
+        finish = {}
+        for pos in SKILL:
+            for i, (gid, v) in enumerate(sorted([(g, v) for g, v in pts.items() if v[1] == pos], key=lambda t: -t[1][2])): finish[gid] = i + 1
+        redraft = {gid: i + 1 for i, (gid, v) in enumerate(sorted([(g, v) for g, v in pts.items() if v[2] > repl[v[1]]], key=lambda t: -(t[1][2] - repl[t[1][1]])))}
+        taken = collections.Counter(); unmatched = 0
         for rd, pk, player, pid, tid in S['draft']:
             overall = (rd - 1) * n + pk
             gid = y2g.get(str(pid)) if pid else None
-            pos = None; p = None
+            pos = None; p = None; who = gid if gid in pts else None
             if gid in pts:
                 pos, p = pts[gid][1], pts[gid][2]
             else:
                 cand = byname.get(norm(player), [])
                 if len(cand) == 1:
-                    pos, p = pts[cand[0]][1], pts[cand[0]][2]
+                    pos, p = pts[cand[0]][1], pts[cand[0]][2]; who = cand[0]
                 else:
                     ip = ypos.get(str(pid)) if pid else None
                     if ip in SKILL or ip == 'FB': pos, p = ('RB' if ip == 'FB' else ip), 0.0      # drafted, never played that season
@@ -95,7 +106,8 @@ def main(nfl):
                 value = max(p - repl[pos], 0.0)
             else:
                 value = 0.0
-            picks.append({'y': y, 'n': n, 'rd': rd, 'pk': pk, 'ov': overall, 'player': player, 'tid': tid, 'pos': pos or '?', 'pts': round(p, 1) if p is not None else None, 'value': value, 'last': last})
+            if pos in SKILL: taken[pos] += 1
+            picks.append({'dr': taken[pos] if pos in SKILL else None, 'fr': finish.get(who), 're': redraft.get(who), 'y': y, 'n': n, 'rd': rd, 'pk': pk, 'ov': overall, 'player': player, 'tid': tid, 'pos': pos or '?', 'pts': round(p, 1) if p is not None else None, 'value': value, 'last': last})
         report[y] = {'last': last, 'repl': {k: round(v, 1) for k, v in repl.items()}, 'unmatched': unmatched}
     # what a pick at each slot usually returns: average value of skill picks near that slot, all seasons, made non-increasing
     maxov = max(p['ov'] for p in picks)
@@ -127,7 +139,7 @@ def main(nfl):
                          'best': [best['player'], best['rd'], round(best['sur'], 1)], 'worst': [worst['player'], worst['rd'], round(worst['sur'], 1)]})
         rows.sort(key=lambda r: -r['score'])
         out['seasons'][str(y)] = {'through': report[y]['last'], 'repl': report[y]['repl'], 'unmatched': report[y]['unmatched'], 'teams': rows,
-                                  'picks': [[p['rd'], p['pk'], p['pos'], p['pts'], round(p['value'], 1), round(p['sur'], 1)] for p in mine]}
+                                  'picks': [[p['rd'], p['pk'], p['pos'], p['pts'], round(p['value'], 1), round(p['sur'], 1), p['dr'], p['fr'], p['re']] for p in mine]}
     json.dump(out, open(os.path.join(HERE, 'draftgrades.json'), 'w'), separators=(',', ':'))
     for y in sorted(report): print(y, report[y])
     top = sorted(picks, key=lambda p: -p['sur'])[:8]; bot = sorted(picks, key=lambda p: p['sur'])[:8]
