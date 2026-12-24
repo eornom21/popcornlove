@@ -303,6 +303,110 @@ tr.me td{background:rgba(231,185,76,.10)} tr.me td:first-child{box-shadow:inset 
 .what ul{margin:2px 0 0;padding-left:18px;display:grid;gap:6px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--gold);color:#221503;font:600 15px/1 var(--f-text);padding:11px 18px;border-radius:999px;z-index:60;box-shadow:0 6px 24px rgba(0,0,0,.5)}
 @media print{.mebox,.tools,.toast{display:none}}
+
+/* ---- Dec 23, round 2: bracket, career line, phone menu, tappable records, app ---- */
+.menub{display:none}
+.menu[hidden]{display:none}
+@media(min-width:760px){.menu{display:none!important}}
+@media(max-width:759px){
+  #nav{display:none}
+  .top .wrap{flex-wrap:nowrap;justify-content:space-between}
+  .menub{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;margin:0 0 6px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:var(--chalk);font:600 15px/1 var(--f-text);cursor:pointer}
+  .menu{border-top:1px solid var(--line);background:var(--night);max-height:calc(100vh - 64px);overflow:auto}
+  .menu .wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-top:12px;padding-bottom:16px}
+  .menu a{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--chalk);font:600 16px/1.1 var(--f-text);text-decoration:none}
+  .menu a[aria-current="page"]{border-color:var(--gold);color:var(--gold)}
+  .menu a.mine{grid-column:1/-1;background:var(--gold);color:#221503;border-color:var(--gold)}
+}
+.face.former{filter:saturate(.4)}
+.rl a{color:inherit;text-decoration:none}
+.rl .fl{flex:none;display:inline-flex}
+.rl b a{border-bottom:1px solid rgba(231,185,76,.5)}
+.rl a.yl{color:var(--mute);border-bottom:1px solid rgba(174,164,198,.5);font-weight:500}
+.bk{display:grid;gap:12px;max-width:980px}
+@media(min-width:760px){.bk{grid-template-columns:repeat(3,minmax(0,1fr));align-items:center}}
+.bcol{display:grid;gap:8px;align-content:center}
+.bcol h4{margin:0 0 2px;font:600 13px/1.2 var(--f-text);color:var(--mute)}
+.bx{border:1px solid var(--line);border-radius:12px;background:var(--panel);overflow:hidden}
+.bxr{display:grid;grid-template-columns:18px 22px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:38px;padding:5px 10px;text-decoration:none;color:var(--mute);font:500 14.5px/1.2 var(--f-text)}
+.bxr+.bxr{border-top:1px solid var(--line)}
+.bxr .sd{font:600 12px/1 var(--f-num);text-align:right}
+.bxr .nm{grid-column:3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--chalk)}
+.bxr .pt{grid-column:4;font:600 14.5px/1 var(--f-num);font-variant-numeric:tabular-nums}
+.bxr.w{background:rgba(231,185,76,.12)} .bxr.w .nm,.bxr.w .pt{color:var(--gold-hi);font-weight:700}
+.bxr.lz .nm{color:var(--mute)}
+.bxr.me .nm{text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:3px}
+.what.wide{max-width:760px}
+.cw{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:8px 6px 2px;max-width:760px}
+.cw svg{display:block;width:100%;height:auto}
+.cg{stroke:var(--line);stroke-width:1}
+.cl{fill:var(--mute);font:500 11px var(--f-num)}
+.cp{fill:none;stroke:var(--royal);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.cd{fill:var(--panel2);stroke:var(--mute);stroke-width:2}
+.cd.po{fill:var(--chalk);stroke:var(--chalk)}
+.cd.ch{fill:var(--gold);stroke:var(--gold-hi);stroke-width:3}
+.cd.lv{fill:var(--panel);stroke:var(--gold);stroke-width:2.5}
+.getapp{margin-top:26px}
+@media print{.menub,.menu,.getapp{display:none}}
+
+/* ---- Dec 23, round 3: finish grid, points map, share picture ---- */
+.plate .yr{font-size:13px}
+.tw td>a:not(.who){display:inline-block;padding:8px 5px;margin:-8px -5px}
+.hm{max-width:760px;display:grid;gap:2px}
+.hmr{display:grid;grid-template-columns:minmax(0,104px) repeat(var(--n),minmax(0,1fr));gap:2px;align-items:center}
+.hmh span{font:600 11px/1 var(--f-num);color:var(--mute);text-align:center;padding:0 0 3px}
+.hmn{display:flex;align-items:center;gap:6px;min-width:0;min-height:28px;padding-right:4px;text-decoration:none;font:600 13px/1.1 var(--f-text)}
+.hmn b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hmr.me .hmn b{color:var(--gold)}
+.hc{display:flex;align-items:center;justify-content:center;height:28px;border-radius:4px;font:600 12px/1 var(--f-num);font-variant-numeric:tabular-nums;text-decoration:none}
+.hf1{background:#E7B94C;color:#160C2B;font-weight:700}
+.hf2{background:#D6CAFF;color:#160C2B}
+.hf3{background:#7257D6;color:#fff}
+.hf4{background:#4A3890;color:var(--chalk)}
+a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
+.hmk{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font:500 13px/1.2 var(--f-text);color:var(--mute)}
+.hmk span{display:inline-flex;align-items:center;gap:6px}
+.hmk i{width:14px;height:14px;border-radius:3px;display:inline-block}
+@media(max-width:379px){.hmr{grid-template-columns:minmax(0,66px) repeat(var(--n),minmax(0,1fr))}.hmn .face{display:none}.hmn{font-size:12px}.hc{font-size:10.5px}}
+.pm{max-width:760px}
+.pmy,.pmx{font:500 12.5px/1.2 var(--f-text);color:var(--mute)}
+.pmy{margin:0 0 8px 34px}
+.pmx{margin:24px 18px 0 34px;text-align:center}
+.pmp{position:relative;height:360px;margin:0 18px 0 34px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+@media(min-width:760px){.pmp{height:430px}}
+.pmp>i{position:absolute;pointer-events:none}
+.pgx{top:0;bottom:0;width:1px;background:var(--line)}
+.pgy{left:0;right:0;height:1px;background:var(--line)}
+.pgx b,.pgy b{position:absolute;font:500 11px/1 var(--f-num);color:var(--mute)}
+.pgx b{top:calc(100% + 7px);left:50%;transform:translateX(-50%)}
+.pgy b{right:calc(100% + 7px);top:50%;transform:translateY(-50%)}
+.pvx{top:0;bottom:0;width:0;border-left:1.5px dashed var(--mute);opacity:.75}
+.pvy{left:0;right:0;height:0;border-top:1.5px dashed var(--mute);opacity:.75}
+.pal{position:absolute;font:500 11px/1.15 var(--f-text);color:var(--mute);background:var(--night);padding:1px 4px;border-radius:3px;pointer-events:none;white-space:nowrap}
+.pk{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:7px;box-shadow:0 0 0 2px var(--night);text-decoration:none;z-index:2}
+.pk .face{border-radius:7px}
+.pk.me{box-shadow:0 0 0 2px var(--gold);z-index:3}
+.pk:hover,.pk:focus-visible{z-index:5;box-shadow:0 0 0 2px var(--chalk)}
+.pn{position:absolute;white-space:nowrap;font:600 11.5px/1 var(--f-text);color:var(--chalk);pointer-events:none;text-shadow:0 0 3px var(--night),0 0 3px var(--night),0 0 2px var(--night)}
+.pk.me .pn{color:var(--gold)}
+.pn.nr{left:31px;top:7px} .pn.nl{right:31px;top:7px} .pn.nb{left:50%;top:31px;transform:translateX(-50%)} .pn.nt{left:50%;bottom:31px;transform:translateX(-50%)}
+.pn.ne{left:28px;bottom:21px} .pn.se{left:28px;top:23px} .pn.nw{right:28px;bottom:21px} .pn.sw{right:28px;top:23px}
+.pn.poff{display:none}
+.pmk{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin:10px 18px 0 34px;font:500 12.5px/1.2 var(--f-text);color:var(--mute)}
+.pmk:empty{display:none}
+.pmk a{display:inline-flex;align-items:center;gap:5px;min-height:30px;color:var(--chalk);text-decoration:none}
+.pmk .face{width:20px!important;height:20px!important;border-radius:5px}
+.pmk b{font-weight:600}
+.ptip{display:none;position:absolute;bottom:34px;left:50%;transform:translateX(-50%);white-space:nowrap;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font:500 12.5px/1.35 var(--f-text);color:var(--mute);z-index:6;box-shadow:0 6px 18px rgba(0,0,0,.5);pointer-events:none}
+.ptip b{color:var(--chalk);font:700 13.5px var(--f-num)}
+.pk:hover .ptip,.pk:focus-visible .ptip{display:block}
+.pk.ptl .ptip{left:-4px;transform:none} .pk.ptr .ptip{left:auto;right:-4px;transform:none} .pk.pbt .ptip{bottom:auto;top:34px}
+.shr{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;background:rgba(8,4,18,.9);display:flex;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.shrb{max-width:400px;width:100%;margin:auto}
+.shrb img{width:auto;max-width:100%;height:auto;max-height:64vh;margin:0 auto;border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.6)}
+.shrb .bar{justify-content:center;margin:14px 0 0}
+.shrb .note{text-align:center;margin:10px auto 0}
+@media print{.shr{display:none}}
 </style>
 </head>
 <body>
@@ -310,7 +414,9 @@ tr.me td{background:rgba(231,185,76,.10)} tr.me td:first-child{box-shadow:inset 
   <div class="wrap">
     <a class="brand" href="#/"><b>2035</b><span>Record Book</span></a>
     <nav id="nav" aria-label="Sections"></nav>
+    <button id="menub" class="menub" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
+  <div id="menu" class="menu" hidden></div>
 </header>
 <main id="app"><div class="wrap"><p style="padding:40px 0">Loading the record book…</p></div></main>
 <footer><div class="wrap" id="foot"></div></footer>
@@ -396,7 +502,7 @@ tr.me td{background:rgba(231,185,76,.10)} tr.me td:first-child{box-shadow:inset 
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261223f"></script>
+<script src="data.js?v=20261223g"></script>
 <script>
 (function(){
 'use strict';
@@ -426,7 +532,7 @@ function signed(n,d){ var v=Number(n).toFixed(d==null?1:d); return (n>0?'+':'')+
 function rec(w,l,t){ return w+'-'+l+(t?'-'+t:''); }
 function pct3(x){ var s=Number(x).toFixed(3); return s.charAt(0)==='0'?s.slice(1):s; }
 function ord(n){ var s=['th','st','nd','rd'], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
-function face(pid,size){ var p=P[pid]; size=size||28; return '<img class="face" src="img/m-'+p.mascot+'-'+(size>80?512:160)+'.webp" width="'+size+'" height="'+size+'" alt="" loading="lazy" style="width:'+size+'px;height:'+size+'px;background:'+p.color+'">'; }
+function face(pid,size){ var p=P[pid]; size=size||28; return '<img class="face'+(p.active?'':' former')+'" src="img/m-'+p.mascot+'-'+(size>80?512:160)+'.webp" width="'+size+'" height="'+size+'" alt="" loading="lazy" style="width:'+size+'px;height:'+size+'px;background:'+p.color+'">'; }
 function who(pid,sub,size){ return '<a class="who" href="#/managers/'+pid+'">'+face(pid,size)+'<span>'+esc(P[pid].name)+(sub?'<small>'+esc(sub)+'</small>':'')+'</span></a>'; }
 function name(pid){ return esc(P[pid].name); }
 function img(n,cls){ return '<img class="'+(cls||'bg')+'" src="img/'+n+'-800.webp" srcset="img/'+n+'-800.webp 800w, img/'+n+'-1600.webp 1600w" sizes="100vw" alt="">'; }
@@ -469,7 +575,7 @@ document.addEventListener('keydown',function(e){ if((e.key==='Enter'||e.key===' 
 
 /* ranked list: items rendered by fn(item) -> {pid, title, sub, val} */
 function rlist(title,desc,items,fn,show){
-  show=show||5; var li=items.map(function(it,i){ var o=fn(it); return '<li><span class="rk">'+(i+1)+'</span>'+face(o.pid,30)+'<div class="rb"><b>'+o.title+'</b><small>'+o.sub+'</small></div><span class="val">'+o.val+'</span></li>'; });
+  show=show||5; var li=items.map(function(it,i){ var o=fn(it); return '<li><span class="rk">'+(i+1)+'</span><a class="fl" href="#/managers/'+o.pid+'" aria-label="'+esc(name(o.pid))+'">'+face(o.pid,30)+'</a><div class="rb"><b>'+linkify(o.title)+'</b><small>'+o.sub+'</small></div><span class="val">'+o.val+'</span></li>'; });
   var more = li.length>show ? '<details><summary>Show the top '+li.length+'</summary><ol start="'+(show+1)+'">'+li.slice(show).join('')+'</ol></details>' : '';
   return '<div class="rl"><h3>'+esc(title)+'</h3>'+(desc?'<p>'+esc(desc)+'</p>':'')+'<ol>'+li.slice(0,show).join('')+'</ol>'+more+'</div>';
 }
@@ -508,13 +614,13 @@ V.home = function(){
     var T=byTid(NOW[0]); var rounds={QF:'Quarterfinals',SF:'Semifinals',F:'Final','3rd':'3rd-place game'};
     var rows = cur.bracket.filter(function(b){return !b.bye && rounds[b.r];}).map(function(b){
       var a=T[b.a], bb=T[b.b]; var done=b.done; return '<div class="game"><div class="tag">'+rounds[b.r]+(done?'':', week '+b.w)+'</div><div class="a '+(done&&b.win===b.a?'w':done?'lz':'')+'">'+name(a.p)+'<small>'+esc(a.name)+'</small></div><div class="sc">'+(done?f2(b.pa)+' <span class="mute">to</span> '+f2(b.pb):'<span class="mute">plays</span>')+'</div><div class="b '+(done&&b.win===b.b?'w':done?'lz':'')+'">'+name(bb.p)+'<small>'+esc(bb.name)+'</small></div></div>'; }).join('');
-    live = '<section><h2>'+NOW[0]+' playoffs</h2><p class="lede">The '+NOW[0]+' plate gets engraved when the final is over. Scores here are final through week '+NOW[1]+'.</p><div class="games">'+rows+'</div><p class="note">The bottom six are playing for their own prize on the <a href="https://loser-bracket.natemonroe21.workers.dev/">loser bracket page</a>.</p></section>';
+    live = '<section><h2>'+NOW[0]+' playoffs</h2><p class="lede">The '+NOW[0]+' plate gets engraved when the final is over. Scores here are final through week '+NOW[1]+'.</p>'+bracketHTML(cur)+'<p class="note">The bottom six are playing for their own prize on the <a href="https://loser-bracket.natemonroe21.workers.dev/">loser bracket page</a>.</p></section>';
   }
   var cards = SECTIONS.map(function(s){ return '<a class="card" href="#/'+s[0]+'"><img src="img/'+s[2]+'-800.webp" alt="" loading="lazy"><div><b>'+esc(s[1])+'</b><span>'+esc(s[3])+'</span></div></a>'; }).join('');
   return '<div class="hero">'+img('hero')+'<div class="wrap"><h1 class="d">The Record Book</h1><p>Every game, every title and every $5 owed in the 2035 league since '+YEARS[0]+'.</p></div></div>'+
     '<div class="wrap">'+meBox()+'<section><h2>Title history</h2>'+plaque()+'</section>'+live+
     '<section><h2>The short version</h2><div class="tiles six">'+tiles+'</div></section>'+
-    '<section><h2>Look something up</h2><div class="cards">'+cards+'</div></section></div>';
+    '<section><h2>Look something up</h2><div class="cards">'+cards+'</div></section>'+appBox()+'</div>';
 };
 
 V.champions = function(){
@@ -563,7 +669,7 @@ V.standings = function(){
     {k:'af',label:'Average finish',get:function(p){return p.avgFinish;},fmt:function(p){return p.avgFinish==null?'':f1(p.avgFinish);},dir:'asc'}
   ],rows,{sort:'pct',dir:'desc'});
   return banner('scoreboard','All-time standings','Regular seasons, '+YEARS[0]+' to '+NOW[0]+'. Tap a column to sort.')+'<div class="wrap"><section><div class="bar"><a class="btn'+(all?'':' on')+'" href="#/standings">Current 14</a><a class="btn'+(all?' on':'')+'" href="#/standings/all">Everyone who has played</a></div>'+t+
-  '<p class="note">Records are regular season only. '+NOW[0]+' is counted through week '+Math.min(NOW[1],S[NOW[0]].regWeeks)+'. The league had 10 teams in 2013, 12 in 2014 and 2015, and 14 since 2016.</p></section></div>';
+  '<p class="note">Records are regular season only. '+NOW[0]+' is counted through week '+Math.min(NOW[1],S[NOW[0]].regWeeks)+'. The league had 10 teams in 2013, 12 in 2014 and 2015, and 14 since 2016.</p></section>'+pointsMap(rows.filter(function(p){return p.g>0;}).map(function(p){return {pid:p.id,x:p.ppg,y:p.papg};}),{d:1,xl:'Points scored a game',yl:'Points allowed a game',lede:'Left to right is how much each team scores. Bottom to top is how much its opponents score against it, so the higher a team sits, the tougher its luck. The dashed lines are the average. Regular seasons, all years.'})+'<section><h2>Every finish, every year</h2><p class="lede">Where each manager finished each season, '+YEARS[0]+' on the left to '+NOW[0]+' on the right, with the best average finish at the top. Tap a square for that season.</p>'+finishGrid(rows.map(function(p){return p.id;}))+'<p class="note">The number is the final place. '+(S[NOW[0]].done?'':NOW[0]+' shows the regular-season seed until the season ends. ')+'A gap means not in the league that year.</p></section></div>';
 };
 
 function pairGames(a,b){ var out=[]; YEARS.forEach(function(y){ var T=byTid(y); S[y].weeks.forEach(function(W){ if(!W.final) return; W.games.forEach(function(g){ var pa=T[g[0]].p, pb=T[g[2]].p; if(OFFICIAL.indexOf(g[4])<0) return;
@@ -691,7 +797,7 @@ V.seasons = function(y){
   var facts='<div class="tiles">'+(Sx.done?'<div class="tile"><span class="lab">Champion</span><span class="big">'+name(c.champ)+'</span><span class="sub">'+esc(c.champTeam)+', beat '+name(c.second)+' '+f2(c.score[0])+' to '+f2(c.score[1])+'</span></div>':'')+
     (hw?'<div class="tile"><span class="lab">High week</span><span class="big">'+f2(hw[1])+'</span>'+who(T[hw[0]].p)+'<span class="sub">Week '+hw[2]+'</span></div>':'')+
     (lw?'<div class="tile"><span class="lab">Low week</span><span class="big">'+f2(lw[1])+'</span>'+who(T[lw[0]].p)+'<span class="sub">Week '+lw[2]+'</span></div>':'')+'</div>';
-  return banner('shelf',y+' season',Sx.n+' teams, '+Sx.regWeeks+' regular-season weeks.'+(Sx.done?'':' Still being played.'))+'<div class="wrap"><section>'+chips+facts+'</section><section><h2>Standings</h2>'+t+'<p class="note">Shaded rows made the championship bracket. Points are regular season.</p></section>'+(br?'<section><h2>Championship bracket</h2><div class="games">'+br+'</div></section>':'')+'<section><h2>Every week</h2>'+weeks+'<p class="note"><a href="#/ledger/'+y+'">See the '+y+' $5 ledger</a> or <a href="#/drafts/'+y+'">the '+y+' draft</a>.</p></section></div>';
+  return banner('shelf',y+' season',Sx.n+' teams, '+Sx.regWeeks+' regular-season weeks.'+(Sx.done?'':' Still being played.'))+'<div class="wrap"><section>'+chips+facts+'</section><section><h2>Standings</h2>'+t+'<p class="note">Shaded rows made the championship bracket. Points are regular season.</p></section>'+pointsMap(Sx.teams.map(function(t){return {pid:t.p,x:t.pf,y:t.pa};}),{d:0,xl:'Points scored',yl:'Points allowed',lede:'Left to right is how much each team scored in the '+y+' regular season. Bottom to top is how much its opponents scored against it, so the higher a team sits, the tougher its luck. The dashed lines are the league average.'})+(br?'<section><h2>Championship bracket</h2>'+bracketHTML(Sx)+'<details class="what wide noprint"><summary>Every playoff game, place games included</summary><div class="games">'+br+'</div></details></section>':'')+'<section><h2>Every week</h2>'+weeks+'<p class="note"><a href="#/ledger/'+y+'">See the '+y+' $5 ledger</a> or <a href="#/drafts/'+y+'">the '+y+' draft</a>.</p></section></div>';
 };
 
 V.managers = function(id){
@@ -740,7 +846,7 @@ V.drafts = function(y){
   var all = (y==='all'); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223f'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261223g'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
@@ -774,6 +880,166 @@ V.drafts = function(y){
 V.rules = function(){ return banner('rules','Rules','How the 2035 league works, on one page.')+'<div class="wrap"><div class="rules">'+document.getElementById('rules-src').innerHTML+'</div></div>'; };
 
 /* ---------- router ---------- */
+/* ---------- Dec 23, round 2 ---------- */
+var NAMES = null;
+function linkify(t){ if(!NAMES) NAMES=everyone().map(function(k){return [k,name(k)];}).sort(function(a,b){return b[1].length-a[1].length;});
+  var parts=String(t).replace(/<span class="mute">(\d{4})<\/span>/g,'<a class="yl" href="#/seasons/$1">$1</a>').split(/(<[^>]+>)/), inA=false;
+  return parts.map(function(s,i){ if(i%2){ if(/^<a\b/.test(s)) inA=true; else if(/^<\/a/.test(s)) inA=false; return s; } if(inA||!s) return s;
+    var out=s, used=[]; NAMES.forEach(function(n){ var re=new RegExp('(^|[^A-Za-z\u0001])'+n[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z])');
+      out=out.replace(re,function(m,p){ used.push('<a href="#/managers/'+n[0]+'">'+n[1]+'</a>'); return p+'\u0001'+(used.length-1)+'\u0001'; }); });
+    return out.replace(/\u0001(\d+)\u0001/g,function(m,j){ return used[+j]; }); }).join(''); }
+function bracketHTML(Sx){ var T={}; Sx.teams.forEach(function(t){ T[t.tid]=t; }); var RN=[['QF','Quarterfinals'],['SF','Semifinals'],['F','Final']];
+  function row(tid,seed,pts,win,done){ var t=T[tid]; if(!t) return '<div class="bxr"><span class="sd"></span><span class="nm mute">To be decided</span></div>';
+    return '<a class="bxr'+(done&&win===tid?' w':done?' lz':'')+(isMe({p:t.p})?' me':'')+'" href="#/managers/'+t.p+'"><span class="sd">'+(seed||'')+'</span>'+face(t.p,22)+'<span class="nm">'+name(t.p)+'</span><span class="pt">'+(done?f2(pts):'')+'</span></a>'; }
+  function box(b){ return '<div class="bx">'+row(b.a,b.sa,b.pa,b.win,b.done)+(b.bye?'<div class="bxr"><span class="sd"></span><span class="nm mute">Bye</span></div>':row(b.b,b.sb,b.pb,b.win,b.done))+'</div>'; }
+  var cols=RN.map(function(rd){ var gs=Sx.bracket.filter(function(b){return b.r===rd[0];}); if(!gs.length&&rd[0]==='QF') return '';
+    var inner=gs.length?gs.map(box).join(''):'<div class="bx">'+row(null)+row(null)+'</div>'+(rd[0]==='SF'?'<div class="bx">'+row(null)+row(null)+'</div>':'');
+    if(rd[0]==='F'){ var th=Sx.bracket.filter(function(b){return b.r==='3rd';}); if(th.length) inner+='<h4>Third place</h4>'+th.map(box).join(''); }
+    return '<div class="bcol"><h4>'+rd[1]+'</h4>'+inner+'</div>'; }).join('');
+  return '<div class="bk">'+cols+'</div>'; }
+function careerLine(id){ var p=P[id], ys=YEARS, n=ys.length, W=NARROW.matches?350:700, H=NARROW.matches?190:230, L=26, R=12, T=16, B=28, mx=14;
+  function X(i){ return L+(W-L-R)*(n>1?i/(n-1):.5); } function Y(r){ return T+(H-T-B)*((r-1)/(mx-1)); }
+  var pts=[], segs=[], cur=[];
+  ys.forEach(function(y,i){ var t=S[y].teams.filter(function(t){return t.p===id;})[0], live=t&&t.rank==null, r=t?(live?t.regRank:t.rank):null;
+    if(!t||r==null){ if(cur.length) segs.push(cur); cur=[]; return; }
+    var o={x:X(i),y:Y(r),r:r,yr:y,live:live,made:t.made,champ:r===1&&!live}; pts.push(o); cur.push(o); });
+  if(cur.length) segs.push(cur); if(pts.length<2) return '';
+  var g='';
+  [1,4,8,14].forEach(function(r){ g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(r).toFixed(1)+'" y2="'+Y(r).toFixed(1)+'" class="cg"/><text x="'+(L-7)+'" y="'+(Y(r)+4).toFixed(1)+'" class="cl" text-anchor="end">'+r+'</text>'; });
+  ys.forEach(function(y,i){ g+='<text x="'+X(i).toFixed(1)+'" y="'+(H-8)+'" class="cl" text-anchor="middle">\u2019'+String(y).slice(2)+'</text>'; });
+  segs.forEach(function(s){ if(s.length>1) g+='<polyline class="cp" points="'+s.map(function(o){return o.x.toFixed(1)+','+o.y.toFixed(1);}).join(' ')+'"/>'; });
+  pts.forEach(function(o){ g+='<a href="#/seasons/'+o.yr+'"><circle cx="'+o.x.toFixed(1)+'" cy="'+o.y.toFixed(1)+'" r="'+(o.champ?7:5.5)+'" class="cd'+(o.champ?' ch':o.live?' lv':o.made?' po':'')+'"><title>'+o.yr+': '+(o.live?'seeded '+ord(o.r):'finished '+ord(o.r))+'</title></circle></a>'; });
+  return '<section><h2>Finish by year</h2><p class="lede">First place is at the top. Gold is a title, white is a playoff year, grey missed the playoffs, and a gold ring is this season\u2019s seed. Tap a dot for that season.</p><div class="cw"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(p.name)+'\u2019s finish each season">'+g+'</svg></div></section>'; }
+var INSTALL = null;
+window.addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); INSTALL=e; var b=document.getElementById('instb'); if(b) b.hidden=false; });
+function standalone(){ return window.navigator.standalone===true||!!(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches); }
+function appBox(){ if(standalone()) return ''; var ios=/iPhone|iPad|iPod/.test(navigator.userAgent);
+  return '<section class="getapp noprint"><h2>Keep it on your phone</h2><p class="lede">'+(ios?'In Safari, tap the three lines in the bar, then Share, then Add to Home Screen, then Add. It opens like an app, and it keeps working without a signal once you have opened it.':'Add this page to your home screen and it opens like an app. It keeps working without a signal once you have opened it.')+'</p><button class="btn gold" id="instb" type="button" data-install'+(INSTALL?'':' hidden')+'>Add it now</button></section>'; }
+var MENU = null;
+function menuDraw(){ if(!MENU) MENU=[['','Home'],['managers','Managers'],['h2h','Head to head']].concat(SECTIONS.filter(function(s){return s[0]!=='managers'&&s[0]!=='h2h';}).map(function(s){return [s[0],NAVNAME[s[0]]||s[1]];}));
+  var m=me(), r=location.hash.replace(/^#\/?/,'').split('/')[0]||'';
+  document.getElementById('menu').innerHTML='<div class="wrap">'+(m?'<a class="mine" href="#/managers/'+m+'">'+face(m,26)+'<span>Your page</span></a>':'')+MENU.map(function(x){ return '<a href="#/'+x[0]+'"'+(x[0]===r?' aria-current="page"':'')+'>'+esc(x[1])+'</a>'; }).join('')+'</div>'; }
+function menuSet(open){ var m=document.getElementById('menu'), b=document.getElementById('menub'); if(!m||!b) return; if(open) menuDraw(); m.hidden=!open; b.setAttribute('aria-expanded',open?'true':'false'); b.textContent=open?'Close':'Menu'; }
+document.addEventListener('click',function(e){ var t=e.target, m=document.getElementById('menu'), x;
+  if(t.closest&&t.closest('#menub')){ menuSet(m.hidden); return; }
+  if(m&&!m.hidden&&(!t.closest('#menu')||t.closest('#menu a'))) menuSet(false);
+  if((x=t.closest&&t.closest('[data-install]'))&&INSTALL){ INSTALL.prompt(); INSTALL=null; x.hidden=true; }
+});
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') menuSet(false); });
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='127.0.0.1'||location.hostname==='localhost')){
+  window.addEventListener('load',function(){ setTimeout(function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); },2500); }); }
+/* ---------- Dec 23, round 3: finish grid, points map, share picture ---------- */
+function finishGrid(ids){ var ys=YEARS, m=me();
+  var ps=ids.map(function(k){return P[k];}).sort(function(a,b){ return (a.avgFinish==null?99:a.avgFinish)-(b.avgFinish==null?99:b.avgFinish); });
+  var head='<div class="hmr hmh" aria-hidden="true"><span></span>'+ys.map(function(y){ return '<span>'+String(y).slice(2)+'</span>'; }).join('')+'</div>';
+  var body=ps.map(function(p){ return '<div class="hmr'+(p.id===m?' me':'')+'"><a class="hmn" href="#/managers/'+p.id+'">'+face(p.id,20)+'<b>'+name(p.id)+'</b></a>'+ys.map(function(y){
+      var t=S[y].teams.filter(function(t){return t.p===p.id;})[0]; if(!t) return '<span class="hc"></span>';
+      var live=t.rank==null, r=live?t.regRank:t.rank, c=!live&&r===1?1:!live&&r<=3?2:t.made?3:4, say=esc(p.name)+', '+y+': '+(live?'seeded '+ord(r):'finished '+ord(r))+' of '+S[y].n;
+      return '<a class="hc hf'+c+'" href="#/seasons/'+y+'" title="'+say+'" aria-label="'+say+'">'+r+'</a>'; }).join('')+'</div>'; }).join('');
+  return '<div class="hm" style="--n:'+ys.length+'">'+head+body+'</div><div class="hmk"><span><i class="hf1"></i>Champion</span><span><i class="hf2"></i>2nd or 3rd</span><span><i class="hf3"></i>Made the playoffs</span><span><i class="hf4"></i>Missed the playoffs</span></div>'; }
+function niceTicks(lo,hi,n){ var raw=(hi-lo)/n, mag=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)), f=raw/mag, st=(f<1.5?1:f<3.5?2:f<7.5?5:10)*mag, out=[], v=Math.ceil(lo/st)*st; for(;v<=hi+1e-9;v+=st) out.push(Math.round(v*100)/100); return out; }
+function pointsMap(rows,o){ rows=rows.filter(function(r){ return isFinite(r.x)&&isFinite(r.y); }); if(rows.length<3) return '';
+  var xs=rows.map(function(r){return r.x;}), ys=rows.map(function(r){return r.y;}), sum=function(a){ return a.reduce(function(s,v){return s+v;},0); };
+  var x0=Math.min.apply(null,xs), x1=Math.max.apply(null,xs), y0=Math.min.apply(null,ys), y1=Math.max.apply(null,ys), px=(x1-x0)*.1||1, py=(y1-y0)*.1||1;
+  x0-=px; x1+=px; y0-=py; y1+=py;
+  function X(v){ return (v-x0)/(x1-x0)*100; } function Y(v){ return 100-(v-y0)/(y1-y0)*100; }
+  var ax=sum(xs)/xs.length, ay=sum(ys)/ys.length, d=o.d, m=me();
+  var grid=niceTicks(x0,x1,4).map(function(v){ return '<i class="pgx" style="left:'+X(v).toFixed(2)+'%"><b>'+v+'</b></i>'; }).join('')+niceTicks(y0,y1,4).map(function(v){ return '<i class="pgy" style="top:'+Y(v).toFixed(2)+'%"><b>'+v+'</b></i>'; }).join('');
+  var Xa=X(ax), Ya=Y(ay), near=function(f){ return rows.filter(function(r){ return f(X(r.x),Y(r.y)); }).length; };
+  var hEnd=near(function(x,y){ return x<40&&y>Ya-4&&y<Ya+13; })<near(function(x,y){ return x>60&&y>Ya-4&&y<Ya+13; })?'left':'right', vEnd=near(function(x,y){ return y<16&&x>Xa-5&&x<Xa+38; })<near(function(x,y){ return y>84&&x>Xa-5&&x<Xa+38; })?'top':'bottom';
+  var avg='<i class="pvx" style="left:'+Xa.toFixed(2)+'%"></i><i class="pvy" style="top:'+Ya.toFixed(2)+'%"></i><span class="pal" style="left:calc('+Xa.toFixed(2)+'% + 5px);'+vEnd+':3px">Average '+ax.toFixed(d)+'</span><span class="pal" style="'+hEnd+':3px;top:calc('+Ya.toFixed(2)+'% + 4px)">Average '+ay.toFixed(d)+'</span>';
+  var marks=rows.map(function(r){ var xx=X(r.x), yy=Y(r.y), nm=name(r.pid);
+    return '<a class="pk'+(r.pid===m?' me':'')+(xx<24?' ptl':xx>76?' ptr':'')+(yy<26?' pbt':'')+'" data-pr="'+(r.pid===m?999:(Math.abs(xx-50)+Math.abs(yy-50)).toFixed(1))+'" href="#/managers/'+r.pid+'" style="left:'+xx.toFixed(2)+'%;top:'+yy.toFixed(2)+'%" aria-label="'+nm+': '+r.x.toFixed(d)+' scored, '+r.y.toFixed(d)+' allowed">'+face(r.pid,26)+'<span class="pn nr">'+nm+'</span><span class="ptip"><b>'+r.x.toFixed(d)+'</b> scored, <b>'+r.y.toFixed(d)+'</b> allowed<br>'+nm+'</span></a>'; }).join('');
+  return '<section><h2>Points for and against</h2><p class="lede">'+o.lede+'</p><div class="pm"><div class="pmy">'+o.yl+'</div><div class="pmp">'+grid+avg+marks+'</div><div class="pmx">'+o.xl+'</div><div class="pmk"></div></div></section>'; }
+function pmPlace(){ Array.prototype.forEach.call(document.querySelectorAll('.pmp'),function(box){ var B=box.getBoundingClientRect(); if(!B.width) return;
+  var ks=Array.prototype.slice.call(box.querySelectorAll('.pk')), D=19, it, i, j;
+  var pts=ks.map(function(k){ k.style.transform=''; var r=k.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2; return {k:k,x:cx,y:cy,ox:cx,oy:cy}; });
+  for(it=0;it<16;it++){ for(i=0;i<pts.length;i++) for(j=i+1;j<pts.length;j++){ var p=pts[i], q=pts[j], dx=q.x-p.x, dy=q.y-p.y, dd=Math.sqrt(dx*dx+dy*dy); if(dd>=D) continue; if(dd<.01){ dx=1; dy=0; dd=1; } var push=(D-dd)/2; p.x-=dx/dd*push; p.y-=dy/dd*push; q.x+=dx/dd*push; q.y+=dy/dd*push; }
+    pts.forEach(function(p){ var mx=p.x-p.ox, my=p.y-p.oy, mm=Math.sqrt(mx*mx+my*my); if(mm>9){ p.x=p.ox+mx/mm*9; p.y=p.oy+my/mm*9; } }); }
+  pts.forEach(function(p){ var mx=p.x-p.ox, my=p.y-p.oy; if(Math.abs(mx)>.5||Math.abs(my)>.5) p.k.style.transform='translate('+mx.toFixed(1)+'px,'+my.toFixed(1)+'px)'; });
+  var taken=ks.map(function(k){ var r=k.getBoundingClientRect(); return [r.left-2,r.top-2,r.right+2,r.bottom+2]; });
+  Array.prototype.forEach.call(box.querySelectorAll('.pal'),function(el){ var r=el.getBoundingClientRect(); taken.push([r.left,r.top,r.right,r.bottom]); });
+  function hit(a){ for(var i=0;i<taken.length;i++){ var b=taken[i]; if(a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]) return true; } return a[0]<B.left+2||a[2]>B.right+14||a[1]<B.top-2||a[3]>B.bottom-2; }
+  ks.sort(function(a,b){ return (+b.getAttribute('data-pr'))-(+a.getAttribute('data-pr')); }).forEach(function(k){ var n=k.querySelector('.pn'), ok=false; if(!n) return;
+    ['nr','nl','nb','nt','ne','se','nw','sw'].some(function(c){ n.className='pn '+c; var r=n.getBoundingClientRect(), a=[r.left-1,r.top-1,r.right+1,r.bottom+1]; if(!hit(a)){ taken.push(a); ok=true; } return ok; });
+    if(!ok) n.className='pn poff'; });
+  var kd=box.parentNode.querySelector('.pmk'), miss=ks.filter(function(k){ var n=k.querySelector('.pn'); return n&&n.className==='pn poff'; });   // anyone whose name would not fit is named under the map
+  if(kd) kd.innerHTML=miss.length?'<span>Too close to name on the map:</span>'+miss.map(function(k){ return '<a href="'+k.getAttribute('href')+'">'+k.querySelector('img').outerHTML+'<b>'+k.querySelector('.pn').innerHTML+'</b></a>'; }).join(''):''; }); }
+var pmT=0; window.addEventListener('resize',function(){ clearTimeout(pmT); pmT=setTimeout(pmPlace,160); });
+if(document.fonts&&document.fonts.ready&&document.fonts.ready.then) document.fonts.ready.then(pmPlace);
+
+function shareKind(parts){ return parts[0]==='managers'&&P[parts[1]]?'m':(parts[0]==='h2h'&&P[parts[1]]&&P[parts[2]]&&parts[1]!==parts[2])?'h':''; }
+function cImg(src){ return new Promise(function(res){ var i=new Image(); i.onload=function(){ res(i); }; i.onerror=function(){ res(null); }; i.src=src; }); }
+function cFit(c,text,font,size,maxW,min){ for(;;){ c.font=font.replace('$',size); if(c.measureText(text).width<=maxW||size<=(min||20)) return size; size-=2; } }
+function cClip(c,text,maxW){ if(c.measureText(text).width<=maxW) return text; while(text.length>1&&c.measureText(text+'\u2026').width>maxW) text=text.slice(0,-1); return text.replace(/[\s,.]+$/,'')+'\u2026'; }
+function cRR(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+function cFace(c,im,pid,x,y,s){ c.save(); cRR(c,x,y,s,s,s*.16); c.fillStyle=P[pid].color||'#251848'; c.fill(); c.clip(); if(im) c.drawImage(im,x,y,s,s); c.restore(); cRR(c,x,y,s,s,s*.16); c.lineWidth=5; c.strokeStyle='#E7B94C'; c.stroke(); }
+function cBase(c,W,H){ c.fillStyle='#120A24'; c.fillRect(0,0,W,H);
+  var g=c.createRadialGradient(W/2,-80,40,W/2,-80,H*.75); g.addColorStop(0,'rgba(231,185,76,.26)'); g.addColorStop(1,'rgba(231,185,76,0)'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  g=c.createRadialGradient(W*.9,H*1.02,40,W*.9,H*1.02,H*.6); g.addColorStop(0,'rgba(167,139,250,.22)'); g.addColorStop(1,'rgba(167,139,250,0)'); c.fillStyle=g; c.fillRect(0,0,W,H);
+  cRR(c,26,26,W-52,H-52,34); c.lineWidth=2; c.strokeStyle='rgba(231,185,76,.55)'; c.stroke();
+  c.textBaseline='alphabetic'; c.textAlign='left'; c.fillStyle='#E7B94C'; c.font='400 84px "League Gothic"'; c.fillText('2035',72,134); var w=c.measureText('2035').width;
+  c.fillStyle='#F4F0E6'; c.font='600 34px Barlow'; c.fillText('Record Book',72+w+16,132);
+  c.fillStyle='#AEA4C6'; c.font='500 28px Barlow'; c.fillText('Through week '+NOW[1]+', '+NOW[0],72,H-72); c.textAlign='right'; c.fillText('popcornlove.net/2035',W-72,H-72); c.textAlign='left'; }
+function cardManager(c,W,H,id,ims){ var p=P[id], x=72+360+44, mw=W-72-x, nm=p.name.toUpperCase();
+  cFace(c,ims[0],id,72,176,360);
+  var s=cFit(c,nm,'400 $px "League Gothic"',200,mw,80); c.fillStyle='#F4F0E6'; c.font='400 '+s+'px "League Gothic"'; c.fillText(nm,x,392);
+  c.fillStyle='#AEA4C6'; c.font='500 38px Barlow'; c.fillText(cClip(c,p.team,mw),x,446);
+  c.font='400 32px Barlow'; c.fillText(p.first===p.last?'In the league in '+p.first:p.active?'In the league since '+p.first:p.first+' to '+p.last,x,494);
+  var tiles=[['Regular season',rec(p.w,p.l,p.t),pct3(p.pct)+' win rate, '+p.seasons.length+' seasons'],
+    ['Titles',String(p.titles.length),p.titles.length?p.titles.join(', '):(p.seconds.length?'Runner-up in '+p.seconds.join(', '):'')],
+    ['Playoffs',p.playoffs.length+' of '+p.seasons.length,'Playoff record '+rec(p.pw,p.pl)],
+    ['Points a game',f1(p.ppg),'Allowed '+f1(p.papg)],
+    ['Robbed or gifted',signed(p.luck)+' wins','Against the wins the points earned'],
+    ['Best week',p.high?f2(p.high[0]):'',p.high?p.high[1]+', week '+p.high[2]:'']];
+  var tw=(W-144-24)/2, th=180;
+  tiles.forEach(function(t,i){ var tx=72+(i%2)*(tw+24), ty=620+Math.floor(i/2)*(th+24);
+    cRR(c,tx,ty,tw,th,22); c.fillStyle='rgba(27,17,53,.92)'; c.fill(); c.lineWidth=1.5; c.strokeStyle='#35255F'; c.stroke();
+    c.fillStyle='#AEA4C6'; c.font='500 28px Barlow'; c.fillText(t[0],tx+26,ty+46);
+    c.fillStyle=(i===1&&p.titles.length)?'#E7B94C':'#F4F0E6'; var vs=cFit(c,t[1],'700 $px "Barlow Semi Condensed"',76,tw-52,40); c.font='700 '+vs+'px "Barlow Semi Condensed"'; c.fillText(t[1],tx+26,ty+122);
+    c.fillStyle='#AEA4C6'; c.font='400 26px Barlow'; c.fillText(cClip(c,t[2],tw-52),tx+26,ty+158); }); }
+function cardPair(c,W,H,a,b,ims){ var h=(RB.h2h[a]||{})[b]||[0,0,0,0,0,0,0], gs=pairGames(a,b), n=gs.length, w=h[0]+h[5], l=h[1]+h[6], S0=300;
+  cFace(c,ims[0],a,72,190,S0); cFace(c,ims[1],b,W-72-S0,190,S0);
+  var sc=w+'\u2013'+l+(h[2]?'\u2013'+h[2]:''), s=cFit(c,sc,'400 $px "League Gothic"',210,W-144-2*S0-48,80); c.textAlign='center'; c.fillStyle='#E7B94C'; c.font='400 '+s+'px "League Gothic"'; c.fillText(sc,W/2,190+S0/2+s*.34);
+  c.fillStyle='#AEA4C6'; c.font='500 28px Barlow'; c.fillText('All time',W/2,190+S0-6);
+  [[a,72,'left'],[b,W-72,'right']].forEach(function(o){ var nm=P[o[0]].name.toUpperCase(), ns=cFit(c,nm,'400 $px "League Gothic"',104,440,60); c.textAlign=o[2]; c.fillStyle='#F4F0E6'; c.font='400 '+ns+'px "League Gothic"'; c.fillText(nm,o[1],596);
+    c.fillStyle='#AEA4C6'; c.font='500 30px Barlow'; c.fillText(cClip(c,P[o[0]].team,440),o[1],642); });
+  if(!n){ c.textAlign='center'; c.fillStyle='#F4F0E6'; c.font='500 40px Barlow'; c.fillText('These two have never played each other.',W/2,820); c.textAlign='left'; return; }
+  var kv=[[h[0],'Regular-season wins',h[1]],[h[5],'Playoff wins',h[6]],[f1(h[3]/n),'Points a game',f1(h[4]/n)]];
+  kv.forEach(function(r,i){ var y=742+i*74, xa=parseFloat(r[0]), xb=parseFloat(r[2]); c.font='700 56px "Barlow Semi Condensed"';
+    c.textAlign='left'; c.fillStyle=xa>xb?'#E7B94C':'#F4F0E6'; c.fillText(String(r[0]),72,y); c.textAlign='right'; c.fillStyle=xb>xa?'#E7B94C':'#F4F0E6'; c.fillText(String(r[2]),W-72,y);
+    c.textAlign='center'; c.fillStyle='#AEA4C6'; c.font='500 30px Barlow'; c.fillText(r[1],W/2,y-8);
+    c.fillStyle='#35255F'; c.fillRect(72,y+22,W-144,1.5); });
+  var mx=Math.max.apply(null,gs.map(function(g){return Math.abs(g.sa-g.sb);}))||1, mid=1068, slot=Math.min(40,(W-144)/n), bw=Math.max(6,Math.min(26,slot-8)), x0=W/2-slot*n/2;
+  c.fillStyle='#35255F'; c.fillRect(72,mid-1,W-144,2);
+  gs.forEach(function(g,i){ var dlt=g.sa-g.sb, ht=Math.max(6,Math.abs(dlt)/mx*88), bx=x0+i*slot+(slot-bw)/2, by=dlt>=0?mid-2-ht:mid+2; if(!dlt) return;
+    cRR(c,bx,by,bw,ht,Math.min(5,bw/2)); c.fillStyle=dlt>0?'#E7B94C':'#A78BFA'; c.fill(); if(g.k!=='reg'){ c.lineWidth=3; c.strokeStyle='#F4F0E6'; c.stroke(); } });
+  c.textAlign='center'; c.fillStyle='#AEA4C6'; c.font='400 26px Barlow';
+  c.fillText('Every meeting, oldest on the left. A white edge is a playoff game.',W/2,1196);
+  c.fillText('Gold up: '+P[a].name+' won. Purple down: '+P[b].name+' won.',W/2,1232); c.textAlign='left'; }
+var SHARE=null;
+function shareClose(){ if(!SHARE) return; var s=SHARE; SHARE=null; if(s.el.parentNode) s.el.parentNode.removeChild(s.el); s.inert.forEach(function(el){ el.inert=false; }); document.documentElement.style.overflow='';
+  setTimeout(function(){ try{ URL.revokeObjectURL(s.url); }catch(e){} },800); if(s.back&&s.back.focus) try{ s.back.focus(); }catch(e){} }
+function shareShow(blob,label,fname){ shareClose(); var url=URL.createObjectURL(blob), file=null; try{ file=new File([blob],fname,{type:'image/jpeg'}); }catch(e){}
+  var can=false; try{ can=!!(file&&navigator.canShare&&navigator.canShare({files:[file]})); }catch(e){}
+  var d=document.createElement('div'); d.className='shr'; d.setAttribute('role','dialog'); d.setAttribute('aria-modal','true'); d.setAttribute('aria-label','Picture to share');
+  d.innerHTML='<div class="shrb"><img src="'+url+'" width="1080" height="1350" alt="Share picture: '+esc(label)+'"><div class="bar">'+(can?'<button class="btn gold" type="button" data-sharego>Share</button>':'')+'<a class="btn'+(can?'':' gold')+'" href="'+url+'" download="'+esc(fname)+'">Save</a><button class="btn quiet" type="button" data-shareclose>Close</button></div><p class="note">Or press and hold the picture to copy or save it.</p></div>';
+  var inert=[]; Array.prototype.forEach.call(document.body.children,function(el){ if(!el.inert&&el.tagName!=='SCRIPT'){ el.inert=true; inert.push(el); } });
+  document.body.appendChild(d); document.documentElement.style.overflow='hidden';
+  SHARE={el:d,url:url,file:file,back:document.activeElement,inert:inert}; var f=d.querySelector('button,a'); if(f) f.focus(); }
+function shareOpen(){ var parts=location.hash.replace(/^#\/?/,'').split('/'), k=shareKind(parts); if(!k) return;
+  var W=1080, H=1350, cv=document.createElement('canvas'); cv.width=W; cv.height=H; var c=cv.getContext('2d'), ids=k==='m'?[parts[1]]:[parts[1],parts[2]];
+  var fonts=['400 84px "League Gothic"','400 30px Barlow','500 30px Barlow','600 34px Barlow','700 76px "Barlow Semi Condensed"'];
+  var ready=document.fonts&&document.fonts.load?Promise.all(fonts.map(function(f){ return document.fonts.load(f).catch(function(){}); })):Promise.resolve();
+  Promise.all([Promise.all(ids.map(function(i){ return cImg('img/m-'+P[i].mascot+'-512.webp'); })),ready]).then(function(res){
+    cBase(c,W,H); if(k==='m') cardManager(c,W,H,ids[0],res[0]); else cardPair(c,W,H,ids[0],ids[1],res[0]);
+    cv.toBlob(function(blob){ if(!blob){ toast('Could not make the picture'); return; } shareShow(blob,ids.map(function(i){ return P[i].name; }).join(' against '),'2035-'+ids.join('-')+'.jpg'); },'image/jpeg',.92);
+  }).catch(function(){ toast('Could not make the picture'); }); }
+document.addEventListener('click',function(e){ var t=e.target; if(!t.closest) return;
+  if(t.closest('[data-sharepic]')) shareOpen();
+  else if(t.closest('[data-sharego]')){ if(SHARE&&SHARE.file&&navigator.share) navigator.share({files:[SHARE.file],title:'2035 Record Book'}).catch(function(){}); }
+  else if(t.closest('[data-shareclose]')||(SHARE&&t===SHARE.el)) shareClose(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') shareClose(); });
 /* ---------- Dec 23 review round ---------- */
 var POS = {};
 window.addEventListener('scroll',function(){ POS[location.hash]=window.pageYOffset; },{passive:true});
@@ -804,9 +1070,11 @@ function after(r,parts){
   var host=null;
   if(r==='managers'&&P[parts[1]]) host=app.querySelector('.mhead>div');
   else if((r==='h2h'&&P[parts[1]]&&P[parts[2]]&&parts[1]!==parts[2])||r==='seasons') host=app.querySelector('.banner .wrap');
-  if(host){ host.insertAdjacentHTML('beforeend','<div class="bar noprint tools">'+(r==='managers'?'<select id="cmp" aria-label="Compare with someone"><option value="">Compare with\u2026</option>'+everyone().filter(function(k){return k!==parts[1];}).map(function(k){return '<option value="'+k+'">'+name(k)+'</option>';}).join('')+'</select>':'')+'<button class="btn" type="button" data-share>Share this page</button></div>');
+  if(host){ host.insertAdjacentHTML('beforeend','<div class="bar noprint tools">'+(r==='managers'?'<select id="cmp" aria-label="Compare with someone"><option value="">Compare with\u2026</option>'+everyone().filter(function(k){return k!==parts[1];}).map(function(k){return '<option value="'+k+'">'+name(k)+'</option>';}).join('')+'</select>':'')+'<button class="btn" type="button" data-share>Share this page</button>'+(shareKind(parts)?'<button class="btn" type="button" data-sharepic>Share a picture</button>':'')+'</div>');
     var cmp=document.getElementById('cmp'); if(cmp) cmp.onchange=function(){ if(cmp.value){ route.fresh=true; location.hash='#/h2h/'+parts[1]+'/'+cmp.value; } }; }
   if(r==='ledger'){ var tw=app.querySelector('.tw'); if(tw) tw.insertAdjacentHTML('afterend',WHAT); }
+  if(r==='managers'&&P[parts[1]]){ var tl=app.querySelector('.tiles'), cl=careerLine(parts[1]); if(tl&&cl) (tl.closest('section')||tl).insertAdjacentHTML('afterend',cl); }
+  pmPlace();
 }
 document.addEventListener('click',function(e){ var t=e.target, x;
   if(t.closest&&t.closest('a[href^="#/"]')) route.fresh=true;
@@ -818,9 +1086,11 @@ document.addEventListener('click',function(e){ var t=e.target, x;
     else toast(u); }
 },true);
 function route(){
+  menuSet(false); shareClose();
   var parts = location.hash.replace(/^#\/?/,'').split('/'), r = parts[0]||'home';
   var fn = V[r]||V.home;
   app.innerHTML = fn(parts[1],parts[2]);
+  after(r,parts);   // everything that adds to the page goes in before the scroll position is put back
   document.querySelectorAll('#nav a').forEach(function(a){ var on = a.getAttribute('href')==='#/'+(r==='home'?'':r); if(on){a.setAttribute('aria-current','page'); if(a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'center'});} else a.removeAttribute('aria-current'); });
   var sec = SECTIONS.filter(function(s){return s[0]===r;})[0];
   document.title = (r==='managers'&&P[parts[1]]?P[parts[1]].name+' | ':sec?sec[1]+' | ':'')+'2035 Record Book';
@@ -831,7 +1101,6 @@ function route(){
   route.last = r+(r==='managers'||r==='h2h'?parts[1]+parts[2]:'');
   var ha=document.getElementById('ha'), hb=document.getElementById('hb');
   if(ha&&hb){ var go=function(){ if(ha.value&&hb.value){ route.fresh=true; location.hash='#/h2h/'+ha.value+'/'+hb.value; } }; ha.onchange=go; hb.onchange=go; }
-  after(r,parts);
 }
 var NAVNAME = {standings:'Standings', ledger:'$5 ledger'};  // shorter names so the menu fits on one line on a computer
 document.getElementById('nav').innerHTML = '<a href="#/">Home</a>'+SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(NAVNAME[s[0]]||s[1])+'</a>';}).join('');

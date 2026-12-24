@@ -15,7 +15,24 @@ The raw Yahoo pulls are private and are not in this repo (they carry manager nic
 2. `python3 2035/_build/draftgrades.py <folder with nflverse stats>` writes `draftgrades.json` (needs `ids.csv`, `ps<year>.csv` through 2023, `w<year>.csv` from 2024).
 3. `python3 2035/_build/build.py` writes `data.js` and `draft.js`.
 4. `python3 2035/_build/verify.py` checks every record and point total against Yahoo's own, and the champions and the 2026 ledger against what is on file. It must print 0 failed.
-5. Bump the `?v=` stamp on `data.js` and `draft.js` in `../index.html`, commit, push.
+5. Bump the `?v=` stamp on `data.js` and `draft.js` in `../index.html` (both places must match).
+6. `python3 2035/_build/make_sw.py` writes `../sw.js` for that stamp. Then commit and push.
+
+## It is a home-screen app (added 12/23/2026)
+The page can be added to a phone's home screen (`../manifest.webmanifest`, the icons, the Apple tags in `index.html`) and, once it has been opened, it opens with no signal. `../sw.js` does that; `make_sw.py` writes it and nobody edits it by hand.
+- Run `make_sw.py` after every stamp bump, and after adding or replacing a font, a mascot or a banner picture. A phone only fetches the new page and numbers when the stamp changes.
+- The page itself comes from the network when it answers within four seconds, otherwise from the saved copy. The numbers are saved under their stamp: a saved copy of the same stamp is used at once and refreshed in the background.
+- Fonts, both sizes of mascot and the phone-size (`-800`) pictures are saved up front, each under a fingerprint of its contents, so a new version does not download them again. The computer-size (`-1600`) banners are saved as they are seen; with no signal the phone-size one stands in.
+- It never takes over a page that is already open (no `skipWaiting`, no `clients.claim`): a new version starts the next time the app is opened from closed. That rule comes from the family holiday app, where a take-over cut off pictures on iPhones.
+- The page registers `sw.js` 2.5 seconds after it loads, and only over https (or on this machine for tests).
+- Tests: `python3 2035/_build/tests/offline_check.py` (every kind of page at phone and computer size with the network cut) and `python3 2035/_build/tests/update_check.py` (a slow host, a host that is down, and a new version arriving). Both must end OK. They run in Chrome's engine; the Mac's Safari test program cannot run this file at all, so the real proof is a phone.
+- "Keep it on your phone" at the bottom of the front page tells people how to add it (hidden once it is opened from the home screen).
+
+## Charts and the share picture (added 12/23/2026)
+- Bracket boxes (`bracketHTML`), the finish-by-year line on a manager page (`careerLine`), the finish grid and the points map on Standings (`finishGrid`, `pointsMap`; the points map is on each season page too).
+- The finish grid's four colours were checked with a colour checker for even steps and readable numbers on the page's dark background: gold #E7B94C (champion), then one violet from light to dark, #D6CAFF (2nd or 3rd), #7257D6 (made the playoffs), #4A3890 (missed). Keep the grid on the page background, not on a panel, or the darkest step gets too close to what is behind it.
+- On the points map, `pmPlace()` runs after every draw and on resize: teams that sit on top of each other are eased apart (9 px at most) so each mascot shows, then names are placed where they fit, and anyone whose name does not fit is named under the map. Exact numbers are in the standings table above it and in each mascot's hover note.
+- "Share a picture" on a manager page or a head-to-head pair draws a 1080 by 1350 picture on the phone (`cardManager`, `cardPair`) and opens it with Share, Save and Close. Nothing is uploaded. If a number is added to a manager's tiles, add it there too if it belongs on the picture.
 
 ## Checking the layout
 - `python3 2035/_build/tests/spillcheck.py` loads every page in `tests/routes.txt` at seven widths in Chrome's engine and reports any text that sticks out of its box. It must end with "0 with a problem".
