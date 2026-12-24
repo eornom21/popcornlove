@@ -47,3 +47,7 @@ Folders starting with `_` are not published. More notes: claude.ai project "Fant
 ## This season page and the video player (Nate, 12/24/2026)
 
 `#/now` ("This season") carries the current video in the page's own player, then the bracket and standings. The front page has a "Now showing" card for the same video (`#/now/play` starts it). Everything about the video is in `SHOW` in `index.html`: file, captions, poster (`img/<art>-800.webp` and `-1600.webp`), length and chapter times. The files are in `show/`; `show/index.html` is the address to text (https://popcornlove.net/2035/show/): it carries the preview picture (`show/og.jpg`) and forwards to `#/now`. For a new video use new file names, change `SHOW`, the wording in `show/index.html` and `og.jpg`, bump the stamp, run make_sw.py. The video is not saved for offline use; with no signal the player says so. Keep videos under about 40 MB (GitHub refuses files over 100).
+
+## The loser bracket (Nate, 12/24/2026)
+
+Under the championship bracket on the front page, on This season and on the 2026 season page. Yahoo does not schedule the bottom six in the playoffs, so their scores are not in `data.js`. They are typed into `LOSER_SCORES` in `index.html` by year, week and Yahoo team id, copied from https://loser-bracket.natemonroe21.workers.dev/api/state?week=16 (then 17) once that week is done and every team there says `official`. The pairings, winners and final work themselves out from the scores.

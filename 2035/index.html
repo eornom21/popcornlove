@@ -663,7 +663,7 @@ V.home = function(){
     var T=byTid(NOW[0]); var rounds={QF:'Quarterfinals',SF:'Semifinals',F:'Final','3rd':'3rd-place game'};
     var rows = cur.bracket.filter(function(b){return !b.bye && rounds[b.r];}).map(function(b){
       var a=T[b.a], bb=T[b.b]; var done=b.done; return '<div class="game"><div class="tag">'+rounds[b.r]+(done?'':', week '+b.w)+'</div><div class="a '+(done&&b.win===b.a?'w':done?'lz':'')+'">'+name(a.p)+'<small>'+esc(a.name)+'</small></div><div class="sc">'+(done?f2(b.pa)+' <span class="mute">to</span> '+f2(b.pb):'<span class="mute">plays</span>')+'</div><div class="b '+(done&&b.win===b.b?'w':done?'lz':'')+'">'+name(bb.p)+'<small>'+esc(bb.name)+'</small></div></div>'; }).join('');
-    live = '<section><h2>'+NOW[0]+' playoffs</h2><p class="lede">The '+NOW[0]+' plate gets engraved when the final is over. Scores here are final through week '+NOW[1]+'.</p>'+bracketHTML(cur)+'<p class="note">The bottom six are playing for their own prize on the <a href="https://loser-bracket.natemonroe21.workers.dev/">loser bracket page</a>.</p></section>';
+    live = '<section><h2>Championship bracket</h2><p class="lede">The '+NOW[0]+' plate gets engraved when the final is over. Scores here are final through week '+NOW[1]+'.</p>'+bracketHTML(cur)+'</section>'+loserSection(cur);
   }
   var cards = SECTIONS.map(function(s){ return '<a class="card" href="#/'+s[0]+'"><img src="img/'+s[2]+'-800.webp" alt="" loading="lazy"><div><b>'+esc(s[1])+'</b><span>'+esc(s[3])+'</span></div></a>'; }).join('');
   return '<div class="hero">'+img('cover')+'<div class="wrap"><h1 class="d">The Record Book</h1><p>Every game, every title and every $5 owed in the 2035 league since '+YEARS[0]+'.</p></div></div>'+
@@ -865,7 +865,7 @@ V.now = function(){ var y=NOW[0], Sx=S[y], T=byTid(y), hw=Sx.highWeek, lw=Sx.low
   var tiles=[['Most points, regular season',f2(pf.pf),who(pf.p),rec(pf.w,pf.l,pf.t)],['High week',f2(hw[1]),who(T[hw[0]].p),'Week '+hw[2]],['Low week',f2(lw[1]),who(T[lw[0]].p),'Week '+lw[2]]].map(function(t){ return '<div class="tile"><span class="lab">'+t[0]+'</span><span class="big">'+t[1]+'</span>'+t[2]+'<span class="sub">'+t[3]+'</span></div>'; }).join('');
   var t=table('t-now',[{k:'n',label:'Team',fmt:function(r){return who(r.p,r.name);},cls:'l'},{k:'seed',label:'Seed',get:function(r){return r.regRank;},fmt:function(r){return ord(r.regRank);},dir:'asc'},{k:'rec',label:'Record',get:function(r){return r.w-r.l;},fmt:function(r){return rec(r.w,r.l,r.t);}},{k:'pf',label:'Points',get:function(r){return r.pf;},fmt:function(r){return f2(r.pf);}},{k:'net',label:'$5 ledger',get:function(r){return r.net;},fmt:function(r){return r.net?money(r.net):'';}}],Sx.teams,{hl:function(r){return r.made;}});
   return '<div class="wrap nowh"><h1>The '+y+' season</h1><p>'+(Sx.done?'In the books.':'Scores are final through week '+NOW[1]+'.')+'</p><section>'+player()+'</section>'+
-    '<section><h2>Playoffs</h2>'+bracketHTML(Sx)+'<p class="note">The bottom six are playing for their own prize on the <a href="https://loser-bracket.natemonroe21.workers.dev/">loser bracket page</a>.</p></section>'+
+    '<section><h2>Championship bracket</h2>'+bracketHTML(Sx)+'</section>'+loserSection(Sx)+
     '<section><h2>Regular season</h2><div class="tiles">'+tiles+'</div></section><section>'+t+'<p class="note">Shaded rows made the championship bracket.</p></section>'+
     '<section class="bar noprint"><a class="btn" href="#/seasons/'+y+'">Every '+y+' score</a><a class="btn" href="#/ledger/'+y+'">$5 ledger</a><a class="btn" href="#/drafts/'+y+'">'+y+' draft</a></section></div>'; };
 
@@ -894,7 +894,7 @@ V.seasons = function(y){
   var facts='<div class="tiles">'+(Sx.done?'<div class="tile"><span class="lab">Champion</span><span class="big">'+name(c.champ)+'</span><span class="sub">'+esc(c.champTeam)+', beat '+name(c.second)+' '+f2(c.score[0])+' to '+f2(c.score[1])+'</span></div>':'')+
     (hw?'<div class="tile"><span class="lab">High week</span><span class="big">'+f2(hw[1])+'</span>'+who(T[hw[0]].p)+'<span class="sub">Week '+hw[2]+'</span></div>':'')+
     (lw?'<div class="tile"><span class="lab">Low week</span><span class="big">'+f2(lw[1])+'</span>'+who(T[lw[0]].p)+'<span class="sub">Week '+lw[2]+'</span></div>':'')+'</div>';
-  return banner('shelf',y+' season',Sx.n+' teams, '+Sx.regWeeks+' regular-season weeks.'+(Sx.done?'':' Still being played.'))+'<div class="wrap"><section>'+chips+facts+'</section><section><h2>Standings</h2>'+t+'<p class="note">Shaded rows made the championship bracket. Points are regular season.</p></section>'+pointsMap(Sx.teams.map(function(t){return {pid:t.p,x:t.pf,y:t.pa};}),{d:0,xl:'Points scored',yl:'Points allowed',lede:'Left to right is how much each team scored in the '+y+' regular season. Bottom to top is how much its opponents scored against it, so the higher a team sits, the tougher its luck. The dashed lines are the league average.'})+(br?'<section><h2>Championship bracket</h2>'+bracketHTML(Sx)+'<details class="what wide noprint"><summary>Every playoff game, place games included</summary><div class="games">'+br+'</div></details></section>':'')+'<section><h2>Every week</h2>'+weeks+'<p class="note"><a href="#/ledger/'+y+'">See the '+y+' $5 ledger</a> or <a href="#/drafts/'+y+'">the '+y+' draft</a>.</p></section></div>';
+  return banner('shelf',y+' season',Sx.n+' teams, '+Sx.regWeeks+' regular-season weeks.'+(Sx.done?'':' Still being played.'))+'<div class="wrap"><section>'+chips+facts+'</section><section><h2>Standings</h2>'+t+'<p class="note">Shaded rows made the championship bracket. Points are regular season.</p></section>'+pointsMap(Sx.teams.map(function(t){return {pid:t.p,x:t.pf,y:t.pa};}),{d:0,xl:'Points scored',yl:'Points allowed',lede:'Left to right is how much each team scored in the '+y+' regular season. Bottom to top is how much its opponents scored against it, so the higher a team sits, the tougher its luck. The dashed lines are the league average.'})+(br?'<section><h2>Championship bracket</h2>'+bracketHTML(Sx)+'<details class="what wide noprint"><summary>Every playoff game, place games included</summary><div class="games">'+br+'</div></details></section>':'')+loserSection(Sx)+'<section><h2>Every week</h2>'+weeks+'<p class="note"><a href="#/ledger/'+y+'">See the '+y+' $5 ledger</a> or <a href="#/drafts/'+y+'">the '+y+' draft</a>.</p></section></div>';
 };
 
 V.managers = function(id){
@@ -985,13 +985,26 @@ function linkify(t){ if(!NAMES) NAMES=everyone().map(function(k){return [k,name(
     var out=s, used=[]; NAMES.forEach(function(n){ var re=new RegExp('(^|[^A-Za-z\u0001])'+n[1].replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![A-Za-z])');
       out=out.replace(re,function(m,p){ used.push('<a href="#/managers/'+n[0]+'">'+n[1]+'</a>'); return p+'\u0001'+(used.length-1)+'\u0001'; }); });
     return out.replace(/\u0001(\d+)\u0001/g,function(m,j){ return used[+j]; }); }).join(''); }
-function bracketHTML(Sx){ var T={}; Sx.teams.forEach(function(t){ T[t.tid]=t; }); var RN=[['QF','Quarterfinals'],['SF','Semifinals'],['F','Final']];
+/* The loser bracket: seeds 9 to 14, weeks 15 to 17. Yahoo has neither the bracket nor these scores, so the finals are typed in below from the loser
+   bracket page (its /api/state?week=N, by Yahoo team id, once every team says official), and the bracket works itself out from them:
+   11 against 14 and 12 against 13; then 9 plays the lowest seed left and 10 the other; then the final. A tie goes to the higher seed. */
+var LOSER_URL='https://loser-bracket.natemonroe21.workers.dev/', LOSER_SCORES={2026:{15:{14:133.74,10:116.24,4:118.38,9:80.38}}};
+function loserBracket(Sx){ var LS=LOSER_SCORES[Sx.y]; if(!LS) return null; var by={}, W0=Sx.regWeeks+1; Sx.teams.forEach(function(t){ by[t.regRank]=t.tid; });
+  function game(rn,w,sa,sb){ var b={r:rn,w:w,a:by[sa],sa:sa,b:by[sb],sb:sb,done:false}, sc=LS[w]||{};
+    if(sc[b.a]!=null&&sc[b.b]!=null){ b.done=true; b.pa=sc[b.a]; b.pb=sc[b.b]; b.ws=b.pb>b.pa?sb:sa; b.win=by[b.ws]; } return b; }
+  var g1=game('QF',W0,11,14), g2=game('QF',W0,12,13), out=[{r:'QF',a:by[9],sa:9,bye:true},{r:'QF',a:by[10],sa:10,bye:true},g1,g2];
+  if(g1.done&&g2.done){ var hi=Math.min(g1.ws,g2.ws), lo=Math.max(g1.ws,g2.ws), s1=game('SF',W0+1,9,lo), s2=game('SF',W0+1,10,hi); out.push(s1,s2);
+    if(s1.done&&s2.done) out.push(game('F',W0+2,Math.min(s1.ws,s2.ws),Math.max(s1.ws,s2.ws))); }
+  return out; }
+function loserSection(Sx){ var L=loserBracket(Sx); if(!L) return ''; var f=L.filter(function(b){return b.r==='F'&&b.done;})[0], T=byTid(Sx.y);
+  return '<section><h2>Loser bracket</h2><p class="lede">'+(f?name(T[f.win].p)+' won it. ':'')+'Seeds 9 through 14, playing for their own prize.'+(Sx.done?'':' Scores here are final through week '+Math.max.apply(null,Object.keys(LOSER_SCORES[Sx.y]))+'.')+'</p>'+bracketHTML(Sx,L,[['QF','Round 1'],['SF','Semifinals'],['F','Final']])+'<p class="bar noprint" style="margin:14px 0 0"><a class="btn gold" href="'+LOSER_URL+'">Open the loser bracket page</a></p></section>'; }
+function bracketHTML(Sx,list,RN){ var T={}; Sx.teams.forEach(function(t){ T[t.tid]=t; }); list=list||Sx.bracket; RN=RN||[['QF','Quarterfinals'],['SF','Semifinals'],['F','Final']];
   function row(tid,seed,pts,win,done){ var t=T[tid]; if(!t) return '<div class="bxr"><span class="sd"></span><span class="nm mute">To be decided</span></div>';
     return '<a class="bxr'+(done&&win===tid?' w':done?' lz':'')+(isMe({p:t.p})?' me':'')+'" href="#/managers/'+t.p+'"><span class="sd">'+(seed||'')+'</span>'+face(t.p,22)+'<span class="nm">'+name(t.p)+'</span><span class="pt">'+(done?f2(pts):'')+'</span></a>'; }
   function box(b){ return '<div class="bx">'+row(b.a,b.sa,b.pa,b.win,b.done)+(b.bye?'<div class="bxr"><span class="sd"></span><span class="nm mute">Bye</span></div>':row(b.b,b.sb,b.pb,b.win,b.done))+'</div>'; }
-  var cols=RN.map(function(rd){ var gs=Sx.bracket.filter(function(b){return b.r===rd[0];}); if(!gs.length&&rd[0]==='QF') return '';
+  var cols=RN.map(function(rd){ var gs=list.filter(function(b){return b.r===rd[0];}); if(!gs.length&&rd[0]==='QF') return '';
     var inner=gs.length?gs.map(box).join(''):'<div class="bx">'+row(null)+row(null)+'</div>'+(rd[0]==='SF'?'<div class="bx">'+row(null)+row(null)+'</div>':'');
-    if(rd[0]==='F'){ var th=Sx.bracket.filter(function(b){return b.r==='3rd';}); if(th.length) inner+='<h4>Third place</h4>'+th.map(box).join(''); }
+    if(rd[0]==='F'){ var th=list.filter(function(b){return b.r==='3rd';}); if(th.length) inner+='<h4>Third place</h4>'+th.map(box).join(''); }
     return '<div class="bcol"><h4>'+rd[1]+'</h4>'+inner+'</div>'; }).join('');
   return '<div class="bk">'+cols+'</div>'; }
 function careerLine(id){ var p=P[id], ys=YEARS, n=ys.length, W=NARROW.matches?350:700, H=NARROW.matches?190:230, L=26, R=12, T=16, B=28, mx=14;
