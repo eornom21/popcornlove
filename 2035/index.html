@@ -459,6 +459,7 @@ a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
 .pl input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--gold-hi)}
 .pl input[type=range]:focus-visible{outline:2px solid var(--gold);outline-offset:-2px;border-radius:6px}
 .pl .oops{position:absolute;inset:0;z-index:4;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:rgba(11,6,24,.9)}
+.pl .oops .why{font-size:17px;color:var(--chalk);margin:0 0 12px}.pl .oops .bar{justify-content:center;margin:0}.pl .oops .code{display:block;margin-top:10px;color:var(--mute);font-size:12px}
 .pl [hidden]{display:none!important}
 .pl:fullscreen{border-radius:0;border:0;margin:0;box-shadow:none;width:100vw;height:100vh}
 .pl ::cue{font:600 1em Barlow,sans-serif;background:rgba(11,6,24,.86);color:#F4F0E6}
@@ -570,7 +571,7 @@ a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261224g"></script>
+<script src="data.js?v=20261224h"></script>
 <script>
 (function(){
 'use strict';
@@ -830,7 +831,7 @@ var LBKEY='<div class="hmk"><span><i class="lb0"></i>Perfect lineup</span><span>
 function benchBars(rows){ var a=rows.slice().sort(function(x,y){return x.bench.lb-y.bench.lb;}), mx=Math.max.apply(null,a.map(function(p){return p.bench.lb;}));
   return '<div class="lk bb">'+a.map(function(p){ return '<a class="lkr'+(isMe(p)?' me':'')+'" href="#/managers/'+p.id+'"><span class="lkn">'+face(p.id,24)+'<b>'+name(p.id)+'</b></span><span class="lkb"><i style="width:'+(p.bench.lb/mx*100).toFixed(1)+'%"></i></span><span class="lkv">'+f1(p.bench.lb)+'</span></a>'; }).join('')+'</div>'; }
 function benchHow(){ return '<details class="what wide"><summary>How the perfect lineup is worked out</summary><ul><li>For every team, every week, it takes the players who were on the roster that week and finds the best legal lineup they could have made: one QB, two WR, two RB, one TE, one WR/RB/TE, one kicker, one defense.</li><li>The lineup score is the points you got divided by the points that perfect lineup would have scored. 100% is a perfect season.</li><li>Players in the injured-reserve spot don\u2019t count, and neither does anyone on waivers.</li><li>It is all hindsight. Nobody sets a perfect lineup every week. The point is who gets closest.</li><li>Rankings are regular season only.</li></ul></details>'; }
-function needBench(){ if(window.RB_BENCH) return false; var s=document.createElement('script'); s.src='bench.js?v=20261224g'; s.onload=route; s.onerror=function(){ window.RB_BENCH={}; route(); }; document.head.appendChild(s); return true; }
+function needBench(){ if(window.RB_BENCH) return false; var s=document.createElement('script'); s.src='bench.js?v=20261224h'; s.onload=route; s.onerror=function(){ window.RB_BENCH={}; route(); }; document.head.appendChild(s); return true; }
 V.bench = function(y,pid){ var L=RB.bench; if(y==='calls') return benchCalls(); y=S[y]?+y:null; if(y&&!S[y].teams.some(function(t){return t.lp!=null;})) y=null;
   var chips='<div class="chips"><a href="#/bench"'+(!y?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/bench/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head=banner('bench','Left on the bench','The points you scored against the points you could have.');
@@ -957,7 +958,7 @@ V.ledger = function(y){
 };
 
 /* ---------- Dec 24: This season, and the video player ---------- */
-var SHOW = {src:'show/semifinal.mp4', vtt:'show/semifinal.vtt', art:'show', title:'The Semifinal Show', sub:'Both semifinals, the loser bracket and the picks', len:242.5,
+var SHOW = {src:'show/semifinal.mp4', lite:'show/semifinal-lite.mp4', cdn:'https://cdn.jsdelivr.net/gh/eornom21/popcornlove@main/2035/show/semifinal-lite.mp4', vtt:'show/semifinal.vtt', art:'show', title:'The Semifinal Show', sub:'Both semifinals, the loser bracket and the picks', len:242.5,
   link:'https://popcornlove.net/2035/show/', chaps:[[0,'Welcome'],[27.4,'Nate and Matt M'],[92.9,'Katie and Arjuna'],[146,'Loser bracket'],[206.5,'Quick picks']]};
 function clock(s){ s=Math.max(0,Math.floor(s||0)); return Math.floor(s/60)+':'+('0'+s%60).slice(-2); }
 var ICO = {play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>', pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>',
@@ -968,7 +969,7 @@ function showCard(){ return '<section class="noprint"><h2>Now showing</h2><a cla
 function player(){ return '<div class="pl" id="pl"><video playsinline preload="none"><source src="'+SHOW.src+'" type="video/mp4"><track kind="captions" srclang="en" label="English" src="'+SHOW.vtt+'"></video>'+
   '<img class="post" '+pic(SHOW.art)+' alt=""><button class="cover" type="button" aria-label="Play '+SHOW.title+'"><span class="big">'+ICO.play+'</span><span class="cap"><b>'+SHOW.title+'</b><small>'+SHOW.sub+', '+clock(SHOW.len)+'</small></span></button>'+
   '<div class="ctl" hidden><input type="range" min="0" max="'+SHOW.len+'" step="0.1" value="0" aria-label="Place in the video"><div class="row"><button type="button" class="pp" aria-label="Pause">'+ICO.pause+'</button><button type="button" class="mu" aria-label="Mute" aria-pressed="false">'+ICO.snd+'</button><span class="tm">0:00 / '+clock(SHOW.len)+'</span><button type="button" class="cc" aria-label="Captions" aria-pressed="false"><span>CC</span></button><button type="button" class="fs" aria-label="Full screen">'+ICO.full+'</button></div></div>'+
-  '<div class="oops" hidden><p>The video needs a signal. Try again when you\u2019re back online.</p></div></div>'+
+  '<div class="oops" hidden><div><p class="why"></p><p class="bar"><button type="button" class="btn gold again">Try again</button><a class="btn" target="_blank" rel="noopener" href="'+SHOW.lite+'">Open it by itself</a></p><small class="code"></small></div></div></div>'+
   '<div class="chaps noprint">'+SHOW.chaps.map(function(c){ return '<button type="button" data-t="'+c[0]+'"><i>'+clock(c[0])+'</i>'+esc(c[1])+'</button>'; }).join('')+'<button type="button" id="showshare">Share the show</button></div>'; }
 function playerOn(go){ var B=document.getElementById('pl'); if(!B) return; var q=function(s){ return B.querySelector(s); }, v=q('video'), cov=q('.cover'), post=q('.post'), ctl=q('.ctl'), bar=q('input'), pp=q('.pp'), mu=q('.mu'), cc=q('.cc'), oops=q('.oops'), tm=q('.tm'), hid=0, drag=false;
   var chaps=Array.prototype.slice.call(document.querySelectorAll('.chaps [data-t]'));
@@ -976,15 +977,31 @@ function playerOn(go){ var B=document.getElementById('pl'); if(!B) return; var q
   function paint(){ var t=drag?+bar.value:v.currentTime, d=dur(); if(!drag) bar.value=t; bar.style.setProperty('--p',(t/d*100).toFixed(2)+'%'); bar.setAttribute('aria-valuetext',clock(t)+' of '+clock(d)); tm.textContent=clock(t)+' / '+clock(d);
     var on=-1; chaps.forEach(function(b,i){ if(+b.getAttribute('data-t')<=t+.2) on=i; }); chaps.forEach(function(b,i){ if(i===on&&!ctl.hidden) b.setAttribute('aria-current','true'); else b.removeAttribute('aria-current'); }); }
   function wake(){ B.classList.remove('hush'); clearTimeout(hid); hid=setTimeout(function(){ if(!v.paused&&!drag&&!ctl.contains(document.activeElement&&document.activeElement.matches(':focus-visible')?document.activeElement:null)) B.classList.add('hush'); },2600); }
-  function start(t){ oops.hidden=true; if(!cov.hidden){ B.classList.add('wait'); cov.setAttribute('aria-label','Loading the video'); } if(t!=null){ if(v.readyState>0) v.currentTime=t; else v.addEventListener('loadedmetadata',function f(){ v.removeEventListener('loadedmetadata',f); v.currentTime=t; }); }
-    var p=v.play(); if(p&&p.catch) p.catch(function(e){ B.classList.remove('wait'); if(e&&e.name==='NotSupportedError') oops.hidden=false; }); }
+  /* If the video won't load, try it four ways before saying so (Nate's iPhone refused the first way all of Dec 24, on wifi, for no reason we could find):
+     the file as usual; a smaller, plainer copy; that copy fetched whole and played from memory; the same copy from another host. */
+  var step=0, want=null, seen=[], dog=0, small=cov.querySelector('small'), line=small.textContent;
+  function begin(t){ var at=t!=null?t:want; want=null; if(at!=null&&at>0){ if(v.readyState>0) v.currentTime=at; else { want=at; v.addEventListener('loadedmetadata',function f(){ v.removeEventListener('loadedmetadata',f); if(want!=null) v.currentTime=want; want=null; }); } }
+    var my=step, p=v.play(); if(p&&p.catch) p.catch(function(e){ if(my!==step) return; if(e&&e.name==='NotSupportedError') fail(e.name); else if(e&&e.name==='NotAllowedError'){ clearTimeout(dog); B.classList.remove('wait'); small.textContent=step?'Ready. Tap to play.':line; } });
+    clearTimeout(dog); dog=setTimeout(function(){ if(my===step&&v.readyState<2&&!v.paused) fail('slow'); },step===0?12000:25000); }
+  function start(t){ oops.hidden=true; if(!cov.hidden){ B.classList.add('wait'); cov.setAttribute('aria-label','Loading the video'); } begin(t); }
+  function use(u){ var s=v.querySelector('source'); if(s) s.remove(); v.src=u; v.load(); begin(null); }
+  function fail(why){ clearTimeout(dog); var e=v.error; seen.push(step+':'+(e?e.code:why||'x')+(v.networkState===3?'n':'')); if(v.currentTime>0) want=v.currentTime; step++;
+    if(step>1&&cov.hidden){ cov.hidden=false; post.hidden=false; ctl.hidden=true; } B.classList.add('wait');
+    if(step===1){ small.textContent='Trying another way\u2026'; use(SHOW.lite); }
+    else if(step===2){ var my=step; small.textContent='Downloading it\u2026';
+      fetch(SHOW.lite,{cache:'no-store'}).then(function(r){ if(!r.ok) throw new Error('http'+r.status); var n=+r.headers.get('content-length')||0, got=0, parts=[];
+        if(!r.body||!r.body.getReader) return r.blob(); var rd=r.body.getReader();
+        return rd.read().then(function f(x){ if(x.done) return new Blob(parts,{type:'video/mp4'}); parts.push(x.value); got+=x.value.length; if(n) small.textContent='Downloading it\u2026 '+Math.min(100,Math.round(got/n*100))+'%'; return rd.read().then(f); }); })
+      .then(function(b){ if(my===step&&B.isConnected) use(URL.createObjectURL(new Blob([b],{type:'video/mp4'}))); }).catch(function(x){ if(my===step) fail(x&&x.message||'fetch'); }); }
+    else if(step===3){ small.textContent='Trying another way\u2026'; use(SHOW.cdn); }
+    else { B.classList.remove('wait'); small.textContent=line; oops.querySelector('.why').textContent=navigator.onLine===false?'This phone is offline. The video needs a signal.':'The video won\u2019t load in this player.'; oops.querySelector('.code').textContent='Code '+seen.join(' '); oops.hidden=false; } }
   cov.onclick=function(){ start(null); };
-  v.addEventListener('playing',function(){ B.classList.remove('wait'); cov.setAttribute('aria-label','Play '+SHOW.title); if(!cov.hidden){ var f=document.activeElement===cov; cov.hidden=true; post.hidden=true; ctl.hidden=false; if(f) pp.focus({preventScroll:true}); } oops.hidden=true; });
+  v.addEventListener('playing',function(){ clearTimeout(dog); small.textContent=line; B.classList.remove('wait'); cov.setAttribute('aria-label','Play '+SHOW.title); if(!cov.hidden){ var f=document.activeElement===cov; cov.hidden=true; post.hidden=true; ctl.hidden=false; if(f) pp.focus({preventScroll:true}); } oops.hidden=true; });
   function pb(){ pp.innerHTML=v.paused?ICO.play:ICO.pause; pp.setAttribute('aria-label',v.paused?'Play':'Pause'); wake(); }
   v.addEventListener('play',pb); v.addEventListener('pause',pb); v.addEventListener('timeupdate',paint); v.addEventListener('seeked',paint);
   v.addEventListener('ended',function(){ v.currentTime=0; cov.hidden=false; post.hidden=false; ctl.hidden=true; paint(); });
-  v.lastElementChild.previousElementSibling.addEventListener('error',function(){ B.classList.remove('wait'); oops.hidden=false; }); v.addEventListener('error',function(){ B.classList.remove('wait'); oops.hidden=false; });
-  oops.onclick=function(){ oops.hidden=true; v.load(); start(null); };
+  v.querySelector('source').addEventListener('error',function(){ if(step===0) fail('source'); }); v.addEventListener('error',function(){ if(v.error) fail(); });
+  q('.again').onclick=function(e){ e.stopPropagation(); step=0; seen=[]; oops.hidden=true; use(SHOW.src); };
   pp.onclick=function(){ v.paused?start(null):v.pause(); };
   v.addEventListener('click',function(){ if(B.classList.contains('hush')&&!B.mouse) wake(); else pp.onclick(); });
   B.addEventListener('pointermove',function(e){ if(e.pointerType==='mouse'){ B.mouse=true; wake(); } }); B.addEventListener('pointerdown',function(e){ if(e.pointerType!=='mouse') B.mouse=false; }); B.addEventListener('keydown',wake);
@@ -1081,7 +1098,7 @@ V.drafts = function(y){
   var val = (y==='value'), all = (y==='all'||val); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all&&!val?' aria-current="true"':'')+'>All time</a><a href="#/drafts/value"'+(val?' aria-current="true"':'')+'>Steals and value</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224g'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224h'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
@@ -1355,7 +1372,7 @@ function route(){
   var ha=document.getElementById('ha'), hb=document.getElementById('hb');
   if(ha&&hb){ var go=function(){ if(ha.value&&hb.value){ route.fresh=true; location.hash='#/h2h/'+ha.value+'/'+hb.value; } }; ha.onchange=go; hb.onchange=go; }
 }
-var STAMP='20261224g', BUILT='Dec 24, 2026, 5:36 PM';
+var STAMP='20261224h', BUILT='Dec 24, 2026, 6:19 PM';
 var NAVNAME = {standings:'Standings', ledger:'$5 ledger', bench:'Bench', waivers:'Waivers'};  // shorter names so the menu fits on one line on a computer
 document.getElementById('nav').innerHTML = SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(NAVNAME[s[0]]||s[1])+'</a>';}).join('');
 var b = RB.meta.built.split('-'), months=['January','February','March','April','May','June','July','August','September','October','November','December'];
