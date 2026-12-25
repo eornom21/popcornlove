@@ -247,6 +247,12 @@ details.wk .games{border:0;border-top:1px solid var(--line);border-radius:0}
 
 footer{border-top:1px solid var(--line);margin-top:40px;padding:22px 0 40px;color:var(--mute);font-size:13.5px}
 footer a{color:var(--chalk)}
+.ver{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:12px}
+.ver button{font:600 14px/1 var(--f-text);color:var(--chalk);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:0 14px;min-height:44px;cursor:pointer}
+#vsay:empty{display:none}#vsay{color:var(--gold)}
+#newver{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:60;max-width:calc(100vw - 28px);font:600 15px/1.2 var(--f-text);color:#160C2B;background:var(--gold);border:0;border-radius:12px;padding:14px 18px;box-shadow:0 10px 34px rgba(0,0,0,.55);cursor:pointer}
+.cards.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:760px){.cards.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media print{
   .top,.banner,.hero,footer,.noprint{display:none!important}
   html,body{background:#fff;color:#000}
@@ -563,7 +569,7 @@ a.hc:hover{outline:2px solid var(--chalk);outline-offset:1px}
 </tbody></table></div>
 <p class="note">Last checked against Yahoo on December 23, 2026.</p>
 </template>
-<script src="data.js?v=20261224c"></script>
+<script src="data.js?v=20261224e"></script>
 <script>
 (function(){
 'use strict';
@@ -656,6 +662,9 @@ function plaque(){
 
 /* ---------- views ---------- */
 var V = {};
+/* What was added last, near the top of the front page: [address, title, picture, line]. Swap these when something newer goes in. */
+var NEWEST=[['bench','Left on the bench','bench','Your lineups against the perfect ones'],['bench/calls','Against the projection','rules','When a hunch pays off'],['waivers','The waiver wire','waivers','Moves, pickups and who got away'],['drafts/value','Draft steals','draftroom','Who finds starters late']];
+function newBox(){ return '<section><h2>New in the book</h2><div class="cards four">'+NEWEST.map(function(s){ return '<a class="card" href="#/'+s[0]+'"><img src="img/'+s[2]+'-800.webp" alt="" loading="lazy"><div><b>'+esc(s[1])+'</b><span>'+esc(s[3])+'</span></div></a>'; }).join('')+'</div></section>'; }
 V.home = function(){
   var ppl = everyone().map(function(k){return P[k];});
   var vets = ppl.filter(function(p){return p.seasons.length>=5;});
@@ -682,7 +691,7 @@ V.home = function(){
   }
   var cards = SECTIONS.map(function(s){ return '<a class="card" href="#/'+s[0]+'"><img src="img/'+s[2]+'-800.webp" alt="" loading="lazy"><div><b>'+esc(s[1])+'</b><span>'+esc(s[3])+'</span></div></a>'; }).join('');
   return '<div class="hero">'+img('cover')+'<div class="wrap"><h1 class="d">The Record Book</h1><p>Every game, every title and every $5 owed in the 2035 league since '+YEARS[0]+'.</p></div></div>'+
-    '<div class="wrap">'+showCard()+meBox()+'<section><h2>Title history</h2>'+plaque()+'</section>'+live+
+    '<div class="wrap">'+showCard()+newBox()+meBox()+'<section><h2>Title history</h2>'+plaque()+'</section>'+live+
     '<section><h2>The short version</h2><div class="tiles six">'+tiles+'</div></section>'+
     '<section><h2>Look something up</h2><div class="cards">'+cards+'</div></section>'+appBox()+'</div>';
 };
@@ -820,7 +829,7 @@ var LBKEY='<div class="hmk"><span><i class="lb0"></i>Perfect lineup</span><span>
 function benchBars(rows){ var a=rows.slice().sort(function(x,y){return x.bench.lb-y.bench.lb;}), mx=Math.max.apply(null,a.map(function(p){return p.bench.lb;}));
   return '<div class="lk bb">'+a.map(function(p){ return '<a class="lkr'+(isMe(p)?' me':'')+'" href="#/managers/'+p.id+'"><span class="lkn">'+face(p.id,24)+'<b>'+name(p.id)+'</b></span><span class="lkb"><i style="width:'+(p.bench.lb/mx*100).toFixed(1)+'%"></i></span><span class="lkv">'+f1(p.bench.lb)+'</span></a>'; }).join('')+'</div>'; }
 function benchHow(){ return '<details class="what wide"><summary>How the perfect lineup is worked out</summary><ul><li>For every team, every week, it takes the players who were on the roster that week and finds the best legal lineup they could have made: one QB, two WR, two RB, one TE, one WR/RB/TE, one kicker, one defense.</li><li>The lineup score is the points you got divided by the points that perfect lineup would have scored. 100% is a perfect season.</li><li>Players in the injured-reserve spot don\u2019t count, and neither does anyone on waivers.</li><li>It is all hindsight. Nobody sets a perfect lineup every week. The point is who gets closest.</li><li>Rankings are regular season only.</li></ul></details>'; }
-function needBench(){ if(window.RB_BENCH) return false; var s=document.createElement('script'); s.src='bench.js?v=20261224c'; s.onload=route; s.onerror=function(){ window.RB_BENCH={}; route(); }; document.head.appendChild(s); return true; }
+function needBench(){ if(window.RB_BENCH) return false; var s=document.createElement('script'); s.src='bench.js?v=20261224e'; s.onload=route; s.onerror=function(){ window.RB_BENCH={}; route(); }; document.head.appendChild(s); return true; }
 V.bench = function(y,pid){ var L=RB.bench; if(y==='calls') return benchCalls(); y=S[y]?+y:null; if(y&&!S[y].teams.some(function(t){return t.lp!=null;})) y=null;
   var chips='<div class="chips"><a href="#/bench"'+(!y?' aria-current="true"':'')+'>All time</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/bench/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head=banner('bench','Left on the bench','The points you scored against the points you could have.');
@@ -1071,7 +1080,7 @@ V.drafts = function(y){
   var val = (y==='value'), all = (y==='all'||val); y = S[y]?+y:(all?null:NOW[0]);
   var chips = '<div class="chips"><a href="#/drafts/all"'+(all&&!val?' aria-current="true"':'')+'>All time</a><a href="#/drafts/value"'+(val?' aria-current="true"':'')+'>Steals and value</a>'+YEARS.slice().reverse().map(function(yy){return '<a href="#/drafts/'+yy+'"'+(yy===y?' aria-current="true"':'')+'>'+yy+'</a>';}).join('')+'</div>';
   var head = banner('draftroom','Drafts','Every pick of every draft, graded.');
-  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224c'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
+  if(!window.RB_DRAFT){ var s=document.createElement('script'); s.src='draft.js?v=20261224e'; s.onload=route; s.onerror=function(){ window.RB_DRAFT={boards:{},grades:{},alltime:null}; route(); }; document.head.appendChild(s);
     return head+'<div class="wrap"><section>'+chips+'<p class="lede">Loading the draft boards…</p></section></div>'; }
   var D=window.RB_DRAFT;
   var how = '<p class="lede">How the grades work: every drafted quarterback, running back, receiver and tight end is scored on the fantasy points he went on to put up that season under this league\u2019s scoring, counted as points above what the last starter at his position scored. That is compared with what a pick at the same spot in the draft usually returns in this league. Beat it and the pick is in the green. Fall short and it is in the red. Kickers and defenses count as zero, because there is always one on the waiver wire. A manager\u2019s picks added together make the draft\u2019s score, and the grade compares it with the rest of the room that year.</p>';
@@ -1344,10 +1353,18 @@ function route(){
   var ha=document.getElementById('ha'), hb=document.getElementById('hb');
   if(ha&&hb){ var go=function(){ if(ha.value&&hb.value){ route.fresh=true; location.hash='#/h2h/'+ha.value+'/'+hb.value; } }; ha.onchange=go; hb.onchange=go; }
 }
+var STAMP='20261224e', BUILT='Dec 24, 2026, 4:44 PM';
 var NAVNAME = {standings:'Standings', ledger:'$5 ledger', bench:'Bench', waivers:'Waivers'};  // shorter names so the menu fits on one line on a computer
 document.getElementById('nav').innerHTML = SECTIONS.map(function(s){return '<a href="#/'+s[0]+'">'+esc(NAVNAME[s[0]]||s[1])+'</a>';}).join('');
 var b = RB.meta.built.split('-'), months=['January','February','March','April','May','June','July','August','September','October','November','December'];
-document.getElementById('foot').innerHTML = 'Scores come from the league\u2019s Yahoo pages, '+YEARS[0]+' through week '+NOW[1]+' of '+NOW[0]+' ('+RB.meta.games.toLocaleString('en-US')+' games). Updated '+months[+b[1]-1]+' '+(+b[2])+', '+b[0]+'. This page isn\u2019t run by Yahoo. <a href="https://loser-bracket.natemonroe21.workers.dev/">Loser bracket</a>';
+document.getElementById('foot').innerHTML = 'Scores come from the league\u2019s Yahoo pages, '+YEARS[0]+' through week '+NOW[1]+' of '+NOW[0]+' ('+RB.meta.games.toLocaleString('en-US')+' games). Updated '+months[+b[1]-1]+' '+(+b[2])+', '+b[0]+'. This page isn\u2019t run by Yahoo. <a href="https://loser-bracket.natemonroe21.workers.dev/">Loser bracket</a><span class="ver"><span>Version: '+BUILT+'</span><button type="button" id="vchk">Check for the latest version</button><span id="vsay" role="status"></span></span>';
+/* Which version is this, and is there a newer one? sw.js always comes from the host (it is never saved), so its stamp is the truth. */
+function verCheck(cb){ fetch('sw.js?now='+Date.now(),{cache:'no-store'}).then(function(r){ if(!r.ok) throw 0; return r.text(); }).then(function(t){ var m=t.match(/VERSION = 'rb-(\w+)'/); if(!m) throw 0; cb(m[1]!==STAMP); }).catch(function(){ cb(null); }); }
+document.getElementById('vchk').onclick=function(){ var say=document.getElementById('vsay'); say.textContent='Checking\u2026';
+  verCheck(function(n){ if(n){ say.textContent='Getting the new version\u2026'; location.reload(); } else say.textContent=n===null?'No signal right now. Try again in a minute.':'You have the latest version.'; }); };
+var verAt=Date.now();
+document.addEventListener('visibilitychange',function(){ if(document.hidden||Date.now()-verAt<120000||document.getElementById('newver')) return; verAt=Date.now();
+  verCheck(function(n){ if(!n) return; var d=document.createElement('button'); d.id='newver'; d.type='button'; d.className='noprint'; d.textContent='There\u2019s a newer version. Tap to update.'; d.onclick=function(){ location.reload(); }; document.body.appendChild(d); }); });
 window.addEventListener('hashchange',route);
 route();
 })();

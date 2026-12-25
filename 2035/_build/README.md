@@ -15,8 +15,9 @@ The raw Yahoo pulls are private and are not in this repo (they carry manager nic
 2. `python3 2035/_build/draftgrades.py <folder with nflverse stats>` writes `draftgrades.json` (needs `ids.csv`, `ps<year>.csv` through 2023, `w<year>.csv` from 2024).
 3. `python3 2035/_build/build.py` writes `data.js` and `draft.js`.
 4. `python3 2035/_build/verify.py` checks every record and point total against Yahoo's own, and the champions and the 2026 ledger against what is on file. It must print 0 failed.
-5. Bump the `?v=` stamp on `data.js` and `draft.js` in `../index.html` (both places must match).
-6. `python3 2035/_build/make_sw.py` writes `../sw.js` for that stamp. Then commit and push.
+5. `python3 2035/_build/stamp.py`, last: it bumps every `?v=` stamp, writes the Version line at the bottom of the pages and runs `make_sw.py`. Then commit and push.
+
+Nate asked how he'd know he has the latest version (12/24): every page ends with its version time and a Check for the latest version button, and an open app that comes back to the front offers a newer version when there is one. Both read the stamp in `sw.js`, which is never saved on the phone, so a change pushed without a new stamp is invisible to them. The front page's "New in the book" cards are the `NEWEST` list in index.html.
 
 ## It is a home-screen app (added 12/23/2026)
 The page can be added to a phone's home screen (`../manifest.webmanifest`, the icons, the Apple tags in `index.html`) and, once it has been opened, it opens with no signal. `../sw.js` does that; `make_sw.py` writes it and nobody edits it by hand.
