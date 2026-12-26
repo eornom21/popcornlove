@@ -1,0 +1,314 @@
+{
+ "title": "Saturday Card",
+ "date": "Sat Dec 26",
+ "updated": "2026-12-26T21:42:12Z",
+ "staked": 175,
+ "games": {
+  "cin": {
+   "away": "CIN",
+   "home": "IND",
+   "fav": "CIN",
+   "favName": "Bengals",
+   "as": 7,
+   "hs": 0,
+   "state": "live",
+   "clock": "Q1 11:35",
+   "kick": "1:30 PM"
+  },
+  "min": {
+   "away": "WAS",
+   "home": "MIN",
+   "fav": "MIN",
+   "favName": "Vikings",
+   "as": 0,
+   "hs": 0,
+   "state": "pre",
+   "clock": "",
+   "kick": "5:00 PM"
+  }
+ },
+ "stats": {
+  "chase_td": 0,
+  "chase_yds": 0,
+  "burrow_yds": 14,
+  "burrow_td": 1,
+  "jj_td": 0,
+  "jj_yds": 0,
+  "cousins_td": 0
+ },
+ "needs": {
+  "cin10": {
+   "g": "cin",
+   "type": "margin",
+   "min": 10,
+   "label": "Bengals by 10+",
+   "short": "Bengals −9.5"
+  },
+  "cin13": {
+   "g": "cin",
+   "type": "margin",
+   "min": 13,
+   "label": "Bengals by 13+",
+   "short": "Bengals −12.5"
+  },
+  "cinband": {
+   "g": "cin",
+   "type": "margin",
+   "min": 13,
+   "max": 18,
+   "label": "Bengals by exactly 13–18",
+   "short": "Bengals by 13–18"
+  },
+  "chase_td": {
+   "g": "cin",
+   "type": "td",
+   "stat": "chase_td",
+   "label": "Chase scores a TD",
+   "short": "Chase TD"
+  },
+  "chase125": {
+   "g": "cin",
+   "type": "stat",
+   "stat": "chase_yds",
+   "min": 125,
+   "unit": "yds",
+   "label": "Chase 125 receiving yds",
+   "short": "Chase 125 yds"
+  },
+  "burrow300": {
+   "g": "cin",
+   "type": "stat",
+   "stat": "burrow_yds",
+   "min": 300,
+   "unit": "yds",
+   "label": "Burrow 300 passing yds",
+   "short": "Burrow 300 yds"
+  },
+  "burrow3": {
+   "g": "cin",
+   "type": "stat",
+   "stat": "burrow_td",
+   "min": 3,
+   "unit": "TD",
+   "pips": true,
+   "label": "Burrow 3 TD passes",
+   "short": "Burrow 3 TDs"
+  },
+  "min7": {
+   "g": "min",
+   "type": "margin",
+   "min": 7,
+   "label": "Vikings by 7+",
+   "short": "Vikings −6.5"
+  },
+  "min8": {
+   "g": "min",
+   "type": "margin",
+   "min": 8,
+   "label": "Vikings by 8+",
+   "short": "Vikings −7.5"
+  },
+  "min11": {
+   "g": "min",
+   "type": "margin",
+   "min": 11,
+   "label": "Vikings by 11+",
+   "short": "Vikings −10.5"
+  },
+  "minband": {
+   "g": "min",
+   "type": "margin",
+   "min": 7,
+   "max": 12,
+   "label": "Vikings by exactly 7–12",
+   "short": "Vikings by 7–12"
+  },
+  "jj_td": {
+   "g": "min",
+   "type": "td",
+   "stat": "jj_td",
+   "label": "Jefferson scores a TD",
+   "short": "Jefferson TD"
+  },
+  "jj81": {
+   "g": "min",
+   "type": "stat",
+   "stat": "jj_yds",
+   "min": 81,
+   "unit": "yds",
+   "label": "Jefferson 81 receiving yds",
+   "short": "Jefferson 81 yds"
+  },
+  "jj101": {
+   "g": "min",
+   "type": "stat",
+   "stat": "jj_yds",
+   "min": 101,
+   "unit": "yds",
+   "label": "Jefferson 101 receiving yds",
+   "short": "Jefferson 101 yds"
+  },
+  "cousins3": {
+   "g": "min",
+   "type": "stat",
+   "stat": "cousins_td",
+   "min": 3,
+   "unit": "TD",
+   "pips": true,
+   "label": "Cousins 3 TD passes",
+   "short": "Cousins 3 TDs"
+  }
+ },
+ "groups": [
+  {
+   "name": "Bengals @ Colts",
+   "g": "cin",
+   "tickets": [
+    1,
+    5,
+    7
+   ]
+  },
+  {
+   "name": "Commanders @ Vikings",
+   "g": "min",
+   "tickets": [
+    2,
+    3,
+    6,
+    8
+   ]
+  },
+  {
+   "name": "Needs both games",
+   "tickets": [
+    4,
+    9,
+    10
+   ]
+  }
+ ],
+ "tickets": [
+  {
+   "id": 1,
+   "name": "Bengals cover",
+   "stake": 25,
+   "win": 22.32,
+   "odds": "−112",
+   "needs": [
+    "cin10"
+   ]
+  },
+  {
+   "id": 2,
+   "name": "Vikings cover",
+   "stake": 20,
+   "win": 15.38,
+   "odds": "−130",
+   "needs": [
+    "min7"
+   ]
+  },
+  {
+   "id": 3,
+   "name": "Jefferson TD",
+   "stake": 15,
+   "win": 11.36,
+   "odds": "−132",
+   "needs": [
+    "jj_td"
+   ]
+  },
+  {
+   "id": 4,
+   "name": "Both favorites cover",
+   "stake": 25,
+   "win": 58.72,
+   "odds": "+235",
+   "needs": [
+    "cin10",
+    "min7"
+   ]
+  },
+  {
+   "id": 5,
+   "name": "Bengals trio",
+   "stake": 20,
+   "win": 83.91,
+   "odds": "+420",
+   "needs": [
+    "cin10",
+    "chase_td",
+    "burrow300"
+   ]
+  },
+  {
+   "id": 6,
+   "name": "Vikings trio",
+   "stake": 20,
+   "win": 76.0,
+   "odds": "+380",
+   "needs": [
+    "min7",
+    "jj_td",
+    "jj81"
+   ]
+  },
+  {
+   "id": 7,
+   "name": "Bengals blowout",
+   "big": true,
+   "stake": 20,
+   "win": 195.01,
+   "odds": "+975",
+   "needs": [
+    "cin13",
+    "chase_td",
+    "chase125",
+    "burrow3"
+   ]
+  },
+  {
+   "id": 8,
+   "name": "Vikings blowout",
+   "big": true,
+   "stake": 10,
+   "win": 165.38,
+   "odds": "+1654",
+   "needs": [
+    "min11",
+    "jj_td",
+    "jj101",
+    "cousins3"
+   ]
+  },
+  {
+   "id": 9,
+   "name": "Six-pack",
+   "big": true,
+   "stake": 10,
+   "win": 273.46,
+   "odds": "+2735",
+   "needs": [
+    "cin10",
+    "chase_td",
+    "burrow300",
+    "min8",
+    "jj_td",
+    "jj81"
+   ]
+  },
+  {
+   "id": 10,
+   "name": "Exact margins",
+   "big": true,
+   "stake": 10,
+   "win": 230.0,
+   "odds": "+2300",
+   "needs": [
+    "cinband",
+    "minband"
+   ]
+  }
+ ]
+}
