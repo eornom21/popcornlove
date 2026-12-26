@@ -1,7 +1,7 @@
 {
  "title": "Saturday Card",
  "date": "Sat Dec 26",
- "updated": "2026-12-26T22:03:43Z",
+ "updated": "2026-12-26T22:16:40Z",
  "staked": 175,
  "games": {
   "cin": {
@@ -9,10 +9,10 @@
    "home": "IND",
    "fav": "CIN",
    "favName": "Bengals",
-   "as": 7,
+   "as": 10,
    "hs": 6,
    "state": "live",
-   "clock": "End Q1",
+   "clock": "Q2 9:26",
    "kick": "1:30 PM",
    "name": "Bengals @ Colts"
   },
@@ -31,8 +31,8 @@
  },
  "stats": {
   "chase_td": 0,
-  "chase_yds": 0,
-  "burrow_yds": 47,
+  "chase_yds": 5,
+  "burrow_yds": 52,
   "burrow_td": 1,
   "jj_td": 0,
   "jj_yds": 0,
