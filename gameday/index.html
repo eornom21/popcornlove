@@ -23,10 +23,12 @@ body{background:var(--bg);color:var(--body);font:16px/1.3 'Source Sans 3',system
 .wrap{max-width:560px;margin:0 auto;padding:0 12px}
 
 /* top */
-.hero{padding:16px 0 12px;background:
-  radial-gradient(70% 110% at 0% -30%,rgba(140,180,255,.28),transparent 60%),
-  radial-gradient(70% 110% at 100% -30%,rgba(140,180,255,.22),transparent 60%),
-  linear-gradient(180deg,#101A38 0%,var(--bg) 100%)}
+.hero{padding:20px 0 16px;background:
+  linear-gradient(180deg,rgba(10,15,30,.42) 0%,rgba(10,15,30,.26) 45%,var(--bg) 100%),
+  linear-gradient(90deg,rgba(10,15,30,.72) 0%,rgba(10,15,30,.15) 75%),
+  #0C1329 url(img/hero.jpg) center 60% / cover no-repeat}
+.hero .net,.hero .netsub,.hero .kick{text-shadow:0 1px 10px rgba(5,8,18,.9)}
+.hero .kick,.hero .kick b{color:#C9D2E8}
 .kick{font:700 13px/1 'Source Sans 3',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
 .kick b{font-weight:700;color:var(--mute);letter-spacing:.04em;text-transform:none}
 .kick b.old{color:var(--warn)}
