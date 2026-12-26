@@ -1,7 +1,7 @@
 {
  "title": "Saturday Card",
  "date": "Sat Dec 26",
- "updated": "2026-12-26T22:42:49Z",
+ "updated": "2026-12-26T22:55:38Z",
  "staked": 175,
  "games": {
   "cin": {
@@ -9,10 +9,10 @@
    "home": "IND",
    "fav": "CIN",
    "favName": "Bengals",
-   "as": 17,
+   "as": 20,
    "hs": 13,
    "state": "live",
-   "clock": "Q2 1:08",
+   "clock": "Q2 0:25",
    "kick": "1:30 PM",
    "name": "Bengals @ Colts"
   },
