@@ -1,7 +1,7 @@
 {
  "title": "Saturday Card",
  "date": "Sat Dec 26",
- "updated": "2026-12-27T03:46:42Z",
+ "updated": "2026-12-27T03:53:37Z",
  "staked": 175,
  "games": {
   "cin": {
@@ -24,7 +24,7 @@
    "as": 17,
    "hs": 10,
    "state": "live",
-   "clock": "Q4 3:59",
+   "clock": "Q4 2:55",
    "kick": "5:00 PM",
    "name": "Commanders @ Vikings"
   }
