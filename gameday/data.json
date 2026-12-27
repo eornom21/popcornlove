@@ -1,7 +1,7 @@
 {
  "title": "Saturday Card",
  "date": "Sat Dec 26",
- "updated": "2026-12-27T02:17:31Z",
+ "updated": "2026-12-27T02:30:31Z",
  "staked": 175,
  "games": {
   "cin": {
@@ -21,10 +21,10 @@
    "home": "MIN",
    "fav": "MIN",
    "favName": "Vikings",
-   "as": 0,
+   "as": 3,
    "hs": 10,
    "state": "live",
-   "clock": "Q2 1:49",
+   "clock": "Half",
    "kick": "5:00 PM",
    "name": "Commanders @ Vikings"
   }
