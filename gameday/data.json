@@ -1,7 +1,7 @@
 {
  "title": "Saturday Card",
  "date": "Sat Dec 26",
- "updated": "2026-12-27T00:37:12Z",
+ "updated": "2026-12-27T01:12:43Z",
  "staked": 175,
  "games": {
   "cin": {
@@ -23,8 +23,8 @@
    "favName": "Vikings",
    "as": 0,
    "hs": 0,
-   "state": "pre",
-   "clock": "",
+   "state": "live",
+   "clock": "Q1 14:08",
    "kick": "5:00 PM",
    "name": "Commanders @ Vikings"
   }
@@ -35,7 +35,7 @@
   "burrow_yds": 117,
   "burrow_td": 4,
   "jj_td": 0,
-  "jj_yds": 0,
+  "jj_yds": 12,
   "cousins_td": 0
  },
  "needs": {
