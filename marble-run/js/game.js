@@ -6,7 +6,7 @@ import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpac
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v20';
+export const BUILD = 'ar-v21';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -29,7 +29,7 @@ const sun = new THREE.DirectionalLight(0xffe6c4, 3.1); sun.castShadow = true; su
 const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); scene.add(fill);
 let viewShift = 0, viewShiftX = 0, wallFit = null; const ENV = { map: null, users: [] };
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Q.high ? Q.dpr : Math.min(Q.dpr, 1.25)); renderer.setSize(w, h, false); if (POST.rt) POST.size();
+  const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Math.min(Q.high ? Q.dpr : Math.min(Q.dpr, 1.25), Math.max(1, Math.sqrt(3.2e6 / (w * h)))));  /* a big window on a sharp screen is drawn a little coarser: past about three million dots the eye gains nothing and the fans do the work */ renderer.setSize(w, h, false); if (POST.rt) POST.size();
   camera.aspect = w / h; if (viewShift || viewShiftX) camera.setViewOffset(w, h, viewShiftX, viewShift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); if (wallFit) wallFit();
 }
 window.addEventListener('resize', () => { resize(); if (G.mode === 'own') ownCam(); if (G.mode === 'paint') paintCam(); if (G.mode === 'home') { homeShift(); drawPlans(); } if (G.mode === 'ed') edShift(); if (G.mode === 'res') resShift(); }); window.addEventListener('orientationchange', () => setTimeout(resize, 300));
@@ -889,9 +889,16 @@ function paintKeep() {
 
 // ---------------------------------------------------------------- every frame
 let last = performance.now(), fpsT = 0, fpsN = 0;
+// how many pictures a second are worth drawing (12/30, Uncle Dave: "My laptop fans are humming"). Full speed only for a race, the workbench, painting, and while someone is moving the view; a still board barely needs any
+let lastHand = 0; for (const t of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'click', 'resize']) window.addEventListener(t, () => { lastHand = performance.now(); }, { passive: true, capture: true });
+function pace(now) {
+  if (G.mode === 'race') return 60; const busy = now - lastHand < 1500; if (G.mode === 'home') return $('home').scrollTop > $('home').querySelector('.hero').offsetHeight ? 5 : 30; if (G.mode === 'res') return busy ? 60 : 30;
+  if (busy || (G.mode === 'ed' && (Math.abs(ed.az - ed.az2) > .002 || Math.abs(ed.el - ed.el2) > .002 || Math.abs(ed.dist - ed.dist2) > .3 || ed.tgt.distanceToSquared(ed.tgt2) > .05))) return 60;
+  if (G.mode === 'ed' && world) return world.belts.length || world.B.movers.length || world.B.zones.length ? 30 : 8; return 15;
+}
 function frame(now) {
-  if (!window.__arStop) requestAnimationFrame(frame); const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; tick(window.__arDt || dt);
-  fpsT += dt; fpsN++; if (fpsT > 3) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (!window.__arStop && Q.high && fps < 26 && ++Q.slow >= 2) setQuality(false); }
+  if (!window.__arStop) requestAnimationFrame(frame); const want = pace(now); if (!window.__arStop && now - last < 1000 / want - 3) return; const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now; tick(window.__arDt || dt);
+  if (want < 60) { fpsT = fpsN = 0; return; } fpsT += dt; fpsN++; if (fpsT > 3) { const fps = fpsN / fpsT; fpsT = fpsN = 0; if (!window.__arStop && Q.high && fps < 26 && ++Q.slow >= 2) setQuality(false); }
 }
 function tick(dt) {
   if (G.mode === 'race') raceFrame(dt);
@@ -1051,5 +1058,5 @@ async function switchWho() { const go = () => { cloud.signOut(); location.reload
 export function seated() { G.players = store.get('players', null); if (G.players && G.players[0]) { G.players[0].name = cloud.who(); store.set('players', G.players); } if (G.mode === 'home') { homeLists(); drawPlans(); } } // called when the name has been typed; a board that was sent is already open behind the screen
 if (cloud.signedIn()) cloud.sync();
 setInterval(() => { if (G.mode === 'home' && document.visibilityState === 'visible' && cloud.signedIn()) cloud.sync(); }, 45000);
-window.__ar = { cloud, runs, shelf, get MINE() { return MINE; }, SFX, ownOpen, paintOpen, OW, PB, micon, boardPt, pDab, pLay, open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
+window.__ar = { frame, cloud, runs, shelf, get MINE() { return MINE; }, SFX, ownOpen, paintOpen, OW, PB, micon, boardPt, pDab, pLay, open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
 requestAnimationFrame(frame);
