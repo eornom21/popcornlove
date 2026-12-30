@@ -5,7 +5,7 @@ import { R, DS, PIECES, ORDER, buildTrack, pack, unpack, newPiece, cleanPiece, T
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 const TS = 0.75; // races play a little slower than life, so there is time to watch
 
-export const BUILD = 'ar-v2';
+export const BUILD = 'ar-v3';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -301,7 +301,7 @@ function saveRun() { if (G.mode !== 'ed' || !G.id) return; const all = runs(), i
 const ICON = { st: 'M4 8 L26 18', cv: 'M5 22 Q5 6 25 6', sb: 'M4 21 C14 21 14 5 26 5', zz: 'M4 20 L10 7 L16 20 L22 7 L27 18', sp: 'M6 7 C6 2 24 2 24 7 S6 12 6 13 C6 18 24 18 24 13 M24 14 C24 20 10 23 6 21', dr: 'M4 5 L10 5 L18 21 L26 21', hl: 'M3 16 Q8 2 13 16 T23 16 T28 20', jp: 'M3 14 L11 12 L14 8 M20 15 L27 21', lp: 'M3 21 H15 a6.5 6.5 0 1 0 -1 0 H27', fn: 'M4 6 H26 M6 6 Q8 16 13 18 V23 M24 6 Q22 16 17 18 V23', pg: 'M7 6 h.01 M15 6 h.01 M23 6 h.01 M11 13 h.01 M19 13 h.01 M7 20 h.01 M15 20 h.01 M23 20 h.01', start: 'M8 4 V23 M8 5 H22 L18 10 L22 15 H8', fin: 'M7 4 V23 M7 5 H23 V15 H7 M12 5 V15 M18 5 V15 M7 10 H23' };
 const icon = k => `<svg viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="${k === 'pg' ? 4 : 2.4}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
 function home() {
-  G.mode = 'home'; G.race = null; show('home'); viewShift = 0; resize();
+  G.mode = 'home'; G.race = null; show('home'); $('count').style.display = 'none'; viewShift = 0; resize();
   const mine = runs(); $('minehead').style.display = mine.length ? '' : 'none';
   $('mine').innerHTML = mine.map(r => `<div class="card"><b>${esc(r.name)}</b><p>${unpack(r.p).length} pieces${r.best ? ' · best ' + r.best.toFixed(1) + ' s' : ''}</p><div class="row"><button class="btn sm" data-race="${r.id}">Race</button><button class="btn sm ghost" data-edit="${r.id}">Edit</button></div></div>`).join('');
   $('tpls').innerHTML = TEMPLATES.map((t, i) => `<div class="card"><b>${esc(t.name)}</b><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm ghost" data-te="${i}">Change it</button></div></div>`).join('');
@@ -352,7 +352,7 @@ function fitCam(snap) { // stand back just far enough to see the whole run; on a
 }
 function changed(keepSel) { rebuild(); if (!keepSel) G.sel = Math.min(G.sel, G.pieces.length - 1); strip(); if (G.sel >= 0) { highlight([G.sel + 1], false); lookAt(G.sel + 1); } else fitCam(); saveRun(); }
 function editor() {
-  G.mode = 'ed'; show('ed'); $('edname').value = G.name; hideMarbles(); G.race = null; loop('roll', 0); rebuild(); strip(); fitCam(true); saveRun();
+  G.mode = 'ed'; show('ed'); $('count').style.display = 'none'; $('edname').value = G.name; hideMarbles(); G.race = null; loop('roll', 0); rebuild(); strip(); fitCam(true); saveRun();
   if (!store.get('hinted', 0)) { store.set('hinted', 1); $('edhint').style.display = ''; } else $('edhint').style.display = 'none';
 }
 function addPiece(t) { const at = G.sel >= 0 ? G.sel + 1 : G.pieces.length; if (G.pieces.length >= 60) { toast('That is the longest a run can be: 60 pieces.'); return; } const p = newPiece(t), prev = G.pieces[at - 1];
@@ -433,14 +433,14 @@ function raceFrame(dt) {
   r.hudT += dt; if (r.hudT > .25) { r.hudT = 0; hud(); }
   if (sim.finished >= M.length || (r.winT && r.t - r.winT > 28) || sim.done) { r.endT += dt; if (r.endT > (r.test ? 1.2 : 2.4)) { loop('roll', 0); if (r.test) endTest(); else { say(pick(['over1', 'over2']), 1); play('fanfare', .5); results(); } } }
 }
-function trackCams(T) { const out = []; for (let i = 60; i < T.n - 40; i += 230) { if (T.by[i] < .5) continue; const sd = (out.length % 2 ? 1 : -1), hx = T.nx[i], hz = T.nz[i], l = Math.hypot(hx, hz) || 1; out.push({ i, s: T.s[i], p: new THREE.Vector3(T.px[i] + hx / l * sd * 36, Math.max(7, T.py[i] + 15), T.pz[i] + hz / l * sd * 36) }); } return out; }
+function trackCams(T) { const out = []; for (let i = 60; i < T.n - 40; i += 230) { if (T.by[i] < .5) continue; const sd = (out.length % 2 ? 1 : -1), hx = T.nx[i], hz = T.nz[i], l = Math.hypot(hx, hz) || 1; let top = T.py[i]; for (let j = Math.max(0, i - 130); j < Math.min(T.n, i + 130); j += 10) top = Math.max(top, T.py[j]); out.push({ i, s: T.s[i], p: new THREE.Vector3(T.px[i] + hx / l * sd * 40, top + 16, T.pz[i] + hz / l * sd * 40) }); } return out; }
 function raceCam(dt, m) {
   const r = G.race, T = r.T; _a.set(m.x, m.y, m.z); const snap = r.snap; r.snap = false;
   if (r.cam === 3) { const b = T.box, ext = Math.hypot(b.x1 - b.x0, b.z1 - b.z0) * .5 + 30, vf = camera.fov * PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect), d = ext / Math.tan(Math.min(vf, hf));
     r.ct.set((b.x0 + b.x1) / 2, b.y1 * .3, (b.z0 + b.z1) / 2); _b.set(r.ct.x + d * .35, r.ct.y + d * .82, r.ct.z + d * .45); camera.fov = 46; camera.position.lerp(_b, snap ? 1 : 1 - Math.exp(-dt * 3)); camera.lookAt(r.ct); camera.updateProjectionMatrix(); return; }
   if (r.cam === 2) { if (!r.tcams) r.tcams = trackCams(T); let best = 0, bd = 1e9; r.tcams.forEach((c, k) => { const d = Math.abs(c.s - (m.s + 20)); if (d < bd) { bd = d; best = k; } });
     const c = r.tcams[best]; if (c) { const cut = best !== r.camI; r.camI = best; if (cut || snap) { camera.position.copy(c.p); r.ct.copy(_a); } else r.ct.lerp(_a, 1 - Math.exp(-dt * 7));
-      const d = camera.position.distanceTo(r.ct), f = clamp(2 * Math.atan(13 / d) * 180 / PI, 12, 50); camera.fov = cut || snap ? f : lerp(camera.fov, f, 1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); camera.lookAt(r.ct); return; } }
+      const d = camera.position.distanceTo(r.ct), f = clamp(2 * Math.atan(22 / d) * 180 / PI, 18, 55); camera.fov = cut || snap ? f : lerp(camera.fov, f, 1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); camera.lookAt(r.ct); return; } }
   if (r.phase === 'count' || r.gateT < .9) { const gi = T.gateI, k = r.phase === 'count' ? 0 : r.gateT / .9; _a.set(T.px[gi] - T.tx[gi] * 3, T.py[gi] + 1, T.pz[gi] - T.tz[gi] * 3); _b.set(T.px[gi] + T.tx[gi] * 16, T.py[gi] + 11 + T.ty[gi] * 16, T.pz[gi] + T.tz[gi] * 16);
     if (k === 0) { camera.position.lerp(_b, snap ? 1 : 1 - Math.exp(-dt * 3)); r.ct.lerp(_a, snap ? 1 : 1 - Math.exp(-dt * 6)); if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.lookAt(r.ct); r.cd.set(T.tx[gi], 0, T.tz[gi]).normalize(); return; } }
   // some pieces are best watched from one spot: the middle of a spiral, the side of a loop, above a funnel
