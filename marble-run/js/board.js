@@ -266,8 +266,22 @@ export const PIECES = {
       if (p.d) for (let y = 4; y < len - 5; y += 7) decal(S, [[-6, y], [0, y + 3], [6, y], [6, y + 1.6], [0, y + 4.6], [-6, y + 1.6]], PAINT.yellow);
       return len;
     } },
+  // ---- sections that change where the board goes (12/30, Uncle Dave: "add some turns, where it can go like left and right, and then some levels up and down").
+  // They have nothing standing on them. A turn gives S.turn (which way, how far round), the others S.prof (how much further down the floor is than a plain board's at each spot), S.drops (edges to fall off) and S.belts (a lift)
+  tn: { name: 'Turn', blurb: 'The board swings round a corner. The fast ones ride the outside', opt: { d: ['Turn left', 'Turn right'], a: ['A corner', 'All the way round'] }, def: { d: 0, a: 0 },
+    build(S, p) { const a = p.a ? PI : PI / 2; S.turn = { s: p.d ? -1 : 1, a }; return TURNR * a; } },
+  rm: { name: 'Ramp', blurb: 'A steep run down to a lower level, and a lot of speed', opt: { r: ['Low', 'High'], k: ['One slope', 'Two waves'] }, def: { r: 0, k: 0 },
+    build(S, p) { const D = p.r ? 18 : 9, y0 = 4, run = (p.r ? 34 : 24) * (p.k ? 1.25 : 1), len = y0 + run + 5, n = p.k ? 2 : 1;
+      S.prof = { e: y => { const t = clamp((y - y0) / run, 0, 1) * n, i = Math.min(n - 1, Math.floor(t)); return D / n * (i + sstep(0, 1, t - i)); }, d: y => { const t = (y - y0) / run * n; if (t <= 0 || t >= n) return 0; const f = t - Math.floor(t); return D / run * 6 * f * (1 - f); } }; return len; } },
+  dp: { name: 'Drop off', blurb: 'They roll off the edge and land on the level below', opt: { n: ['One big drop', 'Three steps'] }, def: { n: 0 },
+    build(S, p) { const at = p.n ? [8, 19, 30] : [12], D = p.n ? 3 : 7; S.drops = at.map(y => ({ y, D })); S.prof = { e: y => at.reduce((t, q) => t + (y > q ? D : 0), 0), d: () => 0 }; return p.n ? 42 : 34; } },
+  lf: { name: 'Lift', blurb: 'A moving belt carries them up to a higher level', opt: { r: ['Low', 'High'] }, def: { r: 0 },
+    build(S, p) { const H = p.r ? 20 : 10, y0 = 7, run = p.r ? 49.5 : 27.5, b = .14, y1 = y0 + run;
+      S.prof = { e: y => { const t = clamp((y - y0) / run, 0, 1); return -H * (t < b ? t * t / (2 * b) : t < 1 - b ? t - b / 2 : 1 - b - (1 - t) * (1 - t) / (2 * b)) / (1 - b); }, d: y => { const t = (y - y0) / run; return t <= 0 || t >= 1 ? 0 : -H / run / (1 - b) * Math.min(1, t / b, (1 - t) / b); } };
+      S.belts = [{ y0, y1, v: 16, p: 5.5 }]; return y1 + 7; } },
 };
-export const ORDER = ['ow', 'rv', 'dm', 'is', 'tr', 'pg', 'sl', 'ps', 'br', 'zz', 'tt', 'pw', 'gt', 'bw', 'sp', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
+export const TURNR = 22; // how tight a turn is, to the middle of the board
+export const ORDER = ['ow', 'tn', 'rm', 'dp', 'lf', 'rv', 'dm', 'is', 'tr', 'pg', 'sl', 'ps', 'br', 'zz', 'tt', 'pw', 'gt', 'bw', 'sp', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
 const START = { build(S, p, n) { return 13; } };
 const FINISH = { build(S, p, n) {
   const sw = 1.32, y0 = 21, sl = 10 * 2 * R + .8, y1 = y0 + sl;
@@ -291,7 +305,7 @@ export function flipPiece(p, up) { // flips it if it can be flipped; if not, say
   const o = PIECES[p.t].opt;
   if (PIECES[p.t].own) { const len = OWN_LEN[p.s ? 1 : 0]; p.x = ownText(ownList(p.x, len).map(it => { ownFlip(it, up); if (up) it.y = len - it.y; else it.x = -it.x; return ownClamp(it, len); })); return ''; }
   if (up) { if (p.t === 'pg' || p.t === 'op') return 'same'; if (!FLIP_V[p.t]) return 'trap'; if (p.u) delete p.u; else p.u = 1; return ''; }
-  if (o.m) p.m = p.m ? 0 : 1; else if (p.t === 'tt' || p.t === 'pw') p.d = p.d ? 0 : 1; else if (FLIP_H[p.t]) { if (p.h) delete p.h; else p.h = 1; } else return 'same'; return '';
+  if (o.m) p.m = p.m ? 0 : 1; else if (p.t === 'tt' || p.t === 'pw' || p.t === 'tn') p.d = p.d ? 0 : 1; else if (FLIP_H[p.t]) { if (p.h) delete p.h; else p.h = 1; } else return 'same'; return '';
 }
 // a loose piece turned over in its place. Every one is the same either side of its own upright, except the curve, which is the same either side of its slant
 export function ownFlip(it, up) { if (OWN[it.k].r) return it; it.a = (((up ? 12 : 0) - it.a + (it.k === 'q' ? 6 : 0)) % 24 + 24) % 24; return it; }
@@ -303,22 +317,25 @@ export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p
 export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); const rest = part.slice(2 + Object.keys(d.opt).length); if (d.own) o.x = rest; else { o.h = rest.includes('h'); o.u = rest.includes('u'); } const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
 export const MAXP = 30;
 
+export const SHAPE = { tn: 1, rm: 1, dp: 1, lf: 1 }; // the sections that change where the board goes: plain floor, drawn bent
 // which photograph of a real wooden section goes on this one (img/s/<name>.webp); left-first and right-first share one, turned over
-export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow' || t === 'gt') return 'op10'; if (t === 'pw' || t === 'sp' || t === 'bw') return t; if (t === 'zz') return 'zz' + p.n + p.c; if (t === 'ps') return 'ps' + p.s; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
+export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow' || t === 'gt' || SHAPE[t]) return 'op10'; if (t === 'pw' || t === 'sp' || t === 'bw') return t; if (t === 'zz') return 'zz' + p.n + p.c; if (t === 'ps') return 'ps' + p.s; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
 
 // ---------------------------------------------------------------- the whole board
 export function buildBoard(pieces, opt = {}) {
-  const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [] }; let y = 0;
+  const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [], drops: [], belts: [] }; let y = 0;
   const add = (def, p, idx, t) => {
     const S = ctx(), len = def.build(S, p, n), mx = p && !p.m !== !p.h ? -1 : 1; if (p && p.u) upside(S, len); const fx = q => q[2] ? [q[0] * mx, q[1] + y, q[2]] : [q[0] * mx, q[1] + y];
     for (const P of S.polys) { P.pts = P.pts.map(fx); P.sec = idx; B.polys.push(P); }
     for (const P of S.decals) { P.pts = P.pts.map(fx); P.sec = idx; B.decals.push(P); }
     for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'zones', 'own', 'movers']) for (const o of S[k]) { o.x *= mx; o.y += y; o.sec = idx; if (k === 'zones') { if (o.k === 'bowl') { o.ex *= mx; o.ey += y; o.spin = mx; } else o.w *= mx; } if (k === 'movers' && mx < 0) { o.w = o.k === 'wheel' ? -o.w : o.w; if (o.k === 'arm') { o.a0 = PI - o.a0; o.amp = -o.amp; } } B[k].push(o); }
     if (S.fin) { B.finY = S.fin + y; B.slot = [S.slot[0] + y, S.slot[1] + y]; }
-    B.secs.push({ t, idx, y0: y, y1: y + len, m: mx < 0, u: !!(p && p.u), key: photoKey(t, p) }); y += len;
+    if (S.drops) for (const o of S.drops) B.drops.push({ ...o, y: o.y + y }); if (S.belts) for (const o of S.belts) B.belts.push({ ...o, y0: o.y0 + y, y1: o.y1 + y });
+    if (S.turn || S.prof) B.shaped = true;
+    B.secs.push({ turn: S.turn, prof: S.prof, t, idx, y0: y, y1: y + len, m: mx < 0, u: !!(p && p.u), key: photoKey(t, p) }); y += len;
   };
   add(START, null, 0, 'start'); pieces.forEach((p, i) => add(PIECES[p.t], p, i + 1, p.t)); add(FINISH, null, pieces.length + 1, 'fin');
-  B.len = y; B.gateY = 6.3; B.startY = 6.3 - R - .3;
+  B.len = y; layOut(B); B.gateY = 6.3; B.startY = 6.3 - R - .3;
   const sp = Math.min(2.7, 27 / Math.max(1, n - 1)); B.starts = []; for (let k = 0; k < n; k++) B.starts.push((k - (n - 1) / 2) * sp);
   // every outline goes the same way round, so the outside of each edge is known
   for (const P of B.polys) { const q = []; for (const a of P.pts) { const l = q[q.length - 1]; if (!l || Math.hypot(a[0] - l[0], a[1] - l[1]) > 1e-4) q.push(a); } if (q.length > 2 && Math.hypot(q[0][0] - q[q.length - 1][0], q[0][1] - q[q.length - 1][1]) < 1e-4) q.pop(); let A = 0; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; A += a[0] * b[1] - b[0] * a[1]; } if (A < 0) q.reverse(); P.pts = q; }
@@ -339,11 +356,30 @@ export function moverAt(mv, t, out = []) {
   else { for (let k = 0; k < mv.n; k++) { const a = mv.w * t + k * 2 * PI / mv.n, c = Math.cos(a), s = Math.sin(a); out.push(mv.x + c * mv.r0, mv.y + s * mv.r0, mv.x + c * mv.len, mv.y + s * mv.len, a); } out.om = mv.w; }
   return out;
 }
+// ---- where the board goes. The marbles always run in the board's own directions: x across, y along it, however it bends. This is what turns such a spot into a
+// place in the room, measured from the start: X across at the start gate, Y up, Z away down the first stretch.
+function layOut(B) { let x = 0, h = 0, z = 0, a = 0; B.low = 0;
+  for (const s of B.secs) { s.f = { x, h, z, a }; const len = s.y1 - s.y0; if (s.turn) { const T = s.turn, a1 = a + T.s * T.a; x += T.s * TURNR * (Math.cos(a) - Math.cos(a1)); z += T.s * TURNR * (Math.sin(a1) - Math.sin(a)); a = a1; } else { x += Math.sin(a) * len * COS; z += Math.cos(a) * len * COS; } h -= len * SIN + (s.prof ? s.prof.e(len) : 0); B.low = Math.min(B.low, h); } }
+const SIN = Math.sin(TILT), COS = Math.cos(TILT);
+// the middle of the board at y: where it is, which way it heads (a), and how steep it is there (its slope down, sd, and level part, cd, for a step of one along it)
+export function frameAt(B, y, o = {}) { const s = B.secs[secAt(B, y)], f = s.f, u = y - s.y0, e = s.prof ? s.prof.e(u) : 0, d = s.prof ? s.prof.d(u) : 0; let sd = SIN + d, cd = COS; const g = Math.hypot(sd, cd); o.g = g; o.sd = sd / g; o.cd = cd / g; o.h = f.h - u * SIN - e;
+  if (s.turn && u >= 0 && u <= s.y1 - s.y0) { const T = s.turn, a = f.a + T.s * u / TURNR; o.a = a; o.x = f.x + T.s * TURNR * (Math.cos(f.a) - Math.cos(a)); o.z = f.z + T.s * TURNR * (Math.sin(a) - Math.sin(f.a)); }
+  else if (s.turn) { const len = s.y1 - s.y0, a = u < 0 ? f.a : f.a + s.turn.s * s.turn.a, v = u < 0 ? u : u - len; o.a = a; const w = u < 0 ? f.a : a; o.x = f.x + s.turn.s * TURNR * (Math.cos(f.a) - Math.cos(w)) + Math.sin(a) * v; o.z = f.z + s.turn.s * TURNR * (Math.sin(w) - Math.sin(f.a)) + Math.cos(a) * v; }
+  else { o.a = f.a; o.x = f.x + Math.sin(f.a) * u * COS; o.z = f.z + Math.cos(f.a) * u * COS; } return o; }
+const _f = {};
+export function placeAt(B, x, h, y, o, q) { const f = q || frameAt(B, y, _f), sa = Math.sin(f.a), ca = Math.cos(f.a); o[0] = f.x + x * ca + h * f.sd * sa; o[1] = f.h + h * f.cd; o[2] = f.z - x * sa + h * f.sd * ca; return o; }
+// does the board run into itself? Two stretches that cross need enough height between them for the blocks on the lower one and a marble
+export function crossing(B) { if (!B.shaped) return null; const cell = new Map(), q = [0, 0, 0], fr = {};
+  for (let y = 0; y <= B.len; y += 2.5) { const s = secAt(B, y); frameAt(B, y, fr); for (let x = -16.5; x <= 16.6; x += 3.3) { placeAt(B, x, 0, y, q, fr); const i = Math.floor(q[0] / 4), j = Math.floor(q[2] / 4);
+      for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const L = cell.get((i + a) * 9973 + j + b); if (L) for (const p of L) if (y - p[3] > 20 && Math.abs(p[1] - q[1]) < 7.5 && Math.hypot(p[0] - q[0], p[2] - q[2]) < 3.2) return [p[4], s]; }
+      const k = i * 9973 + j; if (!cell.has(k)) cell.set(k, []); cell.get(k).push([q[0], q[1], q[2], y, s]); } } return null; }
 export function secAt(B, y) { const s = B.secs; let lo = 0, hi = s.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (y >= s[m].y1) lo = m + 1; else hi = m; } return lo; }
 
 // ---------------------------------------------------------------- ready-made runs
 export const TEMPLATES = [
   { name: 'The Two-Minute Board', blurb: 'Twenty-four sections, about two minutes: the long one, like the board in the video', p: 'rv100-dm10-is10-tr000-pg10-sl1-br100-tt00-ln0-fn0-ac0-sn100-wd0-br110-dm00-bp1-is01-tr101-pg11-tt11-ln1-sn021-sl0-br001' },
+  { name: 'Over and Under', blurb: 'Turns, ramps and drops: the board goes all the way round and passes underneath itself', p: 'rv000-tn00-pg00-tn00-rm10-tn00-dm00-tn00-dp0-tt00-tn10-ln0' },
+  { name: 'Switchback', blurb: 'Back and forth down the hill, then up the lift and round again', p: 'dm00-tn01-rm00-bp0-tn11-dp1-ln0-tn01-lf1-pg00-tn11-br000' },
   { name: 'The One-Minute Board', blurb: 'River, diamonds, islands, pegs, bars, the turntable, the snake', p: 'rv100-dm10-is10-tr000-pg10-br100-tt00-ln0-wd0-sn000-fn0-sl0-bp0' },
   { name: 'First Board', blurb: 'Short and quick: a good one to change', p: 'rv000-dm00-pg00-br000' },
   { name: 'The Works', blurb: 'The moving parts: swinging gates, a paddle wheel, the spiral bowl, two ways down and the staircase', p: 'rv000-ps00-zz010-pw00-bw0-gt00-sp0-zz100-ps10' },
@@ -354,6 +390,6 @@ export const TEMPLATES = [
 ];
 export function randomRun(rnd = Math.random) {
   const n = 7 + Math.floor(rnd() * 5), out = []; let last = '';
-  while (out.length < n) { const t = ORDER[Math.floor(rnd() * ORDER.length)]; if (PIECES[t].own || t === last || (t === 'op' && rnd() < .7)) continue; const p = newPiece(t); for (const k in PIECES[t].opt) p[k] = Math.floor(rnd() * PIECES[t].opt[k].length); out.push(p); last = t; }
+  while (out.length < n) { const t = ORDER[Math.floor(rnd() * ORDER.length)]; if (PIECES[t].own || t === last || (t === 'op' && rnd() < .7)) continue; const p = newPiece(t); for (const k in PIECES[t].opt) p[k] = Math.floor(rnd() * PIECES[t].opt[k].length); if (SHAPE[t]) { out.push(p); if (crossing(buildBoard(out, { n: 2 }))) { out.pop(); continue; } } else out.push(p); last = t; }
   return out;
 }

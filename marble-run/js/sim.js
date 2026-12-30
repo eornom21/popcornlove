@@ -1,6 +1,6 @@
 // Aggie Run Builder: the marbles. Each one is a ball rolling free on the tilted board: gravity pulls it down the slope,
 // it bounces off blocks, pegs, rails and the other marbles, and nobody steers. Pure math, 360 steps a second.
-import { R, HW, G, TILT, secAt, moverAt } from './board.js';
+import { R, HW, G, TILT, TURNR, secAt, moverAt } from './board.js';
 export const STEP = 1 / 360;
 const GD = 5 / 7 * G * Math.sin(TILT);      // a rolling ball gets 5/7 of the pull down a slope
 const CRR = 5 / 7 * .003 * G;              // rolling resistance
@@ -8,12 +8,13 @@ const CORNER = .22;                         // rolling along a wall (floor and w
 const SKID = 300;                           // how hard a turntable drags on a marble that has just rolled onto it, cm/s each second
 export const JAM = 14;
 const MV = [];
+const SIN = Math.sin(TILT), COS = Math.cos(TILT);
 const VREST = 2.6, MU = .1, E_MM = .86, XMAX = HW - R;
 function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 export function makeSim(B, n, seed = 1) {
   const rnd = rng(seed), lanes = B.starts.slice(0, n); for (let i = lanes.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lanes[i], lanes[j]] = [lanes[j], lanes[i]]; }
-  const M = lanes.map((x, id) => ({ id, x: x + (rnd() - .5) * .04, y: B.startY - rnd() * .05, vx: 0, vy: 0, state: 0, fin: 0, still: 0, py: 0, pt: 0, by: 0, bt: 0, hole: 0, hx: 0, hy: 0, sec: 0, rest: 0, hit: 0, zone: 0, on: 0, kx: 0, ky: 0 }));
+  const M = lanes.map((x, id) => ({ id, x: x + (rnd() - .5) * .04, y: B.startY - rnd() * .05, vx: 0, vy: 0, state: 0, fin: 0, still: 0, py: 0, pt: 0, by: 0, bt: 0, hole: 0, hx: 0, hy: 0, sec: 0, rest: 0, hit: 0, zone: 0, on: 0, kx: 0, ky: 0, z: 0, vz: 0, g: 1, lh: 0 }));
   return { B, M, n, t: 0, raceT: 0, open: false, finished: 0, events: [], hits: [], rnd, done: false, endT: 0, top: 0 };
 }
 export function openGate(sim) { sim.open = true; sim.raceT = 0; for (const m of sim.M) { m.vy += sim.rnd() * 1.5; m.py = m.y; m.pt = 0; m.by = m.y; m.bt = 0; } }
@@ -31,6 +32,11 @@ export function step(sim) {
   for (const m of M) {
     if (m.hole > 0) { m.hole -= dt; if (m.hole <= 0) { m.hole = 0; m.x = m.hx + (sim.rnd() - .5) * .5; m.y = m.hy; m.vx = (sim.rnd() - .5) * 8; m.vy = 24; m.py = m.by = m.y; m.pt = m.bt = 0; hit(sim, 7, 24, m.x, m.y); } else continue; } // under the board, on its way from the hole in the bowl to the hole it comes out of
     let ax = 0, ay = GD; m.zone = 0;
+    if (B.shaped) { // on a bend, a ramp or a lift. m.g is how much longer a step along the board is here than on a plain stretch (the outside of a bend is longer than the inside)
+      const s = B.secs[secAt(B, m.y)], u = m.y - s.y0; m.g = 1; m.lh = -(s.f.h - u * SIN - (s.prof ? s.prof.e(u) : 0));
+      if (s.turn) { const r = Math.max(4, TURNR - s.turn.s * m.x); m.g = r / TURNR; ax = -s.turn.s * m.vy * m.vy / r; ay = GD / m.g + s.turn.s * m.vx * m.vy / r; } // nothing pushes it sideways: it carries straight on while the board bends away under it
+      else if (s.prof) { const sd = SIN + s.prof.d(u); m.g = Math.hypot(sd, COS); ay = 5 / 7 * G * sd / m.g; }
+      if (m.z > 0 || m.vz > 0) { m.vz -= G * dt; m.z += m.vz * dt; if (m.z <= 0) { const v = -m.vz; m.z = 0; hit(sim, 0, v * .55, m.x, m.y); m.vz = v > 45 ? v * .36 : 0; if (m.vz) { m.vx += (sim.rnd() - .5) * 10; m.vy += (sim.rnd() - .5) * 6; } } else if (!s.turn) { ax = 0; ay = 0; } } }
     for (const z of B.zones) { const dx = m.x - z.x, dy = m.y - z.y, d2 = dx * dx + dy * dy; if (d2 >= z.r * z.r) continue;
       if (z.k === 'bowl') { const d = Math.sqrt(d2) || 1e-6; m.zone = 2; if (d < z.hole) { m.hole = .7; m.hx = z.ex; m.hy = z.ey; m.x = z.x; m.y = z.y; hit(sim, 6, Math.hypot(m.vx, m.vy), z.x, z.y); m.vx = m.vy = 0; break; } ax -= dx / d * z.pull + m.vx * z.drag; ay -= dy / d * z.pull + m.vy * z.drag + GD * .6; } // a bowl pulls toward its middle, and a ball rolling round it slowly loses its speed
       else { // a turntable. Rolling onto it, a marble skids on the moving disc until it has caught up, which throws it sideways by 2/7 of the disc's speed at that spot (a skid of about a sixth of a second); after that a ball rolling on a turning disc curves
@@ -39,13 +45,13 @@ export function step(sim) {
         ax += 2 / 7 * z.w * -m.vy; ay += 2 / 7 * z.w * m.vx; m.zone = 1; } }
     if (m.zone !== 1) m.on = 0;
     if (m.hole > 0) continue;
-    const v = Math.hypot(m.vx, m.vy); if (v > 1e-4) { const d = CRR * Math.min(1, v / 4) / v; ax -= m.vx * d; ay -= m.vy * d; }
+    const v = Math.hypot(m.vx, m.vy); if (v > 1e-4 && !(m.z > 0)) { const d = CRR * Math.min(1, v / 4) / v; ax -= m.vx * d; ay -= m.vy * d; }
     if (m.rest > 0 && v < 2 && m.state === 0) { ax += (sim.rnd() - .5) * 90; ay += (sim.rnd() - .5) * 90; } // a board is never perfectly still: nothing balances on a point for long
-    m.ax = ax; m.ay = ay; m.vx += ax * dt; m.vy += ay * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.rest > 0) m.rest--; if (m.hit > 0) m.hit -= dt;
+    m.ax = ax; m.ay = ay; m.vx += ax * dt; m.vy += ay * dt; m.x += m.vx * dt; if (B.drops.length) { const y0 = m.y; m.y += m.vy * dt / m.g; for (const d of B.drops) if (y0 <= d.y && m.y > d.y) m.z += d.D; } else m.y += m.vy * dt / m.g; if (m.rest > 0) m.rest--; if (m.hit > 0) m.hit -= dt;
   }
   for (let it = 0; it < 2; it++) for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) {
-    const a = M[i], b = M[j]; if (a.hole > 0 || b.hole > 0) continue; const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R || d2 < 1e-9) continue;
-    const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, pen = (2 * R - d) / 2; a.x -= nx * pen; a.y -= ny * pen; b.x += nx * pen; b.y += ny * pen;
+    const a = M[i], b = M[j]; if (a.hole > 0 || b.hole > 0) continue; const gg = (a.g + b.g) / 2, dx = b.x - a.x, dy = (b.y - a.y) * gg, d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R || d2 < 1e-9 || (B.drops.length && Math.abs(a.z - a.lh - b.z + b.lh) > 1.7 * R)) continue; // one of them is in the air above the other
+    const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, pen = (2 * R - d) / 2; a.x -= nx * pen; a.y -= ny * pen / gg; b.x += nx * pen; b.y += ny * pen / gg;
     const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (vn < 0) { const j = -(1 + (-vn > VREST ? E_MM : 0)) * vn / 2; a.vx -= nx * j; a.vy -= ny * j; b.vx += nx * j; b.vy += ny * j; if (-vn > VREST) hit(sim, 5, -vn, a.x + nx * R, a.y + ny * R); }
   }
   // moving parts: swinging arms and turning paddles push a marble along with them
@@ -53,6 +59,10 @@ export function step(sim) {
     for (const m of M) { if (m.hole > 0 || Math.abs(m.y - mv.y) > reach || Math.abs(m.x - mv.x) > reach) continue;
       for (let k = 0; k < seg.length; k += 5) { const x1 = seg[k], y1 = seg[k + 1], ex = seg[k + 2] - x1, ey = seg[k + 3] - y1, px = m.x - x1, py = m.y - y1; let t = (px * ex + py * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t; const cx = x1 + ex * t, cy = y1 + ey * t, dx = m.x - cx, dy = m.y - cy, rr = R + mv.th, d2 = dx * dx + dy * dy; if (d2 >= rr * rr) continue;
         const d = Math.sqrt(d2) || 1e-6, sx = -om * (cy - mv.y), sy = om * (cx - mv.x); m.vx -= sx; m.vy -= sy; contact(sim, m, dx / d, dy / d, rr - d, .4, m.ax, m.ay, 3); m.vx += sx; m.vy += sy; } } }
+  // a lift's cleats: bars that ride up the belt, each carrying whatever lies in front of it. And the wall under an edge a marble has dropped off
+  for (const b of B.belts) { const span = Math.ceil((b.y1 - b.y0) / b.p) * b.p; for (const m of M) { if (m.y < b.y0 - 2 || m.y > b.y0 + span + 2 || m.z > 0) continue; for (let c = b.y0 + (b.v * sim.t) % b.p; c < b.y1 + .2; c += b.p) { const d = m.y - c, w = R + .35; if (d >= w || d <= -w) continue;
+        if (d > -.4) { m.y = c + w; if (m.vy < b.v) { if (b.v - m.vy > VREST * 3) hit(sim, 3, (b.v - m.vy) * .6, m.x, m.y); m.vy = b.v; m.vx *= .985; } } else { m.y = c - w; if (m.vy > b.v) m.vy = b.v; } break; } } }
+  for (const d of B.drops) for (const m of M) if (m.y > d.y && m.y < d.y + R && m.z < d.D - .5) { if (m.vy < 24) m.vy = 24; }
   for (const m of M) {
     if (m.hole > 0) continue;
     for (let it = 0; it < 2; it++) {
