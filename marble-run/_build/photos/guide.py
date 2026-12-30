@@ -31,8 +31,13 @@ def fill(m,top):
     elif top=='carbon': im.paste((38,40,46),(0,0),m)
     elif top=='clear': im.paste((214,224,226),(0,0),m)
     else: im.paste(hexc(top),(0,0),m)
-for D in g['decals']: fill(mask(D['pts']),D['col'])
-for z in g['zones']:
+for D in g['decals']:
+    fill(mask(D['pts']),D['col'])
+    if D.get('bowl'): # a dished bowl: rings, darker toward the middle
+        xs=[q[0] for q in D['pts']]; ys=[q[1] for q in D['pts']]; cx=(min(xs)+max(xs))/2; cy=(min(ys)+max(ys))/2; rr=(max(xs)-min(xs))/2; d=ImageDraw.Draw(im,'RGBA')
+        for i in range(26):
+            f=1-i/26; c=P((cx,cy)); r=rr*f*K; d.ellipse([c[0]-r,c[1]-r,c[0]+r,c[1]+r],fill=(150,112,70,9),outline=(120,84,50,70),width=2)
+for z in [z for z in g['zones'] if z.get('k')!='bowl']:
     m=Image.new('L',im.size,0); c=P((z['x'],z['y'])); r=z['r']*K; ImageDraw.Draw(m).ellipse([c[0]-r,c[1]-r,c[0]+r,c[1]+r],fill=255); im.paste((196,180,150),(0,0),m)
 def shadow(m):
     global im

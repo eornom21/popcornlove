@@ -1,11 +1,11 @@
 // Aggie Run Builder. Build a marble board section by section, test it, edit it, and race marbles down it. Nobody steers.
 // The board and the marbles' motion come from board.js and sim.js; this file draws them, runs the builder and the races.
 import * as THREE from './three.module.min.js';
-import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts } from './board.js';
+import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, moverAt, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts } from './board.js';
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v7';
+export const BUILD = 'ar-v8';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -146,7 +146,7 @@ const blobs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI 
   alphaMap: canvasTex(128, 128, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128); const a = g.createRadialGradient(64, 64, 0, 64, 64, 64); a.addColorStop(0, '#f0f0f0'); a.addColorStop(.3, '#d8d8d8'); a.addColorStop(.46, '#8c8c8c'); a.addColorStop(.66, '#383838'); a.addColorStop(.84, '#101010'); a.addColorStop(1, '#000'); g.fillStyle = a; g.fillRect(0, 0, 128, 128); }) }), 10);
 blobs.frustumCulled = false; blobs.renderOrder = 1; boardG.add(blobs); { const cs = blobs.material.alphaMap; cs.colorSpace = THREE.NoColorSpace; }
 const _bm = new THREE.Matrix4();
-function placeBlobs() { let n = 0; for (const m of everyMesh()) if (m.visible && n < 10 && m !== PB.mesh) { _bm.makeScale(R * 4.5, 1, R * 4.5).setPosition(m.position.x - .34, .02, m.position.z + .2); blobs.setMatrixAt(n++, _bm); } blobs.count = n; blobs.instanceMatrix.needsUpdate = true; }
+function placeBlobs() { let n = 0; for (const m of everyMesh()) if (m.visible && n < 10 && m.position.y > .5) { _bm.makeScale(R * 4.5, 1, R * 4.5).setPosition(m.position.x - .34, .02, m.position.z + .2); blobs.setMatrixAt(n++, _bm); } blobs.count = n; blobs.instanceMatrix.needsUpdate = true; }
 function setQuality(high) { if (Q.high === high) return; Q.high = high; store.set('low', high ? 0 : 1); sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } resize(); }
 
 // ---------------------------------------------------------------- the board, drawn
@@ -306,7 +306,7 @@ function buildWorld(B) {
   box(pine, SC.pine, -FW, FW, -1.7, -.02, -RUN - RAILW, L + RAILW, dm); box(pine, SC.pine, -FW - .02, -HW - .02, -.02, RAILH - .02, -RUN - RAILW, L + RAILW, dm); box(pine, SC.pine, HW + .02, FW + .02, -.02, RAILH - .02, -RUN - RAILW, L + RAILW, dm);
   box(pine, SC.pine, -FW, FW, -.02, RAILH, -RUN - RAILW, -RUN, lt); box(pine, SC.pine, -FW, FW, -.02, RAILH, L, L + RAILW, lt);
   for (const P of B.polys) if (P.own === undefined) addPoly(W, PH[P.sec], P);
-  for (const p of B.pegs) if (p.kind === 'peg' && !p.own) pflat(PH[p.sec], Array.from({ length: 22 }, (_, k) => [clamp(p.x + p.r * Math.cos(k / 22 * PI * 2), -HW - .02, HW + .02), p.y + p.r * Math.sin(k / 22 * PI * 2)]), p.h);
+  for (const p of B.pegs) if (p.kind === 'peg' && !p.own && !['gt'].includes(B.secs[p.sec].t)) pflat(PH[p.sec], Array.from({ length: 22 }, (_, k) => [clamp(p.x + p.r * Math.cos(k / 22 * PI * 2), -HW - .02, HW + .02), p.y + p.r * Math.sin(k / 22 * PI * 2)]), p.h);
   for (const F of PH) { const me = new THREE.Mesh(accGeo(F.a), F.mat); me.receiveShadow = true; g.add(me); }
   // trestles: a beam under the board every so often, and legs down to the bench
   const legs = new THREE.Group(), LA = { pos: [], nor: [], uv: [], col: [], idx: [] }, sin = Math.sin(TILT), cos = Math.cos(TILT), y00 = BASE + L * sin;
@@ -334,8 +334,12 @@ function buildWorld(B) {
   scene.add(props); legs.add(props);
   boardG.add(g); boardG.rotation.x = TILT; boardG.position.set(0, y00, 0); boardG.updateMatrixWorld(true); scene.add(legs);
   const c = []; for (const x of [-FW - 2, FW + 2]) for (const h of [-3, RAILH + 3]) for (const z of [-20, L + 3]) c.push(bw(x, h, z, new THREE.Vector3()));
+  // moving parts: swinging arms and paddle wheels, made from the same painted bars as the loose pieces
+  const movers = B.movers.map(mv => { const hold = new THREE.Group(), bars = mv.k === 'arm' ? [[1.2, mv.len, 'l', 14]] : Array.from({ length: mv.n }, (_, k) => [mv.r0, mv.len, 's', 7.6, k * 2 * PI / mv.n]);
+    for (const [r0, r1, kind, L, a] of bars) { const G0 = ownGeo(kind, 1, bars.length > 1 ? (a ? Math.round(a) % 3 : 0) : 0), bar = new THREE.Group(), top = new THREE.Mesh(G0.top, ownMat(1)), side = new THREE.Mesh(G0.side, M.side); bar.add(top, side); bar.position.x = (r0 + r1) / 2; bar.scale.set((r1 - r0) / L, 1, mv.th); if (a) { const sp = new THREE.Group(); sp.rotation.y = -a; sp.add(bar); hold.add(sp); } else hold.add(bar); }
+    hold.position.set(mv.x, .06, mv.y); g.add(hold); if (mv.k === 'arm') { const disc = new THREE.Mesh(ownDisc(1), ownMat(0)); disc.scale.setScalar(1.5 / 1.3); disc.position.set(mv.x, 2.6, mv.y); g.add(disc); } return { mv, hold }; });
   const own = drawOwn(B, g);
-  world = { g, legs, B, gate, discs, own, hi: null, corners: c, mid: bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
+  world = { g, legs, B, gate, discs, movers, own, hi: null, corners: c, mid: bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
   return world;
 }
 function highlight(secs, bad) { // a bright frame round some sections
@@ -345,6 +349,10 @@ function highlight(secs, bad) { // a bright frame round some sections
     for (const [w, dd, x, z] of [[.45, len, -HW - RAILW / 2, s.y0 + len / 2], [.45, len, HW + RAILW / 2, s.y0 + len / 2], [2 * HW + RAILW, .45, 0, s.y0 + .25], [2 * HW + RAILW, .45, 0, s.y1 - .25]]) { const me = new THREE.Mesh(new THREE.BoxGeometry(w, .3, dd), mat); me.position.set(x, y, z); me.renderOrder = 10; grp.add(me); } }
   world.hi = grp; world.g.add(grp);
 }
+const _mv = [];
+function spinParts(t) { if (!world) return; for (const D of world.discs) D.m.rotation.z = -D.w * t; for (const m of world.movers) m.hold.rotation.y = -(m.mv.k === 'arm' ? moverAt(m.mv, t, _mv)[4] : m.mv.w * t); } // turntables turn, arms swing, wheels go round
+function placeMarble(me, m) { // where a marble's model goes: on the board, or sinking into the bowl's hole and climbing out of the other one
+  if (!(m.hole > 0)) { me.position.set(m.x, R, m.y); return; } const f = 1 - m.hole / .7; if (f < .3) me.position.set(m.x, R - f / .3 * 3.4, m.y); else if (f > .8) me.position.set(m.hx, R - (1 - f) / .2 * 3.4, m.hy); else me.position.set(m.x, -8, m.y); }
 function parkMarbles(B) { for (const k in CUM) CUM[k].mesh.visible = false; meshes.forEach((m, k) => { m.visible = k < B.starts.length; if (m.visible) m.position.set(B.starts[k], R, B.startY); }); }
 
 // ---------------------------------------------------------------- sound
@@ -384,17 +392,17 @@ function runs() { return store.get('boards', []); }
 function saveRun() { if (G.mode !== 'ed' || !G.id) return; const all = runs(), i = all.findIndex(r => r.id === G.id), rec = { id: G.id, name: G.name, p: pack(G.pieces), t: Date.now(), best: (all[i] && all[i].p === pack(G.pieces)) ? all[i].best : 0 }; if (i >= 0) all[i] = rec; else all.unshift(rec); store.set('boards', all); }
 
 // ---- the front screen
-const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"dm00":[736,83],"dm01":[819,83],"dm10":[902,134],"dm11":[1036,134],"fin":[1170,125],"fn0":[1295,66],"fn1":[1361,66],"is00":[1427,123],"is01":[1550,123],"is10":[1673,177],"is11":[1850,177],"ln0":[2027,74],"ln1":[2101,126],"op01":[2227,57],"op10":[2284,114],"op11":[2398,114],"pg0":[2512,81],"pg1":[2593,134],"rv00":[2727,114],"rv01":[2841,114],"rv02":[2955,114],"rv10":[3069,195],"rv11":[3264,195],"rv12":[3459,195],"sl0":[3654,101],"sl1":[3755,160],"sn00":[3915,133],"sn01":[4048,133],"sn02":[4181,133],"sn10":[4314,190],"sn11":[4504,190],"sn12":[4694,190],"tr00":[4884,123],"tr01":[5007,123],"tr10":[5130,191],"tr11":[5321,191],"tt":[5512,107],"wd0":[5619,61],"wd1":[5680,61],"wd2":[5741,61],"ow":[5802,113]};
+const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"bw":[736,143],"dm00":[879,83],"dm01":[962,83],"dm10":[1045,134],"dm11":[1179,134],"fin":[1313,125],"fn0":[1438,66],"fn1":[1504,66],"is00":[1570,123],"is01":[1693,123],"is10":[1816,177],"is11":[1993,177],"ln0":[2170,74],"ln1":[2244,126],"op01":[2370,57],"op10":[2427,114],"op11":[2541,114],"pg0":[2655,81],"pg1":[2736,134],"ps0":[2870,94],"ps1":[2964,147],"pw":[3111,97],"rv00":[3208,114],"rv01":[3322,114],"rv02":[3436,114],"rv10":[3550,195],"rv11":[3745,195],"rv12":[3940,195],"sl0":[4135,101],"sl1":[4236,160],"sn00":[4396,133],"sn01":[4529,133],"sn02":[4662,133],"sn10":[4795,190],"sn11":[4985,190],"sn12":[5175,190],"sp":[5365,143],"tr00":[5508,123],"tr01":[5631,123],"tr10":[5754,191],"tr11":[5945,191],"tt":[6136,107],"wd0":[6243,61],"wd1":[6304,61],"wd2":[6365,61],"zz00":[6426,128],"zz01":[6554,128],"zz10":[6682,187],"zz11":[6869,187],"ow":[7056,113],"gt":[7169,114]};
 const THIMG = new Image(); THIMG.onload = () => { THIMG.ok = true; drawPlans(); }; THIMG.src = 'img/ui/thumbs.webp?v=' + BUILD;
 // a section's photograph, small, as the background of a little box: w and h are the box's size
 function thumb(key, w, h, flip) { const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; }
-const pieceKey = p => p.t === 'ow' ? 'ow' : photoKey(p.t, p);
+const pieceKey = p => p.t === 'ow' || p.t === 'gt' ? p.t : photoKey(p.t, p);
 // a board's plan: the whole board from overhead, drawn from the sections' photographs, start at the left, wrapped onto as many rows as it needs
 function drawPlan(cv) {
   if (!THIMG.ok) return; const W = Math.max(200, Math.round(cv.parentElement.clientWidth - 28)), B = buildBoard(unpack(cv.dataset.p), { n: 10 }), RH = 30, GAP = 5, sc = RH / (2 * FW), tot = B.len * sc, rows = Math.max(1, Math.ceil(tot / W)), per = tot / rows, dpr = Math.min(window.devicePixelRatio || 1, 2);
   const H = rows * (RH + GAP) - GAP; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.aspectRatio = W + ' / ' + H; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high';
   for (let r = 0; r < rows; r++) { g.save(); g.beginPath(); g.rect(0, r * (RH + GAP), per, RH); g.clip(); g.translate(-r * per, r * (RH + GAP)); g.transform(0, 1, 1, 0, 0, 0); // across the board runs down the strip, along it runs to the right
-    for (const s of B.secs) { const a = s.y0 * sc, b = s.y1 * sc; if (b < r * per - 1 || a > (r + 1) * per + 1) continue; const t = THUMBS[s.key] || THUMBS.op10, len = s.y1 - s.y0, full = s.key === 'op10' ? 40 : len, sh = t[1] * Math.min(1, len / full);
+    for (const s of B.secs) { const a = s.y0 * sc, b = s.y1 * sc; if (b < r * per - 1 || a > (r + 1) * per + 1) continue; const t = THUMBS[s.t === 'gt' ? 'gt' : s.key] || THUMBS.op10, len = s.y1 - s.y0, full = s.key === 'op10' && s.t !== 'gt' ? 40 : len, sh = t[1] * Math.min(1, len / full);
       g.save(); if (s.m) { g.translate(RH, 0); g.scale(-1, 1); } g.drawImage(THIMG, 0, t[0], 96, sh, 0, a, RH, b - a); g.restore();
       for (const o of B.own) if (o.sec === s.idx) { const d = OWN[o.k]; g.fillStyle = d.r ? (o.k === 'u' ? '#c8261e' : '#e4d0ab') : OWN_COLS[o.c][1] === 'pine' ? '#e4d0ab' : OWN_COLS[o.c][1]; g.beginPath(); if (d.r) g.arc((o.x + FW) * sc, o.y * sc, d.r * sc, 0, 7); else ownPts(o).forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] + FW) * sc, q[1] * sc)); g.fill(); } }
     g.restore(); }
@@ -502,14 +510,14 @@ function raceFrame(dt) {
   if (r.phase === 'count') { const n = 3 - Math.floor(r.t / .8); if (n <= 0) { r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r) $('count').style.display = 'none'; }, 700); blip(1040, .35, .35); say(pick(['start2', 'start3']), 3); r.gateT = 0; } else if ($('count').textContent !== String(n)) { $('count').textContent = n; blip(520, .12, .3); } }
   r.acc = Math.min(r.acc + dt, .06); while (r.acc >= STEP) { step(sim); r.acc -= STEP; }
   if (r.phase !== 'count') { r.gateT += dt; const k = Math.min(1, r.gateT * 4); world.gate.position.y = k * 4.6; world.gate.rotation.x = -k * .5; }
-  for (const D of world.discs) D.m.rotation.z = -D.w * sim.t;
+  spinParts(sim.t);
   // marbles: where they are, and turning as they roll
   let vsum = 0, vn = 0;
-  for (let k = 0; k < M.length; k++) { const m = M[k], me = r.f[k].mesh; me.position.set(m.x, R, m.y); const v = Math.hypot(m.vx, m.vy); if (v > .05) { _a.set(m.vy / v, 0, -m.vx / v); _dq.setFromAxisAngle(_a, v / R * dt); me.quaternion.premultiply(_dq); } if (m.state !== 2) { vsum += v; vn++; } }
+  for (let k = 0; k < M.length; k++) { const m = M[k], me = r.f[k].mesh; placeMarble(me, m); const v = Math.hypot(m.vx, m.vy); if (v > .05 && !(m.hole > 0)) { _a.set(m.vy / v, 0, -m.vx / v); _dq.setFromAxisAngle(_a, v / R * dt); me.quaternion.premultiply(_dq); } if (m.state !== 2) { vsum += v; vn++; } }
   // sounds
   const fx = sim.fx; if (vn && r.phase === 'go') { const v = vsum / vn; loop('roll', clamp(v / 45, 0, 1) * .42 * Math.min(1, vn / 3 + .3)); loopRate('roll', clamp(.55 + v / 60, .5, 1.5)); } else loop('roll', 0);
   if (fx.clack > 5) play('clack', clamp(fx.clack / 50, .08, .9), .95 + Math.random() * .3); if (fx.knock > 9) play('clack', clamp(fx.knock / 110, .05, .5), .5 + Math.random() * .14);
-  if (fx.peg > 6) blip(1500 + Math.random() * 700, .05, clamp(fx.peg / 200, .03, .13), 'sine'); if (fx.bump > 6) blip(230 + Math.random() * 60, .1, clamp(fx.bump / 110, .05, .25), 'triangle'); fx.clack = fx.knock = fx.peg = fx.bump = 0;
+  if (fx.peg > 6) blip(1500 + Math.random() * 700, .05, clamp(fx.peg / 200, .03, .13), 'sine'); if (fx.bump > 6) blip(230 + Math.random() * 60, .1, clamp(fx.bump / 110, .05, .25), 'triangle'); if (fx.drop) { blip(150, .2, .22, 'sine'); blip(96, .28, .16, 'sine'); } fx.clack = fx.knock = fx.peg = fx.bump = fx.drop = 0;
   // the story of the race
   const st = standing(sim), lead = st[0];
   while (r.n < sim.events.length) { const e = sim.events[r.n++], p = r.f[e.m], d = pdef(p), nm = p.human ? p.name : d.name;
@@ -549,7 +557,7 @@ function ownCam() { // fit the stretch into whatever room the bars and the tray 
   const W = owW(); if (!W) return; const w = window.innerWidth, h = window.innerHeight, f = freeBox($('owmsg'), $('owpanel')), ppc = Math.max(3, Math.min((f[2] - f[0]) / (2 * FW + 1), (f[3] - f[1]) / (OW.len + 1.5)));
   OW.cam.H = (h / 2) / (ppc * Math.tan(23 * PI / 180)); OW.cam.z = (W.sec.y0 + W.sec.y1) / 2; viewShiftX = Math.round(w / 2 - (f[0] + f[2]) / 2); viewShift = Math.round(h / 2 - (f[1] + f[3]) / 2); resize();
 }
-function ownFrame() { const c = OW.cam; bw(0, c.H, c.z, _b); bw(0, 0, c.z, _c); camera.position.copy(_b); camera.up.set(0, Math.sin(TILT), -Math.cos(TILT)); if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.lookAt(_c); shadowBox(_c.x, _c.y, _c.z, 90); }
+function ownFrame() { spinParts(performance.now() * .001); const c = OW.cam; bw(0, c.H, c.z, _b); bw(0, 0, c.z, _c); camera.position.copy(_b); camera.up.set(0, Math.sin(TILT), -Math.cos(TILT)); if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.lookAt(_c); shadowBox(_c.x, _c.y, _c.z, 90); }
 function ownOpen(i) {
   const p = G.pieces[i]; if (!p || !PIECES[p.t].own) return; G.mode = 'own'; G.race = null; OW.i = i; OW.sel = -1; OW.drag = null; OW.len = OWN_LEN[p.s ? 1 : 0]; OW.list = ownList(p.x, OW.len);
   show('own'); $('count').style.display = 'none'; loop('roll', 0); highlight([], false); rebuild(false); ownTray(); ownSel(); ownCam(); setTimeout(() => { if (G.mode === 'own') ownCam(); }, 0); ownCheck();
@@ -672,8 +680,8 @@ function tick(dt) {
   else {
     const now = performance.now();
     if (G.mode === 'home') ed.az2 = PI + Math.sin(now * .00022) * .55;
-    if (G.mode === 'res' && G.race) { ed.az2 = PI + Math.sin(now * .0003) * .7; const sim = G.race.sim; G.race.acc = Math.min(G.race.acc + dt, .06); while (G.race.acc >= STEP) { step(sim); G.race.acc -= STEP; } sim.M.forEach((m, k) => G.race.f[k].mesh.position.set(m.x, R, m.y)); for (const D of world.discs) D.m.rotation.z = -D.w * sim.t; }
-    else if (world) for (const D of world.discs) D.m.rotation.z = -D.w * now * .001;
+    if (G.mode === 'res' && G.race) { ed.az2 = PI + Math.sin(now * .0003) * .7; const sim = G.race.sim; G.race.acc = Math.min(G.race.acc + dt, .06); while (G.race.acc >= STEP) { step(sim); G.race.acc -= STEP; } sim.M.forEach((m, k) => placeMarble(G.race.f[k].mesh, m)); spinParts(sim.t); }
+    else spinParts(now * .001);
     const k = 1 - Math.exp(-dt * 7); ed.az = lerp(ed.az, ed.az2, k); ed.el = lerp(ed.el, ed.el2, k); ed.dist = lerp(ed.dist, ed.dist2, k); ed.tgt.lerp(ed.tgt2, k);
     const ce = Math.cos(ed.el); camera.position.set(ed.tgt.x + Math.sin(ed.az) * ce * ed.dist, Math.max(3, ed.tgt.y + Math.sin(ed.el) * ed.dist), ed.tgt.z + Math.cos(ed.az) * ce * ed.dist);
     if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.up.set(0, 1, 0); camera.lookAt(ed.tgt);

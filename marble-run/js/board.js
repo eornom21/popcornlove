@@ -11,7 +11,7 @@ export const PAINT = { blue: '#2463d8', yellow: '#f4c513', orange: '#f28316', re
 const WARM = [PAINT.yellow, PAINT.orange, PAINT.red], COOL = [PAINT.blue, PAINT.teal, PAINT.purple], RAINBOW = [PAINT.blue, PAINT.yellow, PAINT.orange, PAINT.red, PAINT.green, PAINT.purple, PAINT.pink];
 
 // ---------------------------------------------------------------- shapes a section is made of
-function ctx() { return { polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [] }; }
+function ctx() { return { polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [] }; }
 // a block standing on the board: its outline, how tall, what its top and sides are made of, and whether marbles hit it
 function poly(S, pts, o = {}) { const p = { pts, h: o.h ?? 1.9, top: o.top ?? 'pine', side: o.side ?? 'pine', bev: o.bev ?? .16, col: o.col !== false, base: o.base || 0, e: o.e ?? .42 }; S.polys.push(p); return p; }
 const peg = (S, x, y, r, o = {}) => S.pegs.push({ x, y, r, h: o.h ?? 2.3, cap: o.cap ?? PAINT.black, kind: o.kind || 'peg', e: o.e ?? .45, own: o.own });
@@ -195,6 +195,57 @@ export const PIECES = {
       for (const mx of [1, -1]) { const pts = [[-EDGE * mx, cy]]; let tip; for (let i = 0; i <= 28; i++) { const f = lerp(PI, 104 * PI / 180, i / 28); tip = [cx + rad * Math.cos(f), cy + rad * Math.sin(f)]; pts.push([mx * tip[0], tip[1]]); } pts.push([mx * tip[0], tip[1] + 1.4], [-EDGE * mx, tip[1] + 2.4]); poly(S, pts, { top: col, h: 2, bev: .2 }); }
       return 21.5;
     } },
+  gt: { name: 'Swinging gates', blurb: 'Two arms sweep back and forth and shuffle the pack', opt: { v: ['Slow', 'Quick'], m: ['Left first', 'Right first'] }, def: { v: 0, m: 0 },
+    build(S, p) { // each arm hangs from a post by a rail and swings between nearly level and steeply downhill; the way past its tip is always open
+      const w = p.v ? 2.5 : 1.5;
+      S.movers.push({ k: 'arm', x: -HW + .2, y: 6, len: 17.5, a0: 36 * PI / 180, amp: 26 * PI / 180, w, ph: 0, th: 1 }, { k: 'arm', x: HW - .2, y: 23, len: 17.5, a0: PI - 36 * PI / 180, amp: 26 * PI / 180, w, ph: 2.1, th: 1 });
+      peg(S, -HW + .2, 6, 1.5, { cap: PAINT.red, h: 2.6 }); peg(S, HW - .2, 23, 1.5, { cap: PAINT.red, h: 2.6 });
+      return 40;
+    } },
+  pw: { name: 'Paddle wheel', blurb: 'A turning wheel that carries them round, or bats them aside', opt: { v: ['Slow', 'Quick'], d: ['Clockwise', 'Anticlockwise'] }, def: { v: 0, d: 0 },
+    build(S, p) {
+      const cy = 17, rad = 8.2, open = 11.2; // the wheel, and a shoulder of pine at each rail that leaves a marble's width beside the paddles
+      for (const sd of [-1, 1]) poly(S, [[sd * EDGE, 3], [sd * open, cy - 3.2], [sd * open, cy + 3.2], [sd * EDGE, cy + 8]], { top: 'pine', h: 2.1, bev: .16 });
+      S.movers.push({ k: 'wheel', x: 0, y: cy, len: rad, r0: 1.5, n: 4, w: (p.v ? 2.6 : 1.5) * (p.d ? -1 : 1), th: .85 }); peg(S, 0, cy, 1.5, { cap: PAINT.yellow, h: 2.7 });
+      return 34;
+    } },
+  sp: { name: 'Two ways down', blurb: 'A wall down the middle: bumpers on one side, a slow zigzag on the other', opt: { m: ['Bumpers on the right', 'Bumpers on the left'] }, def: { m: 0 },
+    build(S) {
+      const y0 = 5, y1 = 47; poly(S, [[0, y0], [1.1, y0 + 3.4], [1.1, y1], [-1.1, y1], [-1.1, y0 + 3.4]], { top: PAINT.black, h: 2.3, bev: .12 }); // the wall, with a point at the top to split the pack
+      // the slow, safe side: three gentle bars, across and back
+      const ang = 15 * PI / 180, L = -EDGE, Rr = -1.1; let y = 9.5; for (let k = 0; k < 3; k++) { const a = k % 2 ? Rr : L, b = k % 2 ? L + 4.6 : Rr - 4.6, rise = Math.abs(b - a) * Math.tan(ang); poly(S, [[a, y], [b, y + rise], [b, y + rise + 1.9], [a, y + 1.9]], { top: PAINT.green, h: 2.1, bev: .16 }); y += rise + 6.4; }
+      // the quick, chancy side: open floor and four bumpers
+      for (const q of [[5.9, 13], [10.2, 21.5], [5.9, 30], [10.2, 38.5]]) peg(S, q[0], q[1], 2.3, { kind: 'bumper', e: .78, h: 2.4, cap: PAINT.red });
+      decal(S, [[3.6, 4.2], [8.1, 7.2], [12.6, 4.2], [12.6, 5.6], [8.1, 8.6], [3.6, 5.6]], PAINT.red); decal(S, [[-12.6, 4.2], [-8.1, 7.2], [-3.6, 4.2], [-3.6, 5.6], [-8.1, 8.6], [-12.6, 5.6]], PAINT.green);
+      return y1 + 3;
+    } },
+  bw: { name: 'Spiral bowl', blurb: 'Round and round a carved bowl, then down the hole in the middle', opt: { m: ['In from the right', 'In from the left'] }, def: { m: 0 },
+    build(S) {
+      const cy = 25.5, r = 13, pt = d => [r * Math.cos(d * PI / 180), cy + r * Math.sin(d * PI / 180)], a = -38, b = -6, pts = [[-EDGE, 2.5], [10.4, 10.2], pt(a)];
+      for (let d = a - 4; d > b - 360; d -= 4) pts.push(pt(d)); pts.push(pt(b), [EDGE, 15.5], [EDGE, 41.5], [-EDGE, 41.5]); // one plank wrapped round the bowl, open at the top right where the marbles come in along the rail
+      poly(S, pts, { top: 'pine', h: 2.1, bev: .14 });
+      decal(S, Array.from({ length: 60 }, (_, i) => pt(i * 6)), '#cdb891', { bowl: 1 }); decal(S, Array.from({ length: 24 }, (_, i) => [1.75 * Math.cos(i * PI / 12), cy + 1.75 * Math.sin(i * PI / 12)]), '#0c0a09'); decal(S, Array.from({ length: 24 }, (_, i) => [1.75 * Math.cos(i * PI / 12), 45.6 + 1.75 * Math.sin(i * PI / 12)]), '#0c0a09');
+      S.zones.push({ k: 'bowl', x: 0, y: cy, r: r - .2, pull: 175, drag: .55, hole: 1.25, ex: 0, ey: 45.6 });
+      return 50;
+    } },
+  zz: { name: 'Staircase', blurb: 'Down the steps one clack at a time, then back the other way', opt: { n: ['2 flights', '3 flights'], c: ['Pine', 'Painted'], m: ['Left first', 'Right first'] }, def: { n: 0, c: 0, m: 0 },
+    build(S, p) {
+      const n = p.n ? 3 : 2, run = 4.3, drop = run * Math.tan(21 * PI / 180), rise = 1.7, steps = 5; let y = 3.5;
+      for (let k = 0; k < n; k++) { const s = k % 2 ? 1 : -1, top = [[s * EDGE, y]]; let x = s * EDGE, yy = y; for (let i = 0; i < steps; i++) { x -= s * (i ? run : run + .3); yy += drop; top.push([x, yy]); if (i < steps - 1) { yy += rise; top.push([x, yy]); } }
+        const th = 3.4; poly(S, [...top, [x, yy + th], [s * EDGE, y + th - rise]], { top: p.c ? [PAINT.blue, PAINT.yellow, PAINT.red][k] : 'pine', h: 2.1, bev: .12 }); y = yy + 5.4; }
+      return y + .5;
+    } },
+  ps: { name: 'Pegs and slats', blurb: 'Pegs down one side, slats down the other, as in the video', opt: { s: ['Short', 'Long'], m: ['Pegs on the left', 'Pegs on the right'] }, def: { s: 0, m: 0 },
+    build(S, p) {
+      const rows = p.s ? 10 : 6, len = 5 + (rows - 1) * 4.6 + 5;
+      poly(S, [[0, 2.2], [.55, 4], [.55, len - 2.5], [-.55, len - 2.5], [-.55, 4]], { bev: .1, h: 2 }); // a thin strip of pine between the two halves
+      for (let i = 0; i < rows; i++) { const y = 5 + i * 4.6, cap = k => (i + k) % 2 ? PAINT.white : PAINT.black; if (i % 2) { peg(S, -7.6, y, 1.3, { cap: cap(0) }); peg(S, -1.2, y, 1.3, { cap: cap(1) }); } else { peg(S, -HW - .3, y, 1.5, { cap: cap(0) }); peg(S, -10.1, y, 1.3, { cap: cap(1) }); peg(S, -5.1, y, 1.3, { cap: cap(0) }); } }
+      const caps = (x0, y0, x1, y1, k) => { dot(S, lerp(x0, x1, .25), lerp(y0, y1, .25) + .85, .5, k ? PAINT.white : PAINT.black, 1.92); dot(S, lerp(x0, x1, .75), lerp(y0, y1, .75) + .85, .5, k ? PAINT.black : PAINT.white, 1.92); };
+      for (let y = 4.5, i = 0; y + 7.5 < len; i++) {
+        if (i % 2 === 0) { poly(S, [[EDGE, y], [EDGE, y + 1.7], [9.3, y + 6.1], [9.3, y + 4.4]], { bev: .18 }); poly(S, [[.3, y], [6.6, y + 4.4], [6.6, y + 6.1], [.3, y + 1.7]], { bev: .18 }); caps(14, y + .7, 9.3, y + 4.4, 0); caps(1.4, y + .7, 6.6, y + 4.4, 1); y += 9.4; }
+        else { poly(S, [[7.9, y], [11.8, y + 3.6], [11.8, y + 5.3], [7.9, y + 1.7], [4, y + 5.3], [4, y + 3.6]], { bev: .18 }); caps(7.9, y, 11.8, y + 3.6, 1); caps(7.9, y, 4, y + 3.6, 0); y += 8.2; } }
+      return len;
+    } },
   fn: { name: 'Squeeze', blurb: 'Everyone into single file', opt: { c: ['Checkered', 'Red'] }, def: { c: 0 },
     build(S, p) {
       const top = p.c ? PAINT.red : 'checker', sw = 1.38;
@@ -214,7 +265,7 @@ export const PIECES = {
       return len;
     } },
 };
-export const ORDER = ['ow', 'rv', 'dm', 'is', 'tr', 'pg', 'sl', 'br', 'tt', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
+export const ORDER = ['ow', 'rv', 'dm', 'is', 'tr', 'pg', 'sl', 'ps', 'br', 'zz', 'tt', 'pw', 'gt', 'bw', 'sp', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
 const START = { build(S, p, n) { return 13; } };
 const FINISH = { build(S, p, n) {
   const sw = 1.32, y0 = 21, sl = 10 * 2 * R + .8, y1 = y0 + sl;
@@ -236,16 +287,16 @@ export function unpack(s) { const out = []; for (const part of String(s || '').s
 export const MAXP = 30;
 
 // which photograph of a real wooden section goes on this one (img/s/<name>.webp); left-first and right-first share one, turned over
-export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow') return 'op10'; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
+export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow' || t === 'gt') return 'op10'; if (t === 'pw' || t === 'sp' || t === 'bw') return t; if (t === 'zz') return 'zz' + p.n + p.c; if (t === 'ps') return 'ps' + p.s; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
 
 // ---------------------------------------------------------------- the whole board
 export function buildBoard(pieces, opt = {}) {
-  const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [] }; let y = 0;
+  const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [] }; let y = 0;
   const add = (def, p, idx, t) => {
     const S = ctx(), len = def.build(S, p, n), mx = p && p.m ? -1 : 1, fx = q => q[2] ? [q[0] * mx, q[1] + y, q[2]] : [q[0] * mx, q[1] + y];
     for (const P of S.polys) { P.pts = P.pts.map(fx); P.sec = idx; B.polys.push(P); }
     for (const P of S.decals) { P.pts = P.pts.map(fx); P.sec = idx; B.decals.push(P); }
-    for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'zones', 'own']) for (const o of S[k]) { o.x *= mx; o.y += y; o.sec = idx; if (k === 'zones') o.w *= mx; B[k].push(o); }
+    for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'zones', 'own', 'movers']) for (const o of S[k]) { o.x *= mx; o.y += y; o.sec = idx; if (k === 'zones') { if (o.k === 'bowl') { o.ex *= mx; o.ey += y; o.spin = mx; } else o.w *= mx; } if (k === 'movers' && mx < 0) { o.w = o.k === 'wheel' ? -o.w : o.w; if (o.k === 'arm') { o.a0 = PI - o.a0; o.amp = -o.amp; } } B[k].push(o); }
     if (S.fin) { B.finY = S.fin + y; B.slot = [S.slot[0] + y, S.slot[1] + y]; }
     B.secs.push({ t, idx, y0: y, y1: y + len, m: mx < 0, key: photoKey(t, p) }); y += len;
   };
@@ -264,6 +315,13 @@ export function buildBoard(pieces, opt = {}) {
   B.segs = new Float32Array(segs); B.circ = new Float32Array(circ); B.cells = cells; B.CELL = CELL;
   return B;
 }
+// a moving part at time t: the bars it is made of (from x1,y1 to x2,y2), and how fast it turns about its pivot
+export function moverAt(mv, t, out = []) {
+  out.length = 0;
+  if (mv.k === 'arm') { const a = mv.a0 + mv.amp * Math.sin(mv.w * t + mv.ph), c = Math.cos(a), s = Math.sin(a); out.push(mv.x + c * 1.2, mv.y + s * 1.2, mv.x + c * mv.len, mv.y + s * mv.len, a); out.om = mv.amp * mv.w * Math.cos(mv.w * t + mv.ph); }
+  else { for (let k = 0; k < mv.n; k++) { const a = mv.w * t + k * 2 * PI / mv.n, c = Math.cos(a), s = Math.sin(a); out.push(mv.x + c * mv.r0, mv.y + s * mv.r0, mv.x + c * mv.len, mv.y + s * mv.len, a); } out.om = mv.w; }
+  return out;
+}
 export function secAt(B, y) { const s = B.secs; let lo = 0, hi = s.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (y >= s[m].y1) lo = m + 1; else hi = m; } return lo; }
 
 // ---------------------------------------------------------------- ready-made runs
@@ -271,6 +329,8 @@ export const TEMPLATES = [
   { name: 'The Two-Minute Board', blurb: 'Twenty-four sections, about two minutes: the long one, like the board in the video', p: 'rv100-dm10-is10-tr000-pg10-sl1-br100-tt00-ln0-fn0-ac0-sn100-wd0-br110-dm00-bp1-is01-tr101-pg11-tt11-ln1-sn021-sl0-br001' },
   { name: 'The One-Minute Board', blurb: 'River, diamonds, islands, pegs, bars, the turntable, the snake', p: 'rv100-dm10-is10-tr000-pg10-br100-tt00-ln0-wd0-sn000-fn0-sl0-bp0' },
   { name: 'First Board', blurb: 'Short and quick: a good one to change', p: 'rv000-dm00-pg00-br000' },
+  { name: 'The Works', blurb: 'The moving parts: swinging gates, a paddle wheel, the spiral bowl, two ways down and the staircase', p: 'rv000-ps00-zz010-pw00-bw0-gt00-sp0-zz100-ps10' },
+  { name: 'Hand-Built', blurb: 'One stretch put together piece by piece at the workbench. Open it and move things about', p: 'rv000-ow1l03o3m2l4d03mmr98c8m0b63mb43b1d2b43p028fk0p45af00p28cfk0p6bef00p4egfk0h000jg0hdgojg0u98cjq0-pw00-zz000-br000' },
   { name: 'Plinko Alley', blurb: 'Pegs, bumpers and slats all the way down', p: 'pg10-sl0-bp1-pg11-sl1-fn0-pg00' },
   { name: 'The Long Way Round', blurb: 'Bars and snakes: slow, close racing', p: 'br100-sn100-wd1-br111-sn021-ln1' },
   { name: 'Spin Cycle', blurb: 'Two turntables and a lot of colour', p: 'op01-tt00-ln0-tr100-tt11-is11-ac0-bp0' },

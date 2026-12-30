@@ -22,7 +22,7 @@ def job(n,src=None):
     def mask(shapes): m=np.zeros((OH,OW),np.uint8); [cv2.fillPoly(m,[np.round(P([(p[0],p[1]) for p in s_])*16).astype(np.int32)],255,cv2.LINE_AA,4) for s_ in shapes]; return m.astype(np.float32)/255
     circ=lambda o:[(o['x']+o['r']*np.cos(t),o['y']+o['r']*np.sin(t)) for t in np.linspace(0,6.283,40)]
     blocks=[p['pts'] for p in g['polys'] if not p['base']]+[circ(o) for o in g['pegs']]; rail=[[(-FW,-9),(-HW,-9),(-HW,L+9),(-FW,L+9)],[(HW,-9),(FW,-9),(FW,L+9),(HW,L+9)]]
-    up=mask(blocks+rail); dec=mask([d['pts'] for d in g['decals']]) if g['decals'] else np.zeros_like(up); floor=(1-up)*(1-dec); disc=mask([circ(z) for z in g['zones']]) if g['zones'] else 0*up; floor*=1-disc
+    up=mask(blocks+rail); dec=mask([d['pts'] for d in g['decals']]) if g['decals'] else np.zeros_like(up); floor=(1-up)*(1-dec); zs=[z for z in g['zones'] if z.get('k')!='bowl']; disc=mask([circ(z) for z in zs]) if zs else 0*up; floor*=1-disc
     l=lin(im); clean=cv2.erode((floor>.99).astype(np.uint8),np.ones((25,25)))>0
     if clean.sum()<4000: clean=cv2.erode((floor>.99).astype(np.uint8),np.ones((9,9)))>0
     mu=l[clean].mean(0); gain=lin(FLOOR/255)/mu; f3=cv2.GaussianBlur(cv2.dilate(floor,np.ones((5,5),np.uint8)),(0,0),.8)[...,None]
@@ -31,7 +31,7 @@ def job(n,src=None):
     near=nb(9); far=nb(40); have=np.clip(cv2.GaussianBlur(ok,(0,0),9)*8,0,1)[...,None]; bl=near*have+far*(1-have); hv=np.clip(cv2.GaussianBlur(ok,(0,0),40)*50,0,1)[...,None]; bl=bl*hv+lin(FLOOR/255)*(1-hv)
     streak=np.random.default_rng(4).normal(0,1,(OH//24+2,OW)).astype(np.float32); streak=cv2.GaussianBlur(cv2.resize(streak,(OW,OH),interpolation=cv2.INTER_CUBIC),(0,0),.7)[...,None]*.09 # grain carried on under the strip beside a block, where the photo shows the block's own edge
     o3=cv2.GaussianBlur(ok,(0,0),1.)[...,None]; Lf=np.clip(bl+(Lm-bl)*1.55*o3+bl*streak*(1-o3),0,None) # floor: the video's colour, its grain a little stronger
-    wood=mask([p['pts'] for p in g['polys'] if p['top'] in('pine','burn') and not p['base']]+rail+[circ(o) for o in g['pegs'] if o['kind']=='peg']) if n[:2]!='sl' else mask(rail)
+    wood=mask([p['pts'] for p in g['polys'] if p['top'] in('pine','burn') and not p['base']]+[d['pts'] for d in g['decals'] if d.get('bowl')]+rail+[circ(o) for o in g['pegs'] if o['kind']=='peg']) if n[:2] not in('sl','ps') else mask(rail+[circ(o) for o in g['pegs'] if o['kind']=='peg'])
     if wood.max()>0:
         cw=wood>.99; wg=(lin(WOOD/255)/l[cw].mean(0))**.95; w3=cv2.GaussianBlur(wood,(0,0),1.)[...,None]; Lw=l*wg; b=cv2.GaussianBlur(Lw,(0,0),14); Lw=np.clip(b+(Lw-b)*1.25,0,None)
     else: w3=0; Lw=l
