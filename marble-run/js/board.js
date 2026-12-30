@@ -221,13 +221,13 @@ export const PIECES = {
       decal(S, [[3.6, 4.2], [8.1, 7.2], [12.6, 4.2], [12.6, 5.6], [8.1, 8.6], [3.6, 5.6]], PAINT.red); decal(S, [[-12.6, 4.2], [-8.1, 7.2], [-3.6, 4.2], [-3.6, 5.6], [-8.1, 8.6], [-12.6, 5.6]], PAINT.green);
       return y1 + 3;
     } },
-  bw: { name: 'Spiral bowl', blurb: 'Round and round a carved bowl, then down the hole in the middle', opt: { m: ['In from the right', 'In from the left'] }, def: { m: 0 },
+  bw: { name: 'Spiral bowl', blurb: 'Round and round a carved bowl, down the hole in the middle and out through a tunnel', opt: { m: ['In from the right', 'In from the left'] }, def: { m: 0 },
     build(S) {
       const cy = 25.5, r = 13, pt = d => [r * Math.cos(d * PI / 180), cy + r * Math.sin(d * PI / 180)], a = -38, b = -6, pts = [[-EDGE, 2.5], [10.4, 10.2], pt(a)];
       for (let d = a - 4; d > b - 360; d -= 4) pts.push(pt(d)); pts.push(pt(b), [EDGE, 15.5], [EDGE, 41.5], [-EDGE, 41.5]); // one plank wrapped round the bowl, open at the top right where the marbles come in along the rail
       poly(S, pts, { top: 'pine', h: 2.1, bev: .14 });
-      decal(S, Array.from({ length: 60 }, (_, i) => pt(i * 6)), '#cdb891', { bowl: 1 }); decal(S, Array.from({ length: 24 }, (_, i) => [1.75 * Math.cos(i * PI / 12), cy + 1.75 * Math.sin(i * PI / 12)]), '#0c0a09'); decal(S, Array.from({ length: 24 }, (_, i) => [1.75 * Math.cos(i * PI / 12), 45.6 + 1.75 * Math.sin(i * PI / 12)]), '#0c0a09');
-      S.zones.push({ k: 'bowl', x: 0, y: cy, r: r - .2, pull: 175, drag: .55, hole: 1.25, ex: 0, ey: 45.6 });
+      decal(S, Array.from({ length: 60 }, (_, i) => pt(i * 6)), '#cdb891', { bowl: 1 }); decal(S, Array.from({ length: 24 }, (_, i) => [1.75 * Math.cos(i * PI / 12), cy + 1.75 * Math.sin(i * PI / 12)]), '#0c0a09');
+      S.zones.push({ k: 'bowl', x: 0, y: cy, r: r - .2, pull: 175, drag: .55, hole: 1.25, ex: 0, ey: 41.5 + R + .08 }); // down the hole, along under the block, and out of a tunnel mouth cut in its downhill face
       return 50;
     } },
   zz: { name: 'Staircase', blurb: 'Down the steps one clack at a time, then back the other way', opt: { n: ['2 flights', '3 flights'], c: ['Pine', 'Painted'], m: ['Left first', 'Right first'] }, def: { n: 0, c: 0, m: 0 },

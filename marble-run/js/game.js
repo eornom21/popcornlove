@@ -5,7 +5,7 @@ import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpac
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v10';
+export const BUILD = 'ar-v11';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -14,7 +14,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const store = { get(k, d) { try { const v = localStorage.getItem('ar.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ar.' + k, JSON.stringify(v)); } catch (e) {} } };
 const toast = (t, ms = 2600) => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); };
 const setTag = (el, kind, text) => { el.className = 'tag paper ' + kind; el.textContent = text; };
-function ask(text, yes, no, fn) { $('askt').textContent = text; $('asky').textContent = yes; $('askn').textContent = no; $('ask').classList.add('on'); $('asky').onclick = () => { $('ask').classList.remove('on'); fn(); }; $('askn').onclick = () => $('ask').classList.remove('on'); }
+function ask(text, yes, no, fn) { $('askt').textContent = text; $('asky').textContent = yes; $('askn').textContent = no; $('askn').style.display = no ? '' : 'none'; $('ask').classList.add('on'); $('asky').onclick = () => { $('ask').classList.remove('on'); fn(); }; $('askn').onclick = () => $('ask').classList.remove('on'); }
 
 // ---------------------------------------------------------------- renderer
 const canvas = $('gl');
@@ -335,9 +335,11 @@ function buildWorld(B) {
   inst(GG.tube, M.clear, clears, o => { d.position.set(o.x, o.h / 2, o.y); d.scale.set(o.r, o.h, o.r); }); inst(GG.ring, M.clearTop, clears, o => { d.position.set(o.x, o.h, o.y); d.scale.set(o.r - .1, .7, o.r - .1); });
   inst(GG.tuft, M.grass, B.tufts, (o, k) => { d.position.set(o.x, o.h, o.y); d.scale.set(o.s * 1.75, o.s * 1.2, o.s * 1.75); d.rotation.y = k * 2.1; });
   // turntables: the disc that spins, a steel hub, and a clear lid over it
-  const discs = B.zones.map(z => { const m = new THREE.Mesh(new THREE.CircleGeometry(z.r - .08, 72), M.disc); m.rotation.x = -PI / 2; m.position.set(z.x, .025, z.y); m.receiveShadow = true; g.add(m); const wall = new THREE.Mesh(GG.tube, M.drum); wall.scale.set(z.r + .2, 4.6, z.r + .2); wall.position.set(z.x, 2.4, z.y); wall.renderOrder = 4; g.add(wall);
-    const hub = new THREE.Mesh(GG.cap, M.steel); hub.scale.set(.7, .2, .7); hub.position.set(z.x, .1, z.y); g.add(hub);
+  const discs = B.zones.map(z => { const m = new THREE.Mesh(new THREE.CircleGeometry(z.r - .08, 72), M.disc); m.rotation.x = -PI / 2; m.position.set(z.x, .025, z.y); m.receiveShadow = true; if (z.k !== 'bowl') g.add(m); // a bowl has the clear ring round it but no disc and no hub const wall = new THREE.Mesh(GG.tube, M.drum); wall.scale.set(z.r + .2, 4.6, z.r + .2); wall.position.set(z.x, 2.4, z.y); wall.renderOrder = 4; g.add(wall);
+    const hub = new THREE.Mesh(GG.cap, M.steel); hub.scale.set(.7, .2, .7); hub.position.set(z.x, .1, z.y); if (z.k !== 'bowl') g.add(hub);
     const rim = new THREE.Mesh(new THREE.RingGeometry(z.r + .06, z.r + .34, 72), M.clearTop); rim.rotation.x = -PI / 2; rim.position.set(z.x, 4.72, z.y); rim.renderOrder = 4; g.add(rim); return { m, w: z.w }; });
+  // the bowl's way out: a dark tunnel mouth in the downhill face of its block
+  for (const z of B.zones) if (z.k === 'bowl') { const sh = new THREE.Shape(); sh.moveTo(-1.55, 0); sh.lineTo(-1.55, 1.05); sh.absarc(0, 1.05, 1.55, PI, 0, true); sh.lineTo(1.55, 0); sh.lineTo(-1.55, 0); const a = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16), new THREE.MeshBasicMaterial({ color: 0x0c0a09 })); a.position.set(z.ex, .01, z.ey - R - .08 + .03); g.add(a); }
   // the start gate: a clear bar across, held by a block on each rail
   const gate = new THREE.Group(), bar = new THREE.Mesh(new THREE.BoxGeometry(2 * HW - .1, 2.3, .5), M.clear), edge = new THREE.Mesh(new THREE.BoxGeometry(2 * HW - .1, .08, .5), M.clearTop); bar.position.y = 1.2; edge.position.y = 2.38; bar.renderOrder = edge.renderOrder = 4; gate.add(bar, edge); gate.position.set(0, 0, B.gateY); g.add(gate);
   for (const sx of [-1, 1]) { const blk = new THREE.Mesh(tinted(new THREE.BoxGeometry(RAILW + .6, 1.4, 2.4), .85), M.pine); blk.position.set(sx * (HW + RAILW / 2), RAILH + .7, B.gateY); g.add(blk); }
@@ -365,7 +367,7 @@ function highlight(secs, bad) { // a bright frame round some sections
 const _mv = [];
 function spinParts(t) { if (!world) return; for (const D of world.discs) D.m.rotation.z = -D.w * t; for (const m of world.movers) m.hold.rotation.y = -(m.mv.k === 'arm' ? moverAt(m.mv, t, _mv)[4] : m.mv.w * t); } // turntables turn, arms swing, wheels go round
 function placeMarble(me, m) { // where a marble's model goes: on the board, or sinking into the bowl's hole and climbing out of the other one
-  if (!(m.hole > 0)) { me.position.set(m.x, R, m.y); return; } const f = 1 - m.hole / .7; if (f < .3) me.position.set(m.x, R - f / .3 * 3.4, m.y); else if (f > .8) me.position.set(m.hx, R - (1 - f) / .2 * 3.4, m.hy); else me.position.set(m.x, -8, m.y); }
+  if (!(m.hole > 0)) { me.position.set(m.x, R, m.y); return; } const f = 1 - m.hole / .7; if (f < .3) me.position.set(m.x, R - f / .3 * 3.4, m.y); else if (f > .8) me.position.set(m.hx, R, m.hy - (1 - f) / .2 * 2.6); else me.position.set(m.x, -8, m.y); } // the last stretch it rolls out from under the block, through the tunnel mouth
 function parkMarbles(B) { for (const k in CUM) CUM[k].mesh.visible = false; meshes.forEach((m, k) => { m.visible = k < B.starts.length; if (m.visible) m.position.set(B.starts[k], R, B.startY); }); }
 
 // ---------------------------------------------------------------- sound
@@ -440,7 +442,7 @@ const secs = n => n === 1 ? '1 section' : n + ' sections';
 function homeShift() { viewShift = Math.round(window.innerHeight * (camera.aspect < 1 ? .2 : .17)); viewShiftX = 0; resize(); }
 function home() {
   if (window.__arFresh) { window.__arFresh = false; saveRun(); location.reload(); return; }
-  G.mode = 'home'; G.race = null; ghosts.count = 0; show('home'); $('count').style.display = 'none';
+  rollStop(G.race); G.mode = 'home'; G.race = null; ghosts.count = 0; show('home'); $('count').style.display = 'none';
   const mine = runs(); $('minehead').style.display = mine.length ? '' : 'none';
   $('mine').innerHTML = mine.map(r => `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${r.best ? ', best time ' + r.best.toFixed(1) + ' seconds' : ''}</p><div class="row"><button class="btn sm" data-race="${r.id}">Race</button><button class="btn sm line" data-edit="${r.id}">Change it</button><span class="sp"></span><button class="del" data-del="${r.id}" aria-label="Delete ${esc(r.name)}">Delete</button></div></article>`).join('');
   $('marbhead').style.display = MINE.length ? '' : 'none'; $('marbs').innerHTML = MINE.map(m => `<div class="mrow paper">${mi({ cu: m.id })}<b>${esc(m.name)}</b><button class="btn sm line" data-repaint="${m.id}">Repaint</button><button class="del" data-bin="${m.id}" aria-label="Throw ${esc(m.name)} away">Throw away</button></div>`).join('');
@@ -460,18 +462,19 @@ function rebuild(checkIt = true) {
 }
 const pname = pc => pc === 0 ? 'the start' : pc > G.pieces.length ? 'the finish' : `section ${pc} (${PIECES[G.pieces[pc - 1].t].name})`;
 function runCheck() {
-  const T = G.T, m = $('edmsg'); if (G.mode !== 'ed' || !T) return;
-  const R2 = [check(T, 9, 7, 420), check(T, 9, 23, 420)]; G.chk = { T, R: R2 }; checkTag();
-  // four more test races in the quiet moments after, so a one-in-a-while trap is found here and not in the middle of a race
-  [41, 59, 77, 101].forEach((sd, i) => setTimeout(() => { const c = G.chk; if (!c || c.T !== G.T || G.mode !== 'ed') return; c.R.push(check(c.T, 9 + (i & 1), sd, 420)); checkTag(); }, 900 + i * 700));
+  const T = G.T; if (G.mode !== 'ed' || !T) return;
+  const c = G.chk = { T, R: [check(T, 9, 7, 420), check(T, 9, 23, 420)] }; checkTag();
+  // four more test races in the quiet moments after, so a one-in-a-while trap is found here and not in the middle of a race. Always nine marbles: the board is built with nine start places
+  [41, 59, 77, 101].forEach((sd, i) => setTimeout(() => { if (G.chk !== c || c.T !== G.T || G.mode !== 'ed') return; c.R.push(check(c.T, 9, sd, 420)); checkTag(); }, 900 + i * 700));
 }
 function checkTag() {
   const c = G.chk, m = $('edmsg'), R2 = c.R, stalls = {}; for (const r of R2) for (const k in r.stalls) stalls[k] = (stalls[k] || 0) + r.stalls[k];
-  const worst = o => Object.keys(o).sort((x, y) => o[y] - o[x])[0], secsN = Math.round(R2.reduce((t, r) => t + r.first, 0) / R2.length), jr = R2.filter(r => r.jam).sort((x, y) => y.jam - x.jam)[0], was = m.textContent;
+  const worst = o => Object.keys(o).sort((x, y) => o[y] - o[x])[0], secsN = Math.round(R2.reduce((t, r) => t + r.first, 0) / R2.length), jams = R2.filter(r => r.jam), was = m.textContent;
   G.rep = { stalls, secs: secsN, warn: Object.keys(stalls).map(Number) }; const rj = G.raceJam && G.raceJam.p === pack(G.pieces) ? G.raceJam : null;
-  if (jr) { const k = jr.stuck[0].sec, n = jr.sim.M.length; G.rep.go = k; if (!G.rep.warn.includes(k)) G.rep.warn.push(k); setTag(m, 'bad', jr.jam >= n ? `No test marble gets past ${pname(k)}. Open a way through.` : R2.every(r => r.jam) ? `${jr.jam} of ${n} test marbles never get past ${pname(k)}. Open a wider way through.` : `Now and then a marble gets stuck for good at ${pname(k)}. Open that spot up a little.`); }
+  if (jams.length) { const at = {}; for (const r of jams) for (const q of r.stuck) at[q.sec] = (at[q.sec] || 0) + 1; const k = +worst(at), share = R2.reduce((t, r) => t + r.jam, 0) / (9 * R2.length); G.rep.go = k; if (!G.rep.warn.includes(k)) G.rep.warn.push(k);
+    setTag(m, 'bad', share > .97 ? `No test marble gets past ${pname(k)}. Open a way through.` : share > .5 ? `Most test marbles never get past ${pname(k)}. Open a wider way through.` : jams.length * 2 > R2.length ? `Some test marbles never get past ${pname(k)}. Open a wider way through.` : `Now and then a marble gets stuck for good at ${pname(k)}. Open that spot up a little.`); }
   else if (rj) { G.rep.go = rj.sec; if (!G.rep.warn.includes(rj.sec)) G.rep.warn.push(rj.sec); setTag(m, 'bad', `In the last race a marble got stuck for good at ${pname(rj.sec)}. It is a rare one, so open that spot up a little.`); }
-  else if (R2.some(r => !r.done) || Object.keys(stalls).length) { const k = +(worst(stalls) || 0); G.rep.go = k; setTag(m, 'warn', `Marbles get held up at ${pname(k)}. They still get down: the board gets a tap.`); }
+  else if (Object.keys(stalls).length) { const k = +worst(stalls); G.rep.go = k; setTag(m, 'warn', `Marbles get held up at ${pname(k)}. They still get down: the board gets a tap.`); }
   else setTag(m, 'good', `Clean board: every marble made it down in the test races. The winner takes about ${secsN < 90 ? (secsN === 1 ? '1 second' : secsN + ' seconds') : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`);
   if (R2.length === 2 || m.textContent !== was) { strip(); if (G.sel < 0) highlight([], false); }
 }
@@ -539,7 +542,10 @@ function results() {
   const wt = win.fin; if (i >= 0 && win.state === 2 && (!all[i].best || wt < all[i].best)) { if (all[i].best) note = `A new best time for this board: ${wt.toFixed(2)} seconds. ` + note; all[i].best = wt; store.set('boards', all); }
   $('rnote').textContent = note; const B = r.B; bw(0, 0, (B.slot[0] + B.slot[1]) / 2 - 4, ed.tgt2); ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2 = camera.aspect < 1 ? 64 : 52; ed.el = ed.el2 = .95; ed.az = ed.az2 = PI; camera.up.set(0, 1, 0); setTimeout(resShift, 0);
 }
-function resShift() { if (G.mode !== 'res') return; const p = $('res').querySelector('.paper').getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight, side = p.left > w * .3; viewShiftX = side ? Math.round((w - p.left) / 2) : 0; viewShift = side ? 0 : Math.round((h - p.top) / 2); resize(); }
+function resShift() { if (G.mode !== 'res') return; const p = $('res').querySelector('.paper').getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight, side = p.left > w * .3, sat = $('satp').offsetHeight, B = G.race && G.race.B;
+  viewShiftX = side ? Math.round((w - p.left) / 2) : 0; viewShift = side ? 0 : Math.round(h / 2 - (sat + p.top) / 2);
+  if (B && !side) { const free = Math.max(120, p.top - sat - 16), L = B.slot[1] - B.finY + 5; bw(0, 0, (B.slot[1] + B.finY) / 2, ed.tgt2); ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2 = clamp(L * .86 * h / (2 * Math.tan(camera.fov * PI / 360) * free), 52, 170); }
+  resize(); }
 function leave() { const r = G.race; if (!r) return; $('count').style.display = 'none'; rollStop(r); camera.up.set(0, 1, 0); if (r.back === 'own') ownOpen(OW.i); else if (r.test || G.from === 'ed') editor(); else home(); }
 function endTest() { const r = G.race, st = r.sim.events.filter(e => e.k === 'stall').length, w = standing(r.sim)[0]; camera.up.set(0, 1, 0); if (r.back === 'own') { ownOpen(OW.i); return; } editor(); toast(r.sim.jam ? `Test done: ${r.sim.jam} marble${r.sim.jam > 1 ? 's' : ''} never got through. The tag at the top says where.` : st ? `Test done: marbles were held up ${st} time${st > 1 ? 's' : ''}. The line at the top says where.` : `Test done: every marble made it down. The winner took ${w.fin.toFixed(1)} seconds.`, 3600); }
 
@@ -551,7 +557,7 @@ function raceFrame(dt) {
   // a close finish is shown close up and slowed down, the way the video ends: only when the first two reach the funnel together
   if (r.phase === 'go' && !r.test && r.slow === 0 && sim.finished === 0 && M.length > 1) { const s2 = standing(sim); if (s2[0].y > B.slot[0] - 12 && s2[0].y - s2[1].y < 4.5) { r.slow = 1; r.slowT = 0; r.snap = true; feed('Slow motion'); } }
   if (!r.test && r.phase === 'go') { const nx = standing(sim).find(m => m.state !== 2), top = Math.min(3, M.length), was = r.finCam; // the finish is filmed looking down into the funnel as the first ones come home, then the camera goes back to the rest
-    r.finCam = (sim.finished < top && nx && nx.y > B.finY - 30 && (r.cam !== 1 || sim.finished === 0)) || (r.winT > 0 && r.t - r.winT < 1.6); if (was && !r.finCam) r.snap = true; }
+    r.finCam = (sim.finished < top && nx && nx.y > B.finY - 22 && (r.cam !== 1 || sim.finished === 0)) || (r.winT > 0 && r.t - r.winT < 1.6); if (was && !r.finCam) r.snap = true; }
   if (r.slow === 1) { r.slowT += dt; if (sim.finished >= Math.min(3, M.length) || r.slowT > 9) { r.slow = 2; r.snap = true; } }
   r.ts = lerp(r.ts, r.slow === 1 ? .3 : 1, 1 - Math.exp(-dt * 6));
   r.acc = Math.min(r.acc + dt * r.ts, .06); while (r.acc >= STEP) { step(sim); r.acc -= STEP; }
@@ -590,7 +596,7 @@ function raceCam(dt, r, st) {
     _b.x += w(1.03, 0) * .9 * k; _b.y += w(1.37, 1) * .7 * k; _b.z += w(.83, 2) * .9 * k; _c.x += w(1.21, 4) * .6 * k; _c.z += w(.97, 5) * .7 * k; r.roll = w(.71, 3) * .028; }
   const kp = snap ? 1 : 1 - Math.exp(-dt * 4.5); r.cp.lerp(_b, kp); r.ct.lerp(_c, kp); camera.position.copy(r.cp); camera.up.lerp(_up, snap ? 1 : 1 - Math.exp(-dt * 6)).normalize();
   if (Math.abs(camera.fov - fov) > .05) { camera.fov = snap ? fov : lerp(camera.fov, fov, 1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); }
-  camera.lookAt(r.ct); camera.rotateZ(r.roll); shadowBox(r.ct.x, r.ct.y, r.ct.z, 70); { const m = f; bw(m.x, R, m.y, _a); const fd = camera.position.distanceTo(_a); r.focus = snap || !r.focus ? fd : lerp(r.focus, fd, 1 - Math.exp(-dt * 4)); }
+  camera.lookAt(r.ct); camera.rotateZ(r.roll); shadowBox(r.ct.x, r.ct.y, r.ct.z, 70); { const m = f; if (r.slow === 1 || r.finCam) bw(0, R, B.finY, _a); else bw(m.x, R, m.y, _a); const fd = camera.position.distanceTo(_a); r.focus = snap || !r.focus ? fd : lerp(r.focus, fd, 1 - Math.exp(-dt * 4)); }
 }
 
 // ---------------------------------------------------------------- the workbench: one stretch of board, seen from straight overhead, to put pieces on by hand
@@ -604,7 +610,7 @@ function ownCam() { // fit the stretch into whatever room the bars and the tray 
 }
 function ownFrame() { spinParts(performance.now() * .001); const c = OW.cam; bw(0, c.H, c.z, _b); bw(0, 0, c.z, _c); camera.position.copy(_b); camera.up.set(0, Math.sin(TILT), -Math.cos(TILT)); if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.lookAt(_c); shadowBox(_c.x, _c.y, _c.z, 90); }
 function ownOpen(i) {
-  const p = G.pieces[i]; if (!p || !PIECES[p.t].own) return; ghosts.count = 0; G.mode = 'own'; G.race = null; OW.i = i; OW.sel = -1; OW.drag = null; OW.len = OWN_LEN[p.s ? 1 : 0]; OW.list = ownList(p.x, OW.len);
+  const p = G.pieces[i]; if (!p || !PIECES[p.t].own) return; ghosts.count = 0; rollStop(G.race); G.mode = 'own'; G.race = null; OW.i = i; OW.sel = -1; OW.drag = null; OW.len = OWN_LEN[p.s ? 1 : 0]; OW.list = ownList(p.x, OW.len);
   show('own'); $('count').style.display = 'none'; rollStop(G.race); highlight([], false); rebuild(false); ownTray(); ownSel(); ownCam(); setTimeout(() => { if (G.mode === 'own') ownCam(); }, 0); ownCheck();
 }
 function ownCommit() { G.pieces[OW.i].x = ownText(OW.list); G.fresh = false; rebuild(false); saveRun(); ownRing(); ownCheck(); }
@@ -616,7 +622,8 @@ function ownThumb(k, box) {
 }
 function ownTray() { $('owtray').innerHTML = OWN_ORDER.map(k => `<button class="tile" data-k="${k}"><span class="ph">${ownThumb(k, 64)}</span>${OWN[k].name}</button>`).join(''); }
 function ownSel() { // the tools for the piece that is picked
-  const it = OW.list[OW.sel]; $('owsel').classList.toggle('on', !!it); $('owhint').style.display = it || OW.list.length ? 'none' : '';
+  const it = OW.list[OW.sel]; $('owsel').classList.toggle('on', !!it); $('owhint').style.display = it ? 'none' : ''; $('owhint').textContent = OW.list.length ? 'Tap a piece on the board to turn it, paint it, copy it or take it off. Drag it to move it.' : 'Tap a piece below to put it on the board, or drag it there. The marbles come in at the top and roll down.';
+  if (!it && !$('owcols').firstChild) $('owcols').innerHTML = OWN_COLS.map(() => '<button class="sw"></button>').join('');
   if (it) { const d = OWN[it.k], cols = d.r ? OWN_CAPS : OWN_COLS; $('owl').style.visibility = $('owr').style.visibility = d.r ? 'hidden' : '';
     $('owcols').innerHTML = cols.map((c, i) => `<button class="sw${it.c === i ? ' on' : ''}" data-c="${i}" aria-label="${d.r ? c[0] + ' top' : c[0]}" style="background:${c[1] === 'pine' ? '#e4d0ab url(img/ui/pine.webp) center/cover' : c[1]}"></button>`).join(''); }
   ownRing(); setTimeout(() => { if (G.mode === 'own') ownCam(); }, 0);
@@ -627,6 +634,15 @@ function ownRing() { // a gold line round the piece that is picked; and the rest
   const d = OWN[it.k], sh = new THREE.Shape(), g = .5; if (d.r) sh.absarc(0, 0, d.r + g, 0, PI * 2); else { const P = d.pts, n = P.length; let cx = 0, cy = 0; for (const q of P) { cx += q[0] / n; cy += q[1] / n; } P.forEach((q, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n]; let nx = (q[1] - a[1]) + (b[1] - q[1]), ny = -(q[0] - a[0]) - (b[0] - q[0]); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (nx * (q[0] - cx) + ny * (q[1] - cy) < 0) { nx = -nx; ny = -ny; } sh[i ? 'lineTo' : 'moveTo'](q[0] + nx * g * 1.25, q[1] + ny * g * 1.25); }); }
   const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 24).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc21a, side: THREE.DoubleSide })); m.position.set(it.x, .05, it.y + W.sec.y0); m.rotation.y = d.r ? 0 : -it.a * PI / 12; OW.ring = m; world.g.add(m);
 }
+function ownPoly(it) { const d = OWN[it.k]; if (!d.r) return ownPts(it); const P = []; for (let i = 0; i < 12; i++) P.push([it.x + d.r * Math.cos(i * PI / 6), it.y + d.r * Math.sin(i * PI / 6)]); return P; }
+function polyHit(A, B) { // do two outlines overlap? (every piece is convex, so: is there a line that separates them)
+  for (const P of [A, B]) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], nx = b[1] - a[1], ny = a[0] - b[0]; let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const q of A) { const t = q[0] * nx + q[1] * ny; if (t < a0) a0 = t; if (t > a1) a1 = t; } for (const q of B) { const t = q[0] * nx + q[1] * ny; if (t < b0) b0 = t; if (t > b1) b1 = t; } if (a1 <= b0 + 1e-4 || b1 <= a0 + 1e-4) return false; } return true; }
+function ownKeepIn(it) { const P = ownPoly(it); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const q of P) { if (q[0] < x0) x0 = q[0]; if (q[0] > x1) x1 = q[0]; if (q[1] < y0) y0 = q[1]; if (q[1] > y1) y1 = q[1]; } if (x0 < -HW) it.x += -HW - x0; else if (x1 > HW) it.x -= x1 - HW; if (y0 < .2) it.y += .2 - y0; else if (y1 > OW.len - .2) it.y -= y1 - (OW.len - .2); it.x = Math.round(it.x * 20) / 20; it.y = Math.round(it.y * 20) / 20; }
+function ownClash(it, skip) { const A = ownPoly(it); for (let j = 0; j < OW.list.length; j++) { const o = OW.list[j]; if (j === skip || Math.hypot(o.x - it.x, o.y - it.y) > OWN[o.k].rad + OWN[it.k].rad + .1) continue; if (polyHit(A, ownPoly(o))) return true; } return false; }
+function ownSettle(i, prev) { // put down where it was let go if there is room; else the nearest clear spot; else back where it came from
+  const it = OW.list[i]; if (!it) return; ownKeepIn(it); if (!ownClash(it, i)) return; const x0 = it.x, y0 = it.y;
+  for (let r = .5; r <= 16; r += .5) for (let k = 0; k < 16; k++) { it.x = x0 + r * Math.cos(k * PI / 8); it.y = y0 + r * Math.sin(k * PI / 8); ownKeepIn(it); if (!ownClash(it, i)) return; }
+  if (prev) { it.x = prev.x; it.y = prev.y; it.a = prev.a; } else { it.x = x0; it.y = y0; ownKeepIn(it); } }
 function ownMove(i) { // a piece moved or turned under the finger: move its model and redo the shade, without rebuilding the board
   const W = owW(), it = OW.list[i]; if (!W || !W.models[i]) return; const b = W.items[i]; b.x = it.x; b.y = it.y + W.sec.y0; b.a = it.a; W.models[i].position.set(b.x, 0, b.y); if (!OWN[it.k].r) W.models[i].rotation.y = -it.a * PI / 12; ownShade(W.sec, W.items, W.tx); if (OW.ring) { OW.ring.position.set(b.x, .05, b.y); if (!OWN[it.k].r) OW.ring.rotation.y = -it.a * PI / 12; }
 }
@@ -634,22 +650,24 @@ function ownAdd(k, at) {
   if (OW.list.length >= OWN_MAX) { toast(`${OWN_MAX} pieces is all one stretch will hold. Add another Build your own section for more.`, 3600); return -1; }
   const d = OWN[k], same = OW.list.filter(o => o.k === k).length, it = { k, c: k === 'u' ? 3 : k === 'p' ? same % 2 : 0, v: same % 3, x: 0, y: OW.len * .3, a: d.a };
   if (at) { it.x = at.x; it.y = at.y; } else { let best = null; for (let y = d.rad + 1.5; y < OW.len - d.rad - 1 && !best; y += 2.5) for (const x of [0, -5, 5, -10, 10, -2.5, 2.5, -7.5, 7.5]) if (OW.list.every(o => Math.hypot(o.x - x, o.y - y) > OWN[o.k].rad + d.rad + .6)) { best = [x, y]; break; } if (best) { it.x = best[0]; it.y = best[1]; } }
-  ownClamp(it, OW.len); OW.list.push(it); OW.sel = OW.list.length - 1; return OW.sel;
+  ownClamp(it, OW.len); OW.list.push(it); OW.sel = OW.list.length - 1; if (!at) ownSettle(OW.sel); return OW.sel;
 }
 function ownCheck() { // roll test marbles through this stretch alone and say what happened
   const m = $('owmsg'), W = owW(); if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null; if (G.mode !== 'own') return;
   if (!OW.list.length) { setTag(m, '', 'An empty stretch of board. Tap a piece below to put it on.'); return; }
-  const B = buildBoard([G.pieces[OW.i]], { n: 9 }), a = check(B, 9, 7, 150), b = check(B, 9, 23, 150), y0 = B.secs[1].y0, y1 = B.secs[1].y1, jam = Math.max(a.jam, b.jam), spots = [];
-  for (const r of [a, b]) { for (const s of r.stuck) spots.push([s.x, s.y]); for (const s of r.spots) spots.push(s); }
-  const here = spots.filter(s => s[1] >= y0 - 1 && s[1] <= y1 + 1), uniq = []; for (const s of here) if (!uniq.some(u => Math.hypot(u[0] - s[0], u[1] - s[1]) < 1.6)) uniq.push(s);
-  if (jam) setTag(m, 'bad', (jam >= 9 ? 'No test marble gets through.' : `${jam} of 9 test marbles never get through.`) + ' They stop at the orange rings: open a wider way past, or turn the piece so it slopes.');
+  const B = buildBoard([G.pieces[OW.i]], { n: 9 }), runs3 = [7, 23, 41].map(sd => check(B, 9, sd, 150)), y0 = B.secs[1].y0, y1 = B.secs[1].y1, stuck = runs3.reduce((t, r) => t + r.jam, 0), spots = [];
+  for (const r of runs3) { for (const q of r.stuck) spots.push([q.x, q.y]); for (const q of r.spots) spots.push(q); }
+  const here = spots.filter(q => q[1] >= y0 - 1 && q[1] <= y1 + 1), uniq = []; for (const q of here) if (!uniq.some(u => Math.hypot(u[0] - q[0], u[1] - q[1]) < 1.6)) uniq.push(q);
+  const fix = ' They stop at the orange rings: open a wider way past, or turn the piece so it slopes.';
+  if (stuck >= 27) setTag(m, 'bad', 'No test marble gets through.' + fix); else if (stuck > 13) setTag(m, 'bad', 'Most test marbles never get through.' + fix); else if (stuck > 2) setTag(m, 'bad', 'Some test marbles never get through.' + fix);
+  else if (stuck) setTag(m, 'warn', 'Now and then a marble stops for good at an orange ring. Open that spot up a little, or turn the piece so it slopes.');
   else if (uniq.length) setTag(m, 'warn', 'Marbles get held up at the orange rings, then roll on when the board gets a tap. Turn that piece so it slopes more.');
   else setTag(m, 'good', 'Clean: every test marble rolls through. Tap Roll marbles through it to watch.');
   if (uniq.length && W) { const grp = new THREE.Group(), geo = new THREE.RingGeometry(1.15, 1.55, 28).rotateX(-PI / 2); for (const s of uniq.slice(0, 12)) { const r = new THREE.Mesh(geo, mats().bad); r.position.set(s[0], 2.6, s[1] - y0 + W.sec.y0); r.renderOrder = 10; grp.add(r); } OW.marks = grp; world.g.add(grp); }
 }
 function ownRoll() { G.pieces[OW.i].x = ownText(OW.list); saveRun(); startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true, { pieces: [G.pieces[OW.i]], back: 'own', cam: 2 }); $('hquit').textContent = 'Back to the workbench'; }
 function ownDone() { G.pieces[OW.i].x = ownText(OW.list); OW.sel = -1; ownRing(); if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null; G.sel = OW.i; camera.up.set(0, 1, 0); editor(); select(OW.i); }
-function ownTurn(d) { const it = OW.list[OW.sel]; if (!it || OWN[it.k].r) return; it.a = (it.a + d + 24) % 24; ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
+function ownTurn(d) { const it = OW.list[OW.sel]; if (!it || OWN[it.k].r) return; const prev = { x: it.x, y: it.y, a: it.a }; it.a = (it.a + d + 24) % 24; ownSettle(OW.sel, prev); ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
 
 // ---------------------------------------------------------------- the paint bench: a marble on a stand, pots of enamel, and your finger for a brush
 const POTS = [['Red', '#cf2019'], ['Blue', '#1a6fd0'], ['Yellow', '#f2c80f'], ['Green', '#22993a'], ['Orange', '#ee7410'], ['Purple', '#6c34b6'], ['Pink', '#f08db8'], ['Black', '#141416'], ['White', '#f1eee4']];
@@ -739,11 +757,11 @@ const ptr = new Map(); let tap = null, pinch = 0, mid = null;
 canvas.addEventListener('pointerdown', e => {
   if (G.mode === 'paint') { canvas.setPointerCapture(e.pointerId); if (!PB.drag) { pDown(e); if (PB.drag) PB.drag.id = e.pointerId; } return; }
   if (G.mode === 'own') { canvas.setPointerCapture(e.pointerId); if (OW.drag) return; const q = boardPt(e.clientX, e.clientY), W = owW(); if (!q || !W) return; const y = q.y - W.sec.y0; let hit = -1; if (OW.sel >= 0 && ownHit(OW.list[OW.sel], q.x, y, 1.1)) hit = OW.sel; else for (let i = OW.list.length - 1; i >= 0 && hit < 0; i--) if (ownHit(OW.list[i], q.x, y, 1.1)) hit = i;
-    if (hit < 0) { if (OW.sel >= 0) { OW.sel = -1; ownSel(); } return; } if (hit !== OW.sel) { OW.sel = hit; ownSel(); } OW.drag = { id: e.pointerId, i: hit, dx: OW.list[hit].x - q.x, dy: OW.list[hit].y - y, moved: false }; return; }
+    if (hit < 0) { if (OW.sel >= 0) { OW.sel = -1; ownSel(); } return; } if (hit !== OW.sel) { OW.sel = hit; ownSel(); } OW.drag = { id: e.pointerId, i: hit, dx: OW.list[hit].x - q.x, dy: OW.list[hit].y - y, moved: false, from: { x: OW.list[hit].x, y: OW.list[hit].y, a: OW.list[hit].a } }; return; }
   if (G.mode !== 'ed' && G.mode !== 'home') return; canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); tap = ptr.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; pinch = 0; $('edhint').style.display = 'none'; });
 canvas.addEventListener('pointermove', e => {
   if (G.mode === 'paint') { if (PB.drag && PB.drag.id === e.pointerId) pMoveTo(e); return; }
-  if (G.mode === 'own') { const d = OW.drag; if (!d || d.id !== e.pointerId) return; const q = boardPt(e.clientX, e.clientY), W = owW(), it = OW.list[d.i]; if (!q || !W || !it) return; const ox = it.x, oy = it.y; it.x = q.x + d.dx; it.y = q.y - W.sec.y0 + d.dy; ownClamp(it, OW.len); if (it.x !== ox || it.y !== oy) { d.moved = true; ownMove(d.i); } return; }
+  if (G.mode === 'own') { const d = OW.drag; if (!d || d.id !== e.pointerId) return; const q = boardPt(e.clientX, e.clientY), W = owW(), it = OW.list[d.i]; if (!q || !W || !it) return; const ox = it.x, oy = it.y; it.x = q.x + d.dx; it.y = q.y - W.sec.y0 + d.dy; ownClamp(it, OW.len); ownKeepIn(it); if (it.x !== ox || it.y !== oy) { d.moved = true; ownMove(d.i); } return; }
   const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (ptr.size === 1) { ed.az2 -= dx * .0065; ed.el2 = clamp(ed.el2 + dy * .005, .06, 1.5); if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 9) tap = null; }
   else if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
@@ -752,7 +770,7 @@ canvas.addEventListener('pointermove', e => {
 });
 const up = e => {
   if (G.mode === 'paint') { if (PB.drag && PB.drag.id === e.pointerId) { PB.drag = null; if (PB.dirty) pFlush(); } return; }
-  if (G.mode === 'own') { const d = OW.drag; if (d && d.id === e.pointerId) { OW.drag = null; if (d.moved) ownCommit(); } return; }
+  if (G.mode === 'own') { const d = OW.drag; if (d && d.id === e.pointerId) { OW.drag = null; if (d.moved) { ownSettle(d.i, d.from); ownCommit(); } } return; }
   ptr.delete(e.pointerId); pinch = 0; if (tap && G.mode === 'ed' && performance.now() - tap.t < 400 && world) {
   ndc.set(tap.x / window.innerWidth * 2 - 1, -(tap.y / window.innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hit = ray.ray.intersectPlane(world.plane, _a);
   if (hit) { boardG.worldToLocal(_a); const pc = Math.abs(_a.x) <= FW + 2 && _a.z >= 0 && _a.z <= world.B.len ? secAt(world.B, _a.z) : -1; select(pc >= 1 && pc <= G.pieces.length ? pc - 1 : -1, false); } else if (G.sel >= 0) select(-1); } tap = null; };
@@ -792,7 +810,7 @@ on('mrand', () => { $('more').classList.remove('on'); ask('Swap this board for a
 on('mclear', () => { $('more').classList.remove('on'); ask('Take every section out and start over?', 'Start over', 'Keep it', () => { G.pieces = []; G.sel = -1; changed(); }); });
 on('mdel', () => { $('more').classList.remove('on'); ask(`Delete "${G.name}" for good?`, 'Delete it', 'Keep it', () => { store.set('boards', runs().filter(r => r.id !== G.id)); G.id = null; G.mode = 'x'; home(); }); });
 on('mshare', async () => { const url = location.origin + location.pathname + '?run=' + pack(G.pieces) + '&name=' + encodeURIComponent(G.name); $('more').classList.remove('on');
-  try { if (navigator.share) await navigator.share({ title: "Uncle Dave's Marble Maze", text: `Race on my marble board, "${G.name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') { ask('', 'Done', 'Close', () => {}); $('askt').innerHTML = 'Copy this link and send it:<input class="name paper" id="asklink" readonly style="width:100%;margin-top:12px">'; $('asklink').value = url; $('asklink').focus(); $('asklink').select(); } } });
+  try { if (navigator.share) await navigator.share({ title: "Uncle Dave's Marble Maze", text: `Race on my marble board, "${G.name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') { ask('', 'Done', '', () => {}); $('askt').innerHTML = 'Copy this link and send it:<input class="name paper" id="asklink" readonly style="width:100%;margin-top:12px">'; $('asklink').value = url; $('asklink').focus(); $('asklink').select(); } } });
 $('players').addEventListener('click', e => { const x = e.target.closest('button[data-px]'); if (x) { G.players.splice(+x.dataset.px, 1); G.active = 0; setupSheet(); return; } const r = e.target.closest('.prow'); if (r && +r.dataset.p !== G.active && e.target.tagName !== 'INPUT') { G.active = +r.dataset.p; setupSheet(); } });
 $('players').addEventListener('focusin', e => { const i = e.target.dataset.pn; if (i !== undefined && +i !== G.active) { G.active = +i; document.querySelectorAll('.prow').forEach((r, k) => r.classList.toggle('on', k === G.active)); } });
 $('players').addEventListener('input', e => { const i = e.target.dataset.pn; if (i !== undefined) { G.players[+i].name = e.target.value.slice(0, 14); store.set('players', G.players); } });
@@ -807,19 +825,19 @@ on('rmarb', () => { setupSheet(); $('setup').classList.add('on'); });
 on('redit', () => { if (!G.id) { G.id = 'r' + Date.now().toString(36); G.name += ' (mine)'; G.fresh = true; } camera.up.set(0, 1, 0); editor(); });
 $('mgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const act = G.players[G.active], d = b.dataset;
   if (d.paint) { PB.back = G.mode; paintOpen(null, 'setup'); return; }
-  if (d.cu) { if (act.cu === d.cu) { PB.back = G.mode; paintOpen(d.cu, 'setup'); return; } const other = G.players.find(p => p !== act && p.cu === d.cu); if (other) { delete other.cu; other.mi = act.cu ? MARBLES.findIndex((x, i) => !G.players.some(p => p.mi === i)) : act.mi; } act.cu = d.cu; delete act.mi; setupSheet(); return; }
+  if (d.cu) { if (act.cu === d.cu) return; const other = G.players.find(p => p !== act && p.cu === d.cu); if (other) { delete other.cu; other.mi = act.cu ? MARBLES.findIndex((x, i) => !G.players.some(p => p.mi === i)) : act.mi; } act.cu = d.cu; delete act.mi; setupSheet(); return; }
   const mi_ = +d.m, other = G.players.find(p => p !== act && !p.cu && p.mi === mi_); if (other) { if (act.cu) { other.mi = MARBLES.findIndex((x, i) => i !== mi_ && !G.players.some(p => !p.cu && p.mi === i)); } else other.mi = act.mi; } delete act.cu; act.mi = mi_; setupSheet(); });
 // the workbench
 $('owtray').addEventListener('pointerdown', e => { const b = e.target.closest('.tile'); if (!b || OW.tray) return; try { b.setPointerCapture(e.pointerId); } catch (err) {} OW.tray = { el: b, id: e.pointerId, k: b.dataset.k, x: e.clientX, y: e.clientY, i: -1 }; });
 $('owtray').addEventListener('pointermove', e => { const t = OW.tray; if (!t || t.id !== e.pointerId) return; const q = boardPt(e.clientX, e.clientY), W = owW(), r = $('owpanel').getBoundingClientRect(), off = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
   if (t.i < 0) { if (!off || Math.hypot(e.clientX - t.x, e.clientY - t.y) < 14 || !q || !W) return; t.i = ownAdd(t.k, { x: q.x, y: q.y - W.sec.y0 }); if (t.i < 0) { OW.tray = null; return; } G.pieces[OW.i].x = ownText(OW.list); rebuild(false); ownSel(); return; } // carried off the tray and onto the board
   if (!q || !W) return; const it = OW.list[t.i]; it.x = q.x; it.y = q.y - W.sec.y0; ownClamp(it, OW.len); ownMove(t.i); });
-const trayUp = e => { const t = OW.tray; if (!t || t.id !== e.pointerId) return; OW.tray = null; if (t.i < 0) { if (e.type === 'pointercancel') return; if (ownAdd(t.k) < 0) return; } ownCommit(); ownSel(); };
+const trayUp = e => { const t = OW.tray; if (!t || t.id !== e.pointerId) return; OW.tray = null; if (t.i < 0) { if (e.type === 'pointercancel') return; if (ownAdd(t.k) < 0) return; } else ownSettle(t.i); ownCommit(); ownSel(); };
 $('owtray').addEventListener('pointerup', trayUp); $('owtray').addEventListener('pointercancel', trayUp);
 on('owback', ownDone); on('owroll', ownRoll); on('owl', () => ownTurn(-1)); on('owr', () => ownTurn(1));
 on('owmsg', () => {});
 on('owdel', () => { if (OW.sel < 0) return; OW.list.splice(OW.sel, 1); OW.sel = -1; ownCommit(); ownSel(); });
-on('owdup', () => { const it = OW.list[OW.sel]; if (!it) return; if (OW.list.length >= OWN_MAX) { toast(`${OWN_MAX} pieces is all one stretch will hold.`); return; } const n = ownClamp({ ...it, x: it.x + (it.x > 8 ? -3 : 3), y: it.y + 3, v: (it.v + 1) % 3 }, OW.len); OW.list.push(n); OW.sel = OW.list.length - 1; ownCommit(); ownSel(); });
+on('owdup', () => { const it = OW.list[OW.sel]; if (!it) return; if (OW.list.length >= OWN_MAX) { toast(`${OWN_MAX} pieces is all one stretch will hold.`); return; } const n = ownClamp({ ...it, x: it.x + (it.x > 8 ? -3 : 3), y: it.y + 3, v: (it.v + 1) % 3 }, OW.len); OW.list.push(n); OW.sel = OW.list.length - 1; ownSettle(OW.sel); ownCommit(); ownSel(); });
 $('owcols').addEventListener('click', e => { const b = e.target.closest('button[data-c]'), it = OW.list[OW.sel]; if (!b || !it) return; it.c = +b.dataset.c; ownCommit(); ownSel(); });
 on('owclear', () => { if (!OW.list.length) return; ask('Take every piece off this stretch?', 'Clear it', 'Keep them', () => { OW.list = []; OW.sel = -1; ownCommit(); ownSel(); }); });
 // the paint bench
@@ -832,11 +850,10 @@ on('bhow', () => $('how').classList.add('on')); on('howx', () => $('how').classL
 document.querySelectorAll('.bsnd').forEach(b => b.addEventListener('click', () => { SFX.on = !SFX.on; store.set('snd', SFX.on); if (SFX.master) SFX.master.gain.value = SFX.on ? 1 : 0; sndLabels(); }));
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s && s.id !== 'ask' && s.id !== 'setup') s.classList.remove('on'); }));
 function goBack() { const open = document.querySelector('.sheet.on'); if (open) { if (open.id === 'setup') $('sx').click(); else open.classList.remove('on'); return true; } if (G.mode === 'race') $('hquit').click(); else if (G.mode === 'ed') $('edback').click(); else if (G.mode === 'own') ownDone(); else if (G.mode === 'paint') $('pbback').click(); else if (G.mode === 'res') $('rhome').click(); else return false; return true; }
-try { history.replaceState({ ar: 0 }, ''); history.pushState({ ar: 1 }, ''); } catch (e) {}
-window.addEventListener('popstate', () => { if (goBack()) { try { history.pushState({ ar: 1 }, ''); } catch (e) {} } }); // on the front screen with nothing open, Back leaves as it should
+window.addEventListener('popstate', () => { if (goBack()) { try { history.pushState({ ar: 1 }, '', location.pathname); } catch (e) {} } else { try { history.back(); } catch (e) {} } }); // on the front screen with nothing open, Back leaves as it should
 window.addEventListener('keydown', e => { if (e.key === 'Escape') { goBack(); return; }
   if (G.mode === 'own' && OW.sel >= 0 && !document.querySelector('.sheet.on') && !(e.target && e.target.tagName === 'INPUT')) { const it = OW.list[OW.sel], st = e.shiftKey ? 1 : .25, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key]; // a keyboard works the workbench too
-    if (mv) { e.preventDefault(); it.x += mv[0]; it.y += mv[1]; ownClamp(it, OW.len); ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
+    if (mv) { e.preventDefault(); const ox = it.x, oy = it.y; it.x += mv[0]; it.y += mv[1]; ownClamp(it, OW.len); ownKeepIn(it); if (ownClash(it, OW.sel)) { it.x = ox; it.y = oy; } ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
     else if (e.key === 'q' || e.key === 'Q' || e.key === ',') ownTurn(-1); else if (e.key === 'e' || e.key === 'E' || e.key === '.') ownTurn(1); else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('owdel').click(); } } });
 
 
@@ -846,6 +863,7 @@ const qs = new URLSearchParams(location.search), shared = qs.get('run') ? unpack
 home();
 if (shared && shared.length) { history.replaceState(null, '', location.pathname); newRun(shared, (qs.get('name') || 'A board someone sent').slice(0, 28)); toast('Here is the board you were sent. Test it or race on it.', 3600); }
 $('load').style.display = 'none';
+try { history.replaceState({ ar: 0 }, '', location.pathname); history.pushState({ ar: 1 }, '', location.pathname); } catch (e) {} // one step of history of our own, so Back goes back a screen; the address never keeps a sent board's text
 MINE.forEach(r => cuMat(r.id));
 window.__ar = { SFX, ownOpen, paintOpen, OW, PB, micon, boardPt, pDab, pLay, open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
 requestAnimationFrame(frame);

@@ -5,7 +5,7 @@ export const STEP = 1 / 360;
 const GD = 5 / 7 * G * Math.sin(TILT);      // a rolling ball gets 5/7 of the pull down a slope
 const CRR = 5 / 7 * .003 * G;              // rolling resistance
 const CORNER = .22;                         // rolling along a wall (floor and wall both touching) is a little slower than on open floor
-export const JAM = 18;
+export const JAM = 14;
 const MV = [];
 const VREST = 2.6, MU = .1, E_MM = .86, XMAX = HW - R;
 function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -68,7 +68,7 @@ export function step(sim) {
       if (m.y > B.finY) { m.state = 2; m.fin = sim.raceT; sim.finished++; sim.events.push({ t: sim.raceT, k: 'fin', m: m.id, sec: m.sec }); continue; }
       // a marble that sits still, or gets nowhere for a long while, gets a tap, the way you would tap the board
       if (m.zone === 2) { m.still = 0; m.pt = 0; m.bt = 0; } // going round a bowl is not being stuck
-      m.still = v < 1.2 ? m.still + dt : 0; m.pt += dt; if (m.y > m.py + 1.5) { m.py = m.y; m.pt = 0; } if (m.y > m.by + 1.5) { m.by = m.y; m.bt = 0; } else m.bt += dt;
+      m.still = v < 1.2 ? m.still + dt : 0; m.pt += dt; if (m.y > m.py + 1.5) { m.py = m.y; m.pt = 0; } if (m.y > m.by + 3) { m.by = m.y; m.bt = 0; } else m.bt += dt; // stuck for good is judged on real headway (3 cm), so marbles shuffling in a heap do not keep putting it off
       if (m.still > 1.5 || m.pt > 10) { const big = m.pt > 10; sim.events.push({ t: sim.raceT, k: big ? 'stall' : 'tap', m: m.id, sec: m.sec, x: m.x, y: m.y }); m.vx += (sim.rnd() - .5) * (big ? 40 : 16); m.vy += (big ? 12 : 5) + sim.rnd() * 5; m.still = 0; m.pt = big ? 5 : m.pt; }
     }
   }

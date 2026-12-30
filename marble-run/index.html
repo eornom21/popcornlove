@@ -113,12 +113,12 @@ html.locked #gate{display:flex}
 #edtools .chip{flex:1;padding:9px 4px}
 
 /* the workbench: pieces placed by hand */
-#owsel{display:none;flex-direction:column;gap:8px;margin-bottom:10px}
-#owsel.on{display:flex}
+#owtop{position:relative;margin-bottom:10px}#owsel{display:flex;visibility:hidden;flex-direction:column;gap:8px}
+#owsel.on{visibility:visible}#owtop>#owhint{position:absolute;inset:0;margin:0;display:flex;align-items:center}
 #owsel .r{display:flex;gap:6px;align-items:center}
 #owsel .r>.chip{flex:1;padding:9px 4px}
-#owcols{display:flex;flex-wrap:wrap;gap:7px;padding:3px 2px}
-.sw{flex:0 0 34px;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -3px 4px rgba(0,0,0,.3),0 1px 0 rgba(0,0,0,.5)}
+#owcols{display:flex;gap:6px;padding:3px 2px;justify-content:space-between}
+.sw{flex:0 1 34px;min-width:0;aspect-ratio:1;height:auto;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -3px 4px rgba(0,0,0,.3),0 1px 0 rgba(0,0,0,.5)}
 .sw.on{outline:2.5px solid var(--gold);outline-offset:2px}
 #owtray{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 .tile{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;min-height:74px;padding:6px 2px;border-radius:8px;background:rgba(243,232,203,.08);box-shadow:inset 0 0 0 1px rgba(243,232,203,.16);font:500 12px/1.1 var(--sans);color:var(--cream)}
@@ -170,14 +170,16 @@ html.locked #gate{display:flex}
 #feed.on{opacity:1}
 #hud .row{justify-content:center}
 #count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font:900 128px/1 var(--serif);color:var(--cream);text-shadow:0 5px 0 var(--red-deep),0 16px 34px rgba(0,0,0,.7);pointer-events:none;z-index:8}
-#res .paper{align-self:center;width:100%;max-width:460px;max-height:68svh;overflow-y:auto;touch-action:pan-y;padding:18px 18px 16px}
+#res .paper{align-self:center;width:100%;max-width:460px;max-height:58svh;display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px}
+#rlist{flex:1 1 auto;min-height:60px;overflow-y:auto;touch-action:pan-y}#res .three .btn{flex:1 1 0;padding-left:4px;padding-right:4px;white-space:nowrap;min-width:0}
+#satp{position:fixed;top:0;left:0;width:1px;height:var(--sat);visibility:hidden;pointer-events:none}
 #res>.sp:last-child{flex:0 0 0}
 #res h2{font-size:26px;text-align:center;margin-bottom:8px}
 #rlist div{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(43,38,34,.22);font-variant-numeric:tabular-nums}
 #rlist .mi{width:24px;height:24px}
 #rlist b{width:22px;text-align:right;font-family:var(--serif)}#rlist span{flex:1;min-width:0}#rlist em{font-style:normal;color:var(--pencil-soft)}
 #rlist .me{font-weight:700}
-#rnote{font:500 italic 14px/1.35 var(--serif);text-align:center;margin:12px 0;color:var(--pencil-soft)}
+#rnote{font:500 italic 14px/1.35 var(--serif);text-align:center;margin:8px 0;color:var(--pencil-soft)}
 #res .row{justify-content:center}
 
 /* the paint bench */
@@ -211,7 +213,6 @@ html.locked #gate{display:flex}
   #owpanel,#pbpanel{position:absolute;right:calc(var(--sar) + 18px);top:calc(var(--sat) + 66px);width:372px;max-width:372px;max-height:calc(100svh - var(--sat) - 84px);overflow-y:auto}
   #own .tag{max-width:calc(100vw - 440px)}
   #owtray{grid-template-columns:repeat(2,1fr)}
-  #owsel{display:flex;visibility:hidden}#owsel.on{visibility:visible}
 }
 @media (orientation:landscape) and (max-height:520px){ /* a phone on its side: the tools go down the right, the board keeps the rest */
   .scr{padding-top:calc(var(--sat) + 6px);padding-left:calc(var(--sal) + 10px)}
@@ -221,7 +222,10 @@ html.locked #gate{display:flex}
   .hero{min-height:46svh}.hero img{width:min(38vw,300px)}
   #count{font-size:92px}
   .sheet .panel{max-height:96svh}
+  #owpanel .acts,#pbpanel .acts{position:sticky;bottom:-10px;margin-bottom:-10px;padding:8px 0 10px;background:var(--oak-deep);z-index:2}
+  #hud .row{justify-content:flex-end}#res .paper{max-height:92svh}
 }
+@media (hover:none){#strip{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);padding-right:30px}} /* on a phone the strip slides: its last tile fades, to say there is more */
 @media (hover:hover) and (pointer:fine){ /* with a mouse, rows wrap instead of sliding off the side */
   #strip{flex-wrap:wrap;max-height:164px;overflow-y:auto}
   #gl{cursor:grab}
@@ -267,11 +271,11 @@ html.locked #gate{display:flex}
   <button class="tag paper" id="owmsg">An empty stretch of board. Tap a piece below to put it on.</button>
   <div class="sp"></div>
   <div class="oak" id="owpanel">
-    <div id="owsel">
+    <div id="owtop"><div id="owsel">
       <div class="r"><button class="chip dim" id="owl" aria-label="Turn it to the left">Turn left</button><button class="chip dim" id="owr" aria-label="Turn it to the right">Turn right</button><button class="chip dim" id="owdup">Copy</button><button class="chip dim" id="owdel">Remove</button></div>
       <div id="owcols"></div>
     </div>
-    <p id="owhint">Tap a piece to put it on the board. Drag it where you want it. The marbles come in at the top and roll down.</p>
+    <p id="owhint">Tap a piece below to put it on the board, or drag it there. The marbles come in at the top and roll down.</p></div>
     <div id="owtray"></div>
     <div class="acts"><button class="btn sm" id="owroll">Roll marbles through it</button></div>
   </div>
@@ -295,11 +299,12 @@ html.locked #gate{display:flex}
   <div class="row"><button class="btn sm quiet" id="hcam">Camera</button><button class="btn sm quiet" id="hquit">Leave</button></div>
 </section>
 
+<i id="satp"></i>
 <section class="scr" id="res">
   <div class="sp"></div>
   <div class="paper"><h2 id="rhead">Results</h2><div id="rlist"></div><p id="rnote"></p>
     <div class="row"><button class="btn" id="ragain">Race again</button></div>
-    <div class="row" style="margin-top:12px"><button class="btn sm line" id="rmarb">Change marbles</button><button class="btn sm line" id="redit">Change this board</button><button class="btn sm line" id="rhome">All boards</button></div></div>
+    <div class="row three" style="margin-top:10px;flex-wrap:nowrap"><button class="btn sm line" id="rmarb">Pick marbles</button><button class="btn sm line" id="redit">Change board</button><button class="btn sm line" id="rhome">All boards</button></div></div>
   <div class="sp"></div>
 </section>
 
