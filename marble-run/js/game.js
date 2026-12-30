@@ -2,11 +2,11 @@
 // The board and the marbles' motion come from board.js and sim.js; this file draws them, runs the builder and the races.
 import * as cloud from './cloud.js';
 import * as THREE from './three.module.min.js';
-import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, moverAt, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts } from './board.js';
+import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, moverAt, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts, flipPiece, ownFlip } from './board.js';
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v17';
+export const BUILD = 'ar-v18';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -197,7 +197,7 @@ const SYM = { dm: 1, pg: 1, sl: 1, is: 1, wd: 1, bp: 1, op: 1, tt: 1, start: 1, 
 function photoMat(B, s) { // the picture for one section; a plain painted stand-in shows until it arrives
   const k = s.pk || s.key; if (PHOTO[k]) return PHOTO[k];
   const len = k.startsWith('op10') ? 40 : s.y1 - s.y0;
-  const t = tex('s/' + k, () => canvasTex(168, Math.round(168 * len / (2 * FW)), (g, w) => { const q = w / (2 * FW), mx = s.m ? -1 : 1; g.fillStyle = '#b5aa9e'; g.fillRect(0, 0, 999, 999); g.fillStyle = '#dcc39a'; g.fillRect(0, 0, RAILW * q, 999); g.fillRect(w - RAILW * q, 0, 99, 999); const path = pts => { g.beginPath(); for (const p of pts) g.lineTo((p[0] * mx + FW) * q, (p[1] - s.y0) * q); g.closePath(); g.fill(); };
+  const t = tex('s/' + k, () => canvasTex(168, Math.round(168 * len / (2 * FW)), (g, w) => { const q = w / (2 * FW), mx = s.m ? -1 : 1; g.fillStyle = '#b5aa9e'; g.fillRect(0, 0, 999, 999); g.fillStyle = '#dcc39a'; g.fillRect(0, 0, RAILW * q, 999); g.fillRect(w - RAILW * q, 0, 99, 999); const path = pts => { g.beginPath(); for (const p of pts) g.lineTo((p[0] * mx + FW) * q, (s.u ? s.y1 - p[1] : p[1] - s.y0) * q); g.closePath(); g.fill(); };
     const paint = c => c[0] === '#' ? c : c === 'carbon' ? '#26282e' : c === 'checker' ? '#8a8a88' : c === 'clear' ? 'rgba(255,255,255,.2)' : '#e4d0ab';
     for (const D of B.decals) if (D.sec === s.idx) { g.fillStyle = paint(D.col); path(D.pts); } for (const P of B.polys) if (P.sec === s.idx) { g.fillStyle = paint(P.top); path(P.pts); } }), { ws: THREE.ClampToEdgeWrapping, wt: THREE.ClampToEdgeWrapping });
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: .46, metalness: 0, envMapIntensity: .3 }); PHOTO[k] = shiny(m); m.userData.len = len; return m;
@@ -243,7 +243,7 @@ function flat(A, sc, pts, y, col) { // a flat shape lying at height y, facing up
 const shade = (v, w = 1) => ({ r: v * w, g: v * w * .985, b: v * w * .96 });
 const SLOPE = [[0, 0], [.07, .4], [.2, .66], [.42, .85], [.7, .96], [1, 1]]; // a hand-carved bank: how far in, how high
 // a flat patch, or a strip, of a section's photograph: the picture is laid straight down on whatever is there
-function pv(F, x, y, z, nx = 0, ny = 1, nz = 0) { const A = F.a; A.pos.push(x, y, z); A.nor.push(nx, ny, nz); A.uv.push((x * F.mx + FW) / (2 * FW), 1 - (z - F.y0) / F.len); return A.pos.length / 3 - 1; }
+function pv(F, x, y, z, nx = 0, ny = 1, nz = 0) { const A = F.a; A.pos.push(x, y, z); A.nor.push(nx, ny, nz); A.uv.push((x * F.mx + FW) / (2 * FW), F.u ? (z - F.y0) / F.len : 1 - (z - F.y0) / F.len); return A.pos.length / 3 - 1; }
 function pflat(F, pts, y) { const b = pts.map(q => pv(F, q[0], y, q[1])); for (const t of THREE.ShapeUtils.triangulateShape(pts.map(q => new THREE.Vector2(q[0], q[1])), [])) { const a = pts[t[0]], c = pts[t[1]], d = pts[t[2]]; if ((c[1] - a[1]) * (d[0] - a[0]) - (c[0] - a[0]) * (d[1] - a[1]) >= 0) F.a.idx.push(b[t[0]], b[t[1]], b[t[2]]); else F.a.idx.push(b[t[0]], b[t[2]], b[t[1]]); } }
 function pquad(F, p) { const b = p.map(q => pv(F, q[0], q[1], q[2])), up = (p[1][2] - p[0][2]) * (p[2][0] - p[0][0]) - (p[1][0] - p[0][0]) * (p[2][2] - p[0][2]); if (up >= 0) F.a.idx.push(b[0], b[1], b[2], b[0], b[2], b[3]); else F.a.idx.push(b[0], b[2], b[1], b[0], b[3], b[2]); }
 // a strip of sawn edge: shaded by hand (light at the top, dark at the floor), so it is lit as if it faced the ceiling
@@ -340,7 +340,7 @@ function buildWorld(B) {
   const RUN = 27; // bare board behind the marbles, as in the video: nothing rolls there
   { const seen = {}; for (const s of B.secs) { const n = seen[s.key] = (seen[s.key] || 0) + 1, alts = (ALT[s.key] || 0) + 1, v = (n - 1) % alts, turn = SYM[s.t] ? Math.floor((n - 1) / alts) % 2 : 0; s.pk = v ? s.key + 'bcd'[v - 1] : s.key; s.flip = s.t === 'start' ? 0 : turn; } }
   for (const s of [{ ...B.secs[0], idx: -1, y0: -RUN, y1: 0 }, ...B.secs]) {
-    const mat = photoMat(B, s), F = { a: { pos: [], nor: [], uv: [], col: [], idx: [] }, mat, mx: (s.m ? -1 : 1) * (s.flip ? -1 : 1), y0: s.y0 - (s.idx === 0 ? RUN : 0), len: mat.userData.len }; if (s.idx < 0) F.y0 = -RUN; PH[s.idx < 0 ? B.secs.length : s.idx] = F;
+    const mat = photoMat(B, s), F = { a: { pos: [], nor: [], uv: [], col: [], idx: [] }, mat, mx: (s.m ? -1 : 1) * (s.flip ? -1 : 1), y0: s.y0 - (s.idx === 0 ? RUN : 0), len: mat.userData.len, u: s.u }; if (s.idx < 0) F.y0 = -RUN; PH[s.idx < 0 ? B.secs.length : s.idx] = F;
     pquad(F, [[-HW, 0, s.y0], [HW, 0, s.y0], [HW, 0, s.y1], [-HW, 0, s.y1]].reverse()); for (const sx of [-1, 1]) { const a = sx < 0 ? -FW : HW, b = sx < 0 ? -HW : FW; pquad(F, [[a, RAILH, s.y0], [b, RAILH, s.y0], [b, RAILH, s.y1], [a, RAILH, s.y1]].reverse()); 
       sawn(S, [[sx * HW, RAILH, s.y0], [sx * HW, RAILH, s.y1], [sx * HW, 0, s.y1], [sx * HW, 0, s.y0]], [-sx, 0, 0], shade(.8), shade(.3), [[s.y0 / 22, 1], [s.y1 / 22, 1], [s.y1 / 22, 0], [s.y0 / 22, 0]]); }
     if (s.y0 > 0) { quad(W.get('dark'), 10, [[-HW, .008, s.y0 - .035], [HW, .008, s.y0 - .035], [HW, .008, s.y0 + .035], [-HW, .008, s.y0 + .035]], up); for (const sx of [-1, 1]) quad(W.get('dark'), 10, [[sx * HW, RAILH + .008, s.y0 - .03], [sx * FW, RAILH + .008, s.y0 - .03], [sx * FW, RAILH + .008, s.y0 + .03], [sx * HW, RAILH + .008, s.y0 + .03]], up); }
@@ -462,7 +462,7 @@ function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if
 const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"bw":[736,143],"dm00":[879,83],"dm01":[962,83],"dm10":[1045,134],"dm11":[1179,134],"fin":[1313,125],"fn0":[1438,66],"fn1":[1504,66],"is00":[1570,123],"is01":[1693,123],"is10":[1816,177],"is11":[1993,177],"ln0":[2170,74],"ln1":[2244,126],"op01":[2370,57],"op10":[2427,114],"op11":[2541,114],"pg0":[2655,81],"pg1":[2736,134],"ps0":[2870,94],"ps1":[2964,147],"pw":[3111,97],"rv00":[3208,114],"rv01":[3322,114],"rv02":[3436,114],"rv10":[3550,195],"rv11":[3745,195],"rv12":[3940,195],"sl0":[4135,101],"sl1":[4236,160],"sn00":[4396,133],"sn01":[4529,133],"sn02":[4662,133],"sn10":[4795,190],"sn11":[4985,190],"sn12":[5175,190],"sp":[5365,143],"tr00":[5508,123],"tr01":[5631,123],"tr10":[5754,191],"tr11":[5945,191],"tt":[6136,107],"wd0":[6243,61],"wd1":[6304,61],"wd2":[6365,61],"zz00":[6426,128],"zz01":[6554,128],"zz10":[6682,187],"zz11":[6869,187],"ow":[7056,113],"gt":[7169,114]};
 const THIMG = new Image(); THIMG.onload = () => { THIMG.ok = true; drawPlans(); }; THIMG.src = 'img/ui/thumbs.webp?v=' + BUILD;
 // a section's photograph, small, as the background of a little box: w and h are the box's size
-function thumb(key, w, h, flip) { const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; }
+function thumb(key, w, h, flip, up) { const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip || up ? `transform:scale(${flip ? -1 : 1},${up ? -1 : 1});` : ''}`; }
 const pieceKey = p => p.t === 'ow' || p.t === 'gt' ? p.t : photoKey(p.t, p);
 // a board's plan: the whole board from overhead, drawn from the sections' photographs, start at the left, wrapped onto as many rows as it needs
 function drawPlan(cv) {
@@ -470,7 +470,7 @@ function drawPlan(cv) {
   const H = rows * (RH + GAP) - GAP; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.aspectRatio = W + ' / ' + H; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high';
   for (let r = 0; r < rows; r++) { g.save(); g.beginPath(); g.rect(0, r * (RH + GAP), per, RH); g.clip(); g.translate(-r * per, r * (RH + GAP)); g.transform(0, 1, 1, 0, 0, 0); // across the board runs down the strip, along it runs to the right
     for (const s of B.secs) { const a = s.y0 * sc, b = s.y1 * sc; if (b < r * per - 1 || a > (r + 1) * per + 1) continue; const t = THUMBS[s.t === 'gt' ? 'gt' : s.key] || THUMBS.op10, len = s.y1 - s.y0, full = s.key === 'op10' && s.t !== 'gt' ? 40 : len, sh = t[1] * Math.min(1, len / full);
-      g.save(); if (s.m) { g.translate(RH, 0); g.scale(-1, 1); } g.drawImage(THIMG, 0, t[0], 96, sh, 0, a, RH, b - a); g.restore();
+      g.save(); if (s.m) { g.translate(RH, 0); g.scale(-1, 1); } if (s.u) { g.translate(0, a + b); g.scale(1, -1); } g.drawImage(THIMG, 0, t[0], 96, sh, 0, a, RH, b - a); g.restore();
       for (const o of B.own) if (o.sec === s.idx) { const d = OWN[o.k]; g.fillStyle = d.r ? (o.k === 'u' ? '#c8261e' : '#e4d0ab') : OWN_COLS[o.c][1] === 'pine' ? '#e4d0ab' : OWN_COLS[o.c][1]; g.beginPath(); if (d.r) g.arc((o.x + FW) * sc, o.y * sc, d.r * sc, 0, 7); else ownPts(o).forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] + FW) * sc, q[1] * sc)); g.fill(); } }
     g.restore(); }
 }
@@ -525,12 +525,15 @@ function checkTag() {
   else setTag(m, 'good', `No jams: every marble made it down in the test races. The winner takes about ${secsN < 90 ? (secsN === 1 ? '1 second' : secsN + ' seconds') : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`);
   if (R2.length === 2 || m.textContent !== was) { strip(); if (G.sel < 0) highlight([], false); }
 }
+// flip a section left to right, or top to bottom. A flip that would change nothing, or trap the marbles, is greyed and says why when it is tapped
+const FLIP_ICO = ['<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8.500 7.500L4 12l4.500 4.500M15.500 7.500L20 12l-4.500 4.500"/></svg>', '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7.500 8.500L12 4l4.500 4.500M7.500 15.500L12 20l4.500-4.500"/></svg>'];
+function flipBtns(p) { return '<div class="grp">' + ['Flip left to right', 'Flip top to bottom'].map((t, k) => `<button class="chip dim${flipPiece({ ...p }, k) ? ' no' : ''}" data-flip="${k}">${FLIP_ICO[k]}${t}</button>`).join('') + '</div>'; }
 function strip() {
   const rep = G.rep || {}, cls = pc => (rep.warn && rep.warn.includes(pc) ? ' warn' : '');
-  $('strip').innerHTML = `<button class="pc fix${cls(0)}" data-fix="0"><i style="${thumb('op10', 60, 44)}"></i>Start</button>` + G.pieces.map((p, i) => `<button class="pc${i === G.sel ? ' on' : ''}${cls(i + 1)}" data-i="${i}"><i style="${thumb(pieceKey(p), 60, 44, p.m)}"></i>${i + 1} ${PIECES[p.t].own ? 'Your own' : PIECES[p.t].name}</button>`).join('') + `<button class="pc fix${cls(G.pieces.length + 1)}" data-fix="1"><i style="${thumb('fin', 60, 44)}"></i>Finish</button>`;
+  $('strip').innerHTML = `<button class="pc fix${cls(0)}" data-fix="0"><i style="${thumb('op10', 60, 44)}"></i>Start</button>` + G.pieces.map((p, i) => `<button class="pc${i === G.sel ? ' on' : ''}${cls(i + 1)}" data-i="${i}"><i style="${thumb(pieceKey(p), 60, 44, !p.m !== !p.h, p.u)}"></i>${i + 1} ${PIECES[p.t].own ? 'Your own' : PIECES[p.t].name}</button>`).join('') + `<button class="pc fix${cls(G.pieces.length + 1)}" data-fix="1"><i style="${thumb('fin', 60, 44)}"></i>Finish</button>`;
   const none = !G.pieces.length; $('badd').classList.toggle('pine', !none); $('brace').classList.toggle('pine', none); $('btest').disabled = $('brace').disabled = none; // on an empty board the one thing to do is add a section
   const p = G.pieces[G.sel]; $('edtools').style.display = p ? 'flex' : 'none';
-  $('opts').innerHTML = p ? Object.keys(PIECES[p.t].opt).map(k => `<div class="grp">${PIECES[p.t].opt[k].map((lab, v) => `<button class="chip${p[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${lab}</button>`).join('')}</div>`).join('') + (PIECES[p.t].own ? `<div class="grp"><button class="btn sm" id="owopen">Open the workbench</button><span class="small">${(n => n ? (n === 1 ? '1 piece' : n + ' pieces') + ' on it' : 'Nothing on it yet')(ownList(p.x).length)}</span></div>` : '')
+  $('opts').innerHTML = p ? Object.keys(PIECES[p.t].opt).filter(k => k !== 'm').map(k => `<div class="grp">${PIECES[p.t].opt[k].map((lab, v) => `<button class="chip${p[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${lab}</button>`).join('')}</div>`).join('') + (PIECES[p.t].own ? `<div class="grp"><button class="btn sm" id="owopen">Open the workbench</button><span class="small">${(n => n ? (n === 1 ? '1 piece' : n + ' pieces') + ' on it' : 'Nothing on it yet')(ownList(p.x).length)}</span></div>` : '') + flipBtns(p)
     : `<p class="small">${G.pieces.length ? 'Tap a section to change it. New sections go after the one you picked, or at the end.' : 'Just the start gate and the finish so far. Put anything you like in between.'}</p>`;
   const on = $('strip').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   setTimeout(edShift, 0);
@@ -678,7 +681,7 @@ function ownTray() { $('owtray').innerHTML = OWN_ORDER.map(k => `<button class="
 function ownSel() { // the tools for the piece that is picked
   const it = OW.list[OW.sel]; $('owsel').classList.toggle('on', !!it); $('owhint').style.display = it ? 'none' : ''; $('owhint').textContent = OW.list.length ? 'Tap a piece on the board to turn it, paint it, copy it or take it off. Drag it to move it.' : 'Tap a piece below to put it on the board, or drag it there. The marbles come in at the top and roll down.';
   if (!it && !$('owcols').firstChild) $('owcols').innerHTML = OWN_COLS.map(() => '<button class="sw"></button>').join('');
-  if (it) { const d = OWN[it.k], cols = d.r ? OWN_CAPS : OWN_COLS; $('owl').style.visibility = $('owr').style.visibility = d.r ? 'hidden' : '';
+  if (it) { const d = OWN[it.k], cols = d.r ? OWN_CAPS : OWN_COLS; for (const b of ['owl', 'owr', 'owfh', 'owfv']) $(b).style.visibility = d.r ? 'hidden' : '';
     $('owcols').innerHTML = cols.map((c, i) => `<button class="sw${it.c === i ? ' on' : ''}" data-c="${i}" aria-label="${d.r ? c[0] + ' top' : c[0]}" style="background:${c[1] === 'pine' ? '#e4d0ab url(img/ui/pine.webp) center/cover' : c[1]}"></button>`).join(''); }
   ownRing(); setTimeout(() => { if (G.mode === 'own') ownCam(); }, 0);
 }
@@ -726,6 +729,7 @@ function ownCheck() { // roll test marbles through this stretch, alone and then 
 }
 function ownRoll() { G.pieces[OW.i].x = ownText(OW.list); saveRun(); startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true, { pieces: [G.pieces[OW.i]], back: 'own', cam: 2 }); $('hquit').textContent = 'Back to the workbench'; }
 function ownDone() { G.pieces[OW.i].x = ownText(OW.list); OW.sel = -1; ownRing(); if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null; G.sel = OW.i; camera.up.set(0, 1, 0); editor(); select(OW.i); }
+function ownFlipSel(up) { const it = OW.list[OW.sel]; if (!it || OWN[it.k].r) return; const prev = { x: it.x, y: it.y, a: it.a }; ownFlip(it, up); ownSettle(OW.sel, prev); ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
 function ownTurn(d) { const it = OW.list[OW.sel]; if (!it || OWN[it.k].r) return; const prev = { x: it.x, y: it.y, a: it.a }; it.a = (it.a + d + 24) % 24; ownSettle(OW.sel, prev); ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
 
 // ---------------------------------------------------------------- the paint bench: a marble on a stand, pots of enamel, and your finger for a brush
@@ -859,7 +863,8 @@ on('toboards', () => { const h = $('home'), t = [$('minehead'), $('shhead'), $('
 on('edback', () => { saveRun(); home(); });
 $('edname').addEventListener('input', e => { G.name = e.target.value.slice(0, 28) || 'My board'; saveRun(true); });
 $('strip').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i !== undefined) select(+b.dataset.i === G.sel ? -1 : +b.dataset.i); else { select(-1); lookAt(b.dataset.fix === '0' ? 0 : G.pieces.length + 1); } });
-$('opts').addEventListener('click', e => { if (e.target.closest('#owopen')) { if (G.sel >= 0) ownOpen(G.sel); return; } const b = e.target.closest('button[data-k]'); if (!b || G.sel < 0) return; const pc = G.pieces[G.sel], set = () => { pc[b.dataset.k] = +b.dataset.v; changed(true); };
+$('opts').addEventListener('click', e => { const f = e.target.closest('button[data-flip]'); if (f && G.sel >= 0) { const p = G.pieces[G.sel], up = +f.dataset.flip, why = flipPiece(p, up); if (why) toast(why === 'same' ? `${PIECES[p.t].name}: it is the same ${up ? 'either way up' : 'on both sides'}, so flipping it changes nothing.` : `${PIECES[p.t].name}: the other way up, its slopes would lean uphill and trap the marbles.`, 4200); else changed(true); return; }
+  if (e.target.closest('#owopen')) { if (G.sel >= 0) ownOpen(G.sel); return; } const b = e.target.closest('button[data-k]'); if (!b || G.sel < 0) return; const pc = G.pieces[G.sel], set = () => { pc[b.dataset.k] = +b.dataset.v; changed(true); };
   if (PIECES[pc.t].own && b.dataset.k === 's' && +b.dataset.v < pc.s && ownList(pc.x).some(o => o.y > OWN_LEN[+b.dataset.v] - 1.5)) ask('Make it shorter? The pieces at the far end will be moved up to fit.', 'Make it shorter', 'Keep it long', set); else set(); });
 on('mvl', () => { const i = G.sel; if (i > 0) { [G.pieces[i - 1], G.pieces[i]] = [G.pieces[i], G.pieces[i - 1]]; G.sel = i - 1; changed(true); } });
 on('mvr', () => { const i = G.sel; if (i >= 0 && i < G.pieces.length - 1) { [G.pieces[i + 1], G.pieces[i]] = [G.pieces[i], G.pieces[i + 1]]; G.sel = i + 1; changed(true); } });
@@ -904,7 +909,7 @@ $('owtray').addEventListener('pointermove', e => { const t = OW.tray; if (!t || 
   if (!q || !W) return; const it = OW.list[t.i]; it.x = q.x; it.y = q.y - W.sec.y0; ownClamp(it, OW.len); ownMove(t.i); });
 const trayUp = e => { const t = OW.tray; if (!t || t.id !== e.pointerId) return; OW.tray = null; if (t.i < 0) { if (e.type === 'pointercancel') return; if (ownAdd(t.k) < 0) return; } else ownSettle(t.i); ownCommit(); ownSel(); };
 $('owtray').addEventListener('pointerup', trayUp); $('owtray').addEventListener('pointercancel', trayUp);
-on('owback', ownDone); on('owroll', ownRoll); on('owl', () => ownTurn(-1)); on('owr', () => ownTurn(1));
+on('owback', ownDone); on('owroll', ownRoll); on('owl', () => ownTurn(-1)); on('owr', () => ownTurn(1)); on('owfh', () => ownFlipSel(0)); on('owfv', () => ownFlipSel(1));
 on('owmsg', () => {});
 on('owdel', () => { if (OW.sel < 0) return; OW.list.splice(OW.sel, 1); OW.sel = -1; ownCommit(); ownSel(); });
 on('owdup', () => { const it = OW.list[OW.sel]; if (!it) return; if (OW.list.length >= OWN_MAX) { toast(`${OWN_MAX} pieces is all one stretch will hold.`); return; } const n = ownClamp({ ...it, x: it.x + (it.x > 8 ? -3 : 3), y: it.y + 3, v: (it.v + 1) % 3 }, OW.len); OW.list.push(n); OW.sel = OW.list.length - 1; ownSettle(OW.sel); ownCommit(); ownSel(); });
@@ -924,7 +929,7 @@ window.addEventListener('popstate', () => { if (goBack()) { try { history.pushSt
 window.addEventListener('keydown', e => { if (e.key === 'Escape') { goBack(); return; }
   if (G.mode === 'own' && OW.sel >= 0 && !document.querySelector('.sheet.on') && !(e.target && e.target.tagName === 'INPUT')) { const it = OW.list[OW.sel], st = e.shiftKey ? 1 : .25, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key]; // a keyboard works the workbench too
     if (mv) { e.preventDefault(); const ox = it.x, oy = it.y; it.x += mv[0]; it.y += mv[1]; ownClamp(it, OW.len); ownKeepIn(it); if (ownClash(it, OW.sel)) { it.x = ox; it.y = oy; } ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
-    else if (e.key === 'q' || e.key === 'Q' || e.key === ',') ownTurn(-1); else if (e.key === 'e' || e.key === 'E' || e.key === '.') ownTurn(1); else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('owdel').click(); } } });
+    else if (e.key === 'q' || e.key === 'Q' || e.key === ',') ownTurn(-1); else if (e.key === 'e' || e.key === 'E' || e.key === '.') ownTurn(1); else if (e.key === 'f' || e.key === 'F') ownFlipSel(0); else if (e.key === 'v' || e.key === 'V') ownFlipSel(1); else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('owdel').click(); } } });
 
 
 // ---------------------------------------------------------------- start

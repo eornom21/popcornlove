@@ -110,7 +110,7 @@ html.locked #gate{display:flex}
 .pc i,.th{display:block;background:#b5aa9e url(img/ui/thumbs.webp) no-repeat;border-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.5),inset 0 0 0 1px rgba(0,0,0,.25)}
 .pc i{width:60px;height:44px}
 .pc.on{background:rgba(229,171,53,.2);box-shadow:inset 0 0 0 2px var(--gold);color:#ffe9b0}.pc.warn i{box-shadow:0 0 0 3px #e79a1c}.pc.fix{opacity:.7}
-#opts{display:flex;flex-wrap:wrap;gap:8px 14px;max-height:136px;overflow-y:auto;touch-action:pan-y;padding:4px 2px}
+#opts{display:flex;flex-wrap:wrap;gap:8px 14px;max-height:160px;overflow-y:auto;touch-action:pan-y;padding:4px 2px}
 #opts .grp{display:flex;gap:4px;align-items:center}
 #opts p{padding:6px 4px;color:rgba(243,232,203,.85)}
 .acts{display:flex;gap:8px;margin-top:10px;align-items:stretch}
@@ -122,7 +122,8 @@ html.locked #gate{display:flex}
 #owtop{position:relative;margin-bottom:10px}#owsel{display:flex;visibility:hidden;flex-direction:column;gap:8px}
 #owsel.on{visibility:visible}#owtop>#owhint{position:absolute;inset:0;margin:0;display:flex;align-items:center}
 #owsel .r{display:flex;gap:6px;align-items:center}
-#owsel .r>.chip{flex:1;padding:9px 4px}
+#owsel .r>.chip{flex:1 1 0;min-width:0;padding:6px 2px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;line-height:1}#owsel .r .icn{margin:0;width:19px;height:19px}
+.chip.no{opacity:.45}
 #owcols{display:flex;gap:6px;padding:3px 2px;justify-content:space-between}
 .sw{flex:0 1 34px;min-width:0;aspect-ratio:1;height:auto;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -3px 4px rgba(0,0,0,.3),0 1px 0 rgba(0,0,0,.5)}
 .sw.on{outline:2.5px solid var(--gold);outline-offset:2px}
@@ -239,7 +240,7 @@ html.locked #gate{display:flex}
   #gl{cursor:grab}
 }
 @media (orientation:portrait){#count{align-items:flex-start;padding-top:27svh}}
-@media (orientation:portrait) and (max-width:520px){#owtray .tile{min-height:52px;gap:2px;padding:4px 2px;font-size:11.5px}#owtray .tile .ph{zoom:.78}#owtop{margin-bottom:8px}#owsel{gap:6px}#owsel .r>.chip{padding:8px 4px}#own .tag{font-size:14px;line-height:1.3;padding-top:8px;padding-bottom:8px}} /* above the row of marbles, not on it */
+@media (orientation:portrait) and (max-width:520px){#owtray .tile{min-height:52px;gap:2px;padding:4px 2px;font-size:11.5px}#owtray .tile .ph{zoom:.78}#owtop{margin-bottom:8px}#owsel{gap:6px}#owsel .r>.chip{padding:5px 1px;font-size:12px}#own .tag{font-size:14px;line-height:1.3;padding-top:8px;padding-bottom:8px}} /* above the row of marbles, not on it */
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
@@ -289,7 +290,7 @@ html.locked #gate{display:flex}
   <div class="sp"></div>
   <div class="oak" id="owpanel">
     <div id="owtop"><div id="owsel">
-      <div class="r"><button class="chip dim" id="owl" aria-label="Turn it to the left">Turn left</button><button class="chip dim" id="owr" aria-label="Turn it to the right">Turn right</button><button class="chip dim" id="owdup">Copy</button><button class="chip dim" id="owdel">Remove</button></div>
+      <div class="r"><button class="chip dim" id="owl" aria-label="Turn it to the left" title="Turn it to the left"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v5h5M4.500 10A8 8 0 1 1 5 16"/></svg>Turn</button><button class="chip dim" id="owr" aria-label="Turn it to the right" title="Turn it to the right"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v5h-5M19.500 10A8 8 0 1 0 19 16"/></svg>Turn</button><button class="chip dim" id="owfh" aria-label="Flip it left to right" title="Flip it left to right"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8.500 7.500L4 12l4.500 4.500M15.500 7.500L20 12l-4.500 4.500"/></svg>Flip</button><button class="chip dim" id="owfv" aria-label="Flip it top to bottom" title="Flip it top to bottom"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7.500 8.500L12 4l4.500 4.500M7.500 15.500L12 20l4.500-4.500"/></svg>Flip</button><button class="chip dim" id="owdup" aria-label="Copy it" title="Copy it"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h11v11H9zM15 9V4H4v11h5"/></svg>Copy</button><button class="chip dim" id="owdel" aria-label="Take it off the board" title="Take it off the board"><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>Remove</button></div>
       <div id="owcols"></div>
     </div>
     <p id="owhint">Tap a piece below to put it on the board, or drag it there. The marbles come in at the top and roll down.</p></div>

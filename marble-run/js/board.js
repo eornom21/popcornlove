@@ -282,10 +282,25 @@ const FINISH = { build(S, p, n) {
 } };
 
 // ---------------------------------------------------------------- a run as a short text, for saving and for links
-export function cleanPiece(p) { const d = PIECES[p.t]; if (!d) return null; const o = { t: p.t }; for (const k in d.opt) o[k] = clamp(Math.round(+p[k] || 0), 0, d.opt[k].length - 1); if (d.own) o.x = ownText(ownList(p.x, OWN_LEN[o.s ? 1 : 0])); return o; }
+export function cleanPiece(p) { const d = PIECES[p.t]; if (!d) return null; const o = { t: p.t }; for (const k in d.opt) o[k] = clamp(Math.round(+p[k] || 0), 0, d.opt[k].length - 1); if (d.own) o.x = ownText(ownList(p.x, OWN_LEN[o.s ? 1 : 0])); if (p.h && FLIP_H[p.t]) o.h = 1; if (p.u && FLIP_V[p.t]) o.u = 1; return o; }
+// Flipping a section (Uncle Dave, 12/30: "flipping pieces horizontal and vertical"). Left to right: a section with an `m` option turns that over, a turntable or
+// paddle wheel turns the other way, FLIP_H are mirrored by `h`, and the rest are the same either way round. Top to bottom (`u`): only FLIP_V, where every edge still
+// leans downhill the other way up; anywhere else the slopes would lean uphill and hold the marbles. In a board's text the flips are the letters h and u after the options.
+export const FLIP_H = { ln: 1, fn: 1 }, FLIP_V = { dm: 1, tr: 1, wd: 1, bp: 1 };
+export function flipPiece(p, up) { // flips it if it can be flipped; if not, says why: 'same' or 'trap'
+  const o = PIECES[p.t].opt;
+  if (PIECES[p.t].own) { const len = OWN_LEN[p.s ? 1 : 0]; p.x = ownText(ownList(p.x, len).map(it => { ownFlip(it, up); if (up) it.y = len - it.y; else it.x = -it.x; return ownClamp(it, len); })); return ''; }
+  if (up) { if (p.t === 'pg' || p.t === 'op') return 'same'; if (!FLIP_V[p.t]) return 'trap'; if (p.u) delete p.u; else p.u = 1; return ''; }
+  if (o.m) p.m = p.m ? 0 : 1; else if (p.t === 'tt' || p.t === 'pw') p.d = p.d ? 0 : 1; else if (FLIP_H[p.t]) { if (p.h) delete p.h; else p.h = 1; } else return 'same'; return '';
+}
+// a loose piece turned over in its place. Every one is the same either side of its own upright, except the curve, which is the same either side of its slant
+export function ownFlip(it, up) { if (OWN[it.k].r) return it; it.a = (((up ? 12 : 0) - it.a + (it.k === 'q' ? 6 : 0)) % 24 + 24) % 24; return it; }
+function upside(S, len) { // a section the other way up: its foot is its head
+  for (const P of [...S.polys, ...S.decals]) P.pts = P.pts.map(q => q.length > 2 ? [q[0], len - q[1], q[2]] : [q[0], len - q[1]]);
+  for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'movers']) for (const o of S[k]) { o.y = len - o.y; if (o.k === 'wheel') o.w = -o.w; } }
 export function newPiece(t) { return { t, ...PIECES[t].def }; }
-export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p.t].opt).map(k => p[k]).join('') + (PIECES[p.t].own ? p.x || '' : '')).join('-'); }
-export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); if (d.own) o.x = part.slice(2 + Object.keys(d.opt).length); const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
+export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p.t].opt).map(k => p[k]).join('') + (PIECES[p.t].own ? p.x || '' : (p.h ? 'h' : '') + (p.u ? 'u' : ''))).join('-'); }
+export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); const rest = part.slice(2 + Object.keys(d.opt).length); if (d.own) o.x = rest; else { o.h = rest.includes('h'); o.u = rest.includes('u'); } const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
 export const MAXP = 30;
 
 // which photograph of a real wooden section goes on this one (img/s/<name>.webp); left-first and right-first share one, turned over
@@ -295,12 +310,12 @@ export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow' |
 export function buildBoard(pieces, opt = {}) {
   const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [] }; let y = 0;
   const add = (def, p, idx, t) => {
-    const S = ctx(), len = def.build(S, p, n), mx = p && p.m ? -1 : 1, fx = q => q[2] ? [q[0] * mx, q[1] + y, q[2]] : [q[0] * mx, q[1] + y];
+    const S = ctx(), len = def.build(S, p, n), mx = p && !p.m !== !p.h ? -1 : 1; if (p && p.u) upside(S, len); const fx = q => q[2] ? [q[0] * mx, q[1] + y, q[2]] : [q[0] * mx, q[1] + y];
     for (const P of S.polys) { P.pts = P.pts.map(fx); P.sec = idx; B.polys.push(P); }
     for (const P of S.decals) { P.pts = P.pts.map(fx); P.sec = idx; B.decals.push(P); }
     for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'zones', 'own', 'movers']) for (const o of S[k]) { o.x *= mx; o.y += y; o.sec = idx; if (k === 'zones') { if (o.k === 'bowl') { o.ex *= mx; o.ey += y; o.spin = mx; } else o.w *= mx; } if (k === 'movers' && mx < 0) { o.w = o.k === 'wheel' ? -o.w : o.w; if (o.k === 'arm') { o.a0 = PI - o.a0; o.amp = -o.amp; } } B[k].push(o); }
     if (S.fin) { B.finY = S.fin + y; B.slot = [S.slot[0] + y, S.slot[1] + y]; }
-    B.secs.push({ t, idx, y0: y, y1: y + len, m: mx < 0, key: photoKey(t, p) }); y += len;
+    B.secs.push({ t, idx, y0: y, y1: y + len, m: mx < 0, u: !!(p && p.u), key: photoKey(t, p) }); y += len;
   };
   add(START, null, 0, 'start'); pieces.forEach((p, i) => add(PIECES[p.t], p, i + 1, p.t)); add(FINISH, null, pieces.length + 1, 'fin');
   B.len = y; B.gateY = 6.3; B.startY = 6.3 - R - .3;
