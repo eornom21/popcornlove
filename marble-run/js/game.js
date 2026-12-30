@@ -7,7 +7,7 @@ import { makeSim, step, openGate, standing, check, ahead, STEP } from './sim.js'
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v22';
+export const BUILD = 'ar-v23';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -988,9 +988,12 @@ on('mvr', () => { const i = G.sel; if (i >= 0 && i < G.pieces.length - 1) { [G.p
 on('dup', () => { const i = G.sel; if (i >= 0 && G.pieces.length < MAXP) { G.pieces.splice(i + 1, 0, { ...G.pieces[i] }); G.sel = i + 1; changed(true); } });
 on('del', () => { const i = G.sel; if (i < 0) return; const go = () => { G.pieces.splice(i, 1); G.sel = -1; changed(); }, n = PIECES[G.pieces[i].t].own ? ownList(G.pieces[i].x).length : 0; if (n) ask(`Take out this stretch and the ${n === 1 ? 'piece' : n + ' pieces'} you put on it?`, 'Take it out', 'Keep it', go); else go(); });
 on('edmsg', () => { if (G.rep && G.rep.go !== undefined) { const pc = G.rep.go; if (pc >= 1 && pc <= G.pieces.length) select(pc - 1); else lookAt(pc); } });
-on('badd', () => { $('palgrid').innerHTML = ORDER.map(t => PIECES[t].own ? `<button class="sec paper wide" data-t="${t}"><i class="th" data-key="ow"></i><div><b>${PIECES[t].name}</b><br><span style="padding:0">${PIECES[t].blurb}</span></div></button>` : `<button class="sec paper" data-t="${t}"><i class="th" data-key="${pieceKey(newPiece(t))}"></i><b>${PIECES[t].name}</b><span>${PIECES[t].blurb}</span></button>`).join(''); $('pal').classList.add('on');
-  document.querySelectorAll('#palgrid .th[data-key]').forEach(el => { const w = el.clientWidth, h = el.clientHeight, t = THUMBS[el.dataset.key] || THUMBS.op10, k = w / 96, th = t[1] * k; if (SHAPE[el.dataset.key]) { el.style.cssText += thumb(el.dataset.key, w, h); return; } el.style.backgroundSize = w + 'px auto'; el.style.backgroundPosition = `0 ${-(t[0] * k + Math.max(0, (th - h) / 2)).toFixed(1)}px`; }); });
-$('palgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('pal').classList.remove('on'); addPiece(b.dataset.t); });
+// the same card of sections adds one, or puts a different kind where the picked one is (Uncle Dave, 12/30: "be able to replace a piece rather than have to delete it and then put a new one in that position")
+function openPal(swap) { G.swap = swap; const now = swap >= 0 ? G.pieces[swap].t : ''; $('palt').textContent = now ? `Replace ${PIECES[now].own ? 'your own stretch' : PIECES[now].name} with` : 'Add a section'; $('palgrid').innerHTML = ORDER.map(t => PIECES[t].own ? `<button class="sec paper wide" data-t="${t}"><i class="th" data-key="ow"></i><div><b>${PIECES[t].name}</b><br><span style="padding:0">${PIECES[t].blurb}</span></div></button>` : `<button class="sec paper" data-t="${t}"><i class="th" data-key="${pieceKey(newPiece(t))}"></i><b>${PIECES[t].name}</b><span>${PIECES[t].blurb}</span></button>`).join(''); if (now) { const b = document.querySelector(`#palgrid [data-t="${now}"]`); if (b) b.classList.add('now'); } $('pal').classList.add('on'); $('pal').firstElementChild.scrollTop = $('palgrid').scrollTop = 0;
+  document.querySelectorAll('#palgrid .th[data-key]').forEach(el => { const w = el.clientWidth, h = el.clientHeight, t = THUMBS[el.dataset.key] || THUMBS.op10, k = w / 96, th = t[1] * k; if (SHAPE[el.dataset.key]) { el.style.cssText += thumb(el.dataset.key, w, h); return; } el.style.backgroundSize = w + 'px auto'; el.style.backgroundPosition = `0 ${-(t[0] * k + Math.max(0, (th - h) / 2)).toFixed(1)}px`; }); }
+$('palgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('pal').classList.remove('on'); if (G.swap >= 0) swapPiece(G.swap, b.dataset.t); else addPiece(b.dataset.t); });
+function swapPiece(i, t) { const was = G.pieces[i]; G.swap = -1; if (!was || was.t === t) return; const go = () => { G.pieces[i] = newPiece(t); G.sel = i; changed(true); if (PIECES[t].own) ownOpen(i); }, n = PIECES[was.t].own ? ownList(was.x).length : 0; if (n) ask(`Replace this stretch and the ${n === 1 ? 'piece' : n + ' pieces'} you put on it?`, 'Replace it', 'Keep it', go); else go(); }
+on('badd', () => openPal(-1)); on('swap', () => { if (G.sel >= 0) openPal(G.sel); });
 on('palx', () => $('pal').classList.remove('on'));
 on('btest', () => { saveRun(); G.from = 'ed'; startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true); });
 on('brace', () => { saveRun(true); G.from = 'ed'; setupSheet(); $('setup').classList.add('on'); });

@@ -143,6 +143,7 @@ html.locked #gate{display:flex}
 .sheet h3{font:600 15px/1.2 var(--sans);color:rgba(243,232,203,.8);margin:18px 0 8px}
 .sheet p{color:rgba(243,232,203,.92)}
 #palgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#palgrid .now{outline:3px solid var(--now,#e9b812);outline-offset:-3px}#palgrid .now b::after{content:' (there now)';font-weight:400;font-size:.86em}
 .sec{display:flex;flex-direction:column;text-align:left;padding:0 0 10px;overflow:hidden}
 .sec .th{width:100%;aspect-ratio:5/3;border-radius:3px 3px 0 0;box-shadow:none;background-size:100% auto}
 .sec b{font:700 16px/1.2 var(--serif);padding:8px 10px 0}
@@ -282,7 +283,7 @@ html.locked #gate{display:flex}
   <div class="sp"></div>
   <div class="oak" id="edpanel">
     <div id="strip"></div>
-    <div id="edtools"><button class="chip dim" id="mvl" aria-label="Move this section earlier">Earlier</button><button class="chip dim" id="mvr" aria-label="Move this section later">Later</button><button class="chip dim" id="dup">Copy</button><button class="chip dim" id="del">Remove</button></div>
+    <div id="edtools"><button class="chip dim" id="mvl" aria-label="Move this section earlier">Earlier</button><button class="chip dim" id="mvr" aria-label="Move this section later">Later</button><button class="chip dim" id="swap" aria-label="Replace this section with a different kind">Replace</button><button class="chip dim" id="dup">Copy</button><button class="chip dim" id="del">Remove</button></div>
     <div id="opts"></div>
     <div class="acts"><button class="btn sm pine" id="badd">Add a section</button><button class="btn sm pine" id="btest">Test it</button><button class="btn sm" id="brace">Race</button></div>
   </div>
@@ -330,7 +331,7 @@ html.locked #gate{display:flex}
   <div class="sp"></div>
 </section>
 
-<div class="sheet" id="pal"><div class="panel oak"><h2>Add a section</h2><div id="palgrid"></div><div class="row pin"><button class="btn sm quiet" id="palx">Close</button></div></div></div>
+<div class="sheet" id="pal"><div class="panel oak"><h2 id="palt">Add a section</h2><div id="palgrid"></div><div class="row pin"><button class="btn sm quiet" id="palx">Close</button></div></div></div>
 <div class="sheet" id="setup"><div class="panel oak"><h2>Line them up</h2>
   <h3>Who is racing on this screen</h3><div id="players"></div><button class="chip dim" id="padd">Add a friend</button>
   <h3 id="mhead">Pick a marble</h3><div id="mgrid"></div>
@@ -340,7 +341,7 @@ html.locked #gate{display:flex}
 <div class="sheet" id="more"><div class="panel oak"><h2>This board</h2><div class="row">
   <button class="btn sm pine" id="mshelf">Let everyone race it</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
 <div class="sheet" id="how"><div class="panel oak how"><h2>How it works</h2>
-  <p><b>Build.</b> It starts as one tilted board. Add sections one after another: a river, diamond blocks, pegs, a staircase, a paddle wheel, a turntable. A Turn swings the board left or right, a Ramp, a Drop off or a Spiral bowl takes it down a level, and a Lift carries the marbles back up. Tap a section to change it, move it or take it out. Or add a Build your own section and put every block, bar, peg and bumper on it yourself.</p>
+  <p><b>Build.</b> It starts as one tilted board. Add sections one after another: a river, diamond blocks, pegs, a staircase, a paddle wheel, a turntable. A Turn swings the board left or right, a Ramp, a Drop off or a Spiral bowl takes it down a level, and a Lift carries the marbles back up. Tap a section to change it, move it, replace it with another kind or take it out. Or add a Build your own section and put every block, bar, peg and bumper on it yourself.</p>
   <p><b>Test.</b> After every change, test marbles roll down it and the tag at the top says how long the winner takes and whether anything holds them up. Tap Test it to watch. Then change it and try again.</p>
   <p><b>Race.</b> Pick a marble, or paint your own, and choose how many to race against, up to ten on the board. Nobody steers. The gate lifts, and the board decides.</p>
   <p><b>Share.</b> Tap Let everyone race it and your board goes on everyone's shelf, where anyone who plays can race on it, make a copy, or try for its best time.</p>
