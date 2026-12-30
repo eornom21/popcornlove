@@ -6,7 +6,7 @@ import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpac
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v16';
+export const BUILD = 'ar-v17';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -583,8 +583,10 @@ function feed(t) { const e = $('feed'); e.textContent = t; e.classList.add('on')
 function hud(force) {
   const r = G.race; if (!r) return; const st = standing(r.sim);
   $('hpos').innerHTML = st.map((m, k) => { const p = r.f[m.id]; return `<div class="${p.human ? 'me' : ''}"><span>${k + 1}</span>${mi(p)}${esc(p.human ? p.name : pdef(p).name)}${m.state === 2 ? ' &#10003;' : ''}</div>`; }).join('');
-  $('htime').textContent = r.sim.raceT.toFixed(1);
+  clock(r);
 }
+// the race clock: it stops on the last marble's own time, though the race runs on for a second so that marble can settle in the slot (Uncle Dave, 12/30)
+function clock(r) { const s = r.sim, all = s.finished >= s.M.length, t = all ? Math.max(...s.M.map(m => m.fin)).toFixed(2) : s.raceT.toFixed(1); if (r.clk !== t) $('htime').textContent = r.clk = t; }
 function results() {
   const r = G.race, st = standing(r.sim), win = st[0], wp = r.f[win.id]; G.mode = 'res'; show('res');
   $('rhead').textContent = win.state !== 2 ? 'Nobody reached the finish' : wp.human ? does(wp.name, 'wins') + '!' : `${pdef(wp).name} wins`;
@@ -623,13 +625,13 @@ function raceFrame(dt) {
   // the story of the race
   const st = standing(sim), lead = st[0];
   while (r.n < sim.events.length) { const e = sim.events[r.n++], p = r.f[e.m], d = pdef(p), nm = p.human ? p.name : d.name;
-    if (e.k === 'fin') { if (sim.finished === 1) { feed(does(nm, 'wins') + '!'); r.winT = r.t; } }
+    if (e.k === 'fin') { r.hudT = 1; if (sim.finished === 1) { feed(does(nm, 'wins') + '!'); r.winT = r.t; } }
     else if (e.k === 'stall' && !(r.tapT > r.t - 2)) { r.tapT = r.t; feed('A marble is held up: the board gets a tap'); knock('wood', .8, .55, 0); knock('bumper', .5, .9, 0, .01); } } // a knuckle on the board, as you would
   if (r.phase === 'go' && sim.raceT > 3 && lead.state !== 2) {
     if (lead.id !== r.lead) { r.leadT += dt; if (r.leadT > 1) { const p = r.f[lead.id], d = pdef(p); if (r.lead >= 0) { feed(does(p.human ? p.name : d.name, 'takes the lead')); } r.lead = lead.id; r.leadT = 0; r.sinceLead = 0; } } else { r.leadT = 0; r.sinceLead = (r.sinceLead || 0) + dt; }
   }
   smear(r); raceCam(dt, r, st);
-  r.hudT += dt; if (r.hudT > .25) { r.hudT = 0; hud(); }
+  r.hudT += dt; if (r.hudT > .25) { r.hudT = 0; hud(); } else clock(r);
   if (sim.done || (r.winT && r.t - r.winT > 45)) { r.endT += dt; if (r.endT > (r.test ? .8 : 1.6)) { rollStop(r); if (r.test) endTest(); else results(); } }
 }
 // the camera is a phone held over the board: behind the marbles and looking down the run, or straight overhead
