@@ -6,7 +6,7 @@ import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpac
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v18';
+export const BUILD = 'ar-v19';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -559,7 +559,7 @@ function addPiece(t) { const at = G.sel >= 0 ? G.sel + 1 : G.pieces.length; if (
 function setupSheet() {
   const me = cloud.who(); if (!G.players || !G.players.length) G.players = [{ name: me || 'You', mi: 0 }]; else if (me && G.players[0].name === 'You') G.players[0].name = me;
   for (const p of G.players) if (p.cu && !mineRec(p.cu)) { delete p.cu; p.mi = MARBLES.findIndex((d, i) => !G.players.some(q => q !== p && q.mi === i)); }
-  G.active = clamp(G.active, 0, G.players.length - 1); const act = G.players[G.active], maxC = 10 - G.players.length; G.comp = clamp(G.comp, G.players.length > 1 ? 0 : 1, Math.min(8, maxC));
+  G.active = clamp(G.active, 0, G.players.length - 1); const act = G.players[G.active], maxC = 10 - G.players.length; G.comp = clamp(G.comp, G.players.length > 1 ? 0 : 1, Math.min(9, maxC));
   const taken = (k, v) => G.players.some((p, i) => i !== G.active && p[k] === v);
   $('players').innerHTML = G.players.map((p, i) => `<div class="prow${i === G.active ? ' on' : ''}" data-p="${i}">${mi(p)}<input value="${esc(p.name)}" maxlength="14" data-pn="${i}" aria-label="Name" autocomplete="off">${G.players.length > 1 ? `<button data-px="${i}" aria-label="Take ${esc(p.name)} out">&#10005;</button>` : ''}</div>`).join('');
   $('padd').style.display = G.players.length < 6 ? '' : 'none'; $('mhead').textContent = G.players.length > 1 ? `Pick a marble for ${act.name || 'this player'}` : 'Pick your marble';
@@ -567,7 +567,7 @@ function setupSheet() {
     + MINE.map(r => `<button class="mb${act.cu === r.id ? ' on' : ''}${taken('cu', r.id) ? ' used' : ''}" data-cu="${r.id}">${mi({ cu: r.id })}${esc(r.name)}</button>`).join('') + `<button class="mb new" data-paint="1"><i class="mi">+</i>Paint one</button>`;
   // the number is every marble in the race, the players' own included (Uncle Dave, 12/30: "it shows eight, but they're actually nine selected")
   const pn = G.players.length; $('cnum').textContent = pn + G.comp; $('cnote').textContent = (pn > 1 ? `Your ${pn} marbles` : 'Your marble') + (G.comp ? ` and ${G.comp} from the computer` : ' and none from the computer');
-  $('cminus').disabled = G.comp <= (pn > 1 ? 0 : 1); $('cplus').disabled = G.comp >= Math.min(8, maxC);
+  $('cminus').disabled = G.comp <= (pn > 1 ? 0 : 1); $('cplus').disabled = G.comp >= Math.min(9, maxC);
   store.set('players', G.players); store.set('comp', G.comp);
 }
 function field() { const f = G.players.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name || 'Player', human: true } : { mi: p.mi || 0, name: p.name || 'Player', human: true }), free = MARBLES.map((d, i) => i).filter(i => !f.some(x => x.mi === i)); for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; } for (let k = 0; k < G.comp && free.length; k++) { const mi = free.shift(); f.push({ mi, name: MARBLES[mi].name, human: false }); } return f; }
@@ -734,8 +734,12 @@ function ownTurn(d) { const it = OW.list[OW.sel]; if (!it || OWN[it.k].r) return
 
 // ---------------------------------------------------------------- the paint bench: a marble on a stand, pots of enamel, and your finger for a brush
 const POTS = [['Red', '#cf2019'], ['Blue', '#1a6fd0'], ['Yellow', '#f2c80f'], ['Green', '#22993a'], ['Orange', '#ee7410'], ['Purple', '#6c34b6'], ['Pink', '#f08db8'], ['Black', '#141416'], ['White', '#f1eee4']];
+// any other colour: a card of paint chips (eight families, light to dark, and a row of plain ones), or one mixed with the device's own colour picker. The last few used stand beside the pots as tins of their own (PB.mix, kept as ar.mix)
+const CHIPS = [['#f9c6c1', '#fbd6ae', '#fbeeb0', '#cdebc0', '#bfe9e4', '#c3dcf7', '#d9c9f1', '#f9cfe0'], ['#f08a80', '#f7b069', '#f8dd66', '#93d17d', '#74cfc6', '#83b6ee', '#ac8fdf', '#f29ac0'], ['#e8473a', '#f58a1f', '#f6c90e', '#4db848', '#17a99f', '#2f83dd', '#7f4fc9', '#e75a99'], ['#c21f17', '#d96a0b', '#d9a406', '#238c33', '#0d827b', '#1a5cb5', '#5e2fa3', '#c22c74'], ['#8f1410', '#a84c06', '#a37a05', '#17652a', '#095d59', '#123f86', '#431f7c', '#8d1b53'], ['#5a0d0b', '#6b3106', '#6b5104', '#0e421c', '#053d3b', '#0b2857', '#2a134f', '#590f34'], ['#ffffff', '#efe3c8', '#cbb48c', '#8d6238', '#54341c', '#c4c4c2', '#77787a', '#2b2b2e']];
+const paintNow = () => PB.hex || POTS[PB.col][1];
+function mixUse(hex) { hex = hex.toLowerCase(); const i = POTS.findIndex(c => c[1] === hex); if (i >= 0) { PB.col = i; PB.hex = null; } else { PB.hex = hex; if (!PB.mix.includes(hex)) PB.mix = [hex, ...PB.mix].slice(0, 2); store.set('mix', PB.mix); } paintUI(); }
 const PTOOLS = [['brush', 'Brush'], ['stripe', 'Stripe'], ['dot', 'Dot']], PSIZES = ['Fine', 'Medium', 'Broad'], PW = 512, PH_ = 256;
-const PB = { mesh: null, grp: null, cv: null, g: null, img: null, tex: null, mat: null, dir: null, col: 1, tool: 'brush', size: 1, undo: [], id: null, from: 'home', drag: null, dirty: false, D: 60 };
+const PB = { hex: null, mix: store.get('mix', []).filter(h => /^#[0-9a-f]{6}$/.test(h)).slice(0, 2), mesh: null, grp: null, cv: null, g: null, img: null, tex: null, mat: null, dir: null, col: 1, tool: 'brush', size: 1, undo: [], id: null, from: 'home', drag: null, dirty: false, D: 60 };
 function paintInit() {
   if (PB.mesh) return; PB.cv = document.createElement('canvas'); PB.cv.width = PW; PB.cv.height = PH_; PB.g = PB.cv.getContext('2d', { willReadFrequently: true });
   PB.tex = new THREE.CanvasTexture(PB.cv); PB.tex.colorSpace = THREE.SRGBColorSpace; PB.tex.anisotropy = 8; PB.mat = shiny(new THREE.MeshPhysicalMaterial({ map: PB.tex, color: 0xffffff, roughness: .45, metalness: 0, clearcoat: 1, clearcoatRoughness: .035, envMapIntensity: 1 }));
@@ -750,7 +754,7 @@ function pSnap() { PB.undo.push(new Uint8ClampedArray(PB.img.data)); if (PB.undo
 function pCoat(hex) { const c = pRGB(hex), d = PB.img.data; let s = 9; for (let i = 0; i < d.length; i += 4) { s = (s * 16807 + 11) % 2147483647; const k = .985 + (s % 1000) / 1000 * .03; d[i] = c[0] * k; d[i + 1] = c[1] * k; d[i + 2] = c[2] * k; d[i + 3] = 255; } pFlush(); }
 // lay paint wherever the test says, soft at the edge like enamel off a brush. w(dx, dy, dz) gives how deep inside the mark a spot is (above 0 is inside).
 function pLay(test, feather, j0 = 0, j1 = PH_ - 1) {
-  const c = pRGB(POTS[PB.col][1]), d = PB.img.data, D = PB.dir, k = .97 + Math.random() * .06;
+  const c = pRGB(paintNow()), d = PB.img.data, D = PB.dir, k = .97 + Math.random() * .06;
   for (let j = Math.max(0, j0); j <= Math.min(PH_ - 1, j1); j++) for (let i = 0; i < PW; i++) { const o = (j * PW + i) * 3, t = test(D[o], D[o + 1], D[o + 2]); if (t <= 0) continue; const a = Math.min(1, t / feather), q = (j * PW + i) * 4; d[q] += (c[0] * k - d[q]) * a; d[q + 1] += (c[1] * k - d[q + 1]) * a; d[q + 2] += (c[2] * k - d[q + 2]) * a; }
   PB.dirty = true;
 }
@@ -773,8 +777,8 @@ function paintCam() { const f = freeBox($('paint').querySelector('.topbar'), $('
   PB.D = (h / 2) * (R * 6) / (want * Math.tan(15 * PI / 180)); viewShiftX = Math.round(w / 2 - (f[0] + f[2]) / 2); viewShift = Math.round(h / 2 - (f[1] + f[3]) / 2 + fh * .04); resize(); }
 function paintFrame() { const g = PB.grp.position, cy = g.y + PB.mesh.position.y; camera.position.set(g.x, cy + PB.D * .12, g.z + PB.D); camera.up.set(0, 1, 0); if (camera.fov !== 30) { camera.fov = 30; camera.updateProjectionMatrix(); } camera.lookAt(g.x, cy, g.z); shadowBox(g.x, cy, g.z, 40); if (PB.dirty) pFlush(); }
 function paintUI() {
-  $('pots').innerHTML = POTS.map((c, i) => `<button class="pot${PB.col === i ? ' on' : ''}" data-c="${i}" aria-label="${c[0]} paint" style="background-position:${(i * 12.5).toFixed(1)}% 0"></button>`).join('');
-  $('pbtools').innerHTML = PTOOLS.map(t => `<button class="chip${PB.tool === t[0] ? ' on' : ' dim'}" data-t="${t[0]}">${t[1]}</button>`).join('') + PSIZES.map((n, i) => `<button class="chip${PB.size === i ? ' on' : ' dim'}" data-s="${i}">${n}</button>`).join('') + `<button class="chip wide" data-coat="1">Cover it all in ${POTS[PB.col][0].toLowerCase()}</button>` + (PB.id ? `<button class="chip dim wide" data-bin="1">Throw this marble away</button>` : '');
+  $('pots').innerHTML = POTS.map((c, i) => `<button class="pot${!PB.hex && PB.col === i ? ' on' : ''}" data-c="${i}" aria-label="${c[0]} paint" style="background-position:${(i * 12.5).toFixed(1)}% 0"></button>`).join('') + PB.mix.map(h => `<button class="pot mixed${PB.hex === h ? ' on' : ''}" data-h="${h}" aria-label="A color you picked" style="--c:${h}"></button>`).join('') + `<button class="pot any" data-any="1" aria-label="More colors">More</button>`;
+  $('pbtools').innerHTML = PTOOLS.map(t => `<button class="chip${PB.tool === t[0] ? ' on' : ' dim'}" data-t="${t[0]}">${t[1]}</button>`).join('') + PSIZES.map((n, i) => `<button class="chip${PB.size === i ? ' on' : ' dim'}" data-s="${i}">${n}</button>`).join('') + `<button class="chip wide" data-coat="1">Cover it all in ${PB.hex ? 'this color' : POTS[PB.col][0].toLowerCase()}</button>` + (PB.id ? `<button class="chip dim wide" data-bin="1">Throw this marble away</button>` : '');
 }
 function paintOpen(id, from) {
   paintInit(); const rec = id ? mineRec(id) : null; PB.id = rec ? rec.id : null; PB.from = from || 'home'; PB.undo = []; PB.drag = null; G.mode = 'paint'; show('paint'); $('setup').classList.remove('on'); $('count').style.display = 'none'; rollStop(G.race);
@@ -916,8 +920,10 @@ on('owdup', () => { const it = OW.list[OW.sel]; if (!it) return; if (OW.list.len
 $('owcols').addEventListener('click', e => { const b = e.target.closest('button[data-c]'), it = OW.list[OW.sel]; if (!b || !it) return; it.c = +b.dataset.c; ownCommit(); ownSel(); });
 on('owclear', () => { if (!OW.list.length) return; ask('Take every piece off this stretch?', 'Clear it', 'Keep them', () => { OW.list = []; OW.sel = -1; ownCommit(); ownSel(); }); });
 // the paint bench
-$('pots').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; PB.col = +b.dataset.c; paintUI(); });
-$('pbtools').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.t) PB.tool = d.t; else if (d.s) PB.size = +d.s; else if (d.coat) { pSnap(); pCoat(POTS[PB.col][1]); } else if (d.bin) { const rec = mineRec(PB.id); ask(`Throw ${rec ? rec.name : 'this marble'} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== PB.id); store.set('mine', MINE); cloud.goneMarble(PB.id); paintClose(null); }); return; } paintUI(); });
+$('pots').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.any) { $('mixgrid').innerHTML = CHIPS.flat().map(h => `<button data-h="${h}" class="${h === paintNow() ? 'on' : ''}" style="background:${h}" aria-label="${h}"></button>`).join(''); $('mixin').value = paintNow(); $('mix').classList.add('on'); return; } if (d.h) PB.hex = d.h; else { PB.col = +d.c; PB.hex = null; } paintUI(); });
+$('mixgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; mixUse(b.dataset.h); $('mix').classList.remove('on'); }); on('mixx', () => $('mix').classList.remove('on'));
+$('mixin').addEventListener('change', e => { mixUse(e.target.value); $('mix').classList.remove('on'); });
+$('pbtools').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.t) PB.tool = d.t; else if (d.s) PB.size = +d.s; else if (d.coat) { pSnap(); pCoat(paintNow()); } else if (d.bin) { const rec = mineRec(PB.id); ask(`Throw ${rec ? rec.name : 'this marble'} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== PB.id); store.set('mine', MINE); cloud.goneMarble(PB.id); paintClose(null); }); return; } paintUI(); });
 on('pbundo', () => { const u = PB.undo.pop(); if (u) { PB.img.data.set(u); pFlush(); } $('pbundo').disabled = !PB.undo.length; });
 on('pbkeep', paintKeep); on('pbback', () => { if (PB.undo.length) ask('Leave without keeping this marble?', 'Leave', 'Stay', () => paintClose(null)); else paintClose(null); });
 on('rhome', () => { G.race = null; G.homeT = null; camera.up.set(0, 1, 0); home(); });

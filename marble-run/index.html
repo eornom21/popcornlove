@@ -193,8 +193,12 @@ html.locked #gate{display:flex}
 
 /* the paint bench */
 #pbtitle{font:700 19px/1.2 var(--serif);flex:1;padding-left:4px;text-shadow:0 2px 6px rgba(0,0,0,.7)}
-#pots{display:flex;flex-wrap:wrap;gap:9px 10px;padding:4px 2px 10px}
+#pots{display:flex;flex-wrap:wrap;gap:9px 7px;padding:4px 1px 10px}
 .pot{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:#888 url(img/ui/pots.webp) 0 0/900% 100%;box-shadow:0 3px 5px 2px rgba(0,0,0,.5)}
+.pot.mixed{position:relative;background-position:100% 0}.pot.mixed::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--c);mix-blend-mode:multiply}.pot.mixed::before{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--c);opacity:.55}
+.pot.any{background:radial-gradient(circle,#2a1a10 0 56%,transparent 57%),conic-gradient(#e8473a,#f58a1f,#f6c90e,#4db848,#17a99f,#2f83dd,#7f4fc9,#e75a99,#e8473a);color:var(--cream);font:600 13px/1 var(--sans)}
+#mixgrid{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;padding:9px;border-radius:8px}#mixgrid button{aspect-ratio:1;border-radius:4px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 1px 2px rgba(0,0,0,.35)}#mixgrid button.on{outline:3px solid var(--burn);outline-offset:1px}
+#mixany{position:relative;display:flex;align-items:center;justify-content:center;margin-top:12px;min-height:48px}#mixany input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 .pot.on{outline:3px solid var(--gold);outline-offset:3px}
 #pbtools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 #pbtools .wide{grid-column:1/-1}
@@ -303,7 +307,7 @@ html.locked #gate{display:flex}
   <div class="topbar"><button class="btn sm quiet" id="pbback"><svg class="icn" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span id="pbtitle">Paint a marble</span><button class="btn sm quiet" id="pbundo">Undo</button></div>
   <div class="sp"></div>
   <div class="oak" id="pbpanel">
-    <p class="small" id="pbhint" style="margin:0 2px 8px;color:rgba(243,232,203,.85)">Pick a pot, then paint on the marble. Drag beside the marble to turn it.</p>
+    <p class="small" id="pbhint" style="margin:0 2px 8px;color:rgba(243,232,203,.85)">Pick a pot, or More for any color, then paint on the marble. Drag beside the marble to turn it.</p>
     <div id="pots"></div>
     <div id="pbtools"></div>
     <div class="acts"><input class="name paper" id="pbname" maxlength="14" aria-label="Name of this marble" autocomplete="off" placeholder="Name it"><button class="btn sm" id="pbkeep">Keep it</button></div>
@@ -332,6 +336,7 @@ html.locked #gate{display:flex}
   <h3 id="mhead">Pick a marble</h3><div id="mgrid"></div>
   <h3>How many marbles in the race</h3><div class="step"><button id="cminus" aria-label="Fewer">&#8722;</button><b id="cnum">5</b><button id="cplus" aria-label="More">+</button><span class="small" id="cnote"></span></div>
   <div class="row pin"><button class="btn" id="sgo">To the start line</button><button class="btn quiet" id="sx">Back</button></div></div></div>
+<div class="sheet" id="mix"><div class="panel oak" style="max-width:460px"><h2>Pick any color</h2><div class="paper" id="mixgrid"></div><label class="chip" id="mixany">Mix a color of your own<input type="color" id="mixin" aria-label="Mix a color of your own"></label><div class="row pin"><button class="btn sm quiet" id="mixx">Close</button></div></div></div>
 <div class="sheet" id="more"><div class="panel oak"><h2>This board</h2><div class="row">
   <button class="btn sm pine" id="mshelf">Let everyone race it</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
 <div class="sheet" id="how"><div class="panel oak how"><h2>How it works</h2>
