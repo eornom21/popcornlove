@@ -45,10 +45,11 @@ def save(n,o,OH=None):
     e=(np.clip(enc(np.clip(o,0,1)),0,1)*255+.5).astype(np.uint8); cv2.imwrite(f'{out}/{n}.png',e[:,:,::-1])
 def recolour(o,m,hexc,name,gam=1.0):
     t=lin(np.array([int(hexc[i:i+2],16) for i in(1,3,5)])/255.); Y=o@np.array([.2126,.7152,.0722]); c=m>.99; r=Y/np.median(Y[c]); base=np.minimum(r,1.6)[...,None]*t; hi=np.clip(r-1.6,0,None)[...,None]*.25; m3=cv2.GaussianBlur(m,(0,0),.8)[...,None]; save(name,o*(1-m3)+(base+hi)*m3)
-for n in names:
-    src=None; o,g,mask,OH=job(n,src); t=n[:2]
+for n0 in names:
+    suf=n0[-1] if n0[-1] in 'bcd' and not os.path.exists(R+f'guide/{n0}.png') else ''; n=n0[:-1] if suf else n0; src=n0 if suf else None; o,g,mask,OH=job(n,src); t=n[:2]
     key={'rv000':'rv00','rv100':'rv10','sn000':'sn00','sn100':'sn10','tt00':'tt','tr000':'tr00','tr010':'tr01','tr100':'tr10','tr110':'tr11','br000':'br00','br010':'br01','br100':'br10','br110':'br11','pg00':'pg0','pg10':'pg1'}.get(n,n)
-    if key!=n: os.replace(f'{out}/{n}.png',f'{out}/{key}.png')
+    if key+suf!=n: os.replace(f'{out}/{n}.png',f'{out}/{key}{suf}.png')
+    if suf: continue
     if t=='rv': m=mask([d['pts'] for d in g['decals']])*(1-mask([p['pts'] for p in g['polys']])); recolour(o,m,'#e8591f',key[:3]+'1'); recolour(o,m,'#58a84c',key[:3]+'2')
     if t=='sn': m=mask([p['pts'] for p in g['polys'] if p['top'][0]=='#']); recolour(o,m,'#dd4e35',key); recolour(o,m,'#3c9a45',key[:3]+'1'); recolour(o,m,'#2f6fd0',key[:3]+'2')
     if t=='wd': m=mask([p['pts'] for p in g['polys']]); recolour(o,m,'#25a9a2','wd1'); recolour(o,m,'#f2c21a','wd2')

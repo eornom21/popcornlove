@@ -32,7 +32,7 @@ function offset(pts, d) { // the same line, moved sideways by d
 function strip(S, pts, w, o) { const a = offset(pts, w / 2), b = offset(pts, -w / 2).reverse(); return poly(S, a.concat(b), o); }
 // a channel winding down the board: the wood either side of it, from each rail in to the channel's edge
 function banks(S, C, cw, o) {
-  const cv = (q, i, a) => o.carve ? [q[0], q[1], o.carve * (.72 + .3 * Math.sin(i * .11 + q[0]) + .22 * Math.sin(i * .29)) * sstep(0, 9, i) * sstep(0, 9, a.length - 1 - i)] : q;
+  const cv = (q, i, a) => o.carve ? [q[0], q[1], o.carve * Math.max(.34, .78 + .34 * Math.sin(i * .11 + q[0]) + .26 * Math.sin(i * .29) + .2 * Math.sin(i * .61 + 1.3)) * sstep(0, 9, i) * sstep(0, 9, a.length - 1 - i)] : q;
   const L = offset(C, cw).map(cv), Rr = offset(C, -cw).map(cv), yl = L[L.length - 1][1], yr = Rr[Rr.length - 1][1], y1 = Math.max(yl, yr);
   const a = poly(S, [[-EDGE, 1], ...L, [L[L.length - 1][0], y1], [-EDGE, y1]], o), b = poly(S, [[EDGE, 1], ...Rr, [Rr[Rr.length - 1][0], y1], [EDGE, y1]], o);
   return { L, R: Rr, y1, a, b };
@@ -99,7 +99,7 @@ export const PIECES = {
       const P = 40, H = 1.12, per = p.s ? 2 : 1, cw = 2.8, pts = []; let x = 0, y = 8.5, xmin = 0, xmax = 0;
       for (let s = 0; s <= per * P + 1e-6; s += .3) { pts.push([x, y]); const a = PI / 2 + H * Math.sin(2 * PI * s / P); x += Math.cos(a) * .3; y += Math.sin(a) * .3; xmin = Math.min(xmin, x); xmax = Math.max(xmax, x); }
       const sh = -(xmin + xmax) / 2, C = pts.map(q => [q[0] + sh, q[1]]); C.push([C[C.length - 1][0], C[C.length - 1][1] + 1.2]);
-      const o = { h: 2.3, top: 'burn', bev: .1, carve: 1.9 }, B = banks(S, C, cw, o), col = [PAINT.river, PAINT.lava, PAINT.moss][p.c];
+      const o = { h: 2.3, top: 'burn', bev: .1, carve: 2.25 }, B = banks(S, C, cw, o), col = [PAINT.river, PAINT.lava, PAINT.moss][p.c];
       decal(S, offset(C, cw + .4).concat(offset(C, -cw - .4).reverse()), col, { gloss: 1 });
       return B.y1 + 2;
     } },
@@ -183,8 +183,10 @@ export const PIECES = {
       for (let k = 0; k < n; k++) { const s = k % 2 ? -1 : 1; P.toX(s * xT).arc(s * (PI - 2 * al), r); }
       const s = n % 2 ? -1 : 1; P.toX(-s * 2.4).arc(s * (PI / 2 - al), r).line(1.4);
       const B = banks(S, P.pts, cw, { top: 'pine', h: 2, bev: .22 });
-      for (const A of P.arcs) { if (Math.abs(A.da) < 2) continue; const sg = Math.sign(A.da), a = [], b = [], N = 26; // a painted crescent on the outside of each bend
-        for (let i = 0; i <= N; i++) { const t = i / N, h = A.a0 + A.da * lerp(-.12, 1.12, t), nx = Math.sin(h) * sg, ny = -Math.cos(h) * sg, ro = r + cw, ex = 1.7 * Math.pow(Math.sin(PI * t), .7); a.push([A.cx + nx * ro, A.cy + ny * ro]); b.push([A.cx + nx * (ro + ex), A.cy + ny * (ro + ex)]); }
+      const big = P.arcs.filter(A => Math.abs(A.da) >= 2);
+      for (const A of big) { const sg = Math.sign(A.da), a = [], b = [], N = 30, head = A === big[big.length - 1]; // a painted crescent on the outside of each bend: the snake's body, and on the last bend its head
+        for (let i = 0; i <= N; i++) { const t = i / N, h = A.a0 + A.da * lerp(-.12, head ? 1.2 : 1.12, t), nx = Math.sin(h) * sg, ny = -Math.cos(h) * sg, ro = r + cw, body = 1.7 * Math.pow(Math.sin(PI * Math.min(t, .7) / (head ? 1.4 : 1)), .7), u = (t - .7) / .3, ex = !head ? 1.7 * Math.pow(Math.sin(PI * t), .7) : t < .7 ? body : body * (1 - u) * .8 + 2.5 * Math.pow(Math.sin(PI * Math.min(1, u * 1.04)), .75); a.push([A.cx + nx * ro, A.cy + ny * ro]); b.push([A.cx + nx * (ro + ex), A.cy + ny * (ro + ex)]);
+          if (head && i === Math.round(N * .87)) { dot(S, A.cx + nx * (ro + ex * .56), A.cy + ny * (ro + ex * .56), .5, PAINT.yellow, 2.92); dot(S, A.cx + nx * (ro + ex * .56), A.cy + ny * (ro + ex * .56), .22, PAINT.black, 2.93); } }
         poly(S, a.concat(b.reverse().slice(1, -1)), { top: col, h: 2.9, bev: .25, col: false }); }
       grass(S, B.a, 5, 7 + n); grass(S, B.b, 5, 31 + n);
       return B.y1 + 2;
