@@ -6,7 +6,7 @@ import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpac
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v14';
+export const BUILD = 'ar-v15';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -364,9 +364,9 @@ function buildWorld(B) {
   inst(GG.tube, M.clear, clears, o => { d.position.set(o.x, o.h / 2, o.y); d.scale.set(o.r, o.h, o.r); }); inst(GG.ring, M.clearTop, clears, o => { d.position.set(o.x, o.h, o.y); d.scale.set(o.r - .1, .7, o.r - .1); });
   inst(GG.tuft, M.grass, B.tufts, (o, k) => { d.position.set(o.x, o.h, o.y); d.scale.set(o.s * 1.75, o.s * 1.2, o.s * 1.75); d.rotation.y = k * 2.1; });
   // turntables: the disc that spins, a steel hub, and a clear lid over it
-  const discs = B.zones.map(z => { const m = new THREE.Mesh(new THREE.CircleGeometry(z.r - .08, 72), M.disc); m.rotation.x = -PI / 2; m.position.set(z.x, .025, z.y); m.receiveShadow = true; if (z.k !== 'bowl') g.add(m); // a bowl has the clear ring round it but no disc and no hub const wall = new THREE.Mesh(GG.tube, M.drum); wall.scale.set(z.r + .2, 4.6, z.r + .2); wall.position.set(z.x, 2.4, z.y); wall.renderOrder = 4; g.add(wall);
+  const discs = B.zones.map(z => { const m = new THREE.Mesh(new THREE.CircleGeometry(z.r - .08, 72), M.disc); m.rotation.x = -PI / 2; m.position.set(z.x, .025, z.y); m.receiveShadow = true; if (z.k !== 'bowl') g.add(m); // a bowl has a clear ring round it; a turntable has only its painted disc and hub, because a drum or ring over it looks like glass the marbles roll through
     const hub = new THREE.Mesh(GG.cap, M.steel); hub.scale.set(.7, .2, .7); hub.position.set(z.x, .1, z.y); if (z.k !== 'bowl') g.add(hub);
-    const rim = new THREE.Mesh(new THREE.RingGeometry(z.r + .06, z.r + .34, 72), M.clearTop); rim.rotation.x = -PI / 2; rim.position.set(z.x, 4.72, z.y); rim.renderOrder = 4; g.add(rim); return { m, w: z.w }; });
+    const rim = new THREE.Mesh(new THREE.RingGeometry(z.r + .06, z.r + .34, 72), M.clearTop); rim.rotation.x = -PI / 2; rim.position.set(z.x, 4.72, z.y); rim.renderOrder = 4; if (z.k === 'bowl') g.add(rim); return { m, w: z.w }; });
   // the bowl's way out: a dark tunnel mouth in the downhill face of its block
   for (const z of B.zones) if (z.k === 'bowl') { const sh = new THREE.Shape(); sh.moveTo(-1.55, 0); sh.lineTo(-1.55, 1.05); sh.absarc(0, 1.05, 1.55, PI, 0, true); sh.lineTo(1.55, 0); sh.lineTo(-1.55, 0); const a = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16), new THREE.MeshBasicMaterial({ color: 0x0c0a09 })); a.position.set(z.ex, .01, z.ey - R - .08 + .03); g.add(a); }
   // the start gate: a clear bar across, held by a block on each rail
@@ -450,11 +450,13 @@ function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.t
 function runs() { return store.get('boards', []); }
 // a board is kept only once something is done with it, and goes up to the person's own list (cloud.js) whenever it has really changed
 function saveRun(touched) { if (G.mode !== 'ed' || !G.id) return; if (touched) G.fresh = false; if (G.fresh) return; const all = runs(), i = all.findIndex(r => r.id === G.id), o = all[i], p = pack(G.pieces); if (o && o.name === G.name && o.p === p) return;
-  const same = o && o.p === p, rec = { ...(o || {}), id: G.id, name: G.name, p, best: same ? o.best : 0, by: same ? o.by : '' }; if (i >= 0) all[i] = rec; else all.unshift(rec); store.set('boards', all); cloud.touch(G.id); }
+  const same = o && o.p === p, rec = { ...(o || {}), id: G.id, name: G.name, p, best: same ? o.best : 0, by: same ? o.by : '' }; if (i >= 0) all[i] = rec; else all.unshift(rec); store.set('boards', all); cloud.touch(G.id); savedLine(); }
+// the line under the tag that says whether this board is kept (Uncle Dave, 12/30: "how do I make sure that a racing board design has been saved?")
+function savedLine() { const e = $('edsave'); if (!e) return; const w = G.fresh || !runs().some(r => r.id === G.id); e.className = w ? 'no' : ''; e.textContent = w ? 'Not saved yet. It saves by itself once you change it.' : cloud.C.off ? 'Saved on this device. It goes to your others when you\u2019re back online.' : 'Saved in Your boards'; }
 function dropRun(id) { const rec = runs().find(r => r.id === id); if (!rec) return; store.set('boards', runs().filter(r => r.id !== id)); cloud.gone(rec); if (rec.s) store.set('shelf', shelf().filter(q => q.id !== id)); }
 const shelf = () => store.get('shelf', []);
 function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if (!r) return; r.s = on ? 1 : 0; store.set('boards', all); store.set('shelf', shelf().filter(q => q.id !== id)); if (on) store.set('shelf', [{ id, n: r.name, p: r.p, b: r.by ? r.best : 0, w: r.by || '', o: cloud.who() }, ...shelf()]); cloud.touch(id); cloud.sync();
-  toast(on ? `"${r.name}" is on the shelf. Everyone who plays can race on it.` : `"${r.name}" is off the shelf. It is still in your boards.`, 3600); }
+  toast(on ? `"${r.name}" is on everyone's shelf, so anyone who plays can race on it.` : `"${r.name}" is off everyone's shelf. It is still saved in your boards.`, 3600); }
 
 // ---- the front screen
 const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"bw":[736,143],"dm00":[879,83],"dm01":[962,83],"dm10":[1045,134],"dm11":[1179,134],"fin":[1313,125],"fn0":[1438,66],"fn1":[1504,66],"is00":[1570,123],"is01":[1693,123],"is10":[1816,177],"is11":[1993,177],"ln0":[2170,74],"ln1":[2244,126],"op01":[2370,57],"op10":[2427,114],"op11":[2541,114],"pg0":[2655,81],"pg1":[2736,134],"ps0":[2870,94],"ps1":[2964,147],"pw":[3111,97],"rv00":[3208,114],"rv01":[3322,114],"rv02":[3436,114],"rv10":[3550,195],"rv11":[3745,195],"rv12":[3940,195],"sl0":[4135,101],"sl1":[4236,160],"sn00":[4396,133],"sn01":[4529,133],"sn02":[4662,133],"sn10":[4795,190],"sn11":[4985,190],"sn12":[5175,190],"sp":[5365,143],"tr00":[5508,123],"tr01":[5631,123],"tr10":[5754,191],"tr11":[5945,191],"tt":[6136,107],"wd0":[6243,61],"wd1":[6304,61],"wd2":[6365,61],"zz00":[6426,128],"zz01":[6554,128],"zz10":[6682,187],"zz11":[6869,187],"ow":[7056,113],"gt":[7169,114]};
@@ -476,10 +478,12 @@ function drawPlans() { if (G.mode === 'home') document.querySelectorAll('#home c
 const secs = n => n === 1 ? '1 section' : n + ' sections';
 const bestLine = (b, w) => b && w ? `best time ${b.toFixed(1)} seconds, by ${esc(w)}` : '';
 function homeLists() {
-  const mine = runs(), sh = shelf(), me = cloud.who(), low = me.toLowerCase(), lim = G.shelfAll ? sh.length : 9; $('minehead').style.display = mine.length ? '' : 'none';
-  $('mine').innerHTML = mine.map(r => { const id = esc(r.id), b = bestLine(r.best, r.by); return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${b ? ', ' + b : ''}</p><div class="row"><button class="btn sm" data-race="${id}">Race</button><button class="btn sm line" data-edit="${id}">Change it</button><span class="sp"></span><button class="del" data-del="${id}" aria-label="Delete ${esc(r.name)}">Delete</button></div><button class="onsh" data-sh="${id}" aria-pressed="${!!r.s}">${r.s ? '<b>On the shelf.</b> Take it off' : 'Put it on the shelf'}</button></article>`; }).join('');
+  const mine = runs(), sh = shelf(), me = cloud.who(), low = me.toLowerCase(), lim = G.shelfAll ? sh.length : 9; $('minehead').style.display = $('minenote').style.display = mine.length ? '' : 'none';
+  $('mine').innerHTML = mine.map(r => { const id = esc(r.id), b = bestLine(r.best, r.by); return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${b ? ', ' + b : ''}</p><div class="row"><button class="btn sm" data-race="${id}">Race</button><button class="btn sm line" data-edit="${id}">Change it</button><span class="sp"></span><button class="del" data-del="${id}" aria-label="Delete ${esc(r.name)}">Delete</button></div><button class="onsh" data-sh="${id}" aria-pressed="${!!r.s}">${r.s ? '<b>On everyone\u2019s shelf.</b> Take it off' : 'Let everyone race it'}</button></article>`; }).join('');
   $('shelf').innerHTML = sh.slice(0, lim).map(r => { const id = esc(r.id), b = bestLine(r.b, r.w), own = String(r.o).toLowerCase() === low; return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.n)}</h3><p>Built by ${own ? 'you' : esc(r.o)}${b ? '<br>' + b[0].toUpperCase() + b.slice(1) : '<br>Nobody has raced on it yet'}</p><div class="row"><button class="btn sm" data-sr="${id}">Race</button><button class="btn sm line" data-sc="${id}">Make a copy</button></div></article>`; }).join('');
-  $('shnote').textContent = cloud.C.off ? "Can't reach the shelf just now. Your boards are safe on this device and go up by themselves when you're back online." : sh.length ? 'Boards people have put out for everyone to race on. The best times are for the marbles people picked, not the computer\u2019s.' : 'Nothing here yet. Put one of your boards on the shelf and everyone who plays can race on it.';
+  { const B0 = $('tpls').parentElement, S = ['shhead', 'shnote', 'shelf', 'shmore'].map($), at = sh.length ? $('marbhead') : $('tpls').nextElementSibling; for (const e of S) B0.insertBefore(e, at); } // an empty shelf goes below the ready-made boards, so it doesn't hide them
+  { const n = mine.length + sh.length + TEMPLATES.length; $('toboards').firstElementChild.textContent = n + ' boards below'; moreBelow(); }
+  $('shnote').textContent = cloud.C.off ? "Can't reach the shelf just now. Your boards are safe on this device and go up by themselves when you're back online." : sh.length ? 'Boards people have put out for everyone to race on. The best times are for the marbles people picked, not the computer\u2019s.' : 'Nothing here yet. Tap Let everyone race it under one of your boards and it shows up here for everyone who plays.';
   $('shmore').style.display = sh.length > lim ? '' : 'none'; $('shmore').textContent = `Show all ${sh.length} boards`; $('whoami').textContent = me ? `Playing as ${me}` : '';
   $('marbhead').style.display = MINE.length ? '' : 'none'; $('marbs').innerHTML = MINE.map(m => `<div class="mrow paper">${mi({ cu: m.id })}<b>${esc(m.name)}</b><button class="btn sm line" data-repaint="${esc(m.id)}">Repaint</button><button class="del" data-bin="${esc(m.id)}" aria-label="Throw ${esc(m.name)} away">Throw away</button></div>`).join('');
   $('tpls').innerHTML = TEMPLATES.map((t, i) => `<article class="plan paper"><canvas data-p="${t.p}"></canvas><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm line" data-te="${i}">Change it</button></div></article>`).join('');
@@ -543,7 +547,7 @@ function fitCam(snap) { // stand at the top end, a little to one side, looking d
 function changed(keepSel) { rebuild(); if (!keepSel) G.sel = Math.min(G.sel, G.pieces.length - 1); strip(); if (G.sel >= 0) { highlight([G.sel + 1], false); lookAt(G.sel + 1); } else fitCam(); saveRun(true); }
 function editor() {
   G.sid = null;
-  ghosts.count = 0; G.mode = 'ed'; show('ed'); viewShiftX = 0; $('count').style.display = 'none'; $('edname').value = G.name; rollStop(G.race); G.race = null; rebuild(); strip(); fitCam(true); saveRun();
+  ghosts.count = 0; G.mode = 'ed'; show('ed'); viewShiftX = 0; $('count').style.display = 'none'; $('edname').value = G.name; rollStop(G.race); G.race = null; rebuild(); strip(); fitCam(true); saveRun(); savedLine();
   if (!store.get('hinted', 0)) { store.set('hinted', 1); $('edhint').style.display = ''; } else $('edhint').style.display = 'none';
 }
 function addPiece(t) { const at = G.sel >= 0 ? G.sel + 1 : G.pieces.length; if (G.pieces.length >= MAXP) { toast(`That is the longest a board can be: ${MAXP} sections.`); return; } G.pieces.splice(at, 0, newPiece(t)); G.sel = at; changed(true); if (PIECES[t].own) ownOpen(at); }
@@ -844,6 +848,10 @@ $('home').addEventListener('click', e => { const b = e.target.closest('button');
   if (d.sr || d.sc) { const r = shelf().find(q => q.id === (d.sr || d.sc)); if (!r) return; const own = runs().find(q => q.id === r.id); if (d.sc) openRun({ p: r.p, name: r.n }, true); else { G.pieces = unpack(r.p); G.name = r.n; G.id = own ? r.id : null; G.sid = own ? null : r.id; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } return; }
   if (d.tr !== undefined) { const t = TEMPLATES[+d.tr]; G.pieces = unpack(t.p); G.name = t.name; G.id = null; G.sid = null; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); }
   if (d.te !== undefined) openRun({ p: TEMPLATES[+d.te].p, name: TEMPLATES[+d.te].name }, true); });
+// the front screen says there is more further down until the first scroll (Uncle Dave, 12/30: "unclear to me at first that you had to scroll")
+function moreBelow() { const h = $('home'); $('toboards').classList.toggle('gone', h.scrollTop > 40); }
+$('home').addEventListener('scroll', moreBelow, { passive: true });
+on('toboards', () => { const h = $('home'), t = [$('minehead'), $('shhead'), $('tplhead')].filter(e => e.offsetParent).sort((a, b) => a.offsetTop - b.offsetTop)[0], top = t.getBoundingClientRect().top - h.getBoundingClientRect().top + h.scrollTop - 18 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0); h.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
 on('edback', () => { saveRun(); home(); });
 $('edname').addEventListener('input', e => { G.name = e.target.value.slice(0, 28) || 'My board'; saveRun(true); });
 $('strip').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i !== undefined) select(+b.dataset.i === G.sel ? -1 : +b.dataset.i); else { select(-1); lookAt(b.dataset.fix === '0' ? 0 : G.pieces.length + 1); } });
@@ -860,7 +868,7 @@ $('palgrid').addEventListener('click', e => { const b = e.target.closest('button
 on('palx', () => $('pal').classList.remove('on'));
 on('btest', () => { saveRun(); G.from = 'ed'; startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true); });
 on('brace', () => { saveRun(true); G.from = 'ed'; setupSheet(); $('setup').classList.add('on'); });
-on('edmore', () => { const r = runs().find(q => q.id === G.id); $('mshelf').textContent = r && r.s ? 'Take it off the shelf' : 'Put it on the shelf'; $('more').classList.add('on'); });
+on('edmore', () => { const r = runs().find(q => q.id === G.id); $('mshelf').textContent = r && r.s ? 'Take it off everyone\u2019s shelf' : 'Let everyone race it'; $('more').classList.add('on'); });
 on('mshelf', () => { saveRun(true); $('more').classList.remove('on'); const r = runs().find(q => q.id === G.id); if (r) shelve(r.id, !r.s); });
 on('bwho', () => switchWho()); on('mx', () => $('more').classList.remove('on'));
 on('mrand', () => { $('more').classList.remove('on'); ask('Swap this board for a surprise one?', 'Yes, surprise me', 'Keep mine', () => { G.pieces = randomRun(); G.sel = -1; changed(); }); });
@@ -926,7 +934,7 @@ MINE.forEach(r => cuMat(r.id));
 
 // ---------------------------------------------------------------- who is playing (the code and name screen is in index.html)
 let homeT = 0;
-cloud.C.changed = () => { MINE = store.get('mine', []); MINE.forEach(r => cuMat(r.id)); clearTimeout(homeT); homeT = setTimeout(() => {
+cloud.C.changed = () => { MINE = store.get('mine', []); MINE.forEach(r => cuMat(r.id)); if (G.mode === 'ed') savedLine(); clearTimeout(homeT); homeT = setTimeout(() => {
   if (G.mode === 'home' && !document.querySelector('.sheet.on')) { homeLists(); drawPlans(); }
   if (G.mode === 'ed' && G.id && !G.fresh && !document.querySelector('.sheet.on')) { const r = runs().find(q => q.id === G.id); if (r && !store.get('dirty', {})[r.id] && (r.p !== pack(G.pieces) || r.name !== G.name)) { G.pieces = unpack(r.p); G.name = r.name; G.sel = -1; editor(); toast('This board was changed on your other device. Here is the newest one.', 3600); } } }, 0); };
 cloud.C.swapped = (a, b) => { if (G.id === a) { G.id = b; const r = G.name.slice(0, 24) + ' (2)'; G.name = r; if (G.mode === 'ed') $('edname').value = r; } toast('That board was changed on another device too, so both are kept. Yours has a (2) after its name.', 5000); };

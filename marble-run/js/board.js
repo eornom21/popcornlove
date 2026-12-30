@@ -153,11 +153,11 @@ export const PIECES = {
       for (let k = 0; k < n; k++) { const s = k % 2 ? 1 : -1; poly(S, [[s * EDGE, y], [-s * 6.5, y + rise], [-s * 6.5, y + rise + th], [s * EDGE, y + th]], { top: k % 2 ? 'carbon' : PAINT.red, h: 2.2, bev: .18 }); y += rise + 2.6; }
       return y + th + 1.5;
     } },
-  tt: { name: 'Turntable', blurb: 'A spinning disc that flings them round', opt: { v: ['Slow', 'Fast'], d: ['Clockwise', 'Anticlockwise'] }, def: { v: 0, d: 0 },
+  tt: { name: 'Turntable', blurb: 'A spinning disc that throws them sideways', opt: { v: ['Slow', 'Fast'], d: ['Clockwise', 'Anticlockwise'] }, def: { v: 0, d: 0 },
     build(S, p) {
       const cy = 19, rr = 12.5, ga = 42 * PI / 180, gb = 13 * PI / 180;
       for (const sd of [-1, 1]) { const pts = [[sd * EDGE, 1]]; for (let i = 0; i <= 40; i++) { const f = lerp(ga, PI - gb, i / 40); pts.push([sd * rr * Math.sin(f), cy - rr * Math.cos(f)]); } const xe = rr * Math.sin(gb); pts.push([sd * xe, 35.5], [sd * EDGE, 35.5]); poly(S, pts, { top: 'pine', h: 2.1, bev: .18 }); }
-      S.zones.push({ x: 0, y: cy, r: rr, w: (p.v ? 24 : 14) * (p.d ? -1 : 1) });
+      S.zones.push({ x: 0, y: cy, r: rr, w: (p.v ? 18 : 10) * (p.d ? -1 : 1) });
       return 37.5;
     } },
   ln: { name: 'Lanes', blurb: 'Three zigzag lanes between painted blocks', opt: { s: ['Short', 'Long'] }, def: { s: 0 },

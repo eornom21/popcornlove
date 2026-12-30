@@ -5,6 +5,7 @@ export const STEP = 1 / 360;
 const GD = 5 / 7 * G * Math.sin(TILT);      // a rolling ball gets 5/7 of the pull down a slope
 const CRR = 5 / 7 * .003 * G;              // rolling resistance
 const CORNER = .22;                         // rolling along a wall (floor and wall both touching) is a little slower than on open floor
+const SKID = 300;                           // how hard a turntable drags on a marble that has just rolled onto it, cm/s each second
 export const JAM = 14;
 const MV = [];
 const VREST = 2.6, MU = .1, E_MM = .86, XMAX = HW - R;
@@ -12,7 +13,7 @@ function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6
 
 export function makeSim(B, n, seed = 1) {
   const rnd = rng(seed), lanes = B.starts.slice(0, n); for (let i = lanes.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lanes[i], lanes[j]] = [lanes[j], lanes[i]]; }
-  const M = lanes.map((x, id) => ({ id, x: x + (rnd() - .5) * .04, y: B.startY - rnd() * .05, vx: 0, vy: 0, state: 0, fin: 0, still: 0, py: 0, pt: 0, by: 0, bt: 0, hole: 0, hx: 0, hy: 0, sec: 0, rest: 0, hit: 0, zone: 0 }));
+  const M = lanes.map((x, id) => ({ id, x: x + (rnd() - .5) * .04, y: B.startY - rnd() * .05, vx: 0, vy: 0, state: 0, fin: 0, still: 0, py: 0, pt: 0, by: 0, bt: 0, hole: 0, hx: 0, hy: 0, sec: 0, rest: 0, hit: 0, zone: 0, on: 0, kx: 0, ky: 0 }));
   return { B, M, n, t: 0, raceT: 0, open: false, finished: 0, events: [], hits: [], rnd, done: false, endT: 0, top: 0 };
 }
 export function openGate(sim) { sim.open = true; sim.raceT = 0; for (const m of sim.M) { m.vy += sim.rnd() * 1.5; m.py = m.y; m.pt = 0; m.by = m.y; m.bt = 0; } }
@@ -32,7 +33,11 @@ export function step(sim) {
     let ax = 0, ay = GD; m.zone = 0;
     for (const z of B.zones) { const dx = m.x - z.x, dy = m.y - z.y, d2 = dx * dx + dy * dy; if (d2 >= z.r * z.r) continue;
       if (z.k === 'bowl') { const d = Math.sqrt(d2) || 1e-6; m.zone = 2; if (d < z.hole) { m.hole = .7; m.hx = z.ex; m.hy = z.ey; m.x = z.x; m.y = z.y; hit(sim, 6, Math.hypot(m.vx, m.vy), z.x, z.y); m.vx = m.vy = 0; break; } ax -= dx / d * z.pull + m.vx * z.drag; ay -= dy / d * z.pull + m.vy * z.drag + GD * .6; } // a bowl pulls toward its middle, and a ball rolling round it slowly loses its speed
-      else { ax += 2 / 7 * z.w * -m.vy; ay += 2 / 7 * z.w * m.vx; m.zone = 1; } }
+      else { // a turntable. Rolling onto it, a marble skids on the moving disc until it has caught up, which throws it sideways by 2/7 of the disc's speed at that spot (a skid of about a sixth of a second); after that a ball rolling on a turning disc curves
+        if (!m.on) { m.on = 1; m.kx = -2 / 7 * z.w * dy; m.ky = 2 / 7 * z.w * dx; }
+        const k = Math.hypot(m.kx, m.ky); if (k > .01) { const f = Math.min(1, SKID * dt / k), gx = m.kx * f, gy = m.ky * f; m.vx += gx; m.vy += gy; m.kx -= gx; m.ky -= gy; }
+        ax += 2 / 7 * z.w * -m.vy; ay += 2 / 7 * z.w * m.vx; m.zone = 1; } }
+    if (m.zone !== 1) m.on = 0;
     if (m.hole > 0) continue;
     const v = Math.hypot(m.vx, m.vy); if (v > 1e-4) { const d = CRR * Math.min(1, v / 4) / v; ax -= m.vx * d; ay -= m.vy * d; }
     if (m.rest > 0 && v < 2 && m.state === 0) { ax += (sim.rnd() - .5) * 90; ay += (sim.rnd() - .5) * 90; } // a board is never perfectly still: nothing balances on a point for long

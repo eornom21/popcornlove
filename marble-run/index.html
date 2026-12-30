@@ -87,6 +87,7 @@ html.locked #gate{display:flex}
 .lede{font:500 italic 18px/1.3 var(--serif);color:var(--cream);margin-bottom:14px}
 .start{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .start .btn:first-child{grid-column:1/-1;font-size:20px;min-height:58px}
+#toboards{position:fixed;left:50%;bottom:calc(var(--sab) + 14px);transform:translateX(-50%);z-index:5;display:flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:0 0 0 6px rgba(25,14,8,.35),0 10px 24px rgba(0,0,0,.6);transition:opacity .25s}#toboards.gone{opacity:0;pointer-events:none}
 #home h2{font-size:21px;margin-top:26px;margin-bottom:10px;color:var(--cream)}
 .plans{display:grid;grid-template-columns:1fr;gap:14px}
 .plan{padding:12px 14px 14px;display:flex;flex-direction:column}
@@ -101,6 +102,7 @@ html.locked #gate{display:flex}
 .topbar{display:flex;gap:8px;align-items:center}
 .name{flex:1;min-width:0;border:0;border-radius:3px;font:700 17px/1.2 var(--serif);padding:11px 12px;min-height:44px;user-select:text;-webkit-user-select:text}
 .tag{margin-top:8px}
+#edsave{align-self:flex-start;font:600 13px/1.3 var(--sans);color:#f3e8cb;margin-top:6px;background:rgba(25,14,8,.78);padding:5px 11px 5px 28px;border-radius:14px;pointer-events:none;position:relative}#edsave::before{content:'';position:absolute;left:12px;top:8px;width:5px;height:9px;border:solid #8fce8a;border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}#edsave.no{padding-left:11px;color:#f5d58a}#edsave.no::before{display:none}
 #edhint{align-self:flex-start;font-size:13px;margin-top:6px;background:rgba(25,14,8,.7);padding:5px 11px;border-radius:99px;pointer-events:none}
 #edpanel,#owpanel,#pbpanel{padding:10px}
 #strip{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;padding:2px 2px 8px;scrollbar-width:thin;scrollbar-color:rgba(243,232,203,.3) transparent}
@@ -257,17 +259,19 @@ html.locked #gate{display:flex}
   <div class="bench">
     <p class="lede">Build a marble board. Test it. Race on it.</p>
     <div class="start"><button class="btn" id="bnew">Build a new board</button><button class="btn pine" id="bpaint">Paint a marble</button><button class="btn pine" id="brand">Surprise board</button></div>
-    <h2 id="minehead">Your boards</h2><div class="plans" id="mine"></div>
-    <h2>Everyone's shelf</h2><p class="shnote" id="shnote"></p><div class="plans" id="shelf"></div><button class="btn sm pine" id="shmore" style="display:none"></button>
+    <h2 id="minehead">Your boards</h2><p class="shnote" id="minenote">Every board you build saves here by itself, on every phone and computer where you type your name.</p><div class="plans" id="mine"></div>
+    <h2 id="shhead">Everyone's shelf</h2><p class="shnote" id="shnote"></p><div class="plans" id="shelf"></div><button class="btn sm pine" id="shmore" style="display:none"></button>
     <h2 id="marbhead">Your marbles</h2><div id="marbs"></div>
-    <h2>Ready-made boards</h2><div class="plans" id="tpls"></div>
+    <h2 id="tplhead">Ready-made boards</h2><div class="plans" id="tpls"></div>
     <div class="foot"><span id="whoami"></span><button id="bwho">Not you?</button><button id="bhow">How it works</button><button class="bsnd">Sound on</button><button id="bver">Check for the latest version</button><span id="vno"></span></div>
   </div>
+  <button class="btn sm pine" id="toboards"><span></span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 </section>
 
 <section class="scr" id="ed">
   <div class="topbar"><button class="btn sm quiet" id="edback" aria-label="Back to the front screen"><svg class="icn" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Boards</button><input class="name paper" id="edname" maxlength="28" aria-label="Name of this board" autocomplete="off"><button class="btn sm quiet" id="edmore" aria-label="More for this board">More</button></div>
   <button class="tag paper" id="edmsg">Rolling test marbles down it…</button>
+  <div id="edsave" role="status"></div>
   <div id="edhint">Drag to look around. Pinch or scroll to zoom. Tap a section.</div>
   <div class="sp"></div>
   <div class="oak" id="edpanel">
@@ -327,12 +331,13 @@ html.locked #gate{display:flex}
   <h3>Computer marbles to race against</h3><div class="step"><button id="cminus" aria-label="Fewer">&#8722;</button><b id="cnum">5</b><button id="cplus" aria-label="More">+</button><span class="small" id="cnote"></span></div>
   <div class="row pin"><button class="btn" id="sgo">To the start line</button><button class="btn quiet" id="sx">Back</button></div></div></div>
 <div class="sheet" id="more"><div class="panel oak"><h2>This board</h2><div class="row">
-  <button class="btn sm pine" id="mshelf">Put it on the shelf</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
+  <button class="btn sm pine" id="mshelf">Let everyone race it</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
 <div class="sheet" id="how"><div class="panel oak how"><h2>How it works</h2>
   <p><b>Build.</b> It is one long tilted board. Add sections one after another: a river, diamond blocks, pegs, a staircase, a paddle wheel, a spiral bowl. Tap a section to change it, move it or take it out. Or add a Build your own section and put every block, bar, peg and bumper on it yourself.</p>
   <p><b>Test.</b> After every change, test marbles roll down it and the tag at the top says how long the winner takes and whether anything holds them up. Tap Test it to watch. Then change it and try again.</p>
   <p><b>Race.</b> Pick a marble, or paint your own, and choose how many to race against, up to ten on the board. Nobody steers. The gate lifts, and the board decides.</p>
-  <p><b>Share.</b> Put a board on the shelf and everyone who plays can race on it, make a copy, or try for its best time. Your own boards and painted marbles follow you: type the same name on your phone and your computer and they are on both.</p>
+  <p><b>Share.</b> Tap Let everyone race it and your board goes on everyone's shelf, where anyone who plays can race on it, make a copy, or try for its best time.</p>
+  <p><b>Saving.</b> There is no Save button. Your boards and painted marbles save by themselves as you work, and they follow you: type the same name on your phone and your computer and they are on both.</p>
   <p class="small">Friends can each pick a marble on the same screen, too.</p>
   <div class="row pin"><button class="btn sm quiet" id="howx">Got it</button></div></div></div>
 <div class="sheet" id="ask"><div class="panel paper"><p id="askt"></p><div class="row" style="margin-top:18px"><button class="btn sm" id="askn"></button><button class="btn sm line" id="asky"></button></div></div></div>
