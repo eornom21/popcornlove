@@ -70,7 +70,7 @@ export function buildTrack(pieces, opt = {}) {
       const t = (i + 0.5) / n, sec = o.sec || HIGH;
       S.push({ ky: o.k || 0, pit: pitBase + (o.pit !== undefined ? val(o.pit, t) : -Math.atan(val(o.slope || 0, t))), bank: o.bank === undefined ? 0 : o.bank, yo: o.yo || 0,
         kap: val(o.kap !== undefined ? o.kap : sec.kap, t), w: val(o.w !== undefined ? o.w : sec.w, t), h: val(o.h !== undefined ? o.h : sec.h, t), cov: val(o.cov !== undefined ? o.cov : sec.cov, t),
-        solid: o.solid === 0 ? 0 : 1, pc, sm: o.sm || 10, sticky: o.sticky || 0, mat: o.mat || (sec.cov ? 1 : 0) });
+        solid: o.solid === 0 ? 0 : 1, pc, sm: o.sm || 10, sticky: o.sticky || 0, guide: o.guide || 0, mat: o.mat || (sec.cov ? 1 : 0) });
     }
   };
   const types = [], dirs = [];
@@ -99,13 +99,13 @@ export function buildTrack(pieces, opt = {}) {
     else if (p.t === 'dr') { add(34, { slope: 0.85, sec }); add(16, { slope: 0.05, sec }); }
     else if (p.t === 'hl') { for (let i = 0; i < p.n + 2; i++) { add(10, { slope: 0.55, sm: 6 }); add(9, { slope: -0.2, sm: 6 }); } add(8, { slope: 0.1 }); }
     else if (p.t === 'jp') {
-      const gap = [8, 13, 18][p.gap], land = wide(4.6, 3.2);
-      add(JUMPRUN + gap, { slope: 1.0, sm: 6 }); add(14, { pit: [-0.7, 0], sm: 5 }); add(8, { pit: [0, 0.2], sm: 4 }); add(1.5, { pit: 0.2, sm: 1 });
+      const gap = [8, 13, 18][p.gap], land = wide(6, 3.2);
+      add(JUMPRUN + gap, { slope: 1.0, sm: 6 }); add(14, { pit: [-0.7, 0], sm: 5, guide: 1 }); add(8, { pit: [0, 0.2], sm: 4, guide: 1 }); add(1.5, { pit: 0.2, sm: 1, guide: 1 });
       add(gap, { pit: [0.2, -0.75], solid: 0, sm: 2, kap: land.kap, w: land.w, h: land.h });
       add(46, { pit: -0.42, sec: land, sm: 4 }); add(16, { slope: 0.14, kap: [land.kap, 1 / GUT], w: [land.w, HIGH.w], h: [land.h, HIGH.h] }); add(8, { slope: 0.08 });
     } else if (p.t === 'lp') {
       const Rl = 7, dl = 0.23 * d, tube = SIDES[2];
-      add(10, { slope: 0.3, sec: tube }); add(LOOPRUN, { slope: 1.5, sec: tube, sm: 8 }); add(10, { pit: [-0.9, 0], sec: tube, sm: 4, k: dl / 10 });
+      add(8, { slope: 0.3, sec: tube }); add(18, { pit: [-0.29, -0.98], sec: tube, sm: 4 }); add(LOOPRUN - 10, { pit: -0.98, sec: tube, sm: 4 }); add(16, { pit: [-0.98, 0], sec: tube, sm: 4, k: dl / 16 });
       const n = Math.round(2 * PI * Rl / DS);
       for (let i = 0; i < n; i++) { const th = 2 * PI * (i + 0.5) / n; S.push({ ky: 0, pit: pitBase + th, bank: 0, yo: cos(th) < 0 ? -2 * dl : 0, kap: tube.kap, w: tube.w, h: 0, cov: 1, solid: 1, pc, sm: 1, sticky: 0, mat: 1 }); }
       pitBase += 2 * PI;
@@ -138,7 +138,7 @@ export function buildTrack(pieces, opt = {}) {
   const cuts = [0, ...breaks.map(b => b.at), N];
   const T = { n: N, px: new Float64Array(N), py: new Float64Array(N), pz: new Float64Array(N), tx: new Float64Array(N), ty: new Float64Array(N), tz: new Float64Array(N),
     nx: new Float64Array(N), ny: new Float64Array(N), nz: new Float64Array(N), bx: new Float64Array(N), by: new Float64Array(N), bz: new Float64Array(N),
-    kap, w, h, cov, solid: new Uint8Array(N), sticky: new Uint8Array(N), pc: new Int16Array(N), mat: new Uint8Array(N), s: new Float64Array(N), run: new Int16Array(N), bankA: bank };
+    kap, w, h, cov, solid: new Uint8Array(N), sticky: new Uint8Array(N), guide: new Uint8Array(N), pc: new Int16Array(N), mat: new Uint8Array(N), s: new Float64Array(N), run: new Int16Array(N), bankA: bank };
   let pos = [0, 0, 0], yaw = 0, sAcc = 0;
   for (let c = 0; c < cuts.length - 1; c++) {
     const i0 = cuts[c], i1 = cuts[c + 1]; runs.push([i0, i1]);
@@ -154,7 +154,7 @@ export function buildTrack(pieces, opt = {}) {
       T.px[i] = pos[0]; T.py[i] = pos[1]; T.pz[i] = pos[2]; T.tx[i] = Tx; T.ty[i] = Ty; T.tz[i] = Tz;
       T.nx[i] = n0x * cb + b0x * sb; T.ny[i] = b0y * sb; T.nz[i] = n0z * cb + b0z * sb;
       T.bx[i] = b0x * cb - n0x * sb; T.by[i] = b0y * cb; T.bz[i] = b0z * cb - n0z * sb;
-      T.solid[i] = S[i].solid; T.sticky[i] = S[i].sticky; T.pc[i] = S[i].pc; T.mat[i] = S[i].mat; T.run[i] = c; T.s[i] = sAcc; sAcc += DS;
+      T.solid[i] = S[i].solid; T.sticky[i] = S[i].sticky; T.guide[i] = S[i].guide || 0; T.pc[i] = S[i].pc; T.mat[i] = S[i].mat; T.run[i] = c; T.s[i] = sAcc; sAcc += DS;
       pos = [pos[0] + Tx * DS, pos[1] + Ty * DS, pos[2] + Tz * DS];
     }
     if (c < breaks.length) { // a funnel: the run ends on its rim; the next one starts under its hole

@@ -62,7 +62,8 @@ function onTrack(m, sim) {
   const kap = T.kap[i] * g + T.kap[j] * f, w = T.w[i] * g + T.w[j] * f, h = T.h[i] * g + T.h[j] * f, cov = T.cov[i] * g + T.cov[j] * f;
   const n = touch(lx, ly, kap, w, h, cov, out);
   for (let k = 0; k < n; k++) { const a = out[k * 3], b = out[k * 3 + 1]; hit(m, a * nx + b * bx, a * ny + b * by, a * nz + b * bz, out[k * 3 + 2], sim, REST); }
-  if (n) { m.lastOn = i; m.onI = i; if (T.sticky[i]) { m.vx *= 0.985; m.vy *= 0.985; m.vz *= 0.985; } }
+  if (n) { m.lastOn = i; m.onI = i; if (T.sticky[i]) { m.vx *= 0.985; m.vy *= 0.985; m.vz *= 0.985; }
+    if (T.guide[i]) { const vl = (m.vx * nx + m.vy * ny + m.vz * nz) * 9 * DT; m.vx -= nx * vl; m.vy -= ny * vl; m.vz -= nz * vl; } } // the run-up to a jump straightens them out
 }
 
 function seg2(qx, qy, ax, ay, bx, by, o, k) { // marble against a straight wall in a 2D slice; returns 1 if touching

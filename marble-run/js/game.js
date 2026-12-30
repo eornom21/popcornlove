@@ -5,7 +5,7 @@ import { R, DS, PIECES, ORDER, buildTrack, pack, unpack, newPiece, cleanPiece, T
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 const TS = 0.75; // races play a little slower than life, so there is time to watch
 
-export const BUILD = 'ar-v1';
+export const BUILD = 'ar-v2';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -145,7 +145,7 @@ function mats() {
   MAT.wood = new THREE.MeshPhysicalMaterial({ map: w, bumpMap: w, bumpScale: .35, roughness: .48, clearcoat: .35, clearcoatRoughness: .3, envMapIntensity: .7 });
   MAT.wood2 = new THREE.MeshPhysicalMaterial({ map: w, bumpMap: w, bumpScale: .35, roughness: .5, clearcoat: .3, clearcoatRoughness: .3, envMapIntensity: .7, side: THREE.DoubleSide });
   MAT.post = new THREE.MeshStandardMaterial({ map: w, color: 0xd9b78a, roughness: .7, envMapIntensity: .4 });
-  MAT.tube = new THREE.MeshPhysicalMaterial({ color: 0xcfe6f5, transparent: true, opacity: .17, roughness: .03, metalness: 0, envMapIntensity: 1.1, side: THREE.DoubleSide, depthWrite: false });
+  MAT.tube = new THREE.MeshPhysicalMaterial({ color: 0xcfe6f5, transparent: true, opacity: .11, roughness: .03, metalness: 0, envMapIntensity: 1.1, side: THREE.DoubleSide, depthWrite: false });
   MAT.brass = new THREE.MeshStandardMaterial({ color: 0xd8a94a, roughness: .28, metalness: .95, envMapIntensity: 1.2 });
   MAT.glow = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .9, depthTest: false });
   MAT.bad = new THREE.MeshBasicMaterial({ color: 0xff4a38, transparent: true, opacity: .9, depthTest: false });
