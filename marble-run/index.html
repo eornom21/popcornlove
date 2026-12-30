@@ -171,7 +171,8 @@ html.locked #gate{display:flex}
 #hud .row{justify-content:center}
 #count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font:900 128px/1 var(--serif);color:var(--cream);text-shadow:0 5px 0 var(--red-deep),0 16px 34px rgba(0,0,0,.7);pointer-events:none;z-index:8}
 #res .paper{align-self:center;width:100%;max-width:460px;max-height:58svh;display:flex;flex-direction:column;overflow:hidden;padding:16px 16px 14px}
-#rlist{flex:1 1 auto;min-height:60px;overflow-y:auto;touch-action:pan-y}#res .three .btn{flex:1 1 0;padding-left:4px;padding-right:4px;white-space:nowrap;min-width:0}
+#rlist{flex:1 1 auto;min-height:60px;overflow-y:auto;touch-action:pan-y}#res .three{gap:6px}#res .three .btn{flex:1 1 0;padding-left:2px;padding-right:2px;white-space:nowrap;min-width:0;font-size:14px;letter-spacing:0}
+#rlist.more{-webkit-mask-image:linear-gradient(#000 calc(100% - 30px),transparent);mask-image:linear-gradient(#000 calc(100% - 30px),transparent)}
 #satp{position:fixed;top:0;left:0;width:1px;height:var(--sat);visibility:hidden;pointer-events:none}
 #res>.sp:last-child{flex:0 0 0}
 #res h2{font-size:26px;text-align:center;margin-bottom:8px}
@@ -230,7 +231,8 @@ html.locked #gate{display:flex}
   #strip{flex-wrap:wrap;max-height:164px;overflow-y:auto}
   #gl{cursor:grab}
 }
-@media (orientation:portrait){#count{align-items:flex-start;padding-top:27svh}} /* above the row of marbles, not on it */
+@media (orientation:portrait){#count{align-items:flex-start;padding-top:27svh}}
+@media (orientation:portrait) and (max-width:520px){#owtray .tile{min-height:52px;gap:2px;padding:4px 2px;font-size:11.5px}#owtray .tile .ph{zoom:.78}#owtop{margin-bottom:8px}#owsel{gap:6px}#owsel .r>.chip{padding:8px 4px}#own .tag{font-size:14px;line-height:1.3;padding-top:8px;padding-bottom:8px}} /* above the row of marbles, not on it */
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>

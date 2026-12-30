@@ -5,7 +5,7 @@ import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpac
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v11';
+export const BUILD = 'ar-v12';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -540,7 +540,7 @@ function results() {
   $('rlist').innerHTML = st.map((m, k) => { const p = r.f[m.id], d = pdef(p); return `<div class="${p.human ? 'me' : ''}"><b>${k + 1}</b>${mi(p)}<span>${esc(p.human ? p.name + ', ' + d.name : d.name)}</span><em>${m.state === 2 ? (k ? '+' + (m.fin - win.fin).toFixed(2) : m.fin.toFixed(2) + ' s') : r.sim.jam ? 'stuck on the board' : 'still rolling'}</em></div>`; }).join('');
   const all = runs(), i = all.findIndex(x => x.id === G.id); let note = 'All results under protest. Uncle Dave'; if (r.sim.jam) { const sm = r.sim.M.find(q => q.state === 0), sec = sm ? sm.sec : 0; G.raceJam = { p: pack(G.pieces), sec }; note = `${r.sim.jam === 1 ? 'One marble' : r.sim.jam + ' marbles'} got stuck for good at ${pname(sec)}. Change that spot and test it again.`; }
   const wt = win.fin; if (i >= 0 && win.state === 2 && (!all[i].best || wt < all[i].best)) { if (all[i].best) note = `A new best time for this board: ${wt.toFixed(2)} seconds. ` + note; all[i].best = wt; store.set('boards', all); }
-  $('rnote').textContent = note; const B = r.B; bw(0, 0, (B.slot[0] + B.slot[1]) / 2 - 4, ed.tgt2); ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2 = camera.aspect < 1 ? 64 : 52; ed.el = ed.el2 = .95; ed.az = ed.az2 = PI; camera.up.set(0, 1, 0); setTimeout(resShift, 0);
+  $('rnote').textContent = note; const B = r.B; bw(0, 0, (B.slot[0] + B.slot[1]) / 2 - 4, ed.tgt2); ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2 = camera.aspect < 1 ? 64 : 52; ed.el = ed.el2 = .95; ed.az = ed.az2 = PI; camera.up.set(0, 1, 0); setTimeout(() => { resShift(); const L = $('rlist'); L.scrollTop = 0; L.classList.toggle('more', L.scrollHeight > L.clientHeight + 6); }, 0);
 }
 function resShift() { if (G.mode !== 'res') return; const p = $('res').querySelector('.paper').getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight, side = p.left > w * .3, sat = $('satp').offsetHeight, B = G.race && G.race.B;
   viewShiftX = side ? Math.round((w - p.left) / 2) : 0; viewShift = side ? 0 : Math.round(h / 2 - (sat + p.top) / 2);
@@ -652,18 +652,23 @@ function ownAdd(k, at) {
   if (at) { it.x = at.x; it.y = at.y; } else { let best = null; for (let y = d.rad + 1.5; y < OW.len - d.rad - 1 && !best; y += 2.5) for (const x of [0, -5, 5, -10, 10, -2.5, 2.5, -7.5, 7.5]) if (OW.list.every(o => Math.hypot(o.x - x, o.y - y) > OWN[o.k].rad + d.rad + .6)) { best = [x, y]; break; } if (best) { it.x = best[0]; it.y = best[1]; } }
   ownClamp(it, OW.len); OW.list.push(it); OW.sel = OW.list.length - 1; if (!at) ownSettle(OW.sel); return OW.sel;
 }
-function ownCheck() { // roll test marbles through this stretch alone and say what happened
-  const m = $('owmsg'), W = owW(); if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null; if (G.mode !== 'own') return;
+function ownCheck() { // roll test marbles through this stretch, alone and then as part of the whole board, and say what happened
+  const m = $('owmsg'); if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null; OW.chk = null; if (G.mode !== 'own') return;
   if (!OW.list.length) { setTag(m, '', 'An empty stretch of board. Tap a piece below to put it on.'); return; }
-  const B = buildBoard([G.pieces[OW.i]], { n: 9 }), runs3 = [7, 23, 41].map(sd => check(B, 9, sd, 150)), y0 = B.secs[1].y0, y1 = B.secs[1].y1, stuck = runs3.reduce((t, r) => t + r.jam, 0), spots = [];
-  for (const r of runs3) { for (const q of r.stuck) spots.push([q.x, q.y]); for (const q of r.spots) spots.push(q); }
-  const here = spots.filter(q => q[1] >= y0 - 1 && q[1] <= y1 + 1), uniq = []; for (const q of here) if (!uniq.some(u => Math.hypot(u[0] - q[0], u[1] - q[1]) < 1.6)) uniq.push(q);
-  const fix = ' They stop at the orange rings: open a wider way past, or turn the piece so it slopes.';
-  if (stuck >= 27) setTag(m, 'bad', 'No test marble gets through.' + fix); else if (stuck > 13) setTag(m, 'bad', 'Most test marbles never get through.' + fix); else if (stuck > 2) setTag(m, 'bad', 'Some test marbles never get through.' + fix);
-  else if (stuck) setTag(m, 'warn', 'Now and then a marble stops for good at an orange ring. Open that spot up a little, or turn the piece so it slopes.');
-  else if (uniq.length) setTag(m, 'warn', 'Marbles get held up at the orange rings, then roll on when the board gets a tap. Turn that piece so it slopes more.');
-  else setTag(m, 'good', 'Clean: every test marble rolls through. Tap Roll marbles through it to watch.');
-  if (uniq.length && W) { const grp = new THREE.Group(), geo = new THREE.RingGeometry(1.15, 1.55, 28).rotateX(-PI / 2); for (const s of uniq.slice(0, 12)) { const r = new THREE.Mesh(geo, mats().bad); r.position.set(s[0], 2.6, s[1] - y0 + W.sec.y0); r.renderOrder = 10; grp.add(r); } OW.marks = grp; world.g.add(grp); }
+  const W = owW(), c = OW.chk = { T: G.T, n: 0, stuck: 0, spots: [], want: G.pieces.length > 1 ? 54 : 18 }, B = buildBoard([G.pieces[OW.i]], { n: 9 }), dy = W ? W.sec.y0 - B.secs[1].y0 : 0, lo = W ? W.sec.y0 - 1 : -1e9, hi = W ? W.sec.y1 + 1 : 1e9;
+  const take = (r, off, sec) => { c.n += 9; for (const q of r.stuck) if (sec < 0 || q.sec === sec) { c.stuck++; c.spots.push([q.x, q.y + off]); } for (const q of r.spots) c.spots.push([q[0], q[1] + off]); };
+  for (const sd of [7, 23]) take(check(B, 9, sd, 150), dy, -1); ownVerdict();
+  // then four rolls down the whole board, in the quiet moments after: marbles coming off the section above arrive differently, and the builder's tag goes by these
+  if (G.pieces.length > 1) [7, 23, 41, 59].forEach((sd, i) => setTimeout(() => { if (OW.chk !== c || c.T !== G.T || G.mode !== 'own') return; take(check(c.T, 9, sd, 420), 0, OW.i + 1); ownVerdict(); }, 700 + i * 600));
+  function ownVerdict() { const here = c.spots.filter(q => q[1] >= lo && q[1] <= hi), uniq = []; for (const q of here) if (!uniq.some(u => Math.hypot(u[0] - q[0], u[1] - q[1]) < 1.6)) uniq.push(q);
+    const share = c.stuck / c.n, fix = ' They stop at the orange rings: open a wider way past, or turn the piece so it slopes.';
+    if (share > .97) setTag(m, 'bad', 'No test marble gets through.' + fix); else if (share > .5) setTag(m, 'bad', 'Most test marbles never get through.' + fix); else if (share > .08) setTag(m, 'bad', 'Some test marbles never get through.' + fix);
+    else if (c.stuck) setTag(m, 'warn', 'Now and then a marble stops for good at an orange ring. Open that spot up a little, or turn the piece so it slopes.');
+    else if (uniq.length) setTag(m, 'warn', 'Marbles get held up at the orange rings, then roll on when the board gets a tap. Turn that piece so it slopes more.');
+    else if (c.n < c.want) setTag(m, '', 'Nothing stops on this stretch by itself. Now rolling marbles down the whole board to make sure…');
+    else setTag(m, 'good', 'Clean: every test marble rolls through. Tap Roll marbles through it to watch.');
+    if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null;
+    if (uniq.length && W && world) { const grp = new THREE.Group(), geo = new THREE.RingGeometry(1.15, 1.55, 28).rotateX(-PI / 2); for (const q of uniq.slice(0, 12)) { const r = new THREE.Mesh(geo, mats().bad); r.position.set(q[0], 2.6, q[1]); r.renderOrder = 10; grp.add(r); } OW.marks = grp; world.g.add(grp); } }
 }
 function ownRoll() { G.pieces[OW.i].x = ownText(OW.list); saveRun(); startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true, { pieces: [G.pieces[OW.i]], back: 'own', cam: 2 }); $('hquit').textContent = 'Back to the workbench'; }
 function ownDone() { G.pieces[OW.i].x = ownText(OW.list); OW.sel = -1; ownRing(); if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null; G.sel = OW.i; camera.up.set(0, 1, 0); editor(); select(OW.i); }
@@ -821,6 +826,7 @@ on('sx', () => { $('setup').classList.remove('on'); if (G.mode !== 'res' && G.fr
 on('hcam', () => { const r = G.race; if (!r) return; do { r.cam = (r.cam + 1) % 4; } while (r.cam === 1 && r.me < 0); if (!r.test) store.set('cam', r.cam); $('hcam').textContent = CAMB[r.cam]; feed(CAMS[r.cam]); });
 on('hquit', () => { const r = G.race; if (!r) return; if (r.test) leave(); else ask('Leave this race?', 'Leave', 'Keep watching', leave); });
 on('ragain', () => { const f = G.race.f.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name, human: p.human } : { mi: p.mi || 0, name: p.name, human: p.human }); startRace(f, false); });
+$('rlist').addEventListener('scroll', e => { const L = e.currentTarget; L.classList.toggle('more', L.scrollTop + L.clientHeight < L.scrollHeight - 6); }, { passive: true });
 on('rmarb', () => { setupSheet(); $('setup').classList.add('on'); });
 on('redit', () => { if (!G.id) { G.id = 'r' + Date.now().toString(36); G.name += ' (mine)'; G.fresh = true; } camera.up.set(0, 1, 0); editor(); });
 $('mgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const act = G.players[G.active], d = b.dataset;
