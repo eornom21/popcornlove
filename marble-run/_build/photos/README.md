@@ -10,3 +10,9 @@ These ran from `/home/claude/mr/scripts`, with `/home/claude/mr/site` a copy of 
 6. Check: `stall.mjs` (jams), `fin.mjs` and `order.mjs` (the finish), `race.py` (a real race at phone size), `ui.py` (every screen), `shots.py` and `pairs.py` (beside the video's frames).
 
 There is no rsync here: copy the site into the repo with tar and look at `git status` before pushing. After a push, wait for the pages build, then check the live page in Chrome on the Home Mac (this workspace cannot open popcornlove.net).
+
+## The loose pieces (Build your own) and the small pictures
+
+- `sheet.py own-pine pine 3` and `sheet.py own-paint paint 3` write `geo/own-*.json`: three copies of every loose piece on one sheet, and where each sits (`items`: paste that into `OWN_AT` in game.js). `guide.py geo/own-pine.json guide/own-pine.png 9:16` draws it (no rails for a name starting `own`); the prompts are in `prompts.py`. `own_process.py own-pine` lines the photo up and saves `proc/own-pine.png`; the recolouring of the red sheet into the other seven paints is the snippet in the 12/30 thread (keep luminance, swap the colour, add back the gloss).
+- `img/ui/thumbs.webp` is every `img/s/*.webp` at 96 px wide, stacked in name order, then `ow` (a crop of the pine sheet); `THUMBS` in game.js is `{name: [top, height]}` for it. Remake both together after adding or changing any section photo.
+- `ui2.py <out> phone|pc|all` walks every screen; `sheet4.py out.jpg a.png b.png ...` puts pictures side by side.

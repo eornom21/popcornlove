@@ -5,15 +5,16 @@ export const STEP = 1 / 360;
 const GD = 5 / 7 * G * Math.sin(TILT);      // a rolling ball gets 5/7 of the pull down a slope
 const CRR = 5 / 7 * .003 * G;              // rolling resistance
 const CORNER = .22;                         // rolling along a wall (floor and wall both touching) is a little slower than on open floor
+export const JAM = 24;
 const VREST = 2.6, MU = .1, E_MM = .86, XMAX = HW - R;
 function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
 export function makeSim(B, n, seed = 1) {
   const rnd = rng(seed), lanes = B.starts.slice(0, n); for (let i = lanes.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lanes[i], lanes[j]] = [lanes[j], lanes[i]]; }
-  const M = lanes.map((x, id) => ({ id, x: x + (rnd() - .5) * .04, y: B.startY - rnd() * .05, vx: 0, vy: 0, state: 0, fin: 0, still: 0, py: 0, pt: 0, sec: 0, rest: 0, hit: 0, zone: 0 }));
+  const M = lanes.map((x, id) => ({ id, x: x + (rnd() - .5) * .04, y: B.startY - rnd() * .05, vx: 0, vy: 0, state: 0, fin: 0, still: 0, py: 0, pt: 0, by: 0, bt: 0, sec: 0, rest: 0, hit: 0, zone: 0 }));
   return { B, M, n, t: 0, raceT: 0, open: false, finished: 0, events: [], fx: { clack: 0, knock: 0, peg: 0, bump: 0 }, rnd, done: false, endT: 0, top: 0 };
 }
-export function openGate(sim) { sim.open = true; sim.raceT = 0; for (const m of sim.M) { m.vy += sim.rnd() * 1.5; m.py = m.y; m.pt = 0; } }
+export function openGate(sim) { sim.open = true; sim.raceT = 0; for (const m of sim.M) { m.vy += sim.rnd() * 1.5; m.py = m.y; m.pt = 0; m.by = m.y; m.bt = 0; } }
 
 function contact(sim, m, nx, ny, pen, e, ax, ay, kind) {
   m.x += nx * pen; m.y += ny * pen; const vn = m.vx * nx + m.vy * ny; if (vn >= 0) return;
@@ -52,11 +53,12 @@ export function step(sim) {
       m.sec = secAt(B, m.y);
       if (m.y > B.finY) { m.state = 2; m.fin = sim.raceT; sim.finished++; sim.events.push({ t: sim.raceT, k: 'fin', m: m.id, sec: m.sec }); continue; }
       // a marble that sits still, or gets nowhere for a long while, gets a tap, the way you would tap the board
-      m.still = v < 1.2 ? m.still + dt : 0; m.pt += dt; if (m.y > m.py + 1.5) { m.py = m.y; m.pt = 0; }
-      if (m.still > 1.5 || m.pt > 10) { const big = m.pt > 10; sim.events.push({ t: sim.raceT, k: big ? 'stall' : 'tap', m: m.id, sec: m.sec }); m.vx += (sim.rnd() - .5) * (big ? 40 : 16); m.vy += (big ? 12 : 5) + sim.rnd() * 5; m.still = 0; m.pt = big ? 5 : m.pt; }
+      m.still = v < 1.2 ? m.still + dt : 0; m.pt += dt; if (m.y > m.py + 1.5) { m.py = m.y; m.pt = 0; } if (m.y > m.by + 1.5) { m.by = m.y; m.bt = 0; } else m.bt += dt;
+      if (m.still > 1.5 || m.pt > 10) { const big = m.pt > 10; sim.events.push({ t: sim.raceT, k: big ? 'stall' : 'tap', m: m.id, sec: m.sec, x: m.x, y: m.y }); m.vx += (sim.rnd() - .5) * (big ? 40 : 16); m.vy += (big ? 12 : 5) + sim.rnd() * 5; m.still = 0; m.pt = big ? 5 : m.pt; }
     }
   }
   if (sim.finished >= M.length) { sim.endT += dt; if (sim.endT > 1.2) sim.done = true; }
+  else if (sim.open) { let jam = 0; for (const m of M) if (m.state === 0 && m.bt > JAM) jam++; if (jam && jam + sim.finished >= M.length) { sim.jam = jam; sim.done = true; } } // the ones left have got nowhere for a long while: they are stuck for good
 }
 export function standing(sim) { return sim.M.slice().sort((a, b) => (a.state === 2 ? (b.state === 2 ? a.fin - b.fin : -1) : (b.state === 2 ? 1 : b.y - a.y))); }
 // a whole race with nothing drawn: how long it takes and whether anything got stuck, by section
@@ -64,5 +66,6 @@ export function check(B, n = 6, seed = 7, maxT = 400) {
   const sim = makeSim(B, n, seed); for (let k = 0; k < 120; k++) step(sim); openGate(sim);
   const lim = Math.round(maxT / STEP); let k = 0; while (!sim.done && k++ < lim) step(sim);
   const stalls = {}; let first = 0, last = 0, taps = 0; for (const e of sim.events) { if (e.k === 'tap') taps++; if (e.k === 'stall') stalls[e.sec] = (stalls[e.sec] || 0) + 1; if (e.k === 'fin') { if (!first) first = e.t; last = e.t; } }
-  return { first: first || maxT, last: last || maxT, stalls, taps, top: sim.top, done: sim.finished >= n, fin: sim.finished, sim };
+  const spots = sim.events.filter(e => e.k === 'stall').map(e => [e.x, e.y]), stuck = sim.M.filter(m => m.state === 0).map(m => ({ x: m.x, y: m.y, sec: m.sec }));
+  return { first: first || maxT, last: last || maxT, stalls, taps, top: sim.top, done: sim.finished >= n, fin: sim.finished, jam: sim.jam || 0, spots, stuck, sim };
 }

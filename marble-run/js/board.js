@@ -11,10 +11,10 @@ export const PAINT = { blue: '#2463d8', yellow: '#f4c513', orange: '#f28316', re
 const WARM = [PAINT.yellow, PAINT.orange, PAINT.red], COOL = [PAINT.blue, PAINT.teal, PAINT.purple], RAINBOW = [PAINT.blue, PAINT.yellow, PAINT.orange, PAINT.red, PAINT.green, PAINT.purple, PAINT.pink];
 
 // ---------------------------------------------------------------- shapes a section is made of
-function ctx() { return { polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [] }; }
+function ctx() { return { polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [] }; }
 // a block standing on the board: its outline, how tall, what its top and sides are made of, and whether marbles hit it
 function poly(S, pts, o = {}) { const p = { pts, h: o.h ?? 1.9, top: o.top ?? 'pine', side: o.side ?? 'pine', bev: o.bev ?? .16, col: o.col !== false, base: o.base || 0, e: o.e ?? .42 }; S.polys.push(p); return p; }
-const peg = (S, x, y, r, o = {}) => S.pegs.push({ x, y, r, h: o.h ?? 2.3, cap: o.cap ?? PAINT.black, kind: o.kind || 'peg', e: o.e ?? .45 });
+const peg = (S, x, y, r, o = {}) => S.pegs.push({ x, y, r, h: o.h ?? 2.3, cap: o.cap ?? PAINT.black, kind: o.kind || 'peg', e: o.e ?? .45, own: o.own });
 const decal = (S, pts, col, o = {}) => S.decals.push({ pts, col, ...o });
 const dot = (S, x, y, r, col, h) => S.dots.push({ x, y, r, col, h });
 function path(x, y, a) { // a line drawn by walking: straight for a while, then round a bend
@@ -49,9 +49,51 @@ function hills(S, P, max, minR) {
 function grass(S, P, n, seed) { let s = seed; const rnd = () => (s = (s * 16807 + 11) % 2147483647) / 2147483647; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of P.pts) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   for (let k = 0, got = 0; k < n * 30 && got < n; k++) { const x = lerp(Math.max(x0, -HW + .5), Math.min(x1, HW - .5), rnd()), y = lerp(y0, y1, rnd()); if (inPoly(P.pts, x, y) && edgeDist(P.pts, x, y) > 1.1) { S.tufts.push({ x, y, h: P.h, s: .7 + rnd() * .6 }); got++; } } }
 
+
+// ---------------------------------------------------------------- pieces you place yourself
+// A "Build your own" section is an empty stretch of board with loose pieces put on it by hand. Each piece is seven characters
+// of the section's text: what it is, its colour and which photo of it (one character), where (two characters across, two down,
+// in twentieths of a centimetre), and how far it is turned (one character, steps of 15 degrees).
+const arcP = (cx, cy, r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => [cx + r * Math.cos(a + (b - a) * i / n), cy + r * Math.sin(a + (b - a) * i / n)]);
+export const OWN = {
+  b: { name: 'Block', pts: [[-2.4, -2.4], [2.4, -2.4], [2.4, 2.4], [-2.4, 2.4]], a: 3 },
+  r: { name: 'Triangle', pts: [[0, -3.6], [3.6, 2.4], [-3.6, 2.4]], a: 0 },
+  q: { name: 'Curve', pts: [[-2.6, -2.6], ...arcP(-2.6, -2.6, 6, 0, PI / 2, 18)], a: 12 },
+  h: { name: 'Half-round', pts: arcP(0, 1.9, 4.2, PI, 2 * PI, 24), a: 0 },
+  s: { name: 'Short bar', pts: [[-3.8, -1], [3.8, -1], [3.8, 1], [-3.8, 1]], a: 2 },
+  l: { name: 'Long bar', pts: [[-7, -1], [7, -1], [7, 1], [-7, 1]], a: 1 },
+  p: { name: 'Peg', r: 1.3, a: 0 },
+  u: { name: 'Bumper', r: 2.3, a: 0 },
+};
+for (const k in OWN) { const d = OWN[k]; d.rad = d.r || Math.max(...d.pts.map(q => Math.hypot(q[0], q[1]))); }
+export const OWN_ORDER = ['b', 'r', 'q', 'h', 's', 'l', 'p', 'u'];
+export const OWN_COLS = [['Pine', 'pine'], ['Red', PAINT.red], ['Blue', PAINT.blue], ['Yellow', PAINT.yellow], ['Green', PAINT.green], ['Orange', PAINT.orange], ['Purple', PAINT.purple], ['Black', PAINT.black], ['White', PAINT.white]];
+export const OWN_CAPS = [['Black', PAINT.black], ['White', PAINT.white], ['Red', PAINT.red], ['Yellow', PAINT.yellow], ['Blue', PAINT.blue], ['Green', PAINT.green]];
+export const OWN_MAX = 30, OWN_LEN = [26, 40];
+const B36 = '0123456789abcdefghijklmnopqrstuvwxyz', b2 = n => B36[Math.floor(n / 36)] + B36[n % 36];
+export function ownClamp(it, len) { const d = OWN[it.k], pad = d.rad + .3; it.x = clamp(Math.round(it.x * 20) / 20, -HW, HW); it.y = clamp(Math.round(it.y * 20) / 20, Math.min(pad, len / 2), Math.max(len - pad, len / 2)); it.a = ((Math.round(it.a) % 24) + 24) % 24; const nc = (d.r ? OWN_CAPS : OWN_COLS).length; it.c = clamp(it.c | 0, 0, nc - 1); it.v = clamp(it.v | 0, 0, 2); return it; }
+export function ownList(x, len = OWN_LEN[1]) { // the text of a section, as a list of pieces
+  const out = [], s = String(x || '');
+  for (let i = 0; i + 7 <= s.length && out.length < OWN_MAX; i += 7) { const k = s[i], n = z => B36.indexOf(s[i + z]); if (!OWN[k]) continue; const cv = n(1), xs = n(2) * 36 + n(3), ys = n(4) * 36 + n(5), a = n(6); if (cv < 0 || n(2) < 0 || n(3) < 0 || n(4) < 0 || n(5) < 0 || a < 0) continue; out.push(ownClamp({ k, c: Math.floor(cv / 3), v: cv % 3, x: xs / 20 - HW, y: ys / 20, a }, len)); }
+  return out;
+}
+export function ownText(list) { return list.slice(0, OWN_MAX).map(it => it.k + B36[it.c * 3 + it.v] + b2(Math.round((it.x + HW) * 20)) + b2(Math.round(it.y * 20)) + B36[it.a]).join(''); }
+export function ownHit(it, x, y, pad = .8) { // is this spot on the piece, or within a finger's width of it?
+  const d = OWN[it.k]; if (d.r) return Math.hypot(x - it.x, y - it.y) <= d.r + pad; const P = ownPts(it); if (inPoly(P, x, y)) return true;
+  for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const a = P[j], b = P[i], dx = b[0] - a[0], dy = b[1] - a[1], t = clamp(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); if (Math.hypot(x - a[0] - dx * t, y - a[1] - dy * t) <= pad) return true; } return false; }
+export function ownPts(it) { const d = OWN[it.k], a = it.a * PI / 12, c = Math.cos(a), s = Math.sin(a); return d.pts.map(q => [it.x + q[0] * c - q[1] * s, it.y + q[0] * s + q[1] * c]); }
+
 // ---------------------------------------------------------------- the sections
 // Every sloping edge a marble can come to rest against leans at least 12 degrees, so nothing ever sits still on it.
 export const PIECES = {
+  ow: { name: 'Build your own', blurb: 'An empty stretch of board: put the blocks, bars, pegs and bumpers on it yourself', own: true, opt: { s: ['Short', 'Long'] }, def: { s: 1, x: '' },
+    build(S, p) {
+      const len = OWN_LEN[p.s ? 1 : 0];
+      ownList(p.x, len).forEach((it, i) => { const d = OWN[it.k]; it.i = i; S.own.push(it);
+        if (d.r) peg(S, it.x, it.y, d.r, it.k === 'u' ? { kind: 'bumper', e: .78, h: 2.4, cap: OWN_CAPS[it.c][1], own: 1 } : { cap: OWN_CAPS[it.c][1], own: 1 });
+        else poly(S, ownPts(it), { h: it.k === 's' || it.k === 'l' ? 2.2 : 2, top: 'own', bev: .1 }).own = i; });
+      return len;
+    } },
   rv: { name: 'River', blurb: 'A painted river winding between carved hills', opt: { s: ['Short', 'Long'], c: ['Blue', 'Lava', 'Green'], m: ['Left first', 'Right first'] }, def: { s: 1, c: 0, m: 0 },
     build(S, p) {
       const P = 40, H = 1.12, per = p.s ? 2 : 1, cw = 2.8, pts = []; let x = 0, y = 8.5, xmin = 0, xmax = 0;
@@ -172,7 +214,7 @@ export const PIECES = {
       return len;
     } },
 };
-export const ORDER = ['rv', 'dm', 'is', 'tr', 'pg', 'sl', 'br', 'tt', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
+export const ORDER = ['ow', 'rv', 'dm', 'is', 'tr', 'pg', 'sl', 'br', 'tt', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
 const START = { build(S, p, n) { return 13; } };
 const FINISH = { build(S, p, n) {
   const sw = 1.32, y0 = 21, sl = 10 * 2 * R + .8, y1 = y0 + sl;
@@ -187,23 +229,23 @@ const FINISH = { build(S, p, n) {
 } };
 
 // ---------------------------------------------------------------- a run as a short text, for saving and for links
-export function cleanPiece(p) { const d = PIECES[p.t]; if (!d) return null; const o = { t: p.t }; for (const k in d.opt) o[k] = clamp(Math.round(+p[k] || 0), 0, d.opt[k].length - 1); return o; }
+export function cleanPiece(p) { const d = PIECES[p.t]; if (!d) return null; const o = { t: p.t }; for (const k in d.opt) o[k] = clamp(Math.round(+p[k] || 0), 0, d.opt[k].length - 1); if (d.own) o.x = ownText(ownList(p.x, OWN_LEN[o.s ? 1 : 0])); return o; }
 export function newPiece(t) { return { t, ...PIECES[t].def }; }
-export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p.t].opt).map(k => p[k]).join('')).join('-'); }
-export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
+export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p.t].opt).map(k => p[k]).join('') + (PIECES[p.t].own ? p.x || '' : '')).join('-'); }
+export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); if (d.own) o.x = part.slice(2 + Object.keys(d.opt).length); const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
 export const MAXP = 30;
 
 // which photograph of a real wooden section goes on this one (img/s/<name>.webp); left-first and right-first share one, turned over
-export function photoKey(t, p) { if (t === 'start' || t === 'ac') return 'op10'; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
+export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow') return 'op10'; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
 
 // ---------------------------------------------------------------- the whole board
 export function buildBoard(pieces, opt = {}) {
-  const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [] }; let y = 0;
+  const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [] }; let y = 0;
   const add = (def, p, idx, t) => {
     const S = ctx(), len = def.build(S, p, n), mx = p && p.m ? -1 : 1, fx = q => q[2] ? [q[0] * mx, q[1] + y, q[2]] : [q[0] * mx, q[1] + y];
     for (const P of S.polys) { P.pts = P.pts.map(fx); P.sec = idx; B.polys.push(P); }
     for (const P of S.decals) { P.pts = P.pts.map(fx); P.sec = idx; B.decals.push(P); }
-    for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'zones']) for (const o of S[k]) { o.x *= mx; o.y += y; o.sec = idx; if (k === 'zones') o.w *= mx; B[k].push(o); }
+    for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'zones', 'own']) for (const o of S[k]) { o.x *= mx; o.y += y; o.sec = idx; if (k === 'zones') o.w *= mx; B[k].push(o); }
     if (S.fin) { B.finY = S.fin + y; B.slot = [S.slot[0] + y, S.slot[1] + y]; }
     B.secs.push({ t, idx, y0: y, y1: y + len, m: mx < 0, key: photoKey(t, p) }); y += len;
   };
@@ -235,6 +277,6 @@ export const TEMPLATES = [
 ];
 export function randomRun(rnd = Math.random) {
   const n = 7 + Math.floor(rnd() * 5), out = []; let last = '';
-  while (out.length < n) { const t = ORDER[Math.floor(rnd() * ORDER.length)]; if (t === last || (t === 'op' && rnd() < .7)) continue; const p = newPiece(t); for (const k in PIECES[t].opt) p[k] = Math.floor(rnd() * PIECES[t].opt[k].length); out.push(p); last = t; }
+  while (out.length < n) { const t = ORDER[Math.floor(rnd() * ORDER.length)]; if (PIECES[t].own || t === last || (t === 'op' && rnd() < .7)) continue; const p = newPiece(t); for (const k in PIECES[t].opt) p[k] = Math.floor(rnd() * PIECES[t].opt[k].length); out.push(p); last = t; }
   return out;
 }

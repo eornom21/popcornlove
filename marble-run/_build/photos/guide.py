@@ -43,11 +43,13 @@ allm=Image.new('L',im.size,0)
 from PIL import ImageChops
 for p in g['polys']: allm=ImageChops.lighter(allm,mask(p['pts']))
 for o in g['pegs']: allm=ImageChops.lighter(allm,circ(o,o['r']))
-rail=Image.new('L',im.size,0); d=ImageDraw.Draw(rail); d.rectangle([MX*K,0,(MX+1.8)*K,im.size[1]],fill=255); d.rectangle([im.size[0]-(1.8+MX)*K,0,im.size[0]-MX*K,im.size[1]],fill=255); allm=ImageChops.lighter(allm,rail)
+rail=Image.new('L',im.size,0); d=ImageDraw.Draw(rail)
+if not out.split('/')[-1].startswith('own'): # a sheet of loose pieces has no rails
+    d.rectangle([MX*K,0,(MX+1.8)*K,im.size[1]],fill=255); d.rectangle([im.size[0]-(1.8+MX)*K,0,im.size[0]-MX*K,im.size[1]],fill=255); allm=ImageChops.lighter(allm,rail)
 shadow(allm); im.paste(Image.blend(pine,Image.new('RGB',im.size,(190,140,80)),.35),(0,0),rail)
-if MX>.02:
+if MX>.02 and not out.split('/')[-1].startswith('own'):
     d=ImageDraw.Draw(im); d.rectangle([0,0,MX*K,im.size[1]],fill=(16,15,16)); d.rectangle([im.size[0]-MX*K,0,im.size[0],im.size[1]],fill=(16,15,16))
-def clip_x(q): return [max(-15.05,min(15.05,q[0])),q[1]]
+def clip_x(q): return q if out.split('/')[-1].startswith('own') else [max(-15.05,min(15.05,q[0])),q[1]]
 for p in sorted(g['polys'],key=lambda p:p['base']):
     m=mask([clip_x(q) for q in p['pts']]); fill(m,p['top'])
     if any(q[2] for q in p['pts']): # the carved slope beside the river

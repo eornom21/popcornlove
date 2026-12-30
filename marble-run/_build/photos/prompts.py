@@ -19,6 +19,11 @@ S={'rv':RV,'dm':HOLES,'br':BR,'fn':CK+"If the pieces are plain red, they are glo
 'bp':"The round pieces are rubber-ringed posts. ",
 'op':"The board is an empty stretch of floor; any yellow arrows are matte yellow vinyl stickers with crisp edges and a tiny bubble or two. ",
 'fi':CK+"The dark vertical slot is a narrow round-ended groove cut down to the greige floor. The yellow stripes are vinyl stickers. The thin red line is red tape. The wood across the bottom is a pine stop. "}
-def prompt(n,extra=''): return BASE+FLOOR+(PINE if n[:2] not in('fn','wd','op','bp','br') else '')+(PAINT if n[:2] in('dm','is','tr','ln') else '')+S.get(n[:2],'')+extra+END
+OWNB="Turn this flat layout drawing into a real overhead photograph of loose homemade wooden pieces laid out on a floor, taken straight down with a long lens: no perspective, only the tops of the pieces are visible, never their side faces. Keep the layout EXACTLY as drawn: every piece keeps its position, size, angle and outline, and the picture's edges match the drawing's edges. "
+OWNE="Lighting: even, soft daylight-white ceiling light in an ordinary room; on the floor a dark, tight, soft contact shadow hugs every piece all the way round. Ordinary phone photo, natural colour, true whites, light sensor noise. No text, no marbles, no tools, nothing added that is not in the drawing. "
+def prompt(n,extra=''):
+    if n[:8]=='own-pine': return OWNB+FLOOR+PINE+"The square blocks and the triangles each have two small dark countersunk screw holes; the long narrow bars, the short narrow bars, the quarter-round and the half-round pieces have one or two. The small round pieces are short sawn dowels of pale pine standing upright, showing round end-grain growth rings. "+OWNE
+    if n[:9]=='own-paint': return OWNB+FLOOR+PAINT.replace('in the same colours','in one bright signal red')+"No holes and no screws, just smooth paint; no two pieces have the same sheen or the same brush strokes. "+OWNE
+    return BASE+FLOOR+(PINE if n[:2] not in('fn','wd','op','bp','br') else '')+(PAINT if n[:2] in('dm','is','tr','ln') else '')+S.get(n[:2],'')+extra+END
 if __name__=='__main__':
     import sys; print(prompt(sys.argv[1]))

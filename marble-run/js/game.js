@@ -1,16 +1,18 @@
 // Aggie Run Builder. Build a marble board section by section, test it, edit it, and race marbles down it. Nobody steers.
 // The board and the marbles' motion come from board.js and sim.js; this file draws them, runs the builder and the races.
 import * as THREE from './three.module.min.js';
-import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt } from './board.js';
+import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts } from './board.js';
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
-export const BUILD = 'ar-v6';
+
+export const BUILD = 'ar-v7';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k, d) { try { const v = localStorage.getItem('ar.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ar.' + k, JSON.stringify(v)); } catch (e) {} } };
 const toast = (t, ms = 2600) => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); };
+const setTag = (el, kind, text) => { el.className = 'tag paper ' + kind; el.textContent = text; };
 function ask(text, yes, no, fn) { $('askt').textContent = text; $('asky').textContent = yes; $('askn').textContent = no; $('ask').classList.add('on'); $('asky').onclick = () => { $('ask').classList.remove('on'); fn(); }; $('askn').onclick = () => $('ask').classList.remove('on'); }
 
 // ---------------------------------------------------------------- renderer
@@ -23,12 +25,12 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, .6,
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a66, 0.7); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe6c4, 3.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.shadow.radius = 7; scene.add(sun, sun.target);
 const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); scene.add(fill);
-let viewShift = 0; const ENV = { map: null, users: [] };
+let viewShift = 0, viewShiftX = 0; const ENV = { map: null, users: [] };
 function resize() {
   const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Q.high ? Q.dpr : Math.min(Q.dpr, 1.25)); renderer.setSize(w, h, false); if (POST.rt) POST.size();
-  camera.aspect = w / h; if (viewShift) camera.setViewOffset(w, h, 0, viewShift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix();
+  camera.aspect = w / h; if (viewShift || viewShiftX) camera.setViewOffset(w, h, viewShiftX, viewShift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix();
 }
-window.addEventListener('resize', resize); window.addEventListener('orientationchange', () => setTimeout(resize, 300));
+window.addEventListener('resize', () => { resize(); if (G.mode === 'own') ownCam(); if (G.mode === 'paint') paintCam(); if (G.mode === 'home') { homeShift(); drawPlans(); } }); window.addEventListener('orientationchange', () => setTimeout(resize, 300));
 function shadowBox(cx, cy, cz, half) {
   const d = PLACE.sun; sun.position.set(cx + d[0] * 300, cy + d[1] * 300, cz + d[2] * 300); sun.target.position.set(cx, cy, cz);
   const c = sun.shadow.camera; if (c.right !== half) { c.left = -half; c.right = half; c.top = half; c.bottom = -half; c.near = 10; c.far = 800; c.updateProjectionMatrix(); }
@@ -59,7 +61,7 @@ const ground = new THREE.Mesh(new THREE.CircleGeometry(BG_R, 64), new THREE.Mesh
 { const uv = ground.geometry.attributes.uv, p = ground.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 150, p.getY(i) / 150); }
 let envRT = null;
 function setPlace() {
-  const pano = tex('bg-garage', () => flatTex('#15130f', '#1d1a16'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.ClampToEdgeWrapping, rep: [2, 1], onload: () => makeEnv(pano) });
+  const pano = tex('bg-workshop', () => flatTex('#15130f', '#1d1a16'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.ClampToEdgeWrapping, rep: [2, 1], onload: () => makeEnv(pano) });
   backdrop.material.map = pano; backdrop.material.needsUpdate = true;
   ground.material.map = tex('ground', () => flatTex('#4a1712', '#5a241c'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.MirroredRepeatWrapping }); ground.material.needsUpdate = true;
   scene.background = new THREE.Color(0x0b0a09); scene.fog = new THREE.Fog(0x0b0a09, 260, BG_R * .5);
@@ -73,9 +75,9 @@ function makeEnv(pano) { // what shiny things reflect: a pale ceiling with a tub
   const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
   const S = new THREE.Scene(); S.background = t; // the lamps are far brighter than the room, so they are lit panels, not paint: that is what gives glass its hard little highlights
   const lamp = (az, el, w, h, k) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(k, k * .98, k * .94), side: THREE.DoubleSide })); m.position.setFromSphericalCoords(10, PI / 2 - el, az); m.lookAt(0, 0, 0); S.add(m); };
-  for (let k = -9; k <= 9; k++) { const u = k / 9, m = new THREE.Mesh(new THREE.PlaneGeometry(.75, 1.05), new THREE.MeshBasicMaterial({ color: new THREE.Color(15, 14.8, 14.2), side: THREE.DoubleSide })); m.position.set(4.6, 7.4, u * 9.4 - 1.5); m.lookAt(0, 0, 0); S.add(m); } // a tube light along the ceiling, off to one side
+  { const m = new THREE.Mesh(new THREE.PlaneGeometry(.75, 19.5), new THREE.MeshBasicMaterial({ color: new THREE.Color(15, 14.8, 14.2), side: THREE.DoubleSide })); m.position.set(4.6, 7.4, -1.5); m.up.set(0, 0, 1); m.lookAt(0, 0, -1.5); S.add(m); } // a tube light along the ceiling, off to one side
   lamp(-1.7, .62, 2.6, 2.2, 2.6); lamp(2.9, .5, 1.2, 1.6, 2.2); lamp(0, 1.5, 10, 10, .5);
-  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(S, 0, .1, 100); if (envRT) envRT.dispose(); envRT = rt; ENV.map = rt.texture; for (const m of ENV.users) { m.envMap = rt.texture; m.needsUpdate = true; } t.dispose(); pm.dispose();
+  const pm = new THREE.PMREMGenerator(renderer), rt = pm.fromScene(S, 0, .1, 100); if (envRT) envRT.dispose(); envRT = rt; ENV.map = rt.texture; for (const m of ENV.users) { m.envMap = rt.texture; m.needsUpdate = true; } t.dispose(); pm.dispose(); MI.ver++;
 }
 
 // ---------------------------------------------------------------- the phone's camera: a soft far end, a soft shoulder on the highlights, a little grain
@@ -115,12 +117,36 @@ const shiny = m => { m.envMap = ENV.map; ENV.users.push(m); return m; };
 const sphereGeo = new THREE.SphereGeometry(R, 44, 30);
 const boardG = new THREE.Group(); scene.add(boardG);
 const meshes = MARBLES.map(def => { const m = new THREE.Mesh(sphereGeo, shiny(new THREE.MeshPhysicalMaterial({ color: def.c, roughness: .45, metalness: 0, clearcoat: 1, clearcoatRoughness: .035, envMapIntensity: 1 }))); m.castShadow = true; m.visible = false; boardG.add(m); return m; });
+// a small picture of a marble, taken with the game's own camera and light, for lists and buttons
+const MI = { ver: 0, cache: {}, sc: null, cam: null, ball: null, cv: null, q: 0 };
+function micon(key, mat) {
+  const k = key + ':' + MI.ver; if (MI.cache[k]) return MI.cache[k];
+  if (!MI.sc) { MI.sc = new THREE.Scene(); MI.sc.background = new THREE.Color(0x24150d); MI.cam = new THREE.PerspectiveCamera(20, 1, .1, 60); MI.cam.position.set(0, R * 1.2, R * 5.62); MI.cam.lookAt(0, 0, 0); MI.ball = new THREE.Mesh(sphereGeo, mat); MI.ball.rotation.set(.5, -.6, .2); const d = new THREE.DirectionalLight(0xfffaf2, 1.5); d.position.set(.5, .8, .6); MI.sc.add(MI.ball, d, new THREE.HemisphereLight(0xffffff, 0x5a5048, 1.5)); MI.cv = document.createElement('canvas'); MI.cv.width = MI.cv.height = 112; }
+  const pr = renderer.getPixelRatio(), S = 224, el = renderer.domElement; if (el.width < S || el.height < S) return '';
+  MI.ball.material = mat; renderer.setRenderTarget(null); renderer.setViewport(0, 0, S / pr, S / pr); renderer.setScissor(0, 0, S / pr, S / pr); renderer.setScissorTest(true); renderer.render(MI.sc, MI.cam); renderer.setScissorTest(false); renderer.setViewport(0, 0, el.width / pr, el.height / pr);
+  const g = MI.cv.getContext('2d'); g.clearRect(0, 0, 112, 112); g.save(); g.beginPath(); g.arc(56, 56, 55.5, 0, 7); g.clip(); g.drawImage(el, 0, el.height - S, S, S, 0, 0, 112, 112); g.restore();
+  if (!MI.q) { MI.q = 1; queueMicrotask(() => { MI.q = 0; if (!window.__arSkip) { placeBlobs(); POST.draw(); } }); } // put the real picture back before anyone sees the small one
+  return MI.cache[k] = MI.cv.toDataURL('image/png');
+}
+// marbles painted by hand at the paint bench, kept on this phone or computer
+let MINE = store.get('mine', []); const CUM = {};
+const mineRec = id => MINE.find(r => r.id === id);
+function cuMat(id) { // its paint is kept as a picture; here it goes back on a ball
+  const rec = mineRec(id); if (!rec) return meshes[0].material; let c = CUM[id];
+  if (!c) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const mat = shiny(new THREE.MeshPhysicalMaterial({ map, color: 0xffffff, roughness: .45, metalness: 0, clearcoat: 1, clearcoatRoughness: .035, envMapIntensity: 1 })), m = new THREE.Mesh(sphereGeo, mat); m.castShadow = true; m.visible = false; boardG.add(m); c = CUM[id] = { cv, map, mat, mesh: m, t: null, ok: false }; }
+  if (c.t !== rec.t) { c.t = rec.t; c.ok = false; const g = c.cv.getContext('2d'); if (PB.cv && PB.kept === rec.t) { g.drawImage(PB.cv, 0, 0); c.ok = true; } else { g.fillStyle = '#d8d4c8'; g.fillRect(0, 0, 512, 256); const im = new Image(); im.onload = () => { if (c.t !== rec.t) return; g.drawImage(im, 0, 0, 512, 256); c.map.needsUpdate = true; c.ok = true; }; im.src = rec.d; } c.map.needsUpdate = true; }
+  return c.mat; }
+const cuMesh = id => { cuMat(id); return CUM[id] ? CUM[id].mesh : meshes[0]; };
+const everyMesh = () => meshes.concat(Object.values(CUM).map(c => c.mesh));
+// what a racer's marble is called and looks like, whether it is one of the ten or one painted by hand
+function pdef(p) { const rec = p.cu ? mineRec(p.cu) : null; if (rec) { const mat = cuMat(rec.id); return { name: rec.name, icon: micon('c' + rec.id + rec.t + (CUM[rec.id].ok ? 1 : 0), mat), a: undefined }; } const d = MARBLES[p.mi] || MARBLES[0]; return { name: d.name, icon: micon('s' + d.id, meshes[MARBLES.indexOf(d)].material), a: d.a }; }
+const mi = p => `<i class="mi" style="background-image:url(${pdef(p).icon})"></i>`;
 // the dark patch where each marble touches the board, and the wider soft one round it
 const blobs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0x120d09, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
   alphaMap: canvasTex(128, 128, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128); const a = g.createRadialGradient(64, 64, 0, 64, 64, 64); a.addColorStop(0, '#f0f0f0'); a.addColorStop(.3, '#d8d8d8'); a.addColorStop(.46, '#8c8c8c'); a.addColorStop(.66, '#383838'); a.addColorStop(.84, '#101010'); a.addColorStop(1, '#000'); g.fillStyle = a; g.fillRect(0, 0, 128, 128); }) }), 10);
 blobs.frustumCulled = false; blobs.renderOrder = 1; boardG.add(blobs); { const cs = blobs.material.alphaMap; cs.colorSpace = THREE.NoColorSpace; }
 const _bm = new THREE.Matrix4();
-function placeBlobs() { let n = 0; for (const m of meshes) if (m.visible) { _bm.makeScale(R * 4.5, 1, R * 4.5).setPosition(m.position.x - .34, .02, m.position.z + .2); blobs.setMatrixAt(n++, _bm); } blobs.count = n; blobs.instanceMatrix.needsUpdate = true; }
+function placeBlobs() { let n = 0; for (const m of everyMesh()) if (m.visible && n < 10 && m !== PB.mesh) { _bm.makeScale(R * 4.5, 1, R * 4.5).setPosition(m.position.x - .34, .02, m.position.z + .2); blobs.setMatrixAt(n++, _bm); } blobs.count = n; blobs.instanceMatrix.needsUpdate = true; }
 function setQuality(high) { if (Q.high === high) return; Q.high = high; store.set('low', high ? 0 : 1); sun.shadow.mapSize.set(high ? 2048 : 1024, high ? 2048 : 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } resize(); }
 
 // ---------------------------------------------------------------- the board, drawn
@@ -195,6 +221,62 @@ function addPoly(W, F, P) { // a block: its top and carved slopes from the photo
       for (const [ya, yc, ca, cc, va, vc] of [[yb, ym, hi, mi, 1, .4], [ym, y0, mi, lo, .4, 0]]) sawn(S, [[a[0], ya, a[1]], [d[0], ya, d[1]], [d[0], yc, d[1]], [a[0], yc, a[1]]], [e[0], 0, e[1]], ca, cc, [[per / U, va], [(per + len) / U, va], [(per + len) / U, vc], [per / U, vc]]); }
     per += len; }
 }
+
+// ---------------------------------------------------------------- pieces placed by hand
+// Each loose piece is its own little model: its top is cut from a photograph of real loose pieces (three of each, so two blocks
+// side by side are never the same bit of wood), its sides are the sawn edge, and the shade it throws on the floor is worked out
+// from where the pieces stand, the same way the ready-made sections' photographs were shaded.
+const OWN_AT = {"pine":{"len":49.0,"at":{"b":[[-13.2,4.6],[-6.5,4.6],[0.2,4.6]],"r":[[8.1,5.8],[-12.0,13.8],[-2.9,13.8]],"q":[[5.2,12.8],[-13.0,20.8],[-5.1,20.8]],"h":[[4.4,20.5],[-11.4,28.5],[-1.1,28.5]],"s":[[8.8,27.2],[-11.8,33.4],[-2.3,33.4]],"l":[[-8.6,37.4],[7.3,37.4],[-8.6,41.4],[7.3,41.4]],"p":[[-14.3,45.7],[-9.9,45.7],[-5.5,45.7],[-1.1,45.7],[3.3,45.7],[7.7,45.7],[12.1,45.7]]}},"paint":{"len":44.4,"at":{"b":[[-13.2,4.6],[-6.5,4.6],[0.2,4.6]],"r":[[8.1,5.8],[-12.0,13.8],[-2.9,13.8]],"q":[[5.2,12.8],[-13.0,20.8],[-5.1,20.8]],"h":[[4.4,20.5],[-11.4,28.5],[-1.1,28.5]],"s":[[8.8,27.2],[-11.8,33.4],[-2.3,33.4]],"l":[[-8.6,37.4],[7.3,37.4],[-8.6,41.4]]}}};
+const OWNM = {}, OWNG = {}, OWN_IN = .955; // tops are cut a hair inside the photographed piece, so no floor shows at an edge
+function ownMat(c) { if (OWNM[c]) return OWNM[c]; const col = OWN_COLS[c][1], t = tex('o/own-' + c, () => flatTex(col === 'pine' ? '#e4d0ab' : col, '#ffffff'), { ws: THREE.ClampToEdgeWrapping, wt: THREE.ClampToEdgeWrapping }); return OWNM[c] = shiny(new THREE.MeshStandardMaterial({ map: t, roughness: c ? .34 : .5, metalness: 0, envMapIntensity: c ? .42 : .3 })); }
+function ownGeo(k, c, v) { // a piece's top and sides, drawn round its own middle
+  const key = k + (c ? 1 : 0) + v; if (OWNG[key]) return OWNG[key];
+  const d = OWN[k], A = OWN_AT[c ? 'paint' : 'pine'], at = A.at[k][v % A.at[k].length], h = k === 's' || k === 'l' ? 2.2 : 2, bv = .08, n = d.pts.length, pts = d.pts;
+  const T = { pos: [], nor: [], uv: [], idx: [] }, S = { pos: [], nor: [], uv: [], col: [], idx: [] }, uv = (x, y) => [(at[0] + x * OWN_IN + FW) / (2 * FW), 1 - (at[1] + y * OWN_IN) / A.len];
+  const tv = (x, y, yy) => { T.pos.push(x, yy, y); T.nor.push(0, 1, 0); const u = uv(x, y); T.uv.push(u[0], u[1]); return T.pos.length / 3 - 1; };
+  let area = 0; for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; } const P = area < 0 ? pts.slice().reverse() : pts; // every outline the same way round
+  const en = [], mit = []; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1; en.push([dz / l, -dx / l]); }
+  for (let i = 0; i < n; i++) { const p = en[(i + n - 1) % n], q = en[i]; let mx = p[0] + q[0], mz = p[1] + q[1]; const l = Math.hypot(mx, mz) || 1; mx /= l; mz /= l; const kk = Math.max(.45, mx * q[0] + mz * q[1]); mit.push([mx / kk, mz / kk]); }
+  const inn = P.map((p, i) => [p[0] - mit[i][0] * bv, p[1] - mit[i][1] * bv]), ti = inn.map(q => tv(q[0], q[1], h));
+  for (const t of THREE.ShapeUtils.triangulateShape(inn.map(q => new THREE.Vector2(q[0], q[1])), [])) { const a = inn[t[0]], cc = inn[t[1]], e = inn[t[2]]; if ((cc[1] - a[1]) * (e[0] - a[0]) - (cc[0] - a[0]) * (e[1] - a[1]) >= 0) T.idx.push(ti[t[0]], ti[t[1]], ti[t[2]]); else T.idx.push(ti[t[0]], ti[t[2]], ti[t[1]]); }
+  let per = 0; for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = P[i], b = P[j], len = Math.hypot(b[0] - a[0], b[1] - a[1]), e = en[i], yb = h - bv;
+    const q0 = tv(inn[i][0], inn[i][1], h), q1 = tv(inn[j][0], inn[j][1], h), q2 = tv(b[0], b[1], yb), q3 = tv(a[0], a[1], yb); T.idx.push(q0, q2, q1, q0, q3, q2); // the eased top edge
+    const hi = shade(1.02, .85), mi = shade(.86, .85), lo = shade(.36, .85), ym = yb * .4, U = 15;
+    for (const [ya, yc, ca, cc, va, vc] of [[yb, ym, hi, mi, 1, .4], [ym, 0, mi, lo, .4, 0]]) sawn(S, [[a[0], ya, a[1]], [b[0], ya, b[1]], [b[0], yc, b[1]], [a[0], yc, a[1]]], [e[0], 0, e[1]], ca, cc, [[per / U, va], [(per + len) / U, va], [(per + len) / U, vc], [per / U, vc]]); per += len; }
+  const top = new THREE.BufferGeometry(); top.setAttribute('position', new THREE.Float32BufferAttribute(T.pos, 3)); top.setAttribute('normal', new THREE.Float32BufferAttribute(T.nor, 3)); top.setAttribute('uv', new THREE.Float32BufferAttribute(T.uv, 2)); top.setIndex(T.idx); top.userData.keep = true;
+  const side = accGeo(S); side.userData.keep = true; return OWNG[key] = { top, side, h };
+}
+function ownDisc(v) { const key = 'pd' + v; if (OWNG[key]) return OWNG[key]; const at = OWN_AT.pine.at.p[v % 7], g = new THREE.CircleGeometry(1.3, 28).rotateX(-PI / 2), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, (at[0] + p.getX(i) * .93 + FW) / (2 * FW), 1 - (at[1] + p.getZ(i) * .93) / OWN_AT.pine.len); g.userData.keep = true; return OWNG[key] = g; }
+const capMats = {}; const capMat = col => capMats[col] || (capMats[col] = shiny(new THREE.MeshPhysicalMaterial({ color: col, roughness: .35, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1 })));
+function ownModel(it) { // one loose piece, standing at its spot on the board
+  const g = new THREE.Group(), M = mats(), GG = geos(), d = OWN[it.k];
+  if (it.k === 'p') { const post = new THREE.Mesh(GG.post, M.side); post.scale.set(d.r, 2.3, d.r); post.rotation.y = it.v * 1.3; const top = new THREE.Mesh(ownDisc(it.v + it.c * 3), ownMat(0)); top.position.y = 2.3; top.rotation.y = it.v * 2.1; const cap = new THREE.Mesh(GG.dome, capMat(OWN_CAPS[it.c][1])); cap.position.y = 2.28; cap.scale.set(d.r * .56, .26, d.r * .56); g.add(post, top, cap); }
+  else if (it.k === 'u') { const body = new THREE.Mesh(GG.cyl, capMat(OWN_CAPS[it.c][1])); body.position.y = 1.2; body.scale.set(d.r - .55, 2.4, d.r - .55); const ring = new THREE.Mesh(GG.ring, M.rubber); ring.position.y = 1; ring.scale.set(d.r - .24, 2.2, d.r - .24); const cap = new THREE.Mesh(GG.cap, M.steel); cap.position.y = 2.45; cap.scale.set(.5, .12, .5); g.add(body, ring, cap); }
+  else { const G0 = ownGeo(it.k, it.c, it.v), top = new THREE.Mesh(G0.top, ownMat(it.c)), side = new THREE.Mesh(G0.side, M.side); g.add(top, side); g.rotation.y = -it.a * PI / 12; }
+  g.position.set(it.x, 0, it.y); g.userData.it = it; return g;
+}
+// the shade the loose pieces throw on the floor of their section: how much of the ceiling they hide from each spot
+const SHQ = 5; // dots to the centimetre
+function ownShade(sec, items, old) {
+  const len = sec.y1 - sec.y0, w = Math.round(2 * HW * SHQ), h = Math.round(len * SHQ), cv = old ? old.image : document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff';
+  for (const it of items) { const d = OWN[it.k]; g.beginPath(); if (d.r) g.arc((it.x + HW) * SHQ, (it.y - sec.y0) * SHQ, d.r * SHQ, 0, 7); else ownPts(it).forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] + HW) * SHQ, (q[1] - sec.y0) * SHQ)); g.fill(); }
+  const src = g.getImageData(0, 0, w, h), up = new Float32Array(w * h); for (let i = 0; i < w * h; i++) up[i] = src.data[i * 4] / 255;
+  const blur = (a, r) => { const o = new Float32Array(a.length), t = new Float32Array(a.length); for (let pass = 0; pass < 2; pass++) { const s = pass ? t : a, dst = pass ? o : t; // twice over with a box is close to a soft round blur
+      for (let y = 0; y < h; y++) { let acc = 0; for (let x = -r; x <= r; x++) acc += s[y * w + clamp(x, 0, w - 1)]; for (let x = 0; x < w; x++) { dst[y * w + x] = acc / (2 * r + 1); acc += s[y * w + clamp(x + r + 1, 0, w - 1)] - s[y * w + clamp(x - r, 0, w - 1)]; } }
+      const s2 = dst.slice(); for (let x = 0; x < w; x++) { let acc = 0; for (let y = -r; y <= r; y++) acc += s2[clamp(y, 0, h - 1) * w + x]; for (let y = 0; y < h; y++) { dst[y * w + x] = acc / (2 * r + 1); acc += s2[clamp(y + r + 1, 0, h - 1) * w + x] - s2[clamp(y - r, 0, h - 1) * w + x]; } } }
+    return o; };
+  const b1 = blur(up, 1), b2 = blur(up, 3), b3 = blur(up, 7), out = g.createImageData(w, h);
+  for (let i = 0; i < w * h; i++) { const a = Math.min(.86, .72 * b1[i] + .46 * b2[i] + .34 * b3[i]), dark = 1 - Math.pow(1 - a, 1.15); out.data[i * 4] = 14; out.data[i * 4 + 1] = 10; out.data[i * 4 + 2] = 7; out.data[i * 4 + 3] = Math.round(dark * 255 * (1 - up[i] * .0)); }
+  g.putImageData(out, 0, 0); if (old) { old.needsUpdate = true; return old; } const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function drawOwn(B, g) { // every hand-built section: its pieces, and the shade under them
+  const out = {};
+  for (const s of B.secs) if (s.t === 'ow') { const items = B.own.filter(o => o.sec === s.idx), grp = new THREE.Group(), tx = ownShade(s, items), len = s.y1 - s.y0;
+      const sh = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, len).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sh.position.set(0, .012, s.y0 + len / 2); sh.renderOrder = 0; grp.add(sh);
+      const models = items.map(it => { const m = ownModel(it); grp.add(m); return m; }); g.add(grp); out[s.idx] = { grp, sh, tx, models, sec: s, items }; }
+  return out;
+}
 function tuftGeo() { // a clump of fake turf: many fine blades, dark at the root
   const pos = [], nor = [], col = [], idx = []; let s = 5; const rnd = () => (s = (s * 16807 + 11) % 2147483647) / 2147483647;
   for (let k = 0; k < 260; k++) { const a = rnd() * PI * 2, r = Math.sqrt(rnd()) * (.42 + .2 * Math.sin(a * 3)), x = Math.cos(a) * r, z = Math.sin(a) * r, h = .5 + rnd() * .6, lx = x * .45 + (rnd() - .5) * .42, lz = z * .45 + (rnd() - .5) * .42, wx = Math.cos(a * 5) * .05, wz = Math.sin(a * 5) * .05, g = .7 + rnd() * .5, b = pos.length / 3;
@@ -209,7 +291,7 @@ const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _c1 = new THREE.Color
 const bw = (x, h, z, out) => out.set(x, h, z).applyMatrix4(boardG.matrixWorld); // a spot on the board, as a spot in the room
 let world = null;
 function buildWorld(B) {
-  if (world) { boardG.remove(world.g); scene.remove(world.legs); for (const grp of [world.g, world.legs]) grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); }
+  if (world) { boardG.remove(world.g); scene.remove(world.legs); for (const grp of [world.g, world.legs]) grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); for (const k in world.own) { world.own[k].tx.dispose(); world.own[k].sh.material.dispose(); } }
   { const need = new Set(B.secs.map(s => s.key)), ks = Object.keys(PHOTO); if (ks.length > 14) for (const k of ks) if (!need.has(k)) { const m = PHOTO[k], i = ENV.users.indexOf(m); if (i >= 0) ENV.users.splice(i, 1); for (const c in texCache) if (texCache[c] === m.map) delete texCache[c]; m.map.dispose(); m.dispose(); delete PHOTO[k]; } } // a phone's memory: keep only the photos this board uses
   const M = mats(), GG = geos(), g = new THREE.Group(), W = accs(), L = B.len, d = new THREE.Object3D();
   // the board itself, one section at a time: floor, tops and rail tops from that section's photo; then the rails, the base, a board across each end
@@ -223,8 +305,8 @@ function buildWorld(B) {
   }
   box(pine, SC.pine, -FW, FW, -1.7, -.02, -RUN - RAILW, L + RAILW, dm); box(pine, SC.pine, -FW - .02, -HW - .02, -.02, RAILH - .02, -RUN - RAILW, L + RAILW, dm); box(pine, SC.pine, HW + .02, FW + .02, -.02, RAILH - .02, -RUN - RAILW, L + RAILW, dm);
   box(pine, SC.pine, -FW, FW, -.02, RAILH, -RUN - RAILW, -RUN, lt); box(pine, SC.pine, -FW, FW, -.02, RAILH, L, L + RAILW, lt);
-  for (const P of B.polys) addPoly(W, PH[P.sec], P);
-  for (const p of B.pegs) if (p.kind === 'peg') pflat(PH[p.sec], Array.from({ length: 22 }, (_, k) => [clamp(p.x + p.r * Math.cos(k / 22 * PI * 2), -HW - .02, HW + .02), p.y + p.r * Math.sin(k / 22 * PI * 2)]), p.h);
+  for (const P of B.polys) if (P.own === undefined) addPoly(W, PH[P.sec], P);
+  for (const p of B.pegs) if (p.kind === 'peg' && !p.own) pflat(PH[p.sec], Array.from({ length: 22 }, (_, k) => [clamp(p.x + p.r * Math.cos(k / 22 * PI * 2), -HW - .02, HW + .02), p.y + p.r * Math.sin(k / 22 * PI * 2)]), p.h);
   for (const F of PH) { const me = new THREE.Mesh(accGeo(F.a), F.mat); me.receiveShadow = true; g.add(me); }
   // trestles: a beam under the board every so often, and legs down to the bench
   const legs = new THREE.Group(), LA = { pos: [], nor: [], uv: [], col: [], idx: [] }, sin = Math.sin(TILT), cos = Math.cos(TILT), y00 = BASE + L * sin;
@@ -234,7 +316,7 @@ function buildWorld(B) {
   for (const name in W.all) { const a = W.all[name]; if (!a.idx.length) continue; const me = new THREE.Mesh(accGeo(a), M[name]); const cl = name === 'clear' || name === 'clearTop'; me.receiveShadow = false; if (cl) me.renderOrder = 3; g.add(me); }
   // round things, drawn many at once
   const inst = (geo, mat, list, place, colour) => { if (!list.length) return null; const im = new THREE.InstancedMesh(geo, mat, list.length); list.forEach((o, k) => { d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1); place(o, k); d.updateMatrix(); im.setMatrixAt(k, d.matrix); if (colour) im.setColorAt(k, _c1.set(colour(o, k))); });  if (mat === M.clear) im.renderOrder = 3; g.add(im); return im; };
-  const pegs = B.pegs.filter(p => p.kind === 'peg'), bumps = B.pegs.filter(p => p.kind === 'bumper'), clears = B.pegs.filter(p => p.kind === 'clear');
+  const pegs = B.pegs.filter(p => p.kind === 'peg' && !p.own), bumps = B.pegs.filter(p => p.kind === 'bumper' && !p.own), clears = B.pegs.filter(p => p.kind === 'clear');
   inst(GG.post, M.side, pegs, o => { d.position.set(o.x, 0, o.y); d.scale.set(o.r, o.h, o.r); d.rotation.y = o.x + o.y; }); inst(GG.dome, M.gloss, pegs, o => { d.position.set(o.x, o.h - .02, o.y); d.scale.set(o.r * .56, .26, o.r * .56); }, o => o.cap);
   inst(GG.cyl, M.gloss, bumps, o => { d.position.set(o.x, o.h / 2, o.y); d.scale.set(o.r - .55, o.h, o.r - .55); }, o => o.cap); inst(GG.ring, M.rubber, bumps, o => { d.position.set(o.x, 1, o.y); d.scale.set(o.r - .24, 2.2, o.r - .24); }); inst(GG.cap, M.steel, bumps, o => { d.position.set(o.x, o.h + .05, o.y); d.scale.set(.5, .12, .5); });
   inst(GG.tube, M.clear, clears, o => { d.position.set(o.x, o.h / 2, o.y); d.scale.set(o.r, o.h, o.r); }); inst(GG.ring, M.clearTop, clears, o => { d.position.set(o.x, o.h, o.y); d.scale.set(o.r - .1, .7, o.r - .1); });
@@ -252,7 +334,8 @@ function buildWorld(B) {
   scene.add(props); legs.add(props);
   boardG.add(g); boardG.rotation.x = TILT; boardG.position.set(0, y00, 0); boardG.updateMatrixWorld(true); scene.add(legs);
   const c = []; for (const x of [-FW - 2, FW + 2]) for (const h of [-3, RAILH + 3]) for (const z of [-20, L + 3]) c.push(bw(x, h, z, new THREE.Vector3()));
-  world = { g, legs, B, gate, discs, hi: null, corners: c, mid: bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
+  const own = drawOwn(B, g);
+  world = { g, legs, B, gate, discs, own, hi: null, corners: c, mid: bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
   return world;
 }
 function highlight(secs, bad) { // a bright frame round some sections
@@ -262,7 +345,7 @@ function highlight(secs, bad) { // a bright frame round some sections
     for (const [w, dd, x, z] of [[.45, len, -HW - RAILW / 2, s.y0 + len / 2], [.45, len, HW + RAILW / 2, s.y0 + len / 2], [2 * HW + RAILW, .45, 0, s.y0 + .25], [2 * HW + RAILW, .45, 0, s.y1 - .25]]) { const me = new THREE.Mesh(new THREE.BoxGeometry(w, .3, dd), mat); me.position.set(x, y, z); me.renderOrder = 10; grp.add(me); } }
   world.hi = grp; world.g.add(grp);
 }
-function parkMarbles(B) { meshes.forEach((m, k) => { m.visible = k < B.starts.length; if (m.visible) m.position.set(B.starts[k], R, B.startY); }); }
+function parkMarbles(B) { for (const k in CUM) CUM[k].mesh.visible = false; meshes.forEach((m, k) => { m.visible = k < B.starts.length; if (m.visible) m.position.set(B.starts[k], R, B.startY); }); }
 
 // ---------------------------------------------------------------- sound
 const SFX = { ctx: null, buf: {}, on: store.get('snd', true), loops: {} }, ANN = { on: store.get('ann', true), busy: 0, q: null, last: {} };
@@ -301,16 +384,32 @@ function runs() { return store.get('boards', []); }
 function saveRun() { if (G.mode !== 'ed' || !G.id) return; const all = runs(), i = all.findIndex(r => r.id === G.id), rec = { id: G.id, name: G.name, p: pack(G.pieces), t: Date.now(), best: (all[i] && all[i].p === pack(G.pieces)) ? all[i].best : 0 }; if (i >= 0) all[i] = rec; else all.unshift(rec); store.set('boards', all); }
 
 // ---- the front screen
-const ICON = { rv: 'M9 3 C2 9 20 12 12 17 S14 23 20 24', dm: 'M15 3 L24 13 L15 23 L6 13 Z', is: 'M15 3 C24 6 19 11 21 14 S22 23 15 23 S7 17 9 14 S6 6 15 3 Z', tr: 'M4 4 L20 11 L4 15 M26 13 L11 19 L26 23', pg: 'M7 6 h.01 M15 6 h.01 M23 6 h.01 M11 13 h.01 M19 13 h.01 M7 20 h.01 M15 20 h.01 M23 20 h.01', sl: 'M4 4 L12 9 M26 4 L18 9 M15 12 L7 17 M15 12 L23 17 M4 19 L12 24 M26 19 L18 24', br: 'M3 5 L21 9 M27 12 L9 16 M3 19 L21 23', tt: 'M15 3 a10 10 0 1 0 .01 0 M15 9 a4 4 0 1 0 .01 0 M21 7 l3 -1 l-1 3', ln: 'M9 3 L6 8 L9 13 L6 18 L9 23 M15 3 L12 8 L15 13 L12 18 L15 23 M21 3 L18 8 L21 13 L18 18 L21 23', sn: 'M13 3 V5 Q13 7 24 9 a3 3 0 0 1 0 5 L7 15 a3 3 0 0 0 0 5 L17 21 V24', wd: 'M4 4 Q5 15 13 16 M26 4 Q25 15 17 16', ac: 'M5 4 a7 7 0 0 1 0 12 M25 4 a7 7 0 0 0 0 12 M15 7 a3 3 0 1 0 .01 0 M5 19 L13 24 M25 19 L17 24', bp: 'M9 7 a3 3 0 1 0 .01 0 M21 7 a3 3 0 1 0 .01 0 M15 17 a3 3 0 1 0 .01 0', fn: 'M4 4 L13 14 V23 M26 4 L17 14 V23', op: 'M9 6 L15 11 L21 6 M9 14 L15 19 L21 14', start: 'M4 13 H26 M8 8 h.01 M13 8 h.01 M18 8 h.01 M23 8 h.01', fin: 'M4 4 L13 12 V23 M26 4 L17 12 V23 M4 23 H26' };
-const icon = k => `<svg viewBox="0 0 30 26" fill="none" stroke="currentColor" stroke-width="${k === 'pg' ? 4 : 2.2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"dm00":[736,83],"dm01":[819,83],"dm10":[902,134],"dm11":[1036,134],"fin":[1170,125],"fn0":[1295,66],"fn1":[1361,66],"is00":[1427,123],"is01":[1550,123],"is10":[1673,177],"is11":[1850,177],"ln0":[2027,74],"ln1":[2101,126],"op01":[2227,57],"op10":[2284,114],"op11":[2398,114],"pg0":[2512,81],"pg1":[2593,134],"rv00":[2727,114],"rv01":[2841,114],"rv02":[2955,114],"rv10":[3069,195],"rv11":[3264,195],"rv12":[3459,195],"sl0":[3654,101],"sl1":[3755,160],"sn00":[3915,133],"sn01":[4048,133],"sn02":[4181,133],"sn10":[4314,190],"sn11":[4504,190],"sn12":[4694,190],"tr00":[4884,123],"tr01":[5007,123],"tr10":[5130,191],"tr11":[5321,191],"tt":[5512,107],"wd0":[5619,61],"wd1":[5680,61],"wd2":[5741,61],"ow":[5802,113]};
+const THIMG = new Image(); THIMG.onload = () => { THIMG.ok = true; drawPlans(); }; THIMG.src = 'img/ui/thumbs.webp?v=' + BUILD;
+// a section's photograph, small, as the background of a little box: w and h are the box's size
+function thumb(key, w, h, flip) { const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; }
+const pieceKey = p => p.t === 'ow' ? 'ow' : photoKey(p.t, p);
+// a board's plan: the whole board from overhead, drawn from the sections' photographs, start at the left, wrapped onto as many rows as it needs
+function drawPlan(cv) {
+  if (!THIMG.ok) return; const W = Math.max(200, Math.round(cv.parentElement.clientWidth - 28)), B = buildBoard(unpack(cv.dataset.p), { n: 10 }), RH = 30, GAP = 5, sc = RH / (2 * FW), tot = B.len * sc, rows = Math.max(1, Math.ceil(tot / W)), per = tot / rows, dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const H = rows * (RH + GAP) - GAP; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.aspectRatio = W + ' / ' + H; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingQuality = 'high';
+  for (let r = 0; r < rows; r++) { g.save(); g.beginPath(); g.rect(0, r * (RH + GAP), per, RH); g.clip(); g.translate(-r * per, r * (RH + GAP)); g.transform(0, 1, 1, 0, 0, 0); // across the board runs down the strip, along it runs to the right
+    for (const s of B.secs) { const a = s.y0 * sc, b = s.y1 * sc; if (b < r * per - 1 || a > (r + 1) * per + 1) continue; const t = THUMBS[s.key] || THUMBS.op10, len = s.y1 - s.y0, full = s.key === 'op10' ? 40 : len, sh = t[1] * Math.min(1, len / full);
+      g.save(); if (s.m) { g.translate(RH, 0); g.scale(-1, 1); } g.drawImage(THIMG, 0, t[0], 96, sh, 0, a, RH, b - a); g.restore();
+      for (const o of B.own) if (o.sec === s.idx) { const d = OWN[o.k]; g.fillStyle = d.r ? (o.k === 'u' ? '#c8261e' : '#e4d0ab') : OWN_COLS[o.c][1] === 'pine' ? '#e4d0ab' : OWN_COLS[o.c][1]; g.beginPath(); if (d.r) g.arc((o.x + FW) * sc, o.y * sc, d.r * sc, 0, 7); else ownPts(o).forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] + FW) * sc, q[1] * sc)); g.fill(); } }
+    g.restore(); }
+}
+function drawPlans() { if (G.mode === 'home') document.querySelectorAll('#home canvas[data-p]').forEach(drawPlan); }
 const secs = n => n === 1 ? '1 section' : n + ' sections';
+function homeShift() { viewShift = Math.round(window.innerHeight * (camera.aspect < 1 ? .2 : .17)); viewShiftX = 0; resize(); }
 function home() {
-  G.mode = 'home'; G.race = null; show('home'); $('count').style.display = 'none'; viewShift = 0; resize();
+  G.mode = 'home'; G.race = null; show('home'); $('count').style.display = 'none';
   const mine = runs(); $('minehead').style.display = mine.length ? '' : 'none';
-  $('mine').innerHTML = mine.map(r => `<div class="card"><b>${esc(r.name)}</b><p>${secs(unpack(r.p).length)}${r.best ? ' · best ' + r.best.toFixed(1) + ' s' : ''}</p><div class="row"><button class="btn sm" data-race="${r.id}">Race</button><button class="btn sm ghost" data-edit="${r.id}">Edit</button></div></div>`).join('');
-  $('tpls').innerHTML = TEMPLATES.map((t, i) => `<div class="card"><b>${esc(t.name)}</b><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm ghost" data-te="${i}">Change it</button></div></div>`).join('');
+  $('mine').innerHTML = mine.map(r => `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${r.best ? ', best time ' + r.best.toFixed(1) + ' seconds' : ''}</p><div class="row"><button class="btn sm" data-race="${r.id}">Race</button><button class="btn sm line" data-edit="${r.id}">Change it</button></div></article>`).join('');
+  $('tpls').innerHTML = TEMPLATES.map((t, i) => `<article class="plan paper"><canvas data-p="${t.p}"></canvas><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm line" data-te="${i}">Change it</button></div></article>`).join('');
   if (!G.T || G.homeT !== G.T) { G.pieces = unpack(TEMPLATES[0].p); rebuild(false); G.homeT = G.T; }
-  bw(0, 0, 34, ed.tgt2); ed.dist2 = camera.aspect < 1 ? 78 : 62; ed.el2 = .42; ed.az2 = PI; ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2; ed.el = ed.el2; ed.az = ed.az2;
+  homeShift(); drawPlans();
+  bw(0, 0, 30, ed.tgt2); ed.dist2 = camera.aspect < 1 ? 86 : 70; ed.el2 = .4; ed.az2 = PI; ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2; ed.el = ed.el2; ed.az = ed.az2;
   parkMarbles(G.T); sndLabels(); loop('roll', 0);
 }
 function openRun(rec, copy) { G.pieces = unpack(rec.p); G.name = copy ? rec.name + ' (mine)' : rec.name; G.id = copy ? 'r' + Date.now().toString(36) : rec.id; G.sel = -1; editor(); }
@@ -319,25 +418,27 @@ function newRun(pieces, name) { G.pieces = pieces; G.name = name; G.id = 'r' + D
 // ---- the builder
 function rebuild(checkIt = true) {
   G.T = buildBoard(G.pieces, { n: 9 }); buildWorld(G.T); parkMarbles(G.T); shadowBox(world.mid.x, world.mid.y, world.mid.z, 200); G.rep = null;
-  if (checkIt) { $('edmsg').className = ''; $('edmsg').textContent = 'Rolling test marbles down it…'; clearTimeout(G.chk); G.chk = setTimeout(runCheck, 60); }
+  if (checkIt) { setTag($('edmsg'), '', 'Rolling test marbles down it…'); clearTimeout(G.chk); G.chk = setTimeout(runCheck, 60); }
 }
 const pname = pc => pc === 0 ? 'the start' : pc > G.pieces.length ? 'the finish' : `section ${pc} (${PIECES[G.pieces[pc - 1].t].name})`;
 function runCheck() {
   const T = G.T, m = $('edmsg'); if (G.mode !== 'ed' || !T) return;
   const a = check(T, 9, 7, 420), b = check(T, 9, 23, 420), stalls = {}; for (const r of [a, b]) for (const k in r.stalls) stalls[k] = (stalls[k] || 0) + r.stalls[k];
-  const worst = o => Object.keys(o).sort((x, y) => o[y] - o[x])[0], secsN = Math.round((a.first + b.first) / 2);
+  const worst = o => Object.keys(o).sort((x, y) => o[y] - o[x])[0], secsN = Math.round((a.first + b.first) / 2), jam = Math.max(a.jam, b.jam);
   G.rep = { stalls, secs: secsN, warn: Object.keys(stalls).map(Number) };
-  if (!a.done || !b.done || Object.keys(stalls).length) { const k = +(worst(stalls) || 0); G.rep.go = k; m.className = 'warn'; m.textContent = `Marbles get held up at ${pname(k)}. They still get down: the board gets a tap.`; }
-  else { m.className = 'good'; m.textContent = `Clean board: every marble made it down in two test races. The winner takes about ${secsN < 90 ? secsN + ' seconds' : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`; }
+  if (jam) { const k = (a.jam ? a : b).stuck[0].sec; G.rep.go = k; if (!G.rep.warn.includes(k)) G.rep.warn.push(k); setTag(m, 'bad', jam >= 9 ? `No test marble gets past ${pname(k)}. Open a way through.` : `${jam} of 9 test marbles never get past ${pname(k)}. Open a wider way through.`); }
+  else if (!a.done || !b.done || Object.keys(stalls).length) { const k = +(worst(stalls) || 0); G.rep.go = k; setTag(m, 'warn', `Marbles get held up at ${pname(k)}. They still get down: the board gets a tap.`); }
+  else setTag(m, 'good', `Clean board: every marble made it down in two test races. The winner takes about ${secsN < 90 ? secsN + ' seconds' : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`);
   strip(); if (G.sel < 0) highlight([], false);
 }
 function strip() {
   const rep = G.rep || {}, cls = pc => (rep.warn && rep.warn.includes(pc) ? ' warn' : '');
-  $('strip').innerHTML = `<button class="pc fix${cls(0)}" data-fix="0">${icon('start')}Start</button>` + G.pieces.map((p, i) => `<button class="pc${i === G.sel ? ' on' : ''}${cls(i + 1)}" data-i="${i}">${icon(p.t)}${i + 1} ${PIECES[p.t].name}</button>`).join('') + `<button class="pc fix${cls(G.pieces.length + 1)}" data-fix="1">${icon('fin')}Finish</button>`;
+  $('strip').innerHTML = `<button class="pc fix${cls(0)}" data-fix="0"><i style="${thumb('op10', 60, 44)}"></i>Start</button>` + G.pieces.map((p, i) => `<button class="pc${i === G.sel ? ' on' : ''}${cls(i + 1)}" data-i="${i}"><i style="${thumb(pieceKey(p), 60, 44, p.m)}"></i>${i + 1} ${PIECES[p.t].own ? 'Your own' : PIECES[p.t].name}</button>`).join('') + `<button class="pc fix${cls(G.pieces.length + 1)}" data-fix="1"><i style="${thumb('fin', 60, 44)}"></i>Finish</button>`;
   const p = G.pieces[G.sel]; $('edtools').style.display = p ? 'flex' : 'none';
-  $('opts').innerHTML = p ? Object.keys(PIECES[p.t].opt).map(k => `<div class="grp">${PIECES[p.t].opt[k].map((lab, v) => `<button class="chip${p[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${lab}</button>`).join('')}</div>`).join('') : `<p class="small" style="padding:6px 4px">${G.pieces.length ? 'Tap a section to change it. New sections go after the one you picked, or at the end.' : 'An empty board: just the start gate and the finish. Add a section.'}</p>`;
+  $('opts').innerHTML = p ? Object.keys(PIECES[p.t].opt).map(k => `<div class="grp">${PIECES[p.t].opt[k].map((lab, v) => `<button class="chip${p[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${lab}</button>`).join('')}</div>`).join('') + (PIECES[p.t].own ? `<div class="grp"><button class="btn sm" id="owopen">Open the workbench</button><span class="small">${(n => n ? (n === 1 ? '1 piece' : n + ' pieces') + ' on it' : 'Nothing on it yet')(ownList(p.x).length)}</span></div>` : '')
+    : `<p class="small">${G.pieces.length ? 'Tap a section to change it. New sections go after the one you picked, or at the end.' : 'An empty board: just the start gate and the finish. Add a section.'}</p>`;
   const on = $('strip').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-  setTimeout(() => { const h = $('edpanel').offsetHeight; if (G.mode === 'ed' && Math.abs(viewShift - h * .42) > 12) { viewShift = Math.round(h * .42); resize(); } }, 0);
+  setTimeout(() => { const h = $('edpanel').offsetHeight; if (G.mode === 'ed' && (Math.abs(viewShift - h * .42) > 12 || viewShiftX)) { viewShift = Math.round(h * .42); viewShiftX = 0; resize(); } }, 0);
 }
 function select(i, look = true) { G.sel = i; strip(); if (i >= 0) { highlight([i + 1], false); if (look) lookAt(i + 1); } else highlight([], false); }
 function lookAt(pc) { const s = G.T.secs[pc]; if (!s) return; bw(0, 0, (s.y0 + s.y1) / 2, ed.tgt2); const len = s.y1 - s.y0, tall = camera.aspect < 1; ed.dist2 = clamp((tall ? 2.5 : 1.25) * Math.max(len, 36) + 30, 80, 900); ed.el2 = .95; ed.az2 = PI - .32; }
@@ -347,51 +448,54 @@ function fitCam(snap) { // stand at the top end, a little to one side, looking d
 }
 function changed(keepSel) { rebuild(); if (!keepSel) G.sel = Math.min(G.sel, G.pieces.length - 1); strip(); if (G.sel >= 0) { highlight([G.sel + 1], false); lookAt(G.sel + 1); } else fitCam(); saveRun(); }
 function editor() {
-  G.mode = 'ed'; show('ed'); $('count').style.display = 'none'; $('edname').value = G.name; G.race = null; loop('roll', 0); rebuild(); strip(); fitCam(true); saveRun();
+  G.mode = 'ed'; show('ed'); viewShiftX = 0; $('count').style.display = 'none'; $('edname').value = G.name; G.race = null; loop('roll', 0); rebuild(); strip(); fitCam(true); saveRun();
   if (!store.get('hinted', 0)) { store.set('hinted', 1); $('edhint').style.display = ''; } else $('edhint').style.display = 'none';
 }
-function addPiece(t) { const at = G.sel >= 0 ? G.sel + 1 : G.pieces.length; if (G.pieces.length >= MAXP) { toast(`That is the longest a board can be: ${MAXP} sections.`); return; } G.pieces.splice(at, 0, newPiece(t)); G.sel = at; changed(true); }
+function addPiece(t) { const at = G.sel >= 0 ? G.sel + 1 : G.pieces.length; if (G.pieces.length >= MAXP) { toast(`That is the longest a board can be: ${MAXP} sections.`); return; } G.pieces.splice(at, 0, newPiece(t)); G.sel = at; changed(true); if (PIECES[t].own) ownOpen(at); }
 
 // ---- racing
-const swatch = d => `background:radial-gradient(circle at 34% 30%, #fff 0 7%, ${d.ui} 40%, ${d.dk} 100%)`;
 function setupSheet() {
   if (!G.players || !G.players.length) { let who = 'You'; try { who = JSON.parse(localStorage.getItem('mb.who') || '""') || localStorage.getItem('mb.who') || 'You'; } catch (e) { who = localStorage.getItem('mb.who') || 'You'; } G.players = [{ name: String(who).slice(0, 14), mi: 0 }]; }
-  G.active = clamp(G.active, 0, G.players.length - 1); const used = G.players.map(p => p.mi), maxC = 10 - G.players.length; G.comp = clamp(G.comp, G.players.length > 1 ? 0 : 1, Math.min(8, maxC));
-  $('players').innerHTML = G.players.map((p, i) => `<div class="prow${i === G.active ? ' on' : ''}" data-p="${i}"><i style="${swatch(MARBLES[p.mi])}"></i><input value="${esc(p.name)}" maxlength="14" data-pn="${i}" aria-label="Name" autocomplete="off">${G.players.length > 1 ? `<button data-px="${i}" aria-label="Take ${esc(p.name)} out">&#10005;</button>` : ''}</div>`).join('');
-  $('padd').style.display = G.players.length < 6 ? '' : 'none'; $('mhead').textContent = G.players.length > 1 ? `Pick a marble for ${G.players[G.active].name || 'this player'}` : 'Pick your marble';
-  $('mgrid').innerHTML = MARBLES.map((d, i) => `<button class="mb${G.players[G.active].mi === i ? ' on' : ''}${used.includes(i) && G.players[G.active].mi !== i ? ' used' : ''}" data-m="${i}"><i style="${swatch(d)}"></i>${esc(d.name)}</button>`).join('');
+  for (const p of G.players) if (p.cu && !mineRec(p.cu)) { delete p.cu; p.mi = MARBLES.findIndex((d, i) => !G.players.some(q => q !== p && q.mi === i)); }
+  G.active = clamp(G.active, 0, G.players.length - 1); const act = G.players[G.active], maxC = 10 - G.players.length; G.comp = clamp(G.comp, G.players.length > 1 ? 0 : 1, Math.min(8, maxC));
+  const taken = (k, v) => G.players.some((p, i) => i !== G.active && p[k] === v);
+  $('players').innerHTML = G.players.map((p, i) => `<div class="prow${i === G.active ? ' on' : ''}" data-p="${i}">${mi(p)}<input value="${esc(p.name)}" maxlength="14" data-pn="${i}" aria-label="Name" autocomplete="off">${G.players.length > 1 ? `<button data-px="${i}" aria-label="Take ${esc(p.name)} out">&#10005;</button>` : ''}</div>`).join('');
+  $('padd').style.display = G.players.length < 6 ? '' : 'none'; $('mhead').textContent = G.players.length > 1 ? `Pick a marble for ${act.name || 'this player'}` : 'Pick your marble';
+  $('mgrid').innerHTML = MARBLES.map((d, i) => `<button class="mb${!act.cu && act.mi === i ? ' on' : ''}${taken('mi', i) ? ' used' : ''}" data-m="${i}">${mi({ mi: i })}${esc(d.name)}</button>`).join('')
+    + MINE.map(r => `<button class="mb${act.cu === r.id ? ' on' : ''}${taken('cu', r.id) ? ' used' : ''}" data-cu="${r.id}">${mi({ cu: r.id })}${esc(r.name)}</button>`).join('') + `<button class="mb new" data-paint="1"><i class="mi">+</i>Paint one</button>`;
   $('cnum').textContent = G.comp; $('cnote').textContent = `${G.players.length + G.comp} marbles at the gate`;
   store.set('players', G.players); store.set('comp', G.comp);
 }
-function field() { const f = G.players.map(p => ({ mi: p.mi, name: p.name || 'Player', human: true })), free = MARBLES.map((d, i) => i).filter(i => !f.some(x => x.mi === i)); for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; } for (let k = 0; k < G.comp && free.length; k++) { const mi = free.shift(); f.push({ mi, name: MARBLES[mi].name, human: false }); } return f; }
+function field() { const f = G.players.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name || 'Player', human: true } : { mi: p.mi || 0, name: p.name || 'Player', human: true }), free = MARBLES.map((d, i) => i).filter(i => !f.some(x => x.mi === i)); for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; } for (let k = 0; k < G.comp && free.length; k++) { const mi = free.shift(); f.push({ mi, name: MARBLES[mi].name, human: false }); } return f; }
 const CAMS = ['Following the leader', 'Following my marble', 'From overhead', 'From the front'];
-function startRace(f, test) {
-  $('setup').classList.remove('on'); const B = buildBoard(G.pieces, { n: f.length }); buildWorld(B); highlight([], false);
+function startRace(f, test, opt = {}) {
+  $('setup').classList.remove('on'); const B = buildBoard(opt.pieces || G.pieces, { n: f.length }); buildWorld(B); highlight([], false);
   const sim = makeSim(B, f.length, (Math.random() * 1e9) | 0); for (let k = 0; k < 200; k++) step(sim);
-  meshes.forEach(m => m.visible = false); f.forEach((p, k) => { const me = meshes[p.mi]; me.visible = true; me.quaternion.set(Math.random() - .5, Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); p.mesh = me; });
+  everyMesh().forEach(m => m.visible = false); f.forEach((p, k) => { const me = p.cu ? cuMesh(p.cu) : meshes[p.mi]; me.visible = true; me.quaternion.set(Math.random() - .5, Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); p.mesh = me; });
   const me = f.findIndex(p => p.human);
-  G.race = { B, sim, f, test, phase: 'count', t: 0, acc: 0, lead: -1, leadT: 0, cam: test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0 };
+  G.race = { B, sim, f, test, back: opt.back, phase: 'count', t: 0, acc: 0, lead: -1, leadT: 0, cam: opt.cam !== undefined ? opt.cam : test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0 };
   if (G.race.me < 0 && G.race.cam === 1) G.race.cam = 0;
-  G.mode = 'race'; show('hud'); viewShift = 0; resize(); $('hquit').textContent = test ? 'Back to building' : 'Leave'; $('hcam').textContent = 'Camera'; $('feed').classList.remove('on'); $('count').style.display = 'flex'; $('count').textContent = '3'; blip(520, .12, .3);
+  G.mode = 'race'; show('hud'); viewShift = viewShiftX = 0; resize(); $('hquit').textContent = test ? 'Back to building' : 'Leave'; $('hcam').textContent = 'Camera'; $('feed').classList.remove('on'); $('count').style.display = 'flex'; $('count').textContent = '3'; blip(520, .12, .3);
   sndInit(); hud(true);
 }
 function feed(t) { const e = $('feed'); e.textContent = t; e.classList.add('on'); clearTimeout(feed.t); feed.t = setTimeout(() => e.classList.remove('on'), 2600); }
 function hud(force) {
   const r = G.race; if (!r) return; const st = standing(r.sim);
-  $('hpos').innerHTML = st.map((m, k) => { const p = r.f[m.id]; return `<div class="${p.human ? 'me' : ''}"><span>${k + 1}</span><i style="${swatch(MARBLES[p.mi])}"></i>${esc(p.human ? p.name : MARBLES[p.mi].name)}${m.state === 2 ? ' &#10003;' : ''}</div>`; }).join('');
+  $('hpos').innerHTML = st.map((m, k) => { const p = r.f[m.id]; return `<div class="${p.human ? 'me' : ''}"><span>${k + 1}</span>${mi(p)}${esc(p.human ? p.name : pdef(p).name)}${m.state === 2 ? ' &#10003;' : ''}</div>`; }).join('');
   $('htime').textContent = r.sim.raceT.toFixed(1);
 }
 function results() {
   const r = G.race, st = standing(r.sim), win = st[0], wp = r.f[win.id]; G.mode = 'res'; show('res');
-  $('rhead').textContent = wp.human ? `${wp.name} wins!` : `${MARBLES[wp.mi].name} wins`;
-  $('rlist').innerHTML = st.map((m, k) => { const p = r.f[m.id]; return `<div class="${p.human ? 'me' : ''}"><b>${k + 1}</b><i style="${swatch(MARBLES[p.mi])}"></i><span>${esc(p.human ? p.name + ' · ' + MARBLES[p.mi].name : MARBLES[p.mi].name)}</span><em>${m.state === 2 ? (k ? '+' + (m.fin - win.fin).toFixed(2) : m.fin.toFixed(2) + ' s') : 'still rolling'}</em></div>`; }).join('');
-  const all = runs(), i = all.findIndex(x => x.id === G.id); let note = 'All results under protest. Uncle Dave';
-  const wt = win.fin; if (i >= 0 && win.state === 2 && (!all[i].best || wt < all[i].best)) { if (all[i].best) note = `A new best time for this board: ${wt.toFixed(2)} s. ` + note; all[i].best = wt; store.set('boards', all); }
+  $('rhead').textContent = win.state !== 2 ? 'Nobody reached the finish' : wp.human ? `${wp.name} wins!` : `${pdef(wp).name} wins`;
+  $('rlist').innerHTML = st.map((m, k) => { const p = r.f[m.id], d = pdef(p); return `<div class="${p.human ? 'me' : ''}"><b>${k + 1}</b>${mi(p)}<span>${esc(p.human ? p.name + ', ' + d.name : d.name)}</span><em>${m.state === 2 ? (k ? '+' + (m.fin - win.fin).toFixed(2) : m.fin.toFixed(2) + ' s') : r.sim.jam ? 'stuck on the board' : 'still rolling'}</em></div>`; }).join('');
+  const all = runs(), i = all.findIndex(x => x.id === G.id); let note = r.sim.jam ? 'Some marbles could not get through this board. Change the board and test it again.' : 'All results under protest. Uncle Dave';
+  const wt = win.fin; if (i >= 0 && win.state === 2 && (!all[i].best || wt < all[i].best)) { if (all[i].best) note = `A new best time for this board: ${wt.toFixed(2)} seconds. ` + note; all[i].best = wt; store.set('boards', all); }
   $('rnote').textContent = note; const B = r.B; bw(0, 0, (B.slot[0] + B.slot[1]) / 2 - 4, ed.tgt2); ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2 = 52; ed.el = ed.el2 = .95; ed.az = ed.az2 = PI; camera.up.set(0, 1, 0);
 }
-function leave() { const r = G.race; if (!r) return; $('count').style.display = 'none'; loop('roll', 0); camera.up.set(0, 1, 0); if (r.test || G.from === 'ed') editor(); else home(); }
-function endTest() { const r = G.race, st = r.sim.events.filter(e => e.k === 'stall').length, w = standing(r.sim)[0]; camera.up.set(0, 1, 0); editor(); toast(st ? `Test done: marbles were held up ${st} time${st > 1 ? 's' : ''}. The line at the top says where.` : `Test done: every marble made it down. The winner took ${w.fin.toFixed(1)} seconds.`, 3600); }
+function leave() { const r = G.race; if (!r) return; $('count').style.display = 'none'; loop('roll', 0); camera.up.set(0, 1, 0); if (r.back === 'own') ownOpen(OW.i); else if (r.test || G.from === 'ed') editor(); else home(); }
+function endTest() { const r = G.race, st = r.sim.events.filter(e => e.k === 'stall').length, w = standing(r.sim)[0]; camera.up.set(0, 1, 0); if (r.back === 'own') { ownOpen(OW.i); return; } editor(); toast(r.sim.jam ? `Test done: ${r.sim.jam} marble${r.sim.jam > 1 ? 's' : ''} never got through. The tag at the top says where.` : st ? `Test done: marbles were held up ${st} time${st > 1 ? 's' : ''}. The line at the top says where.` : `Test done: every marble made it down. The winner took ${w.fin.toFixed(1)} seconds.`, 3600); }
 
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _dq = new THREE.Quaternion(), _up = new THREE.Vector3();
 function raceFrame(dt) {
   const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt;
@@ -408,15 +512,15 @@ function raceFrame(dt) {
   if (fx.peg > 6) blip(1500 + Math.random() * 700, .05, clamp(fx.peg / 200, .03, .13), 'sine'); if (fx.bump > 6) blip(230 + Math.random() * 60, .1, clamp(fx.bump / 110, .05, .25), 'triangle'); fx.clack = fx.knock = fx.peg = fx.bump = 0;
   // the story of the race
   const st = standing(sim), lead = st[0];
-  while (r.n < sim.events.length) { const e = sim.events[r.n++], p = r.f[e.m], d = MARBLES[p.mi], nm = p.human ? p.name : d.name;
+  while (r.n < sim.events.length) { const e = sim.events[r.n++], p = r.f[e.m], d = pdef(p), nm = p.human ? p.name : d.name;
     if (e.k === 'fin') { if (sim.finished === 1) { feed(`${nm} wins!`); say('winx', 3); play('cheer', .6); r.winT = r.t; } else if (sim.finished === 2 && e.t - st[0].fin < .25) say('photo', 2); } }
   if (r.phase === 'go' && sim.raceT > 3 && lead.state !== 2) {
-    if (lead.id !== r.lead) { r.leadT += dt; if (r.leadT > 1) { const p = r.f[lead.id], d = MARBLES[p.mi]; if (r.lead >= 0) { feed(`${p.human ? p.name : d.name} takes the lead`); say(d.a !== undefined && Math.random() < .6 ? 'lead' + d.a + 'b' : 'leadx' + pick([1, 2]), 2, 6); } r.lead = lead.id; r.leadT = 0; r.sinceLead = 0; } } else { r.leadT = 0; r.sinceLead = (r.sinceLead || 0) + dt; }
-    if (st.length > 1 && st[1].state !== 2) { const gap = lead.y - st[1].y, d = MARBLES[r.f[lead.id].mi]; if (gap > 45 && lead.id === r.lead) say(d.a !== undefined ? 'ahead' + d.a : 'aheadx', 1, 22); else if (gap < 2 && lead.y > B.len * .75) say('close', 1, 25); else if (r.sinceLead > 14 && d.a !== undefined) say('still' + d.a, 1, 30); }
+    if (lead.id !== r.lead) { r.leadT += dt; if (r.leadT > 1) { const p = r.f[lead.id], d = pdef(p); if (r.lead >= 0) { feed(`${p.human ? p.name : d.name} takes the lead`); say(d.a !== undefined && Math.random() < .6 ? 'lead' + d.a + 'b' : 'leadx' + pick([1, 2]), 2, 6); } r.lead = lead.id; r.leadT = 0; r.sinceLead = 0; } } else { r.leadT = 0; r.sinceLead = (r.sinceLead || 0) + dt; }
+    if (st.length > 1 && st[1].state !== 2) { const gap = lead.y - st[1].y, d = pdef(r.f[lead.id]); if (gap > 45 && lead.id === r.lead) say(d.a !== undefined ? 'ahead' + d.a : 'aheadx', 1, 22); else if (gap < 2 && lead.y > B.len * .75) say('close', 1, 25); else if (r.sinceLead > 14 && d.a !== undefined) say('still' + d.a, 1, 30); }
   }
   raceCam(dt, r, st);
   r.hudT += dt; if (r.hudT > .25) { r.hudT = 0; hud(); }
-  if (sim.done || (r.winT && r.t - r.winT > 45)) { r.endT += dt; if (r.endT > (r.test ? .8 : 1.6)) { loop('roll', 0); if (r.test) endTest(); else { say(pick(['over1', 'over2']), 1); play('fanfare', .5); results(); } } }
+  if (sim.done || (r.winT && r.t - r.winT > 45)) { r.endT += dt; if (r.endT > (r.test ? .8 : 1.6)) { loop('roll', 0); if (r.test) endTest(); else { if (!sim.jam || sim.finished) { say(pick(['over1', 'over2']), 1); play('fanfare', .5); } results(); } } }
 }
 // the camera is a phone held over the board: behind the marbles and looking down the run, or straight overhead
 function raceCam(dt, r, st) {
@@ -436,6 +540,124 @@ function raceCam(dt, r, st) {
   camera.lookAt(r.ct); camera.rotateZ(r.roll); shadowBox(r.ct.x, r.ct.y, r.ct.z, 70); { const m = f; bw(m.x, R, m.y, _a); const fd = camera.position.distanceTo(_a); r.focus = snap || !r.focus ? fd : lerp(r.focus, fd, 1 - Math.exp(-dt * 4)); }
 }
 
+// ---------------------------------------------------------------- the workbench: one stretch of board, seen from straight overhead, to put pieces on by hand
+const OW = { i: -1, sel: -1, list: [], drag: null, ring: null, marks: null, cam: { H: 80, z: 20 }, len: 40 };
+const owW = () => world && world.own[OW.i + 1];
+function boardPt(cx, cy) { if (!world) return null; ndc.set(cx / window.innerWidth * 2 - 1, -(cy / window.innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); if (!ray.ray.intersectPlane(world.plane, _a)) return null; boardG.worldToLocal(_a); return { x: _a.x, y: _a.z }; }
+function freeBox(top, panel) { const w = window.innerWidth, h = window.innerHeight, t = top.getBoundingClientRect().bottom + 10, p = panel.getBoundingClientRect(); return p.left > w * .5 && p.width < w * .5 ? [10, t, p.left - 10, h - 10] : [10, t, w - 10, p.top - 10]; }
+function ownCam() { // fit the stretch into whatever room the bars and the tray leave
+  const W = owW(); if (!W) return; const w = window.innerWidth, h = window.innerHeight, f = freeBox($('owmsg'), $('owpanel')), ppc = Math.max(3, Math.min((f[2] - f[0]) / (2 * FW + 1), (f[3] - f[1]) / (OW.len + 1.5)));
+  OW.cam.H = (h / 2) / (ppc * Math.tan(23 * PI / 180)); OW.cam.z = (W.sec.y0 + W.sec.y1) / 2; viewShiftX = Math.round(w / 2 - (f[0] + f[2]) / 2); viewShift = Math.round(h / 2 - (f[1] + f[3]) / 2); resize();
+}
+function ownFrame() { const c = OW.cam; bw(0, c.H, c.z, _b); bw(0, 0, c.z, _c); camera.position.copy(_b); camera.up.set(0, Math.sin(TILT), -Math.cos(TILT)); if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.lookAt(_c); shadowBox(_c.x, _c.y, _c.z, 90); }
+function ownOpen(i) {
+  const p = G.pieces[i]; if (!p || !PIECES[p.t].own) return; G.mode = 'own'; G.race = null; OW.i = i; OW.sel = -1; OW.drag = null; OW.len = OWN_LEN[p.s ? 1 : 0]; OW.list = ownList(p.x, OW.len);
+  show('own'); $('count').style.display = 'none'; loop('roll', 0); highlight([], false); rebuild(false); ownTray(); ownSel(); ownCam(); setTimeout(() => { if (G.mode === 'own') ownCam(); }, 0); ownCheck();
+}
+function ownCommit() { G.pieces[OW.i].x = ownText(OW.list); rebuild(false); saveRun(); ownRing(); ownCheck(); }
+// a photograph of a loose piece, for the tray: cut from the same sheet the board's pieces are cut from
+function ownThumb(k, box) {
+  const d = OWN[k]; if (k === 'u') return `<i style="width:${box * .62}px;height:${box * .62}px;border-radius:50%;background:radial-gradient(circle,#b9bdc2 0 16%,#f4c513 17% 52%,#b8231c 53% 100%)"></i>`;
+  const A = OWN_AT.pine, at = A.at[k][0], P = d.r ? [[-d.r, -d.r], [d.r, d.r]] : d.pts, x0 = Math.min(...P.map(q => q[0])), x1 = Math.max(...P.map(q => q[0])), y0 = Math.min(...P.map(q => q[1])), y1 = Math.max(...P.map(q => q[1])), s = Math.min(box / (x1 - x0 + .6), box * .62 / (y1 - y0 + .6), 9);
+  return `<i style="width:${((x1 - x0 + .5) * s).toFixed(1)}px;height:${((y1 - y0 + .5) * s).toFixed(1)}px;background-image:url(img/o/own-0.webp?v=${BUILD});background-size:${(2 * FW * s).toFixed(1)}px auto;background-position:${(-(at[0] + x0 - .25 + FW) * s).toFixed(1)}px ${(-(at[1] + y0 - .25) * s).toFixed(1)}px"></i>`;
+}
+function ownTray() { $('owtray').innerHTML = OWN_ORDER.map(k => `<button class="tile" data-k="${k}"><span class="ph">${ownThumb(k, 64)}</span>${OWN[k].name}</button>`).join(''); }
+function ownSel() { // the tools for the piece that is picked
+  const it = OW.list[OW.sel]; $('owsel').classList.toggle('on', !!it); $('owhint').style.display = it || OW.list.length ? 'none' : '';
+  if (it) { const d = OWN[it.k], cols = d.r ? OWN_CAPS : OWN_COLS; $('owl').style.visibility = $('owr').style.visibility = d.r ? 'hidden' : '';
+    $('owcols').innerHTML = cols.map((c, i) => `<button class="sw${it.c === i ? ' on' : ''}" data-c="${i}" aria-label="${d.r ? c[0] + ' top' : c[0]}" style="background:${c[1] === 'pine' ? '#e4d0ab url(img/ui/pine.webp) center/cover' : c[1]}"></button>`).join(''); }
+  ownRing(); setTimeout(() => { if (G.mode === 'own') ownCam(); }, 0);
+}
+function ownRing() { // a gold line round the piece that is picked; and the rest of the board is dimmed, so the stretch being worked on stands out
+  { const W = owW(); if (W && G.mode === 'own' && (!OW.mask || OW.mask.parent !== world.g)) { const grp = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0x0a0604, transparent: true, opacity: .62, depthTest: false }), L = world.B.len; for (const [a, b] of [[-60, W.sec.y0], [W.sec.y1, L + 30]]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2 * FW + 8, b - a).rotateX(-PI / 2), mat); m.position.set(0, RAILH + .4, (a + b) / 2); m.renderOrder = 8; grp.add(m); } OW.mask = grp; world.g.add(grp); } }
+  if (OW.ring) { OW.ring.parent && OW.ring.parent.remove(OW.ring); OW.ring.geometry.dispose(); OW.ring = null; } const it = OW.list[OW.sel], W = owW(); if (!it || !W || G.mode !== 'own') return;
+  const d = OWN[it.k], sh = new THREE.Shape(), g = .5; if (d.r) sh.absarc(0, 0, d.r + g, 0, PI * 2); else { const P = d.pts, n = P.length; let cx = 0, cy = 0; for (const q of P) { cx += q[0] / n; cy += q[1] / n; } P.forEach((q, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n]; let nx = (q[1] - a[1]) + (b[1] - q[1]), ny = -(q[0] - a[0]) - (b[0] - q[0]); const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; if (nx * (q[0] - cx) + ny * (q[1] - cy) < 0) { nx = -nx; ny = -ny; } sh[i ? 'lineTo' : 'moveTo'](q[0] + nx * g * 1.25, q[1] + ny * g * 1.25); }); }
+  const m = new THREE.Mesh(new THREE.ShapeGeometry(sh, 24).rotateX(PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc21a, side: THREE.DoubleSide })); m.position.set(it.x, .05, it.y + W.sec.y0); m.rotation.y = d.r ? 0 : -it.a * PI / 12; OW.ring = m; world.g.add(m);
+}
+function ownMove(i) { // a piece moved or turned under the finger: move its model and redo the shade, without rebuilding the board
+  const W = owW(), it = OW.list[i]; if (!W || !W.models[i]) return; const b = W.items[i]; b.x = it.x; b.y = it.y + W.sec.y0; b.a = it.a; W.models[i].position.set(b.x, 0, b.y); if (!OWN[it.k].r) W.models[i].rotation.y = -it.a * PI / 12; ownShade(W.sec, W.items, W.tx); if (OW.ring) { OW.ring.position.set(b.x, .05, b.y); if (!OWN[it.k].r) OW.ring.rotation.y = -it.a * PI / 12; }
+}
+function ownAdd(k, at) {
+  if (OW.list.length >= OWN_MAX) { toast(`${OWN_MAX} pieces is all one stretch will hold. Add another Build your own section for more.`, 3600); return -1; }
+  const d = OWN[k], same = OW.list.filter(o => o.k === k).length, it = { k, c: k === 'u' ? 3 : k === 'p' ? same % 2 : 0, v: same % 3, x: 0, y: OW.len * .3, a: d.a };
+  if (at) { it.x = at.x; it.y = at.y; } else { let best = null; for (let y = d.rad + 1.5; y < OW.len - d.rad - 1 && !best; y += 2.5) for (const x of [0, -5, 5, -10, 10, -2.5, 2.5, -7.5, 7.5]) if (OW.list.every(o => Math.hypot(o.x - x, o.y - y) > OWN[o.k].rad + d.rad + .6)) { best = [x, y]; break; } if (best) { it.x = best[0]; it.y = best[1]; } }
+  ownClamp(it, OW.len); OW.list.push(it); OW.sel = OW.list.length - 1; return OW.sel;
+}
+function ownCheck() { // roll test marbles through this stretch alone and say what happened
+  const m = $('owmsg'), W = owW(); if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null; if (G.mode !== 'own') return;
+  if (!OW.list.length) { setTag(m, '', 'An empty stretch of board. Tap a piece below to put it on.'); return; }
+  const B = buildBoard([G.pieces[OW.i]], { n: 9 }), a = check(B, 9, 7, 150), b = check(B, 9, 23, 150), y0 = B.secs[1].y0, y1 = B.secs[1].y1, jam = Math.max(a.jam, b.jam), spots = [];
+  for (const r of [a, b]) { for (const s of r.stuck) spots.push([s.x, s.y]); for (const s of r.spots) spots.push(s); }
+  const here = spots.filter(s => s[1] >= y0 - 1 && s[1] <= y1 + 1), uniq = []; for (const s of here) if (!uniq.some(u => Math.hypot(u[0] - s[0], u[1] - s[1]) < 1.6)) uniq.push(s);
+  if (jam) setTag(m, 'bad', (jam >= 9 ? 'No test marble gets through.' : `${jam} of 9 test marbles never get through.`) + ' They stop at the orange rings: open a wider way past, or turn the piece so it slopes.');
+  else if (uniq.length) setTag(m, 'warn', 'Marbles get held up at the orange rings, then roll on when the board gets a tap. Turn that piece so it slopes more.');
+  else setTag(m, 'good', 'Clean: every test marble rolls through. Tap Roll marbles through it to watch.');
+  if (uniq.length && W) { const grp = new THREE.Group(), geo = new THREE.RingGeometry(1.15, 1.55, 28).rotateX(-PI / 2); for (const s of uniq.slice(0, 12)) { const r = new THREE.Mesh(geo, mats().bad); r.position.set(s[0], 2.6, s[1] - y0 + W.sec.y0); r.renderOrder = 10; grp.add(r); } OW.marks = grp; world.g.add(grp); }
+}
+function ownRoll() { G.pieces[OW.i].x = ownText(OW.list); saveRun(); startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true, { pieces: [G.pieces[OW.i]], back: 'own', cam: 2 }); $('hquit').textContent = 'Back to the workbench'; }
+function ownDone() { G.pieces[OW.i].x = ownText(OW.list); OW.sel = -1; ownRing(); if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null; G.sel = OW.i; camera.up.set(0, 1, 0); editor(); select(OW.i); }
+function ownTurn(d) { const it = OW.list[OW.sel]; if (!it || OWN[it.k].r) return; it.a = (it.a + d + 24) % 24; ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
+
+// ---------------------------------------------------------------- the paint bench: a marble on a stand, pots of enamel, and your finger for a brush
+const POTS = [['Red', '#cf2019'], ['Blue', '#1a6fd0'], ['Yellow', '#f2c80f'], ['Green', '#22993a'], ['Orange', '#ee7410'], ['Purple', '#6c34b6'], ['Pink', '#f08db8'], ['Black', '#141416'], ['White', '#f1eee4']];
+const PTOOLS = [['brush', 'Brush'], ['stripe', 'Stripe'], ['dot', 'Dot']], PSIZES = ['Fine', 'Medium', 'Broad'], PW = 512, PH_ = 256;
+const PB = { mesh: null, grp: null, cv: null, g: null, img: null, tex: null, mat: null, dir: null, col: 1, tool: 'brush', size: 1, undo: [], id: null, from: 'home', drag: null, dirty: false, D: 60 };
+function paintInit() {
+  if (PB.mesh) return; PB.cv = document.createElement('canvas'); PB.cv.width = PW; PB.cv.height = PH_; PB.g = PB.cv.getContext('2d', { willReadFrequently: true });
+  PB.tex = new THREE.CanvasTexture(PB.cv); PB.tex.colorSpace = THREE.SRGBColorSpace; PB.tex.anisotropy = 8; PB.mat = shiny(new THREE.MeshPhysicalMaterial({ map: PB.tex, color: 0xffffff, roughness: .45, metalness: 0, clearcoat: 1, clearcoatRoughness: .035, envMapIntensity: 1 }));
+  PB.dir = new Float32Array(PW * PH_ * 3); for (let j = 0; j < PH_; j++) for (let i = 0; i < PW; i++) { const ph = (i + .5) / PW * PI * 2, th = (j + .5) / PH_ * PI, o = (j * PW + i) * 3; PB.dir[o] = -Math.cos(ph) * Math.sin(th); PB.dir[o + 1] = Math.cos(th); PB.dir[o + 2] = Math.sin(ph) * Math.sin(th); }
+  const M = mats(), g = new THREE.Group(), S = 6; PB.mesh = new THREE.Mesh(sphereGeo, PB.mat); PB.mesh.scale.setScalar(S); PB.mesh.castShadow = true; PB.mesh.position.y = R * S + 13.2;
+  const post = new THREE.Mesh(geos().post, M.side); post.scale.set(2.3, 12.6, 2.3); post.position.y = 1.4; const cup = new THREE.Mesh(tinted(new THREE.CylinderGeometry(3.3, 2.5, 1.6, 28), .8), M.pine); cup.position.y = 13.4;
+  const slab = new THREE.Mesh(tinted(new THREE.BoxGeometry(46, 2.8, 30), .82), M.pine); slab.receiveShadow = true; g.add(PB.mesh, post, cup, slab); g.position.set(0, 96, -520); g.visible = false; scene.add(g); PB.grp = g;
+}
+const pRGB = hex => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+function pFlush() { PB.g.putImageData(PB.img, 0, 0); PB.tex.needsUpdate = true; PB.dirty = false; }
+function pSnap() { PB.undo.push(new Uint8ClampedArray(PB.img.data)); if (PB.undo.length > 8) PB.undo.shift(); $('pbundo').disabled = false; }
+function pCoat(hex) { const c = pRGB(hex), d = PB.img.data; let s = 9; for (let i = 0; i < d.length; i += 4) { s = (s * 16807 + 11) % 2147483647; const k = .985 + (s % 1000) / 1000 * .03; d[i] = c[0] * k; d[i + 1] = c[1] * k; d[i + 2] = c[2] * k; d[i + 3] = 255; } pFlush(); }
+// lay paint wherever the test says, soft at the edge like enamel off a brush. w(dx, dy, dz) gives how deep inside the mark a spot is (above 0 is inside).
+function pLay(test, feather, j0 = 0, j1 = PH_ - 1) {
+  const c = pRGB(POTS[PB.col][1]), d = PB.img.data, D = PB.dir, k = .97 + Math.random() * .06;
+  for (let j = Math.max(0, j0); j <= Math.min(PH_ - 1, j1); j++) for (let i = 0; i < PW; i++) { const o = (j * PW + i) * 3, t = test(D[o], D[o + 1], D[o + 2]); if (t <= 0) continue; const a = Math.min(1, t / feather), q = (j * PW + i) * 4; d[q] += (c[0] * k - d[q]) * a; d[q + 1] += (c[1] * k - d[q + 1]) * a; d[q + 2] += (c[2] * k - d[q + 2]) * a; }
+  PB.dirty = true;
+}
+function pDab(v, rho) { const cr = Math.cos(rho), th = Math.acos(clamp(v.y, -1, 1)), j0 = Math.floor((th - rho) / PI * PH_) - 1, j1 = Math.ceil((th + rho) / PI * PH_) + 1; pLay((x, y, z) => x * v.x + y * v.y + z * v.z - cr, Math.max(.0006, (1 - cr) * .22), j0, j1); }
+const _pv = new THREE.Vector3(), _pq = new THREE.Quaternion(), _pl = new THREE.Vector3();
+function pHit(e) { ndc.set(e.clientX / window.innerWidth * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const h = ray.intersectObject(PB.mesh, false)[0]; return h ? PB.mesh.worldToLocal(h.point.clone()).normalize() : null; }
+function pDown(e) {
+  const v = pHit(e); if (!v) { PB.drag = { turn: true, x: e.clientX, y: e.clientY }; return; } const sz = PB.size; pSnap();
+  if (PB.tool === 'dot') { pDab(v, [.1, .19, .32][sz]); PB.drag = { none: true }; }
+  else if (PB.tool === 'stripe') { _pv.set(0, 1, 0).applyQuaternion(camera.quaternion).applyQuaternion(_pq.copy(PB.mesh.getWorldQuaternion(_pq)).invert()); const ax = _pv.clone(), h0 = v.dot(ax), w = [.045, .1, .2][sz]; pLay((x, y, z) => w - Math.abs(x * ax.x + y * ax.y + z * ax.z - h0), .012); PB.drag = { none: true }; }
+  else { pDab(v, [.055, .12, .24][sz]); PB.drag = { last: v }; }
+  $('pbhint').style.visibility = 'hidden';
+}
+function pMoveTo(e) {
+  const dr = PB.drag; if (!dr || dr.none) return;
+  if (dr.turn) { const dx = e.clientX - dr.x, dy = e.clientY - dr.y; dr.x = e.clientX; dr.y = e.clientY; _pv.set(0, 1, 0).applyQuaternion(camera.quaternion); _pq.setFromAxisAngle(_pv, dx * .011); PB.mesh.quaternion.premultiply(_pq); _pv.set(1, 0, 0).applyQuaternion(camera.quaternion); _pq.setFromAxisAngle(_pv, dy * .011); PB.mesh.quaternion.premultiply(_pq); return; }
+  const v = pHit(e); if (!v) return; const rho = [.055, .12, .24][PB.size], ang = dr.last.angleTo(v), n = Math.max(1, Math.ceil(ang / (rho * .45))); for (let k = 1; k <= n; k++) pDab(_pl.copy(dr.last).lerp(v, k / n).normalize().clone(), rho); dr.last = v;
+}
+function paintCam() { const f = freeBox($('paint').querySelector('.topbar'), $('pbpanel')), w = window.innerWidth, h = window.innerHeight, fw = f[2] - f[0], fh = f[3] - f[1], want = Math.min(fw * .7, fh * .5) / 2; // how many dots across the marble's half-width should be
+  PB.D = (h / 2) * (R * 6) / (want * Math.tan(15 * PI / 180)); viewShiftX = Math.round(w / 2 - (f[0] + f[2]) / 2); viewShift = Math.round(h / 2 - (f[1] + f[3]) / 2 + fh * .04); resize(); }
+function paintFrame() { const g = PB.grp.position, cy = g.y + PB.mesh.position.y; camera.position.set(g.x, cy + PB.D * .12, g.z + PB.D); camera.up.set(0, 1, 0); if (camera.fov !== 30) { camera.fov = 30; camera.updateProjectionMatrix(); } camera.lookAt(g.x, cy, g.z); shadowBox(g.x, cy, g.z, 40); if (PB.dirty) pFlush(); }
+function paintUI() {
+  $('pots').innerHTML = POTS.map((c, i) => `<button class="pot${PB.col === i ? ' on' : ''}" data-c="${i}" aria-label="${c[0]} paint" style="background-position:${(i * 12.5).toFixed(1)}% 0"></button>`).join('');
+  $('pbtools').innerHTML = PTOOLS.map(t => `<button class="chip${PB.tool === t[0] ? ' on' : ' dim'}" data-t="${t[0]}">${t[1]}</button>`).join('') + PSIZES.map((n, i) => `<button class="chip${PB.size === i ? ' on' : ' dim'}" data-s="${i}">${n}</button>`).join('') + `<button class="chip wide" data-coat="1">Cover it all in ${POTS[PB.col][0].toLowerCase()}</button>` + (PB.id ? `<button class="chip dim wide" data-bin="1">Throw this marble away</button>` : '');
+}
+function paintOpen(id, from) {
+  paintInit(); const rec = id ? mineRec(id) : null; PB.id = rec ? rec.id : null; PB.from = from || 'home'; PB.undo = []; PB.drag = null; G.mode = 'paint'; show('paint'); $('setup').classList.remove('on'); $('count').style.display = 'none'; loop('roll', 0);
+  PB.grp.visible = true; PB.mesh.quaternion.set(0, 0, 0, 1); PB.mesh.rotation.set(.25, -.5, 0); PB.img = PB.g.createImageData(PW, PH_); $('pbundo').disabled = true; $('pbname').value = rec ? rec.name : ''; $('pbtitle').textContent = rec ? 'Repaint ' + rec.name : 'Paint a marble'; $('pbhint').style.visibility = '';
+  if (rec) { pCoat('#f1eee4'); const im = new Image(); im.onload = () => { if (G.mode !== 'paint' || PB.id !== rec.id) return; PB.g.drawImage(im, 0, 0, PW, PH_); PB.img = PB.g.getImageData(0, 0, PW, PH_); PB.tex.needsUpdate = true; }; im.src = rec.d; } else { PB.col = PB.col === 8 ? 1 : PB.col; pCoat('#f1eee4'); }
+  paintUI(); paintCam(); setTimeout(() => { if (G.mode === 'paint') paintCam(); }, 0);
+}
+function paintClose(keptId) { PB.grp.visible = false; camera.up.set(0, 1, 0); if (PB.from !== 'setup') { home(); return; }
+  if (keptId) { const p = G.players[G.active]; if (p) { p.cu = keptId; delete p.mi; } }
+  if (PB.back === 'home') { G.mode = 'home'; show('home'); homeShift(); } else if (PB.back === 'res' && G.race) { G.mode = 'res'; show('res'); viewShift = viewShiftX = 0; resize(); } else editor();
+  setupSheet(); $('setup').classList.add('on'); }
+function paintKeep() {
+  if (!PB.id && MINE.length >= 8) { toast('Eight painted marbles is all the tin holds. Repaint one, or throw one away first.', 3600); return; } if (PB.dirty) pFlush();
+  const name = ($('pbname').value.trim() || 'My marble').slice(0, 14), d = PB.cv.toDataURL('image/jpeg', .9), t = Date.now().toString(36); let rec = PB.id && mineRec(PB.id);
+  if (rec) { rec.name = name; rec.d = d; rec.t = t; } else { rec = { id: 'm' + t, name, d, t }; MINE.push(rec); } store.set('mine', MINE); PB.kept = t; cuMat(rec.id); const from = PB.from; paintClose(rec.id); toast(from === 'setup' ? `${name} is ready to race.` : `${name} is in the tin. Pick it when you line up for a race.`, 3200);
+}
+
 // ---------------------------------------------------------------- every frame
 let last = performance.now(), fpsT = 0, fpsN = 0;
 function frame(now) {
@@ -445,6 +667,8 @@ function frame(now) {
 function tick(dt) {
   annTick();
   if (G.mode === 'race') raceFrame(dt);
+  else if (G.mode === 'own') ownFrame();
+  else if (G.mode === 'paint') paintFrame();
   else {
     const now = performance.now();
     if (G.mode === 'home') ed.az2 = PI + Math.sin(now * .00022) * .55;
@@ -455,21 +679,29 @@ function tick(dt) {
     if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.up.set(0, 1, 0); camera.lookAt(ed.tgt);
     if (G.mode !== 'load' && world) shadowBox(ed.tgt.x, ed.tgt.y, ed.tgt.z, clamp(ed.dist * .75, 90, 520));
   }
-  placeBlobs(); POST.focus = G.mode === 'race' && G.race ? G.race.focus || 60 : ed.dist; POST.blur = G.mode === 'race' ? 1 : .5; if (!window.__arSkip) POST.draw();
+  placeBlobs(); POST.focus = G.mode === 'race' && G.race ? G.race.focus || 60 : G.mode === 'paint' ? PB.D : ed.dist; POST.blur = G.mode === 'race' || G.mode === 'paint' ? 1 : G.mode === 'own' ? 0 : .5; if (!window.__arSkip) POST.draw();
 }
 
 // ---------------------------------------------------------------- fingers on the builder
 const ptr = new Map(); let tap = null, pinch = 0, mid = null;
-const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
-canvas.addEventListener('pointerdown', e => { if (G.mode !== 'ed' && G.mode !== 'home') return; canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); tap = ptr.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; pinch = 0; $('edhint').style.display = 'none'; });
+canvas.addEventListener('pointerdown', e => {
+  if (G.mode === 'paint') { canvas.setPointerCapture(e.pointerId); if (!PB.drag) { pDown(e); if (PB.drag) PB.drag.id = e.pointerId; } return; }
+  if (G.mode === 'own') { canvas.setPointerCapture(e.pointerId); if (OW.drag) return; const q = boardPt(e.clientX, e.clientY), W = owW(); if (!q || !W) return; const y = q.y - W.sec.y0; let hit = -1; if (OW.sel >= 0 && ownHit(OW.list[OW.sel], q.x, y, 1.1)) hit = OW.sel; else for (let i = OW.list.length - 1; i >= 0 && hit < 0; i--) if (ownHit(OW.list[i], q.x, y, 1.1)) hit = i;
+    if (hit < 0) { if (OW.sel >= 0) { OW.sel = -1; ownSel(); } return; } if (hit !== OW.sel) { OW.sel = hit; ownSel(); } OW.drag = { id: e.pointerId, i: hit, dx: OW.list[hit].x - q.x, dy: OW.list[hit].y - y, moved: false }; return; }
+  if (G.mode !== 'ed' && G.mode !== 'home') return; canvas.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); tap = ptr.size === 1 ? { x: e.clientX, y: e.clientY, t: performance.now() } : null; pinch = 0; $('edhint').style.display = 'none'; });
 canvas.addEventListener('pointermove', e => {
+  if (G.mode === 'paint') { if (PB.drag && PB.drag.id === e.pointerId) pMoveTo(e); return; }
+  if (G.mode === 'own') { const d = OW.drag; if (!d || d.id !== e.pointerId) return; const q = boardPt(e.clientX, e.clientY), W = owW(), it = OW.list[d.i]; if (!q || !W || !it) return; const ox = it.x, oy = it.y; it.x = q.x + d.dx; it.y = q.y - W.sec.y0 + d.dy; ownClamp(it, OW.len); if (it.x !== ox || it.y !== oy) { d.moved = true; ownMove(d.i); } return; }
   const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY;
   if (ptr.size === 1) { ed.az2 -= dx * .0065; ed.el2 = clamp(ed.el2 + dy * .005, .06, 1.5); if (tap && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) > 9) tap = null; }
   else if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
     if (pinch) { ed.dist2 = clamp(ed.dist2 * pinch / d, 40, 2600); const k = ed.dist2 / window.innerHeight * .9; _a.setFromMatrixColumn(camera.matrix, 0); _b.setFromMatrixColumn(camera.matrix, 1); ed.tgt2.addScaledVector(_a, -(mx - mid.x) * k).addScaledVector(_b, (my - mid.y) * k); ed.tgt2.y = clamp(ed.tgt2.y, 0, 400); }
     pinch = d; mid = { x: mx, y: my }; tap = null; }
 });
-const up = e => { ptr.delete(e.pointerId); pinch = 0; if (tap && G.mode === 'ed' && performance.now() - tap.t < 400 && world) {
+const up = e => {
+  if (G.mode === 'paint') { if (PB.drag && PB.drag.id === e.pointerId) { PB.drag = null; if (PB.dirty) pFlush(); } return; }
+  if (G.mode === 'own') { const d = OW.drag; if (d && d.id === e.pointerId) { OW.drag = null; if (d.moved) ownCommit(); } return; }
+  ptr.delete(e.pointerId); pinch = 0; if (tap && G.mode === 'ed' && performance.now() - tap.t < 400 && world) {
   ndc.set(tap.x / window.innerWidth * 2 - 1, -(tap.y / window.innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); const hit = ray.ray.intersectPlane(world.plane, _a);
   if (hit) { boardG.worldToLocal(_a); const pc = Math.abs(_a.x) <= FW + 2 && _a.z >= 0 && _a.z <= world.B.len ? secAt(world.B, _a.z) : -1; select(pc >= 1 && pc <= G.pieces.length ? pc - 1 : -1, false); } else if (G.sel >= 0) select(-1); } tap = null; };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
@@ -478,6 +710,7 @@ canvas.addEventListener('wheel', e => { if (G.mode !== 'ed') return; e.preventDe
 // ---------------------------------------------------------------- buttons
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('bnew', () => newRun([newPiece('rv'), newPiece('dm'), newPiece('pg')], 'My board ' + (runs().length + 1)));
+on('bpaint', () => paintOpen(null, 'home'));
 on('brand', () => newRun(randomRun(), 'Surprise board ' + (runs().length + 1)));
 $('home').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.race || d.edit) { const rec = runs().find(r => r.id === (d.race || d.edit)); if (!rec) return; if (d.edit) openRun(rec); else { G.pieces = unpack(rec.p); G.name = rec.name; G.id = rec.id; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } }
@@ -486,13 +719,14 @@ $('home').addEventListener('click', e => { const b = e.target.closest('button');
 on('edback', () => { saveRun(); home(); });
 $('edname').addEventListener('input', e => { G.name = e.target.value.slice(0, 28) || 'My board'; saveRun(); });
 $('strip').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i !== undefined) select(+b.dataset.i === G.sel ? -1 : +b.dataset.i); else { select(-1); lookAt(b.dataset.fix === '0' ? 0 : G.pieces.length + 1); } });
-$('opts').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (!b || G.sel < 0) return; G.pieces[G.sel][b.dataset.k] = +b.dataset.v; changed(true); });
+$('opts').addEventListener('click', e => { if (e.target.closest('#owopen')) { if (G.sel >= 0) ownOpen(G.sel); return; } const b = e.target.closest('button[data-k]'); if (!b || G.sel < 0) return; G.pieces[G.sel][b.dataset.k] = +b.dataset.v; changed(true); });
 on('mvl', () => { const i = G.sel; if (i > 0) { [G.pieces[i - 1], G.pieces[i]] = [G.pieces[i], G.pieces[i - 1]]; G.sel = i - 1; changed(true); } });
 on('mvr', () => { const i = G.sel; if (i >= 0 && i < G.pieces.length - 1) { [G.pieces[i + 1], G.pieces[i]] = [G.pieces[i], G.pieces[i + 1]]; G.sel = i + 1; changed(true); } });
 on('dup', () => { const i = G.sel; if (i >= 0 && G.pieces.length < MAXP) { G.pieces.splice(i + 1, 0, { ...G.pieces[i] }); G.sel = i + 1; changed(true); } });
 on('del', () => { const i = G.sel; if (i >= 0) { G.pieces.splice(i, 1); G.sel = -1; changed(); } });
 on('edmsg', () => { if (G.rep && G.rep.go !== undefined) { const pc = G.rep.go; if (pc >= 1 && pc <= G.pieces.length) select(pc - 1); else lookAt(pc); } });
-on('badd', () => { $('palgrid').innerHTML = ORDER.map(t => `<button data-t="${t}">${icon(t)}${PIECES[t].name}</button>`).join(''); $('pal').classList.add('on'); });
+on('badd', () => { $('palgrid').innerHTML = ORDER.map(t => PIECES[t].own ? `<button class="sec paper wide" data-t="${t}"><i class="th" data-key="ow"></i><div><b>${PIECES[t].name}</b><br><span style="padding:0">${PIECES[t].blurb}</span></div></button>` : `<button class="sec paper" data-t="${t}"><i class="th" data-key="${pieceKey(newPiece(t))}"></i><b>${PIECES[t].name}</b><span>${PIECES[t].blurb}</span></button>`).join(''); $('pal').classList.add('on');
+  document.querySelectorAll('#palgrid .th[data-key]').forEach(el => { const w = el.clientWidth, h = el.clientHeight, t = THUMBS[el.dataset.key] || THUMBS.op10, k = w / 96, th = t[1] * k; el.style.backgroundSize = w + 'px auto'; el.style.backgroundPosition = `0 ${-(t[0] * k + Math.max(0, (th - h) / 2)).toFixed(1)}px`; }); });
 $('palgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('pal').classList.remove('on'); addPiece(b.dataset.t); });
 on('palx', () => $('pal').classList.remove('on'));
 on('btest', () => { saveRun(); G.from = 'ed'; startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true); });
@@ -502,12 +736,11 @@ on('mrand', () => { $('more').classList.remove('on'); ask('Swap this board for a
 on('mclear', () => { $('more').classList.remove('on'); ask('Take every section out and start over?', 'Start over', 'Keep it', () => { G.pieces = []; G.sel = -1; changed(); }); });
 on('mdel', () => { $('more').classList.remove('on'); ask(`Delete "${G.name}" for good?`, 'Delete it', 'Keep it', () => { store.set('boards', runs().filter(r => r.id !== G.id)); G.id = null; G.mode = 'x'; home(); }); });
 on('mshare', async () => { const url = location.origin + location.pathname + '?run=' + pack(G.pieces) + '&name=' + encodeURIComponent(G.name); $('more').classList.remove('on');
-  try { if (navigator.share) await navigator.share({ title: 'Aggie Run Builder', text: `Race on my marble board, "${G.name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') toast('Could not share from here.'); } });
+  try { if (navigator.share) await navigator.share({ title: "Uncle Dave's Marble Maze", text: `Race on my marble board, "${G.name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') toast('Could not share from here.'); } });
 $('players').addEventListener('click', e => { const x = e.target.closest('button[data-px]'); if (x) { G.players.splice(+x.dataset.px, 1); G.active = 0; setupSheet(); return; } const r = e.target.closest('.prow'); if (r && +r.dataset.p !== G.active && e.target.tagName !== 'INPUT') { G.active = +r.dataset.p; setupSheet(); } });
 $('players').addEventListener('focusin', e => { const i = e.target.dataset.pn; if (i !== undefined && +i !== G.active) { G.active = +i; document.querySelectorAll('.prow').forEach((r, k) => r.classList.toggle('on', k === G.active)); } });
 $('players').addEventListener('input', e => { const i = e.target.dataset.pn; if (i !== undefined) { G.players[+i].name = e.target.value.slice(0, 14); store.set('players', G.players); } });
 on('padd', () => { const free = MARBLES.findIndex((d, i) => !G.players.some(p => p.mi === i)); G.players.push({ name: 'Friend ' + G.players.length, mi: Math.max(0, free) }); G.active = G.players.length - 1; setupSheet(); });
-$('mgrid').addEventListener('click', e => { const b = e.target.closest('button[data-m]'); if (!b) return; const mi = +b.dataset.m, other = G.players.findIndex((p, i) => p.mi === mi && i !== G.active); if (other >= 0) G.players[other].mi = G.players[G.active].mi; G.players[G.active].mi = mi; setupSheet(); });
 on('cminus', () => { G.comp--; setupSheet(); }); on('cplus', () => { G.comp++; setupSheet(); });
 on('sgo', () => { G.players.forEach((p, i) => { if (!p.name.trim()) p.name = 'Player ' + (i + 1); }); startRace(field(), false); });
 on('sx', () => { $('setup').classList.remove('on'); if (G.mode !== 'res' && G.from === 'home') { G.homeT = null; home(); } });
@@ -516,12 +749,37 @@ on('hquit', () => { const r = G.race; if (!r) return; if (r.test) leave(); else 
 on('ragain', () => { const f = G.race.f.map(p => ({ mi: p.mi, name: p.name, human: p.human })); startRace(f, false); });
 on('rmarb', () => { setupSheet(); $('setup').classList.add('on'); });
 on('redit', () => { if (!G.id) { G.id = 'r' + Date.now().toString(36); G.name += ' (mine)'; } camera.up.set(0, 1, 0); editor(); });
+$('mgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const act = G.players[G.active], d = b.dataset;
+  if (d.paint) { PB.back = G.mode; paintOpen(null, 'setup'); return; }
+  if (d.cu) { if (act.cu === d.cu) { PB.back = G.mode; paintOpen(d.cu, 'setup'); return; } const other = G.players.find(p => p !== act && p.cu === d.cu); if (other) { delete other.cu; other.mi = act.cu ? MARBLES.findIndex((x, i) => !G.players.some(p => p.mi === i)) : act.mi; } act.cu = d.cu; delete act.mi; setupSheet(); return; }
+  const mi_ = +d.m, other = G.players.find(p => p !== act && !p.cu && p.mi === mi_); if (other) { if (act.cu) { other.mi = MARBLES.findIndex((x, i) => i !== mi_ && !G.players.some(p => !p.cu && p.mi === i)); } else other.mi = act.mi; } delete act.cu; act.mi = mi_; setupSheet(); });
+// the workbench
+$('owtray').addEventListener('pointerdown', e => { const b = e.target.closest('.tile'); if (!b || OW.tray) return; try { b.setPointerCapture(e.pointerId); } catch (err) {} OW.tray = { el: b, id: e.pointerId, k: b.dataset.k, x: e.clientX, y: e.clientY, i: -1 }; });
+$('owtray').addEventListener('pointermove', e => { const t = OW.tray; if (!t || t.id !== e.pointerId) return; const q = boardPt(e.clientX, e.clientY), W = owW(), r = $('owpanel').getBoundingClientRect(), off = e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+  if (t.i < 0) { if (!off || Math.hypot(e.clientX - t.x, e.clientY - t.y) < 14 || !q || !W) return; t.i = ownAdd(t.k, { x: q.x, y: q.y - W.sec.y0 }); if (t.i < 0) { OW.tray = null; return; } G.pieces[OW.i].x = ownText(OW.list); rebuild(false); ownSel(); return; } // carried off the tray and onto the board
+  if (!q || !W) return; const it = OW.list[t.i]; it.x = q.x; it.y = q.y - W.sec.y0; ownClamp(it, OW.len); ownMove(t.i); });
+const trayUp = e => { const t = OW.tray; if (!t || t.id !== e.pointerId) return; OW.tray = null; if (t.i < 0) { if (e.type === 'pointercancel') return; if (ownAdd(t.k) < 0) return; } ownCommit(); ownSel(); };
+$('owtray').addEventListener('pointerup', trayUp); $('owtray').addEventListener('pointercancel', trayUp);
+on('owback', ownDone); on('owroll', ownRoll); on('owl', () => ownTurn(-1)); on('owr', () => ownTurn(1));
+on('owmsg', () => {});
+on('owdel', () => { if (OW.sel < 0) return; OW.list.splice(OW.sel, 1); OW.sel = -1; ownCommit(); ownSel(); });
+on('owdup', () => { const it = OW.list[OW.sel]; if (!it) return; if (OW.list.length >= OWN_MAX) { toast(`${OWN_MAX} pieces is all one stretch will hold.`); return; } const n = ownClamp({ ...it, x: it.x + (it.x > 8 ? -3 : 3), y: it.y + 3, v: (it.v + 1) % 3 }, OW.len); OW.list.push(n); OW.sel = OW.list.length - 1; ownCommit(); ownSel(); });
+$('owcols').addEventListener('click', e => { const b = e.target.closest('button[data-c]'), it = OW.list[OW.sel]; if (!b || !it) return; it.c = +b.dataset.c; ownCommit(); ownSel(); });
+on('owclear', () => { if (!OW.list.length) return; ask('Take every piece off this stretch?', 'Clear it', 'Keep them', () => { OW.list = []; OW.sel = -1; ownCommit(); ownSel(); }); });
+// the paint bench
+$('pots').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; PB.col = +b.dataset.c; paintUI(); });
+$('pbtools').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.t) PB.tool = d.t; else if (d.s) PB.size = +d.s; else if (d.coat) { pSnap(); pCoat(POTS[PB.col][1]); } else if (d.bin) { const rec = mineRec(PB.id); ask(`Throw ${rec ? rec.name : 'this marble'} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== PB.id); store.set('mine', MINE); paintClose(null); }); return; } paintUI(); });
+on('pbundo', () => { const u = PB.undo.pop(); if (u) { PB.img.data.set(u); pFlush(); } $('pbundo').disabled = !PB.undo.length; });
+on('pbkeep', paintKeep); on('pbback', () => { if (PB.undo.length) ask('Leave without keeping this marble?', 'Leave', 'Stay', () => paintClose(null)); else paintClose(null); });
 on('rhome', () => { G.race = null; G.homeT = null; camera.up.set(0, 1, 0); home(); });
 on('bhow', () => $('how').classList.add('on')); on('howx', () => $('how').classList.remove('on'));
 document.querySelectorAll('.bsnd').forEach(b => b.addEventListener('click', () => { SFX.on = !SFX.on; store.set('snd', SFX.on); if (SFX.master) SFX.master.gain.value = SFX.on ? 1 : 0; sndLabels(); }));
 document.querySelectorAll('.bann').forEach(b => b.addEventListener('click', () => { ANN.on = !ANN.on; store.set('ann', ANN.on); sndLabels(); }));
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s && s.id !== 'ask' && s.id !== 'setup') s.classList.remove('on'); }));
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { const open = document.querySelector('.sheet.on'); if (open) { if (open.id === 'setup') $('sx').click(); else open.classList.remove('on'); } else if (G.mode === 'race') $('hquit').click(); else if (G.mode === 'ed') $('edback').click(); } });
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { const open = document.querySelector('.sheet.on'); if (open) { if (open.id === 'setup') $('sx').click(); else open.classList.remove('on'); } else if (G.mode === 'race') $('hquit').click(); else if (G.mode === 'ed') $('edback').click(); else if (G.mode === 'own') ownDone(); else if (G.mode === 'paint') $('pbback').click(); return; }
+  if (G.mode === 'own' && OW.sel >= 0 && !document.querySelector('.sheet.on') && !(e.target && e.target.tagName === 'INPUT')) { const it = OW.list[OW.sel], st = e.shiftKey ? 1 : .25, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key]; // a keyboard works the workbench too
+    if (mv) { e.preventDefault(); it.x += mv[0]; it.y += mv[1]; ownClamp(it, OW.len); ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
+    else if (e.key === 'q' || e.key === 'Q' || e.key === ',') ownTurn(-1); else if (e.key === 'e' || e.key === 'E' || e.key === '.') ownTurn(1); else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('owdel').click(); } } });
 
 
 // ---------------------------------------------------------------- start
@@ -530,5 +788,6 @@ const qs = new URLSearchParams(location.search), shared = qs.get('run') ? unpack
 home();
 if (shared && shared.length) { history.replaceState(null, '', location.pathname); newRun(shared, (qs.get('name') || 'A board someone sent').slice(0, 28)); toast('Here is the board you were sent. Test it or race on it.', 3600); }
 $('load').style.display = 'none';
-window.__ar = { open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
+MINE.forEach(r => cuMat(r.id));
+window.__ar = { ownOpen, paintOpen, OW, PB, micon, boardPt, pDab, pLay, open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
 requestAnimationFrame(frame);
