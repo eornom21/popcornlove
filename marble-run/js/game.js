@@ -5,7 +5,7 @@ import { R, DS, PIECES, ORDER, buildTrack, pack, unpack, newPiece, cleanPiece, T
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 const TS = 0.75; // races play a little slower than life, so there is time to watch
 
-export const BUILD = 'ar-v3';
+export const BUILD = 'ar-v4';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -438,7 +438,7 @@ function raceCam(dt, m) {
   const r = G.race, T = r.T; _a.set(m.x, m.y, m.z); const snap = r.snap; r.snap = false;
   if (r.cam === 3) { const b = T.box, ext = Math.hypot(b.x1 - b.x0, b.z1 - b.z0) * .5 + 30, vf = camera.fov * PI / 360, hf = Math.atan(Math.tan(vf) * camera.aspect), d = ext / Math.tan(Math.min(vf, hf));
     r.ct.set((b.x0 + b.x1) / 2, b.y1 * .3, (b.z0 + b.z1) / 2); _b.set(r.ct.x + d * .35, r.ct.y + d * .82, r.ct.z + d * .45); camera.fov = 46; camera.position.lerp(_b, snap ? 1 : 1 - Math.exp(-dt * 3)); camera.lookAt(r.ct); camera.updateProjectionMatrix(); return; }
-  if (r.cam === 2) { if (!r.tcams) r.tcams = trackCams(T); let best = 0, bd = 1e9; r.tcams.forEach((c, k) => { const d = Math.abs(c.s - (m.s + 20)); if (d < bd) { bd = d; best = k; } });
+  if (r.cam === 2 && m.bowl < 0 && !(m.i >= 0 && T.views[T.pc[m.i]])) { if (!r.tcams) r.tcams = trackCams(T); let best = 0, bd = 1e9; r.tcams.forEach((c, k) => { const d = Math.abs(c.s - (m.s + 20)); if (d < bd) { bd = d; best = k; } });
     const c = r.tcams[best]; if (c) { const cut = best !== r.camI; r.camI = best; if (cut || snap) { camera.position.copy(c.p); r.ct.copy(_a); } else r.ct.lerp(_a, 1 - Math.exp(-dt * 7));
       const d = camera.position.distanceTo(r.ct), f = clamp(2 * Math.atan(22 / d) * 180 / PI, 18, 55); camera.fov = cut || snap ? f : lerp(camera.fov, f, 1 - Math.exp(-dt * 3)); camera.updateProjectionMatrix(); camera.lookAt(r.ct); return; } }
   if (r.phase === 'count' || r.gateT < .9) { const gi = T.gateI, k = r.phase === 'count' ? 0 : r.gateT / .9; _a.set(T.px[gi] - T.tx[gi] * 3, T.py[gi] + 1, T.pz[gi] - T.tz[gi] * 3); _b.set(T.px[gi] + T.tx[gi] * 16, T.py[gi] + 11 + T.ty[gi] * 16, T.pz[gi] + T.tz[gi] * 16);
