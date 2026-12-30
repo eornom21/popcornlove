@@ -1,0 +1,16 @@
+// Aggie Run Builder offline copy. Bump VERSION with BUILD in js/game.js whenever files change.
+const VERSION = 'ar-v1';
+const CORE = ['./', 'index.html', 'js/game.js', 'js/track.js', 'js/sim.js', 'js/three.module.min.js', 'fonts/bungee.woff2', 'manifest.webmanifest'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ar-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.endsWith('sw.js')) return;
+  const page = e.request.mode === 'navigate';
+  e.respondWith((async () => {
+    const c = await caches.open(VERSION), key = page ? './' : u.pathname;
+    if (!page) { const hit = await c.match(key); if (hit) return hit; }
+    try { const r = await fetch(e.request, { cache: 'no-cache' }); if (r.ok && r.status === 200) c.put(key, r.clone()); return r; }
+    catch (err) { const hit = await c.match(key); if (hit) return hit; throw err; }
+  })());
+});
