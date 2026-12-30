@@ -31,7 +31,7 @@ class Game:
         self.c.add_init_script(init); self.p = self.c.new_page(); self.errors = []
         self.p.on('pageerror', lambda e: self.errors.append(str(e))); self.p.on('console', lambda m: self.errors.append(m.text) if m.type == 'error' else None)
         self.base = f'http://127.0.0.1:{self.srv.server_port}/'; self.p.goto(self.base + url, wait_until='networkidle')
-        if safe: self.p.add_style_tag(content=':root{--sat:%dpx!important;--sab:%dpx!important}' % safe)
+        if safe: self.p.add_style_tag(content=':root{--sat:%dpx!important;--sab:%dpx!important%s}' % (safe + (';--sal:59px!important;--sar:59px!important' if w > h else '',)))
         self.p.wait_for_timeout(900); self.settle()
     def goto(self, url=''): self.p.goto(self.base + url, wait_until='networkidle'); self.p.wait_for_timeout(900); self.settle()
     def frames(self, n=30): self.p.evaluate("n=>{window.__arSkip=1;for(let i=0;i<n;i++)__ar.tick(1/60);window.__arSkip=0;__ar.tick(1/60)}", n)

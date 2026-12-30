@@ -5,7 +5,7 @@ export const STEP = 1 / 360;
 const GD = 5 / 7 * G * Math.sin(TILT);      // a rolling ball gets 5/7 of the pull down a slope
 const CRR = 5 / 7 * .003 * G;              // rolling resistance
 const CORNER = .22;                         // rolling along a wall (floor and wall both touching) is a little slower than on open floor
-export const JAM = 24;
+export const JAM = 18;
 const MV = [];
 const VREST = 2.6, MU = .1, E_MM = .86, XMAX = HW - R;
 function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -13,22 +13,25 @@ function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6
 export function makeSim(B, n, seed = 1) {
   const rnd = rng(seed), lanes = B.starts.slice(0, n); for (let i = lanes.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lanes[i], lanes[j]] = [lanes[j], lanes[i]]; }
   const M = lanes.map((x, id) => ({ id, x: x + (rnd() - .5) * .04, y: B.startY - rnd() * .05, vx: 0, vy: 0, state: 0, fin: 0, still: 0, py: 0, pt: 0, by: 0, bt: 0, hole: 0, hx: 0, hy: 0, sec: 0, rest: 0, hit: 0, zone: 0 }));
-  return { B, M, n, t: 0, raceT: 0, open: false, finished: 0, events: [], fx: { clack: 0, knock: 0, peg: 0, bump: 0, drop: 0 }, rnd, done: false, endT: 0, top: 0 };
+  return { B, M, n, t: 0, raceT: 0, open: false, finished: 0, events: [], hits: [], rnd, done: false, endT: 0, top: 0 };
 }
 export function openGate(sim) { sim.open = true; sim.raceT = 0; for (const m of sim.M) { m.vy += sim.rnd() * 1.5; m.py = m.y; m.pt = 0; m.by = m.y; m.bt = 0; } }
 
+// every knock goes on a list for the sound: what was hit (0 wood, 1 peg, 2 bumper, 3 a moving arm, 4 clear plastic, 5 another marble, 6 down the hole, 7 back up, 8 a rail),
+// how hard (the speed the two met at, cm/s) and where on the board. Whoever draws the race empties the list.
+function hit(sim, k, v, x, y) { const H = sim.hits; if (H.length < 160) H.push(k, v, x, y); }
 function contact(sim, m, nx, ny, pen, e, ax, ay, kind) {
   m.x += nx * pen; m.y += ny * pen; const vn = m.vx * nx + m.vy * ny; if (vn >= 0) return;
-  if (-vn > VREST) { const j = -(1 + e) * vn; m.vx += nx * j; m.vy += ny * j; const tx = -ny, ty = nx, vt = m.vx * tx + m.vy * ty, f = Math.min(Math.abs(vt), MU * j) * Math.sign(vt); m.vx -= tx * f; m.vy -= ty * f; if (kind === 1) sim.fx.peg = Math.max(sim.fx.peg, j); else if (kind === 2) sim.fx.bump = Math.max(sim.fx.bump, j); else sim.fx.knock = Math.max(sim.fx.knock, j); m.hit = .12; }
+  if (-vn > VREST) { const j = -(1 + e) * vn; m.vx += nx * j; m.vy += ny * j; const tx = -ny, ty = nx, vt = m.vx * tx + m.vy * ty, f = Math.min(Math.abs(vt), MU * j) * Math.sign(vt); m.vx -= tx * f; m.vy -= ty * f; hit(sim, kind, -vn, m.x - nx * R, m.y - ny * R); m.hit = .12; }
   else { m.vx -= nx * vn; m.vy -= ny * vn; const tx = -ny, ty = nx, at = (ax * tx + ay * ty) * CORNER * STEP; m.vx -= tx * at; m.vy -= ty * at; m.rest = 2; }
 }
 export function step(sim) {
   const B = sim.B, M = sim.M, dt = STEP, segs = B.segs, circ = B.circ; sim.t += dt; if (sim.open) sim.raceT += dt;
   for (const m of M) {
-    if (m.hole > 0) { m.hole -= dt; if (m.hole <= 0) { m.hole = 0; m.x = m.hx + (sim.rnd() - .5) * .5; m.y = m.hy; m.vx = (sim.rnd() - .5) * 8; m.vy = 24; m.py = m.by = m.y; m.pt = m.bt = 0; } else continue; } // under the board, on its way from the hole in the bowl to the hole it comes out of
+    if (m.hole > 0) { m.hole -= dt; if (m.hole <= 0) { m.hole = 0; m.x = m.hx + (sim.rnd() - .5) * .5; m.y = m.hy; m.vx = (sim.rnd() - .5) * 8; m.vy = 24; m.py = m.by = m.y; m.pt = m.bt = 0; hit(sim, 7, 24, m.x, m.y); } else continue; } // under the board, on its way from the hole in the bowl to the hole it comes out of
     let ax = 0, ay = GD; m.zone = 0;
     for (const z of B.zones) { const dx = m.x - z.x, dy = m.y - z.y, d2 = dx * dx + dy * dy; if (d2 >= z.r * z.r) continue;
-      if (z.k === 'bowl') { const d = Math.sqrt(d2) || 1e-6; m.zone = 2; if (d < z.hole) { m.hole = .7; m.hx = z.ex; m.hy = z.ey; m.x = z.x; m.y = z.y; m.vx = m.vy = 0; sim.fx.drop = 1; break; } ax -= dx / d * z.pull + m.vx * z.drag; ay -= dy / d * z.pull + m.vy * z.drag + GD * .6; } // a bowl pulls toward its middle, and a ball rolling round it slowly loses its speed
+      if (z.k === 'bowl') { const d = Math.sqrt(d2) || 1e-6; m.zone = 2; if (d < z.hole) { m.hole = .7; m.hx = z.ex; m.hy = z.ey; m.x = z.x; m.y = z.y; hit(sim, 6, Math.hypot(m.vx, m.vy), z.x, z.y); m.vx = m.vy = 0; break; } ax -= dx / d * z.pull + m.vx * z.drag; ay -= dy / d * z.pull + m.vy * z.drag + GD * .6; } // a bowl pulls toward its middle, and a ball rolling round it slowly loses its speed
       else { ax += 2 / 7 * z.w * -m.vy; ay += 2 / 7 * z.w * m.vx; m.zone = 1; } }
     if (m.hole > 0) continue;
     const v = Math.hypot(m.vx, m.vy); if (v > 1e-4) { const d = CRR * Math.min(1, v / 4) / v; ax -= m.vx * d; ay -= m.vy * d; }
@@ -38,13 +41,13 @@ export function step(sim) {
   for (let it = 0; it < 2; it++) for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) {
     const a = M[i], b = M[j]; if (a.hole > 0 || b.hole > 0) continue; const dx = b.x - a.x, dy = b.y - a.y, d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R || d2 < 1e-9) continue;
     const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, pen = (2 * R - d) / 2; a.x -= nx * pen; a.y -= ny * pen; b.x += nx * pen; b.y += ny * pen;
-    const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (vn < 0) { const j = -(1 + (-vn > VREST ? E_MM : 0)) * vn / 2; a.vx -= nx * j; a.vy -= ny * j; b.vx += nx * j; b.vy += ny * j; if (-vn > 4) sim.fx.clack = Math.max(sim.fx.clack, -vn); }
+    const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (vn < 0) { const j = -(1 + (-vn > VREST ? E_MM : 0)) * vn / 2; a.vx -= nx * j; a.vy -= ny * j; b.vx += nx * j; b.vy += ny * j; if (-vn > VREST) hit(sim, 5, -vn, a.x + nx * R, a.y + ny * R); }
   }
   // moving parts: swinging arms and turning paddles push a marble along with them
   for (const mv of B.movers) { const seg = moverAt(mv, sim.t, MV), om = seg.om, reach = mv.len + R + mv.th + .5;
     for (const m of M) { if (m.hole > 0 || Math.abs(m.y - mv.y) > reach || Math.abs(m.x - mv.x) > reach) continue;
       for (let k = 0; k < seg.length; k += 5) { const x1 = seg[k], y1 = seg[k + 1], ex = seg[k + 2] - x1, ey = seg[k + 3] - y1, px = m.x - x1, py = m.y - y1; let t = (px * ex + py * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t; const cx = x1 + ex * t, cy = y1 + ey * t, dx = m.x - cx, dy = m.y - cy, rr = R + mv.th, d2 = dx * dx + dy * dy; if (d2 >= rr * rr) continue;
-        const d = Math.sqrt(d2) || 1e-6, sx = -om * (cy - mv.y), sy = om * (cx - mv.x); m.vx -= sx; m.vy -= sy; contact(sim, m, dx / d, dy / d, rr - d, .4, m.ax, m.ay, 0); m.vx += sx; m.vy += sy; } } }
+        const d = Math.sqrt(d2) || 1e-6, sx = -om * (cy - mv.y), sy = om * (cx - mv.x); m.vx -= sx; m.vy -= sy; contact(sim, m, dx / d, dy / d, rr - d, .4, m.ax, m.ay, 3); m.vx += sx; m.vy += sy; } } }
   for (const m of M) {
     if (m.hole > 0) continue;
     for (let it = 0; it < 2; it++) {
@@ -52,11 +55,11 @@ export function step(sim) {
       for (let k = 0; k < cell.length; k++) { const id = cell[k];
         if (id >= 0) { const x1 = segs[id], y1 = segs[id + 1], ex = segs[id + 2] - x1, ey = segs[id + 3] - y1, px = m.x - x1, py = m.y - y1; let t = (px * ex + py * ey) / (ex * ex + ey * ey); t = t < 0 ? 0 : t > 1 ? 1 : t; let dx = px - ex * t, dy = py - ey * t; const d2 = dx * dx + dy * dy; if (d2 >= R * R) continue;
           const onx = segs[id + 4], ony = segs[id + 5], d = Math.sqrt(d2), inside = dx * onx + dy * ony < 0 && t > 0 && t < 1;
-          if (inside) contact(sim, m, onx, ony, R + d, segs[id + 6], m.ax, m.ay, 0); else if (d > 1e-6) contact(sim, m, dx / d, dy / d, R - d, segs[id + 6], m.ax, m.ay, 0); else contact(sim, m, onx, ony, R, segs[id + 6], m.ax, m.ay, 0); }
-        else { const c = -1 - id, dx = m.x - circ[c], dy = m.y - circ[c + 1], rr = circ[c + 2] + R, d2 = dx * dx + dy * dy; if (d2 >= rr * rr) continue; const d = Math.sqrt(d2) || 1e-6, e = circ[c + 3]; contact(sim, m, dx / d, dy / d, rr - d, e, m.ax, m.ay, e > .7 ? 2 : 1); if (e > .7 && m.hit > .11) { m.vx += dx / d * 5; m.vy += dy / d * 5; } }
+          const sk = segs[id + 6] === .5 ? 4 : 0; if (inside) contact(sim, m, onx, ony, R + d, segs[id + 6], m.ax, m.ay, sk); else if (d > 1e-6) contact(sim, m, dx / d, dy / d, R - d, segs[id + 6], m.ax, m.ay, sk); else contact(sim, m, onx, ony, R, segs[id + 6], m.ax, m.ay, sk); }
+        else { const c = -1 - id, dx = m.x - circ[c], dy = m.y - circ[c + 1], rr = circ[c + 2] + R, d2 = dx * dx + dy * dy; if (d2 >= rr * rr) continue; const d = Math.sqrt(d2) || 1e-6, e = circ[c + 3]; contact(sim, m, dx / d, dy / d, rr - d, e, m.ax, m.ay, e > .7 ? 2 : e === .5 ? 4 : 1); if (e > .7 && m.hit > .11) { m.vx += dx / d * 5; m.vy += dy / d * 5; } }
       }
-      if (m.x < -XMAX) contact(sim, m, 1, 0, -XMAX - m.x, .45, m.ax, m.ay, 0); else if (m.x > XMAX) contact(sim, m, -1, 0, m.x - XMAX, .45, m.ax, m.ay, 0);
-      if (!sim.open && m.y > B.gateY - R - .25) contact(sim, m, 0, -1, m.y - (B.gateY - R - .25), .1, m.ax, m.ay, 0);
+      if (m.x < -XMAX) contact(sim, m, 1, 0, -XMAX - m.x, .45, m.ax, m.ay, 8); else if (m.x > XMAX) contact(sim, m, -1, 0, m.x - XMAX, .45, m.ax, m.ay, 8);
+      if (!sim.open && m.y > B.gateY - R - .25) contact(sim, m, 0, -1, m.y - (B.gateY - R - .25), .1, m.ax, m.ay, 4);
       if (m.y < R) contact(sim, m, 0, 1, R - m.y, .3, m.ax, m.ay, 0); if (m.y > B.len - R) contact(sim, m, 0, -1, m.y - (B.len - R), .2, m.ax, m.ay, 0);
     }
     const v = Math.hypot(m.vx, m.vy); if (v > 220) { m.vx *= 220 / v; m.vy *= 220 / v; } if (v > sim.top) sim.top = v;

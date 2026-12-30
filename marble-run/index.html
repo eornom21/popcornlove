@@ -117,8 +117,7 @@ html.locked #gate{display:flex}
 #owsel.on{display:flex}
 #owsel .r{display:flex;gap:6px;align-items:center}
 #owsel .r>.chip{flex:1;padding:9px 4px}
-#owcols{display:flex;gap:7px;overflow-x:auto;touch-action:pan-x;padding:3px 2px;scrollbar-width:none}
-#owcols::-webkit-scrollbar{display:none}
+#owcols{display:flex;flex-wrap:wrap;gap:7px;padding:3px 2px}
 .sw{flex:0 0 34px;width:34px;height:34px;border-radius:50%;box-shadow:inset 0 2px 3px rgba(255,255,255,.4),inset 0 -3px 4px rgba(0,0,0,.3),0 1px 0 rgba(0,0,0,.5)}
 .sw.on{outline:2.5px solid var(--gold);outline-offset:2px}
 #owtray{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
@@ -131,7 +130,8 @@ html.locked #gate{display:flex}
 /* sheets */
 .sheet{position:fixed;inset:0;z-index:30;display:none;align-items:flex-end;justify-content:center;background:rgba(15,8,4,.62)}
 .sheet.on{display:flex}
-.sheet .panel{width:100%;max-width:620px;max-height:90svh;overflow-y:auto;touch-action:pan-y;border-radius:16px 16px 0 0;padding:18px 16px calc(var(--sab) + 18px)}
+.sheet .panel{--pb:calc(var(--sab) + 18px);width:100%;max-width:620px;max-height:90svh;overflow-y:auto;touch-action:pan-y;border-radius:16px 16px 0 0;padding:18px 16px var(--pb)}
+.sheet .pin{position:sticky;bottom:calc(-1 * var(--pb));margin:8px -16px calc(-1 * var(--pb));padding:22px 16px var(--pb);background:linear-gradient(rgba(40,23,15,0),var(--oak-deep) 22px);z-index:2}
 .sheet h2{font-size:22px;color:var(--cream);margin-bottom:12px}
 .sheet h3{font:600 15px/1.2 var(--sans);color:rgba(243,232,203,.8);margin:18px 0 8px}
 .sheet p{color:rgba(243,232,203,.92)}
@@ -170,9 +170,10 @@ html.locked #gate{display:flex}
 #feed.on{opacity:1}
 #hud .row{justify-content:center}
 #count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font:900 128px/1 var(--serif);color:var(--cream);text-shadow:0 5px 0 var(--red-deep),0 16px 34px rgba(0,0,0,.7);pointer-events:none;z-index:8}
-#res .paper{align-self:center;width:100%;max-width:460px;max-height:80svh;overflow-y:auto;touch-action:pan-y;padding:18px 18px 16px}
+#res .paper{align-self:center;width:100%;max-width:460px;max-height:68svh;overflow-y:auto;touch-action:pan-y;padding:18px 18px 16px}
+#res>.sp:last-child{flex:0 0 0}
 #res h2{font-size:26px;text-align:center;margin-bottom:8px}
-#rlist div{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px solid rgba(43,38,34,.22);font-variant-numeric:tabular-nums}
+#rlist div{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid rgba(43,38,34,.22);font-variant-numeric:tabular-nums}
 #rlist .mi{width:24px;height:24px}
 #rlist b{width:22px;text-align:right;font-family:var(--serif)}#rlist span{flex:1;min-width:0}#rlist em{font-style:normal;color:var(--pencil-soft)}
 #rlist .me{font-weight:700}
@@ -181,14 +182,15 @@ html.locked #gate{display:flex}
 
 /* the paint bench */
 #pbtitle{font:700 19px/1.2 var(--serif);flex:1;padding-left:4px;text-shadow:0 2px 6px rgba(0,0,0,.7)}
-#pots{display:flex;gap:9px;overflow-x:auto;touch-action:pan-x;padding:4px 2px 8px;scrollbar-width:none}
-#pots::-webkit-scrollbar{display:none}
+#pots{display:flex;flex-wrap:wrap;gap:9px 10px;padding:4px 2px 10px}
 .pot{flex:0 0 52px;width:52px;height:52px;border-radius:50%;background:#888 url(img/ui/pots.webp) 0 0/900% 100%;box-shadow:0 3px 5px 2px rgba(0,0,0,.5)}
 .pot.on{outline:3px solid var(--gold);outline-offset:3px}
 #pbtools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px}
 #pbtools .wide{grid-column:1/-1}
 #pbname{flex:1}
 
+.del{font:600 14px/1 var(--sans);color:var(--pencil-soft);text-decoration:underline;text-underline-offset:3px;padding:10px 4px;min-height:44px}.plan .row{align-items:center}
+#marbs{display:grid;grid-template-columns:1fr;gap:8px}.mrow{display:flex;align-items:center;gap:10px;padding:8px 12px;color:var(--pencil)}.mrow .mi{width:40px;height:40px;flex:none}.mrow b{flex:1;min-width:0;font:700 17px/1.2 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ask{z-index:40;align-items:center;padding:20px}#ask .panel{border-radius:4px;max-width:400px;text-align:center;padding:22px 18px}
 #ask p{color:var(--pencil);font:600 18px/1.35 var(--serif)}#ask .row{justify-content:center}
 #toast{position:fixed;left:50%;bottom:calc(var(--sab) + 104px);transform:translateX(-50%);background:var(--paper);color:var(--pencil);border-radius:4px;border-left:5px solid var(--gold);padding:11px 16px;font-weight:600;display:none;z-index:60;width:max-content;max-width:min(92vw,520px);text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.5)}
@@ -197,10 +199,11 @@ html.locked #gate{display:flex}
 /* a computer screen, or a phone on its side */
 @media (min-width:760px){
   #edpanel,#pbpanel{max-width:760px;align-self:center;width:100%}
-  .plans{grid-template-columns:1fr 1fr}.start{grid-template-columns:auto auto auto;justify-content:start}.start .btn:first-child{grid-column:auto}
-  .hero{min-height:min(52svh,520px)}.hero img{width:min(46vw,470px)}.bench{padding-left:32px;padding-right:32px}
-  .sheet{align-items:center}.sheet .panel{border-radius:14px;padding-bottom:18px;max-height:86svh}
+  .plans{grid-template-columns:1fr 1fr}#marbs{grid-template-columns:1fr 1fr}.start{grid-template-columns:auto auto auto;justify-content:start}.start .btn:first-child{grid-column:auto}
+  .hero{min-height:min(40svh,400px)}.hero img{width:min(40vw,430px)}.bench{padding-left:32px;padding-right:32px}
+  .sheet{align-items:center}.sheet .panel{--pb:18px;border-radius:14px;max-height:92svh}
   #palgrid{grid-template-columns:repeat(3,1fr)}#mgrid{grid-template-columns:repeat(6,1fr)}
+  #res .paper{align-self:flex-end;max-height:86svh;max-width:420px}#res>.sp:last-child{flex:1}
   .scr{padding-left:calc(var(--sal) + 18px);padding-right:calc(var(--sar) + 18px)}
 }
 @media (min-width:1100px){.plans{grid-template-columns:1fr 1fr 1fr}}
@@ -208,8 +211,22 @@ html.locked #gate{display:flex}
   #owpanel,#pbpanel{position:absolute;right:calc(var(--sar) + 18px);top:calc(var(--sat) + 66px);width:372px;max-width:372px;max-height:calc(100svh - var(--sat) - 84px);overflow-y:auto}
   #own .tag{max-width:calc(100vw - 440px)}
   #owtray{grid-template-columns:repeat(2,1fr)}
+  #owsel{display:flex;visibility:hidden}#owsel.on{visibility:visible}
 }
-@media (max-height:520px){#opts{max-height:64px}.pc i{height:32px}}
+@media (orientation:landscape) and (max-height:520px){ /* a phone on its side: the tools go down the right, the board keeps the rest */
+  .scr{padding-top:calc(var(--sat) + 6px);padding-left:calc(var(--sal) + 10px)}
+  #edpanel,#owpanel,#pbpanel{position:absolute;right:calc(var(--sar) + 10px);top:calc(var(--sat) + 58px);bottom:calc(var(--sab) + 8px);width:336px;max-width:46vw;overflow-y:auto;touch-action:pan-y;align-self:auto}
+  #ed .tag,#own .tag{max-width:calc(100vw - 380px - var(--sal) - var(--sar))}
+  #opts{max-height:none}.tile{min-height:64px}
+  .hero{min-height:46svh}.hero img{width:min(38vw,300px)}
+  #count{font-size:92px}
+  .sheet .panel{max-height:96svh}
+}
+@media (hover:hover) and (pointer:fine){ /* with a mouse, rows wrap instead of sliding off the side */
+  #strip{flex-wrap:wrap;max-height:164px;overflow-y:auto}
+  #gl{cursor:grab}
+}
+@media (orientation:portrait){#count{align-items:flex-start;padding-top:27svh}} /* above the row of marbles, not on it */
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
 </style>
 </head>
@@ -226,8 +243,9 @@ html.locked #gate{display:flex}
     <p class="lede">Build a marble board. Test it. Race on it.</p>
     <div class="start"><button class="btn" id="bnew">Build a new board</button><button class="btn pine" id="bpaint">Paint a marble</button><button class="btn pine" id="brand">Surprise board</button></div>
     <h2 id="minehead">Your boards</h2><div class="plans" id="mine"></div>
+    <h2 id="marbhead">Your marbles</h2><div id="marbs"></div>
     <h2>Ready-made boards</h2><div class="plans" id="tpls"></div>
-    <div class="foot"><button id="bhow">How it works</button><button class="bsnd">Sound on</button><button class="bann">Announcer on</button><button id="bver">Check for the latest version</button><span id="vno"></span></div>
+    <div class="foot"><button id="bhow">How it works</button><button class="bsnd">Sound on</button><button id="bver">Check for the latest version</button><span id="vno"></span></div>
   </div>
 </section>
 
@@ -253,7 +271,7 @@ html.locked #gate{display:flex}
       <div class="r"><button class="chip dim" id="owl" aria-label="Turn it to the left">Turn left</button><button class="chip dim" id="owr" aria-label="Turn it to the right">Turn right</button><button class="chip dim" id="owdup">Copy</button><button class="chip dim" id="owdel">Remove</button></div>
       <div id="owcols"></div>
     </div>
-    <p id="owhint">Tap a piece to put it on the board. Drag it where you want it.</p>
+    <p id="owhint">Tap a piece to put it on the board. Drag it where you want it. The marbles come in at the top and roll down.</p>
     <div id="owtray"></div>
     <div class="acts"><button class="btn sm" id="owroll">Roll marbles through it</button></div>
   </div>
@@ -263,7 +281,7 @@ html.locked #gate{display:flex}
   <div class="topbar"><button class="btn sm quiet" id="pbback"><svg class="icn" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>Back</button><span id="pbtitle">Paint a marble</span><button class="btn sm quiet" id="pbundo">Undo</button></div>
   <div class="sp"></div>
   <div class="oak" id="pbpanel">
-    <p class="small" id="pbhint" style="margin:0 2px 8px;color:rgba(243,232,203,.85)">Pick a pot, then paint with your finger. Drag beside the marble to turn it.</p>
+    <p class="small" id="pbhint" style="margin:0 2px 8px;color:rgba(243,232,203,.85)">Pick a pot, then paint on the marble. Drag beside the marble to turn it.</p>
     <div id="pots"></div>
     <div id="pbtools"></div>
     <div class="acts"><input class="name paper" id="pbname" maxlength="14" aria-label="Name of this marble" autocomplete="off" placeholder="Name it"><button class="btn sm" id="pbkeep">Keep it</button></div>
@@ -285,12 +303,12 @@ html.locked #gate{display:flex}
   <div class="sp"></div>
 </section>
 
-<div class="sheet" id="pal"><div class="panel oak"><h2>Add a section</h2><div id="palgrid"></div><div class="row" style="margin-top:16px"><button class="btn sm quiet" id="palx">Close</button></div></div></div>
+<div class="sheet" id="pal"><div class="panel oak"><h2>Add a section</h2><div id="palgrid"></div><div class="row pin"><button class="btn sm quiet" id="palx">Close</button></div></div></div>
 <div class="sheet" id="setup"><div class="panel oak"><h2>Line them up</h2>
   <h3>Who is racing on this screen</h3><div id="players"></div><button class="chip dim" id="padd">Add a friend</button>
   <h3 id="mhead">Pick a marble</h3><div id="mgrid"></div>
   <h3>Computer marbles to race against</h3><div class="step"><button id="cminus" aria-label="Fewer">&#8722;</button><b id="cnum">5</b><button id="cplus" aria-label="More">+</button><span class="small" id="cnote"></span></div>
-  <div class="row" style="margin-top:20px"><button class="btn" id="sgo">To the start line</button><button class="btn quiet" id="sx">Back</button></div></div></div>
+  <div class="row pin"><button class="btn" id="sgo">To the start line</button><button class="btn quiet" id="sx">Back</button></div></div></div>
 <div class="sheet" id="more"><div class="panel oak"><h2>This board</h2><div class="row">
   <button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
 <div class="sheet" id="how"><div class="panel oak how"><h2>How it works</h2>
@@ -298,7 +316,7 @@ html.locked #gate{display:flex}
   <p><b>Test.</b> After every change, test marbles roll down it and the tag at the top says how long the winner takes and whether anything holds them up. Tap Test it to watch. Then change it and try again.</p>
   <p><b>Race.</b> Pick a marble, or paint your own, and choose how many to race against, up to ten on the board. Nobody steers. The gate lifts, and the board decides.</p>
   <p class="small">Friends can each pick a marble on the same screen, or you can send them your board.</p>
-  <div class="row" style="margin-top:6px"><button class="btn sm quiet" id="howx">Got it</button></div></div></div>
+  <div class="row pin"><button class="btn sm quiet" id="howx">Got it</button></div></div></div>
 <div class="sheet" id="ask"><div class="panel paper"><p id="askt"></p><div class="row" style="margin-top:18px"><button class="btn sm" id="askn"></button><button class="btn sm line" id="asky"></button></div></div></div>
 <div id="count"></div><div id="toast" role="status"></div><div id="load">Opening the workshop…</div>
 
@@ -320,6 +338,8 @@ $('gform').addEventListener('submit', async e => {
 });
 let reg = null;
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => reg = r).catch(() => {});
+// a newer version arrived while the game was open: load it as soon as nobody is in the middle of something
+if ('serviceWorker' in navigator) { const had = !!navigator.serviceWorker.controller; navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had) return; window.__arFresh = true; const A = window.__ar; if (A && A.G.mode === 'home' && !document.querySelector('.sheet.on')) location.reload(); }); }
 $('bver').addEventListener('click', async () => {
   const say = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2600); };
   try {
