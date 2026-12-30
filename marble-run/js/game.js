@@ -5,7 +5,7 @@ import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpac
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v12';
+export const BUILD = 'ar-v13';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -26,10 +26,10 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(46, 1, .6,
 const hemi = new THREE.HemisphereLight(0xffffff, 0x8a7a66, 0.7); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffe6c4, 3.1); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.06; sun.shadow.radius = 7; scene.add(sun, sun.target);
 const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); scene.add(fill);
-let viewShift = 0, viewShiftX = 0; const ENV = { map: null, users: [] };
+let viewShift = 0, viewShiftX = 0, wallFit = null; const ENV = { map: null, users: [] };
 function resize() {
   const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Q.high ? Q.dpr : Math.min(Q.dpr, 1.25)); renderer.setSize(w, h, false); if (POST.rt) POST.size();
-  camera.aspect = w / h; if (viewShift || viewShiftX) camera.setViewOffset(w, h, viewShiftX, viewShift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix();
+  camera.aspect = w / h; if (viewShift || viewShiftX) camera.setViewOffset(w, h, viewShiftX, viewShift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); if (wallFit) wallFit();
 }
 window.addEventListener('resize', () => { resize(); if (G.mode === 'own') ownCam(); if (G.mode === 'paint') paintCam(); if (G.mode === 'home') { homeShift(); drawPlans(); } if (G.mode === 'ed') edShift(); if (G.mode === 'res') resShift(); }); window.addEventListener('orientationchange', () => setTimeout(resize, 300));
 function shadowBox(cx, cy, cz, half) {
@@ -61,12 +61,22 @@ const backdrop = new THREE.Mesh(new THREE.CylinderGeometry(BG_R, BG_R, BG_H, 72,
 const ground = new THREE.Mesh(new THREE.CircleGeometry(BG_R, 64), new THREE.MeshLambertMaterial({ color: 0x777777 })); ground.rotation.x = -PI / 2; scene.add(ground);
 { const uv = ground.geometry.attributes.uv, p = ground.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 150, p.getY(i) / 150); }
 let envRT = null;
+// the front screen's wall: the workshop photo drawn straight onto the glass behind the board, as tall as the sign's part of the page
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ fog: false, toneMapped: false, depthTest: false, depthWrite: false })); wall.material.color.setScalar(1.3); wall.frustumCulled = false; wall.visible = false; wall.renderOrder = -5; scene.add(wall);
+wall.material.onBeforeCompile = sh => { sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', 'vec4 mvPosition = vec4(transformed, 1.); gl_Position = vec4(transformed.xy, .9995, 1.);'); };
+const WALL_AR = 1792 / 768, WALL_AT = [.4, .6]; // the photo's shape, and the spot in it (across, down) that stays in the middle: the lamp end of the bench
+wallFit = () => {
+  const m = wall.material.map; if (!m) return; const w = window.innerWidth, h = window.innerHeight, hero = document.querySelector('#home .hero'), hh = Math.min(h, (hero ? hero.offsetHeight : h * .47) + 6), ar = w / hh;
+  const p = wall.geometry.attributes.position, yb = 1 - 2 * hh / h; p.setXY(0, -1, 1); p.setXY(1, 1, 1); p.setXY(2, -1, yb); p.setXY(3, 1, yb); p.needsUpdate = true;
+  const fx = Math.min(1, ar / WALL_AR), fy = Math.min(1, WALL_AR / ar), u0 = clamp(WALL_AT[0] - fx / 2, 0, 1 - fx), t0 = clamp(WALL_AT[1] - fy / 2, 0, 1 - fy); m.repeat.set(fx, fy); m.offset.set(u0, 1 - t0 - fy);
+};
 function setPlace() {
   const pano = tex('bg-workshop', () => flatTex('#15130f', '#1d1a16'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.ClampToEdgeWrapping, rep: [2, 1], onload: () => makeEnv(pano) });
   backdrop.material.map = pano; backdrop.material.needsUpdate = true;
   ground.material.map = tex('ground', () => flatTex('#4a1712', '#5a241c'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.MirroredRepeatWrapping }); ground.material.needsUpdate = true;
   scene.background = new THREE.Color(0x0b0a09); scene.fog = new THREE.Fog(0x0b0a09, 260, BG_R * .5);
   sun.color.set(0xfffaf2); sun.intensity = 1.5; hemi.intensity = 1.5; hemi.color.set(0xffffff); hemi.groundColor.set(0x5a5048); fill.intensity = 0;
+  wall.material.map = tex('ui/workshop', () => flatTex('#2a1c12', '#3a2718'), { ws: THREE.ClampToEdgeWrapping, wt: THREE.ClampToEdgeWrapping }); wall.material.needsUpdate = true; wallFit();
   makeEnv(pano);
 }
 function makeEnv(pano) { // what shiny things reflect: a pale ceiling with a tube light and a window's glow, a dark room round the sides, the oak floor and pine rails below
@@ -354,7 +364,7 @@ function buildWorld(B) {
     for (const [r0, r1, kind, L, a] of bars) { const G0 = ownGeo(kind, 1, bars.length > 1 ? (a ? Math.round(a) % 3 : 0) : 0), bar = new THREE.Group(), top = new THREE.Mesh(G0.top, ownMat(1)), side = new THREE.Mesh(G0.side, M.side); bar.add(top, side); bar.position.x = (r0 + r1) / 2; bar.scale.set((r1 - r0) / L, 1, mv.th); if (a) { const sp = new THREE.Group(); sp.rotation.y = -a; sp.add(bar); hold.add(sp); } else hold.add(bar); }
     hold.position.set(mv.x, .06, mv.y); g.add(hold); if (mv.k === 'arm') { const disc = new THREE.Mesh(ownDisc(1), ownMat(0)); disc.scale.setScalar(1.5 / 1.3); disc.position.set(mv.x, 2.6, mv.y); g.add(disc); } return { mv, hold }; });
   const own = drawOwn(B, g);
-  world = { g, legs, B, gate, discs, movers, own, hi: null, corners: c, mid: bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
+  world = { g, legs, props, B, gate, discs, movers, own, hi: null, corners: c, mid: bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
   return world;
 }
 function highlight(secs, bad) { // a bright frame round some sections
@@ -439,7 +449,7 @@ function drawPlan(cv) {
 }
 function drawPlans() { if (G.mode === 'home') document.querySelectorAll('#home canvas[data-p]').forEach(drawPlan); }
 const secs = n => n === 1 ? '1 section' : n + ' sections';
-function homeShift() { viewShift = Math.round(window.innerHeight * (camera.aspect < 1 ? .2 : .17)); viewShiftX = 0; resize(); }
+function homeShift() { viewShift = Math.round(window.innerHeight * (camera.aspect < 1 ? .1 : .16)); viewShiftX = 0; resize(); }
 function home() {
   if (window.__arFresh) { window.__arFresh = false; saveRun(); location.reload(); return; }
   rollStop(G.race); G.mode = 'home'; G.race = null; ghosts.count = 0; show('home'); $('count').style.display = 'none';
@@ -449,7 +459,7 @@ function home() {
   $('tpls').innerHTML = TEMPLATES.map((t, i) => `<article class="plan paper"><canvas data-p="${t.p}"></canvas><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm line" data-te="${i}">Change it</button></div></article>`).join('');
   if (!G.T || G.homeT !== G.T) { G.pieces = unpack(TEMPLATES[0].p); rebuild(false); G.homeT = G.T; }
   homeShift(); drawPlans();
-  bw(0, 0, 30, ed.tgt2); ed.dist2 = camera.aspect < 1 ? 86 : 70; ed.el2 = .4; ed.az2 = PI; ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2; ed.el = ed.el2; ed.az = ed.az2;
+  bw(0, 0, camera.aspect < 1 ? 16 : 30, ed.tgt2); ed.dist2 = camera.aspect < 1 ? 84 : 70; ed.el2 = camera.aspect < 1 ? .18 : .15; ed.az2 = PI; ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2; ed.el = ed.el2; ed.az = ed.az2;
   parkMarbles(G.T); sndLabels(); rollStop(G.race);
 }
 function openRun(rec, copy) { G.pieces = unpack(rec.p); G.name = copy ? rec.name + ' (mine)' : rec.name; G.id = copy ? 'r' + Date.now().toString(36) : rec.id; G.sel = -1; G.fresh = !!copy; editor(); }
@@ -746,7 +756,7 @@ function tick(dt) {
   else if (G.mode === 'paint') paintFrame();
   else {
     const now = performance.now();
-    if (G.mode === 'home') ed.az2 = PI + Math.sin(now * .00022) * .55;
+    if (G.mode === 'home') ed.az2 = PI + Math.sin(now * .00022) * .3;
     if (G.mode === 'res' && G.race) { ed.az2 = PI + Math.sin(now * .0003) * .7; const sim = G.race.sim; G.race.acc = Math.min(G.race.acc + dt, .06); while (G.race.acc >= STEP) { step(sim); G.race.acc -= STEP; } sim.M.forEach((m, k) => placeMarble(G.race.f[k].mesh, m)); spinParts(sim.t); }
     else spinParts(now * .001);
     const k = 1 - Math.exp(-dt * 7); ed.az = lerp(ed.az, ed.az2, k); ed.el = lerp(ed.el, ed.el2, k); ed.dist = lerp(ed.dist, ed.dist2, k); ed.tgt.lerp(ed.tgt2, k);
@@ -754,7 +764,8 @@ function tick(dt) {
     if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.up.set(0, 1, 0); camera.lookAt(ed.tgt);
     if (G.mode !== 'load' && world) shadowBox(ed.tgt.x, ed.tgt.y, ed.tgt.z, clamp(ed.dist * .75, 90, 520));
   }
-  placeBlobs(); POST.focus = G.mode === 'race' && G.race ? G.race.focus || 60 : G.mode === 'paint' ? PB.D : ed.dist; POST.blur = G.mode === 'race' || G.mode === 'paint' ? 1 : G.mode === 'own' ? 0 : .5; if (!window.__arSkip) POST.draw();
+  wall.visible = G.mode === 'home'; backdrop.visible = ground.visible = !wall.visible; if (world) world.props.visible = !wall.visible;
+  placeBlobs(); POST.focus = G.mode === 'race' && G.race ? G.race.focus || 60 : G.mode === 'paint' ? PB.D : ed.dist; POST.blur = G.mode === 'race' || G.mode === 'paint' ? 1 : G.mode === 'own' ? 0 : G.mode === 'home' ? .1 : .5; if (!window.__arSkip) POST.draw();
 }
 
 // ---------------------------------------------------------------- fingers on the builder
