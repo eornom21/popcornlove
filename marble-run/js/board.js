@@ -2,7 +2,7 @@
 // (a river, diamond blocks, pegs, slanted bars, a turntable...). Marbles roll free across the whole width and bounce off
 // whatever stands on it. This file turns a list of sections into shapes: what to draw and what a marble can hit.
 // Pure math, no drawing: it also runs under Node for tests. Units are centimetres; x runs across the board, y down it.
-export const R = 0.8, HW = 15, G = 981, TILT = 3.2 * Math.PI / 180, RAILW = 1.8, RAILH = 3.2;
+export const R = 0.96, HW = 15, G = 981, TILT = 3.2 * Math.PI / 180, RAILW = 1.8, RAILH = 3.2;
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const EDGE = HW + .3; // shapes that touch a rail run a little way into it
@@ -32,7 +32,8 @@ function offset(pts, d) { // the same line, moved sideways by d
 function strip(S, pts, w, o) { const a = offset(pts, w / 2), b = offset(pts, -w / 2).reverse(); return poly(S, a.concat(b), o); }
 // a channel winding down the board: the wood either side of it, from each rail in to the channel's edge
 function banks(S, C, cw, o) {
-  const L = offset(C, cw), Rr = offset(C, -cw), yl = L[L.length - 1][1], yr = Rr[Rr.length - 1][1], y1 = Math.max(yl, yr);
+  const cv = (q, i, a) => o.carve ? [q[0], q[1], o.carve * (.72 + .3 * Math.sin(i * .11 + q[0]) + .22 * Math.sin(i * .29)) * sstep(0, 9, i) * sstep(0, 9, a.length - 1 - i)] : q;
+  const L = offset(C, cw).map(cv), Rr = offset(C, -cw).map(cv), yl = L[L.length - 1][1], yr = Rr[Rr.length - 1][1], y1 = Math.max(yl, yr);
   const a = poly(S, [[-EDGE, 1], ...L, [L[L.length - 1][0], y1], [-EDGE, y1]], o), b = poly(S, [[EDGE, 1], ...Rr, [Rr[Rr.length - 1][0], y1], [EDGE, y1]], o);
   return { L, R: Rr, y1, a, b };
 }
@@ -56,18 +57,17 @@ export const PIECES = {
       const P = 40, H = 1.12, per = p.s ? 2 : 1, cw = 2.8, pts = []; let x = 0, y = 8.5, xmin = 0, xmax = 0;
       for (let s = 0; s <= per * P + 1e-6; s += .3) { pts.push([x, y]); const a = PI / 2 + H * Math.sin(2 * PI * s / P); x += Math.cos(a) * .3; y += Math.sin(a) * .3; xmin = Math.min(xmin, x); xmax = Math.max(xmax, x); }
       const sh = -(xmin + xmax) / 2, C = pts.map(q => [q[0] + sh, q[1]]); C.push([C[C.length - 1][0], C[C.length - 1][1] + 1.2]);
-      const o = { h: 2.2, top: 'burn', bev: .5 }, B = banks(S, C, cw, o), col = [PAINT.river, PAINT.lava, PAINT.moss][p.c];
+      const o = { h: 2.3, top: 'burn', bev: .1, carve: 1.9 }, B = banks(S, C, cw, o), col = [PAINT.river, PAINT.lava, PAINT.moss][p.c];
       decal(S, offset(C, cw + .4).concat(offset(C, -cw - .4).reverse()), col, { gloss: 1 });
-      hills(S, B.a, 9, 2.3); hills(S, B.b, 9, 2.3);
       return B.y1 + 2;
     } },
   dm: { name: 'Diamonds', blurb: 'Rows of pine blocks, the middle ones painted', opt: { s: ['4 rows', '7 rows'], p: ['Painted', 'Plain pine'] }, def: { s: 1, p: 0 },
     build(S, p) {
-      const rows = p.s ? 7 : 4, d = 3;
-      const dia = (cx, cy, top) => { poly(S, [[cx, cy - d], [cx + d, cy], [cx, cy + d], [cx - d, cy]], { top, bev: .2 }); if (top === 'pine') { dot(S, cx - 1, cy, .16, '#2a2018', 1.91); dot(S, cx + 1, cy, .16, '#2a2018', 1.91); } };
+      const rows = p.s ? 7 : 4, d = 3.4;
+      const dia = (cx, cy, top) => { poly(S, [[cx, cy - d], [cx + d, cy], [cx, cy + d], [cx - d, cy]], { top, bev: .07, h: 2.1 }); };
       for (let i = 0; i < rows; i++) { const y = 5 + i * 6;
-        if (i % 2 === 0) { dia(0, y, p.p ? 'pine' : RAINBOW[(i / 2) % RAINBOW.length]); dia(-9.6, y, 'pine'); dia(9.6, y, 'pine'); }
-        else { const c = p.p ? 'pine' : RAINBOW[(3 + (i >> 1)) % RAINBOW.length]; dia(-4.8, y, c); dia(4.8, y, c); for (const s of [-1, 1]) { poly(S, [[s * EDGE, y - 3.3], [s * 12, y], [s * EDGE, y + 3.3]], { bev: .2 }); dot(S, s * 13.9, y, .16, '#2a2018', 1.91); } } }
+        if (i % 2 === 0) { dia(0, y, p.p ? 'pine' : RAINBOW[(i / 2) % RAINBOW.length]); dia(-9.2, y, 'pine'); dia(9.2, y, 'pine'); }
+        else { dia(-4.6, y, 'pine'); dia(4.6, y, 'pine'); for (const s of [-1, 1]) poly(S, [[s * EDGE, y - 3.8], [s * 11.4, y], [s * EDGE, y + 3.8]], { bev: .07, h: 2.1 }); } }
       return 5 + (rows - 1) * 6 + 6;
     } },
   is: { name: 'Islands', blurb: 'Wavy channels round big painted islands', opt: { n: ['2 islands', '3 islands'], c: ['Warm', 'Cool'] }, def: { n: 1, c: 0 },
@@ -85,7 +85,7 @@ export const PIECES = {
       const n = p.n ? 5 : 3, cols = p.c ? [PAINT.red, PAINT.black] : [PAINT.red, PAINT.orange, PAINT.green, PAINT.blue, PAINT.yellow], cols2 = p.c ? [PAINT.black, PAINT.red] : [PAINT.yellow, PAINT.white, PAINT.yellow, PAINT.orange, PAINT.red];
       for (let k = 0; k < n; k++) { const s = k % 2 ? 1 : -1, y = 3 + k * 12, A = [s * EDGE, y], Bp = [-s * 2.5, y + 9.5], Cc = [s * EDGE, y + 12.5];
         poly(S, [A, Bp, Cc], { top: cols[k % cols.length], bev: .2 });
-        const gx = s * EDGE, gy = y + 7.5, sc = q => [gx + (q[0] - gx) * .52, gy + (q[1] - gy) * .52]; poly(S, [sc(A), sc(Bp), sc(Cc)], { top: cols2[k % cols2.length], base: 1.9, h: .7, bev: .14, col: false }); }
+        const gx = s * EDGE, gy = y + 7.5, sc = q => [gx + (q[0] - gx) * .52, gy + (q[1] - gy) * .52]; poly(S, [sc(A), sc(Bp), sc(Cc)], { top: cols2[k % cols2.length], base: 1.9, h: .03, bev: 0, col: false }); }
       return 3 + n * 12 + 4;
     } },
   pg: { name: 'Pegs', blurb: 'A field of round pegs to rattle through', opt: { s: ['5 rows', '9 rows'], c: ['Black and white', 'Colours'] }, def: { s: 0, c: 0 },
@@ -155,7 +155,7 @@ export const PIECES = {
     } },
   fn: { name: 'Squeeze', blurb: 'Everyone into single file', opt: { c: ['Checkered', 'Red'] }, def: { c: 0 },
     build(S, p) {
-      const top = p.c ? PAINT.red : 'checker', sw = 1.2;
+      const top = p.c ? PAINT.red : 'checker', sw = 1.38;
       poly(S, [[-EDGE, 1], [-sw, 14], [-sw, 21], [-EDGE, 21]], { top, bev: .1 }); poly(S, [[EDGE, 3], [EDGE, 21], [sw, 21], [sw, 14]], { top, bev: .1 });
       return 23;
     } },
@@ -175,7 +175,7 @@ export const PIECES = {
 export const ORDER = ['rv', 'dm', 'is', 'tr', 'pg', 'sl', 'br', 'tt', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
 const START = { build(S, p, n) { return 13; } };
 const FINISH = { build(S, p, n) {
-  const sw = 1.15, y0 = 21, sl = n * 2 * R + .8, y1 = y0 + sl;
+  const sw = 1.32, y0 = 21, sl = 10 * 2 * R + .8, y1 = y0 + sl;
   decal(S, [[-EDGE, 2], [EDGE, 2], [EDGE, 7.5], [-EDGE, 7.5]], 'checker');
   decal(S, [[-7, 2.4], [7, 2.4], [0, 7.1]], PAINT.yellow); decal(S, [[-4.6, 2.4], [4.6, 2.4], [0, 5.5]], '#d8d2c4'); decal(S, [[-3.3, 2.4], [3.3, 2.4], [0, 4.6]], PAINT.yellow);
   poly(S, [[-EDGE, 8], [-sw, y0], [-sw, y1], [-EDGE, y1]], { top: 'checker', bev: .08, h: 1.7 }); poly(S, [[EDGE, 10.5], [EDGE, y1], [sw, y1], [sw, y0]], { top: 'checker', bev: .08, h: 1.7 });
@@ -193,16 +193,19 @@ export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p
 export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
 export const MAXP = 30;
 
+// which photograph of a real wooden section goes on this one (img/s/<name>.webp); left-first and right-first share one, turned over
+export function photoKey(t, p) { if (t === 'start' || t === 'ac') return 'op10'; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
+
 // ---------------------------------------------------------------- the whole board
 export function buildBoard(pieces, opt = {}) {
   const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [] }; let y = 0;
   const add = (def, p, idx, t) => {
-    const S = ctx(), len = def.build(S, p, n), mx = p && p.m ? -1 : 1, fx = q => [q[0] * mx, q[1] + y];
+    const S = ctx(), len = def.build(S, p, n), mx = p && p.m ? -1 : 1, fx = q => q[2] ? [q[0] * mx, q[1] + y, q[2]] : [q[0] * mx, q[1] + y];
     for (const P of S.polys) { P.pts = P.pts.map(fx); P.sec = idx; B.polys.push(P); }
     for (const P of S.decals) { P.pts = P.pts.map(fx); P.sec = idx; B.decals.push(P); }
     for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'zones']) for (const o of S[k]) { o.x *= mx; o.y += y; o.sec = idx; if (k === 'zones') o.w *= mx; B[k].push(o); }
     if (S.fin) { B.finY = S.fin + y; B.slot = [S.slot[0] + y, S.slot[1] + y]; }
-    B.secs.push({ t, idx, y0: y, y1: y + len }); y += len;
+    B.secs.push({ t, idx, y0: y, y1: y + len, m: mx < 0, key: photoKey(t, p) }); y += len;
   };
   add(START, null, 0, 'start'); pieces.forEach((p, i) => add(PIECES[p.t], p, i + 1, p.t)); add(FINISH, null, pieces.length + 1, 'fin');
   B.len = y; B.gateY = 6.3; B.startY = 6.3 - R - .3;
@@ -211,7 +214,7 @@ export function buildBoard(pieces, opt = {}) {
   for (const P of B.polys) { const q = []; for (const a of P.pts) { const l = q[q.length - 1]; if (!l || Math.hypot(a[0] - l[0], a[1] - l[1]) > 1e-4) q.push(a); } if (q.length > 2 && Math.hypot(q[0][0] - q[q.length - 1][0], q[0][1] - q[q.length - 1][1]) < 1e-4) q.pop(); let A = 0; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; A += a[0] * b[1] - b[0] * a[1]; } if (A < 0) q.reverse(); P.pts = q; }
   // what a marble can hit: edges (ax, ay, bx, by, outward nx, ny, bounce) and round posts, sorted into strips down the board
   const segs = [], circ = [];
-  for (const P of B.polys) { if (!P.col) continue; const q = P.pts; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; if (Math.abs(a[0]) >= HW && Math.abs(b[0]) >= HW) continue; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-5) continue; segs.push(a[0], a[1], b[0], b[1], dy / l, -dx / l, P.e); } }
+  for (const P of B.polys) { if (!P.col) continue; const q = P.pts; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; if (Math.abs(a[0]) >= HW && Math.abs(b[0]) >= HW && a[0] * b[0] > 0) continue; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-5) continue; segs.push(a[0], a[1], b[0], b[1], dy / l, -dx / l, P.e); } }
   for (const p of B.pegs) circ.push(p.x, p.y, p.r, p.e);
   const CELL = 2, nc = Math.ceil(B.len / CELL) + 1, cells = Array.from({ length: nc }, () => []);
   for (let i = 0; i < segs.length; i += 7) { const lo = Math.floor((Math.min(segs[i + 1], segs[i + 3]) - R - .3) / CELL), hi = Math.floor((Math.max(segs[i + 1], segs[i + 3]) + R + .3) / CELL); for (let c = Math.max(0, lo); c <= Math.min(nc - 1, hi); c++) cells[c].push(i); }
