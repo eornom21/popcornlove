@@ -161,6 +161,7 @@ html.locked #gate{display:flex}
 .prow input{flex:1;min-width:0;padding:9px 10px;border-radius:5px;border:0;background:var(--paper);color:var(--pencil);user-select:text;-webkit-user-select:text}
 .prow button{background:rgba(243,232,203,.12);border-radius:8px;min-width:44px;min-height:44px}
 .step{display:flex;align-items:center;gap:12px}.step b{font:700 24px/1 var(--serif);min-width:30px;text-align:center}
+.step button:disabled{opacity:.35}
 .step button{background:var(--pine);color:var(--burn);border-radius:8px;width:48px;height:48px;font-size:24px;box-shadow:0 2px 0 var(--pine-deep)}
 .how p{margin-bottom:12px}.how b{font-family:var(--serif);color:#ffe9b0}
 
@@ -328,7 +329,7 @@ html.locked #gate{display:flex}
 <div class="sheet" id="setup"><div class="panel oak"><h2>Line them up</h2>
   <h3>Who is racing on this screen</h3><div id="players"></div><button class="chip dim" id="padd">Add a friend</button>
   <h3 id="mhead">Pick a marble</h3><div id="mgrid"></div>
-  <h3>Computer marbles to race against</h3><div class="step"><button id="cminus" aria-label="Fewer">&#8722;</button><b id="cnum">5</b><button id="cplus" aria-label="More">+</button><span class="small" id="cnote"></span></div>
+  <h3>How many marbles in the race</h3><div class="step"><button id="cminus" aria-label="Fewer">&#8722;</button><b id="cnum">5</b><button id="cplus" aria-label="More">+</button><span class="small" id="cnote"></span></div>
   <div class="row pin"><button class="btn" id="sgo">To the start line</button><button class="btn quiet" id="sx">Back</button></div></div></div>
 <div class="sheet" id="more"><div class="panel oak"><h2>This board</h2><div class="row">
   <button class="btn sm pine" id="mshelf">Let everyone race it</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>

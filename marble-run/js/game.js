@@ -6,7 +6,7 @@ import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpac
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v15';
+export const BUILD = 'ar-v16';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -562,7 +562,9 @@ function setupSheet() {
   $('padd').style.display = G.players.length < 6 ? '' : 'none'; $('mhead').textContent = G.players.length > 1 ? `Pick a marble for ${act.name || 'this player'}` : 'Pick your marble';
   $('mgrid').innerHTML = MARBLES.map((d, i) => `<button class="mb${!act.cu && act.mi === i ? ' on' : ''}${taken('mi', i) ? ' used' : ''}" data-m="${i}">${mi({ mi: i })}${esc(d.name)}</button>`).join('')
     + MINE.map(r => `<button class="mb${act.cu === r.id ? ' on' : ''}${taken('cu', r.id) ? ' used' : ''}" data-cu="${r.id}">${mi({ cu: r.id })}${esc(r.name)}</button>`).join('') + `<button class="mb new" data-paint="1"><i class="mi">+</i>Paint one</button>`;
-  $('cnum').textContent = G.comp; $('cnote').textContent = `${G.players.length + G.comp} marbles at the gate` + (G.players.length + G.comp >= 10 ? ', which is all it holds' : '');
+  // the number is every marble in the race, the players' own included (Uncle Dave, 12/30: "it shows eight, but they're actually nine selected")
+  const pn = G.players.length; $('cnum').textContent = pn + G.comp; $('cnote').textContent = (pn > 1 ? `Your ${pn} marbles` : 'Your marble') + (G.comp ? ` and ${G.comp} from the computer` : ' and none from the computer');
+  $('cminus').disabled = G.comp <= (pn > 1 ? 0 : 1); $('cplus').disabled = G.comp >= Math.min(8, maxC);
   store.set('players', G.players); store.set('comp', G.comp);
 }
 function field() { const f = G.players.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name || 'Player', human: true } : { mi: p.mi || 0, name: p.name || 'Player', human: true }), free = MARBLES.map((d, i) => i).filter(i => !f.some(x => x.mi === i)); for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; } for (let k = 0; k < G.comp && free.length; k++) { const mi = free.shift(); f.push({ mi, name: MARBLES[mi].name, human: false }); } return f; }
