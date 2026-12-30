@@ -7,7 +7,7 @@ import { makeSim, step, openGate, standing, check, ahead, STEP } from './sim.js'
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v23';
+export const BUILD = 'ar-v24';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -474,7 +474,7 @@ function parkMarbles(B) { for (const k in CUM) CUM[k].mesh.visible = false; mesh
 
 // ---------------------------------------------------------------- sound
 // Sound: only what the board itself would make. Every knock is played when and where it happens (sim.hits), and each marble has its own
-// rolling noise that gets louder and higher as it speeds up. No voice, no music, no beeps. The files are audio/knocks.wav (every kind of
+// rolling noise that gets louder and higher as it speeds up. No voice, no music, and no beeps but the countdown's. The files are audio/knocks.wav (every kind of
 // knock, end to end; KN says where each one starts and how long it is) and audio/roll.wav, both made by _build/sound/synth.py from
 // measurements of the video Dave sent. _build/sound/render.py plays a whole race with the same numbers as below and checks the result
 // against those measurements, so change HITK, the loudness or the speeds here and there together.
@@ -500,6 +500,8 @@ function sndPan(x, y) { bw(x, R, y, _sp); _sp.project(camera); return clamp(_sp.
 const sndNear = (y, f) => Math.max(.25, 1 / (1 + ((y - f) / 55) ** 2)); // quieter the further up or down the board from where the camera is looking
 function knock(name, vol, rate, pan, delay) { const c = SFX.ctx, b = SFX.buf.knocks; if (!b || !sndOk()) return; const q = pick(KN[name]), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); sndOut(g, pan); s.start(c.currentTime + (delay || 0), q[0], q[1]); }
 // the knocks since the last picture: the seven hardest are played, each a touch apart so two at once do not land as one
+// three beeps and a longer, higher one for go (Uncle Dave, 12/30: "it needs beeping noises on the countdown for the start, beep, beep, beep, go"). Made on the spot; nothing else in a race is anything but marbles and wood
+function beep(go) { const c = SFX.ctx; if (!c || !sndOk()) return; const t = c.currentTime + .01, d = go ? .5 : .15, g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(); o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = o2.frequency.value = go ? 1320 : 660; g2.gain.value = .25; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .008); g.gain.setValueAtTime(.2, t + d * .6); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); o2.connect(g2); g2.connect(g); sndOut(g, 0); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02); SFX.beeps = (SFX.beeps || '') + (go ? 'G' : 'b'); }
 function sndHits(r, sm) {
   const H = r.sim.hits, n = H.length; if (!n) return;
   if (SFX.buf.knocks && sndOk()) { const L = []; for (let i = 0; i < n; i += 4) { const v = H[i + 1]; if (v >= 3) L.push([1.3 * HITK[H[i]][2] * clamp(Math.pow(v / 40, .8), .02, 1.25) * sndNear(H[i + 3], r.fz), i]); } L.sort((p, q) => q[0] - p[0]);
@@ -613,25 +615,26 @@ function checkTag() {
   else if (rj) { G.rep.go = rj.sec; if (!G.rep.warn.includes(rj.sec)) G.rep.warn.push(rj.sec); setTag(m, 'bad', `In the last race a marble got stuck for good at ${pname(rj.sec)}. It is a rare one, so open that spot up a little.`); }
   else if (Object.keys(stalls).length) { const k = +worst(stalls); G.rep.go = k; setTag(m, 'warn', `Marbles get held up at ${pname(k)}. They still get down: the board gets a tap.`); }
   else setTag(m, 'good', `No jams: every marble made it down in the test races. The winner takes about ${secsN < 90 ? (secsN === 1 ? '1 second' : secsN + ' seconds') : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`);
-  if (R2.length === 2 || m.textContent !== was) { strip(); if (G.sel < 0) highlight([], false); }
+  if (R2.length === 2 || m.textContent !== was) { strip(); if (G.sel < 0) highlight(G.sel === START_SEL ? [0] : [], false); }
 }
 // flip a section left to right, or top to bottom. A flip that would change nothing, or trap the marbles, is greyed and says why when it is tapped
 const FLIP_ICO = ['<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8.500 7.500L4 12l4.500 4.500M15.500 7.500L20 12l-4.500 4.500"/></svg>', '<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18M7.500 8.500L12 4l4.500 4.500M7.500 15.500L12 20l4.500-4.500"/></svg>'];
 function flipBtns(p) { return '<div class="grp">' + ['Flip left to right', 'Flip top to bottom'].map((t, k) => `<button class="chip dim${flipPiece({ ...p }, k) ? ' no' : ''}" data-flip="${k}">${FLIP_ICO[k]}${t}</button>`).join('') + '</div>'; }
+const START_SEL = -2;
 function strip() {
   const rep = G.rep || {}, cls = pc => (rep.warn && rep.warn.includes(pc) ? ' warn' : '');
-  $('strip').innerHTML = `<button class="pc fix${cls(0)}" data-fix="0"><i style="${thumb('op10', 60, 44)}"></i>Start</button>` + G.pieces.map((p, i) => `<button class="pc${i === G.sel ? ' on' : ''}${cls(i + 1)}" data-i="${i}"><i style="${thumb(pieceKey(p), 60, 44, p.t === 'tn' ? p.d : !p.m !== !p.h, p.u)}"></i>${i + 1} ${PIECES[p.t].own ? 'Your own' : PIECES[p.t].name}</button>`).join('') + `<button class="pc fix${cls(G.pieces.length + 1)}" data-fix="1"><i style="${thumb('fin', 60, 44)}"></i>Finish</button>`;
+  $('strip').innerHTML = `<button class="pc fix${G.sel === START_SEL ? ' on' : ''}${cls(0)}" data-fix="0"><i style="${thumb('op10', 60, 44)}"></i>Start</button>` + G.pieces.map((p, i) => `<button class="pc${i === G.sel ? ' on' : ''}${cls(i + 1)}" data-i="${i}"><i style="${thumb(pieceKey(p), 60, 44, p.t === 'tn' ? p.d : !p.m !== !p.h, p.u)}"></i>${i + 1} ${PIECES[p.t].own ? 'Your own' : PIECES[p.t].name}</button>`).join('') + `<button class="pc fix${cls(G.pieces.length + 1)}" data-fix="1"><i style="${thumb('fin', 60, 44)}"></i>Finish</button>`;
   const none = !G.pieces.length; $('badd').classList.toggle('pine', !none); $('brace').classList.toggle('pine', none); $('btest').disabled = $('brace').disabled = none; // on an empty board the one thing to do is add a section
   const p = G.pieces[G.sel]; $('edtools').style.display = p ? 'flex' : 'none';
   $('opts').innerHTML = p ? Object.keys(PIECES[p.t].opt).filter(k => k !== 'm').map(k => `<div class="grp">${PIECES[p.t].opt[k].map((lab, v) => `<button class="chip${p[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${lab}</button>`).join('')}</div>`).join('') + (PIECES[p.t].own ? `<div class="grp"><button class="btn sm" id="owopen">Open the workbench</button><span class="small">${(n => n ? (n === 1 ? '1 piece' : n + ' pieces') + ' on it' : 'Nothing on it yet')(ownList(p.x).length)}</span></div>` : '') + flipBtns(p)
-    : `<p class="small">${G.pieces.length ? 'Tap a section to change it. New sections go after the one you picked, or at the end.' : 'Just the start gate and the finish so far. Put anything you like in between.'}</p>`;
+    : `<p class="small">${G.sel === START_SEL && G.pieces.length ? 'The start is picked. The next section you add goes right after it, ahead of the first one.' : G.pieces.length ? 'Tap a section to change it. New sections go after the one you picked (the start counts too), or at the end.' : 'Just the start gate and the finish so far. Put anything you like in between.'}</p>`;
   const on = $('strip').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   setTimeout(edShift, 0);
 }
 function edShift() { // keep the board in the part of the screen the builder's tray leaves free: above it, or beside it on a phone held sideways
   if (G.mode !== 'ed') return; const p = $('edpanel').getBoundingClientRect(), w = window.innerWidth, side = p.left > w * .4 && p.width < w * .55, sx = side ? Math.round(p.width * .5) : 0, sy = side ? 0 : Math.round(p.height * .42);
   if (Math.abs(viewShift - sy) > 12 || Math.abs(viewShiftX - sx) > 12) { viewShift = sy; viewShiftX = sx; resize(); } }
-function select(i, look = true) { G.sel = i; strip(); if (i >= 0) { highlight([i + 1], false); if (look) lookAt(i + 1); } else highlight([], false); }
+function select(i, look = true) { G.sel = i; strip(); const pc = i === START_SEL ? 0 : i + 1; if (i !== -1) { highlight([pc], false); if (look) lookAt(pc); } else highlight([], false); } // -1: nothing picked. START_SEL: the start, so a section can go in ahead of the first one (Uncle Dave, 12/30)
 function lookAt(pc) { const s = G.T.secs[pc]; if (!s) return; bw(0, 0, (s.y0 + s.y1) / 2, ed.tgt2); const len = s.y1 - s.y0, tall = camera.aspect < 1; ed.dist2 = clamp((tall ? 2.5 : 1.25) * Math.max(len, 36) + 30, 80, 900); ed.el2 = .95; ed.az2 = turnTo(headAt((s.y0 + s.y1) / 2) + PI - .32, ed.az); }
 const turnTo = (a, from) => a + Math.round((from - a) / (2 * PI)) * 2 * PI; // the shorter way round
 function fitCam(snap) { // stand at the top end, a little to one side, looking down the board
@@ -645,7 +648,7 @@ function editor() {
   ghosts.count = 0; G.mode = 'ed'; show('ed'); viewShiftX = 0; $('count').style.display = 'none'; $('edname').value = G.name; rollStop(G.race); G.race = null; rebuild(); strip(); fitCam(true); saveRun(); savedLine();
   if (!store.get('hinted', 0)) { store.set('hinted', 1); $('edhint').style.display = ''; } else $('edhint').style.display = 'none';
 }
-function addPiece(t) { const at = G.sel >= 0 ? G.sel + 1 : G.pieces.length; if (G.pieces.length >= MAXP) { toast(`That is the longest a board can be: ${MAXP} sections.`); return; } G.pieces.splice(at, 0, newPiece(t)); G.sel = at; changed(true); if (PIECES[t].own) ownOpen(at); }
+function addPiece(t) { const at = G.sel === START_SEL ? 0 : G.sel >= 0 ? G.sel + 1 : G.pieces.length; if (G.pieces.length >= MAXP) { toast(`That is the longest a board can be: ${MAXP} sections.`); return; } G.pieces.splice(at, 0, newPiece(t)); G.sel = at; changed(true); if (PIECES[t].own) ownOpen(at); }
 
 // ---- racing
 function setupSheet() {
@@ -702,7 +705,7 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const Y1 = new THREE.Vector3(0, 1, 0), _pk = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _dq = new THREE.Quaternion(), _up = new THREE.Vector3();
 function raceFrame(dt) {
   const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt;
-  if (r.phase === 'count') { const n = 3 - Math.floor(r.t / .8); if (n <= 0) { r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); r.gateT = 0; } else if ($('count').textContent !== String(n)) $('count').textContent = n; } // the only sound at the start is the bar lifting
+  if (r.phase === 'count') { const n = 3 - Math.floor(r.t / .8); if (n <= 0) { r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); beep(true); r.gateT = 0; } else { if (r.bn !== n && (sndOk() || !SFX.on || !SFX.ctx || r.t % .8 > .3)) { r.bn = n; beep(false); } if ($('count').textContent !== String(n)) $('count').textContent = n; } } // beep, beep, beep, go, and the bar lifting
   // a photo finish is slowed down, and nothing else is (Uncle Dave, 12/30: "it appears to slow down at the end, no matter what"; the old rule, two marbles close together in the funnel, went off in 55 races of 100
   // for about nine seconds). When the leader is on its way into the slot the finish is worked out ahead on a copy: only if the second will be home within a quarter of a second does it slow, from just before the line to just after the second one crosses
   if (r.phase === 'go' && !r.test && r.slow === 0 && sim.finished === 0 && M.length > 1) { let y = 0; for (const m of M) if (m.y > y) y = m.y; if (y > B.slot[0] - 16 && (r.look = (r.look || 0) + 1) % 4 === 1) { const a = ahead(sim, .5); if (a && a.first < .42) { r.slow = a.gap < PHOTO_GAP ? 1 : 2; if (r.slow === 1) { r.slowT = 0; feed('Photo finish'); } } } }
@@ -953,8 +956,8 @@ const up = e => {
   if (G.mode === 'paint') { if (PB.drag && PB.drag.id === e.pointerId) { PB.drag = null; if (PB.dirty) pFlush(); } return; }
   if (G.mode === 'own') { const d = OW.drag; if (d && d.id === e.pointerId) { OW.drag = null; if (d.moved) { ownSettle(d.i, d.from); ownCommit(); } } return; }
   ptr.delete(e.pointerId); pinch = 0; if (tap && G.mode === 'ed' && performance.now() - tap.t < 400 && world) {
-  ndc.set(tap.x / window.innerWidth * 2 - 1, -(tap.y / window.innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); if (world.floors) { const h = ray.intersectObjects(world.floors, false)[0], pc = h ? h.object.userData.sec : -1; tap = null; select(pc >= 1 && pc <= G.pieces.length ? pc - 1 : -1, false); return; } const hit = ray.ray.intersectPlane(world.plane, _a);
-  if (hit) { boardG.worldToLocal(_a); const pc = Math.abs(_a.x) <= FW + 2 && _a.z >= 0 && _a.z <= world.B.len ? secAt(world.B, _a.z) : -1; select(pc >= 1 && pc <= G.pieces.length ? pc - 1 : -1, false); } else if (G.sel >= 0) select(-1); } tap = null; };
+  ndc.set(tap.x / window.innerWidth * 2 - 1, -(tap.y / window.innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera); if (world.floors) { const h = ray.intersectObjects(world.floors, false)[0], pc = h ? Math.max(0, h.object.userData.sec) : -1; tap = null; select(pc === 0 ? START_SEL : pc >= 1 && pc <= G.pieces.length ? pc - 1 : -1, false); return; } const hit = ray.ray.intersectPlane(world.plane, _a);
+  if (hit) { boardG.worldToLocal(_a); const pc = Math.abs(_a.x) <= FW + 2 && _a.z >= -27 && _a.z <= world.B.len ? secAt(world.B, Math.max(0, _a.z)) : -1; select(pc === 0 ? START_SEL : pc >= 1 && pc <= G.pieces.length ? pc - 1 : -1, false); } else if (G.sel !== -1) select(-1); } tap = null; };
 canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
 canvas.addEventListener('wheel', e => { if (G.mode !== 'ed') return; e.preventDefault(); ed.dist2 = clamp(ed.dist2 * Math.exp(e.deltaY * .0012), 40, Math.max(240, (G.T ? G.T.len : 200) * 1.25 + 80)); }, { passive: false });
 
@@ -979,7 +982,7 @@ $('home').addEventListener('scroll', moreBelow, { passive: true });
 on('toboards', () => { const h = $('home'), t = [$('minehead'), $('shhead'), $('tplhead')].filter(e => e.offsetParent).sort((a, b) => a.offsetTop - b.offsetTop)[0], top = t.getBoundingClientRect().top - h.getBoundingClientRect().top + h.scrollTop - 18 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0); h.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
 on('edback', () => { saveRun(); home(); });
 $('edname').addEventListener('input', e => { G.name = e.target.value.slice(0, 28) || 'My board'; saveRun(true); });
-$('strip').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i !== undefined) select(+b.dataset.i === G.sel ? -1 : +b.dataset.i); else { select(-1); lookAt(b.dataset.fix === '0' ? 0 : G.pieces.length + 1); } });
+$('strip').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.i !== undefined) select(+b.dataset.i === G.sel ? -1 : +b.dataset.i); else if (b.dataset.fix === '0') select(G.sel === START_SEL ? -1 : START_SEL); else { select(-1); lookAt(G.pieces.length + 1); } });
 $('opts').addEventListener('click', e => { const f = e.target.closest('button[data-flip]'); if (f && G.sel >= 0) { const p = G.pieces[G.sel], up = +f.dataset.flip, why = flipPiece(p, up); if (why) toast(why === 'same' ? `${PIECES[p.t].name}: it is the same ${up ? 'either way up' : 'on both sides'}, so flipping it changes nothing.` : `${PIECES[p.t].name}: the other way up, its slopes would lean uphill and trap the marbles.`, 4200); else changed(true); return; }
   if (e.target.closest('#owopen')) { if (G.sel >= 0) ownOpen(G.sel); return; } const b = e.target.closest('button[data-k]'); if (!b || G.sel < 0) return; const pc = G.pieces[G.sel], set = () => { pc[b.dataset.k] = +b.dataset.v; changed(true); };
   if (PIECES[pc.t].own && b.dataset.k === 's' && +b.dataset.v < pc.s && ownList(pc.x).some(o => o.y > OWN_LEN[+b.dataset.v] - 1.5)) ask('Make it shorter? The pieces at the far end will be moved up to fit.', 'Make it shorter', 'Keep it long', set); else set(); });
