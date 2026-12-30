@@ -9,7 +9,7 @@ srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(H, dir
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'])
     p = b.new_context(viewport={'width': 900, 'height': 600}).new_page(); errs = []; p.on('pageerror', lambda e: errs.append(str(e))); p.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
-    p.add_init_script("localStorage.setItem('mb.code','x');window.__arStop=true;"); p.goto(f'http://127.0.0.1:{srv.server_port}/', wait_until='networkidle'); p.wait_for_timeout(1500)
+    p.add_init_script("window.__arApi='http://127.0.0.1:8791';localStorage.setItem('ar.code','\"testmarbles\"');localStorage.setItem('ar.who','\"Tester\"');window.__arStop=true;"); p.goto(f'http://127.0.0.1:{srv.server_port}/', wait_until='networkidle'); p.wait_for_timeout(1500)
     p.evaluate("()=>{__ar.setQuality(false);window.__arSkip=1;let t0=performance.now(),n=0;setInterval(()=>{const want=Math.floor((performance.now()-t0)*60/1000);let k=0;while(n<want&&k++<6){__ar.tick(1/60);n++}if(n<want-30)n=want},4)}"); p.mouse.click(450, 300); p.wait_for_timeout(800)
     print('ctx', p.evaluate("()=>[__ar.SFX.ctx&&__ar.SFX.ctx.state, Object.keys(__ar.SFX.buf), __ar.SFX.ctx&&__ar.SFX.ctx.sampleRate]"))
     p.evaluate("""(tpl)=>{const S=__ar.SFX,c=S.ctx,sp=c.createScriptProcessor(4096,1,1);window.__rec={buf:[],n:0};sp.onaudioprocess=e=>{__rec.buf.push(new Float32Array(e.inputBuffer.getChannelData(0)));__rec.n+=4096};S.master.connect(sp);const z=c.createGain();z.gain.value=0;sp.connect(z);z.connect(c.destination);

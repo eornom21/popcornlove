@@ -72,7 +72,11 @@ html.locked #gate{display:flex}
 #gate img{width:min(86vw,420px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 #gate form{max-width:380px;width:100%;padding:20px;text-align:center}
 #gate input{width:100%;font-size:20px;padding:12px;border-radius:6px;border:1.5px solid var(--pencil-soft);background:#fffaf0;color:var(--pencil);margin:14px 0;text-align:center;user-select:text;-webkit-user-select:text}
-#gmsg{min-height:22px;margin-top:10px;color:var(--red);font-weight:600}
+#gmsg,#gwmsg{min-height:22px;margin-top:10px;color:var(--red);font-weight:600}
+#gate [hidden]{display:none}#gsame{max-width:380px;width:100%;padding:20px;text-align:center;display:flex;flex-direction:column;gap:12px}#gwtip{margin-top:12px;color:var(--pencil-soft)}
+.shnote{font:15px/1.4 var(--sans);color:rgba(243,232,203,.8);margin:-4px 0 14px;max-width:62ch}#shmore{margin-top:14px}
+.onsh{align-self:flex-start;margin-top:6px;min-height:44px;padding:8px 4px 8px 0;font:600 14px/1.2 var(--sans);color:var(--pencil);text-decoration:underline;text-underline-offset:3px}.onsh b{display:inline-block;text-decoration:none;color:#2f6b3a;margin-right:4px}
+#whoami{opacity:1;padding:0 0 0 2px;font-weight:600}
 
 /* the front of the shop */
 #home{pointer-events:auto;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;padding:0;background:linear-gradient(rgba(25,14,8,.6),rgba(25,14,8,0) 22%)}
@@ -237,10 +241,15 @@ html.locked #gate{display:flex}
 </style>
 </head>
 <body>
-<script>try{if(!localStorage.getItem('mb.code'))document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
-<div id="gate"><img src="img/ui/sign.webp" alt="Uncle Dave's Marble Maze" width="1100" height="437"><form class="paper" id="gform"><p><b>Family only.</b> Type the family code, the same one as Monroe Xmas.</p>
-  <input id="gcode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Family code" aria-label="Family code">
-  <button class="btn" id="ggo" type="submit">Open the workshop</button><p id="gmsg" role="status"></p></form></div>
+<script>try{if(!localStorage.getItem('ar.code')||!localStorage.getItem('ar.who'))document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
+<div id="gate"><img src="img/ui/sign.webp" alt="Uncle Dave's Marble Maze" width="1100" height="437">
+  <form class="paper" id="gform"><p><b>Come on in.</b> Type the code you were sent.</p>
+    <input id="gcode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="The code" aria-label="The code">
+    <button class="btn" id="ggo" type="submit">Open the workshop</button><p id="gmsg" role="status"></p></form>
+  <form class="paper" id="gname" hidden><p><b>What's your name?</b> A first name is fine.</p>
+    <input id="gwho" type="text" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Your name" aria-label="Your name">
+    <button class="btn" id="gwgo" type="submit">Start building</button><p class="small" id="gwtip">Use the same name on your phone and your computer, and your boards will be on both.</p><p id="gwmsg" role="status"></p></form>
+  <div class="paper" id="gsame" hidden><p id="gsamet"></p><button class="btn" id="gyes">Yes, that's me</button><button class="btn line" id="gnot">No, use another name</button></div></div>
 <canvas id="gl"></canvas>
 
 <section class="scr" id="home">
@@ -249,9 +258,10 @@ html.locked #gate{display:flex}
     <p class="lede">Build a marble board. Test it. Race on it.</p>
     <div class="start"><button class="btn" id="bnew">Build a new board</button><button class="btn pine" id="bpaint">Paint a marble</button><button class="btn pine" id="brand">Surprise board</button></div>
     <h2 id="minehead">Your boards</h2><div class="plans" id="mine"></div>
+    <h2>Everyone's shelf</h2><p class="shnote" id="shnote"></p><div class="plans" id="shelf"></div><button class="btn sm pine" id="shmore" style="display:none"></button>
     <h2 id="marbhead">Your marbles</h2><div id="marbs"></div>
     <h2>Ready-made boards</h2><div class="plans" id="tpls"></div>
-    <div class="foot"><button id="bhow">How it works</button><button class="bsnd">Sound on</button><button id="bver">Check for the latest version</button><span id="vno"></span></div>
+    <div class="foot"><span id="whoami"></span><button id="bwho">Not you?</button><button id="bhow">How it works</button><button class="bsnd">Sound on</button><button id="bver">Check for the latest version</button><span id="vno"></span></div>
   </div>
 </section>
 
@@ -317,32 +327,42 @@ html.locked #gate{display:flex}
   <h3>Computer marbles to race against</h3><div class="step"><button id="cminus" aria-label="Fewer">&#8722;</button><b id="cnum">5</b><button id="cplus" aria-label="More">+</button><span class="small" id="cnote"></span></div>
   <div class="row pin"><button class="btn" id="sgo">To the start line</button><button class="btn quiet" id="sx">Back</button></div></div></div>
 <div class="sheet" id="more"><div class="panel oak"><h2>This board</h2><div class="row">
-  <button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
+  <button class="btn sm pine" id="mshelf">Put it on the shelf</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
 <div class="sheet" id="how"><div class="panel oak how"><h2>How it works</h2>
   <p><b>Build.</b> It is one long tilted board. Add sections one after another: a river, diamond blocks, pegs, a staircase, a paddle wheel, a spiral bowl. Tap a section to change it, move it or take it out. Or add a Build your own section and put every block, bar, peg and bumper on it yourself.</p>
   <p><b>Test.</b> After every change, test marbles roll down it and the tag at the top says how long the winner takes and whether anything holds them up. Tap Test it to watch. Then change it and try again.</p>
   <p><b>Race.</b> Pick a marble, or paint your own, and choose how many to race against, up to ten on the board. Nobody steers. The gate lifts, and the board decides.</p>
-  <p class="small">Friends can each pick a marble on the same screen, or you can send them your board.</p>
+  <p><b>Share.</b> Put a board on the shelf and everyone who plays can race on it, make a copy, or try for its best time. Your own boards and painted marbles follow you: type the same name on your phone and your computer and they are on both.</p>
+  <p class="small">Friends can each pick a marble on the same screen, too.</p>
   <div class="row pin"><button class="btn sm quiet" id="howx">Got it</button></div></div></div>
 <div class="sheet" id="ask"><div class="panel paper"><p id="askt"></p><div class="row" style="margin-top:18px"><button class="btn sm" id="askn"></button><button class="btn sm line" id="asky"></button></div></div></div>
 <div id="count"></div><div id="toast" role="status"></div><div id="load">Opening the workshop…</div>
 
 <script type="module">
-import { BUILD } from './js/game.js';
+import { BUILD, seated } from './js/game.js';
+import * as cloud from './js/cloud.js';
 const $ = id => document.getElementById(id);
 $('vno').textContent = 'Version ' + BUILD.replace('ar-v', '');
-// the family code is checked by the Monroe Xmas service; nothing secret lives in this page
+// the code, then a name. The code is checked by the game's own service (js/cloud.js); nothing secret lives in this page
+let code = cloud.get('code', ''), name = '';
+const step = id => { ['gform', 'gname', 'gsame'].forEach(q => $(q).hidden = q !== id); const f = { gform: 'gcode', gname: 'gwho', gsame: 'gyes' }[id]; setTimeout(() => $(f).focus(), 60); };
+const trouble = r => r.status === 429 ? 'Too many tries. Wait a while and try again.' : "Couldn't check just now. Try again in a minute.";
+window.__arGate = msg => { code = ''; document.documentElement.classList.add('locked'); step('gform'); $('gmsg').textContent = msg || ''; };
+if (document.documentElement.classList.contains('locked')) step(code ? 'gname' : 'gform');
+const come = async () => { const p = cloud.signIn(code, name); await Promise.race([p, new Promise(r => setTimeout(r, 5000))]); document.documentElement.classList.remove('locked'); document.activeElement && document.activeElement.blur(); seated(); };
 $('gform').addEventListener('submit', async e => {
-  e.preventDefault(); const code = $('gcode').value.trim(), msg = $('gmsg'); if (!code) return;
-  $('ggo').disabled = true; msg.textContent = 'Checking\u2026';
-  try {
-    const r = await fetch(window.__mbApi || 'https://monroe-holidays.natemonroe21.workers.dev/push/key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-    if (r.ok) { try { localStorage.setItem('mb.code', code); } catch (err) {} location.reload(); }
-    else if (r.status === 403) msg.textContent = "That's not the code. Try again.";
-    else msg.textContent = "Couldn't check just now. Try again in a minute.";
-  } catch (err) { msg.textContent = "Couldn't check. Are you online?"; }
-  $('ggo').disabled = false;
+  e.preventDefault(); const c = $('gcode').value.trim(), msg = $('gmsg'); if (!c) return; $('ggo').disabled = true; msg.textContent = 'Checking\u2026';
+  try { const r = await cloud.hello(c); if (r.ok) { code = c; msg.textContent = ''; if (cloud.who()) { cloud.set('code', c); name = cloud.who(); await come(); } else step('gname'); } else msg.textContent = r.status === 403 ? "That's not the code. Try again." : trouble(r); }
+  catch (err) { msg.textContent = "Couldn't check. Are you online?"; } $('ggo').disabled = false;
 });
+$('gname').addEventListener('submit', async e => {
+  e.preventDefault(); const n = $('gwho').value.trim(), msg = $('gwmsg'); if (!n) return; $('gwgo').disabled = true; msg.textContent = '';
+  try { const r = await cloud.hello(code, n); if (r.status === 403) window.__arGate("That's not the code any more. Type the new one."); else if (!r.ok) msg.textContent = trouble(r); else if (r.bad) msg.textContent = 'Letters and numbers, please.';
+    else { name = r.name; if (r.taken) { $('gsamet').innerHTML = '<b></b> <span></span>'; $('gsamet').firstChild.textContent = `Someone named ${name} is already here.`; $('gsamet').lastChild.textContent = `${r.boards ? (r.boards === 1 ? 'With 1 board. ' : `With ${r.boards} boards. `) : ''}Is that you?`; step('gsame'); } else await come(); } }
+  catch (err) { msg.textContent = "Couldn't check. Are you online?"; } $('gwgo').disabled = false;
+});
+$('gyes').addEventListener('click', async () => { $('gyes').disabled = true; await come(); $('gyes').disabled = false; });
+$('gnot').addEventListener('click', () => { $('gwho').value = ''; $('gwmsg').textContent = `Try ${name} and a last initial.`; step('gname'); });
 let reg = null;
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => reg = r).catch(() => {});
 // a newer version arrived while the game was open: load it as soon as nobody is in the middle of something

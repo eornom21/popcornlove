@@ -1,11 +1,12 @@
 // Aggie Run Builder. Build a marble board section by section, test it, edit it, and race marbles down it. Nobody steers.
 // The board and the marbles' motion come from board.js and sim.js; this file draws them, runs the builder and the races.
+import * as cloud from './cloud.js';
 import * as THREE from './three.module.min.js';
 import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, moverAt, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts } from './board.js';
 import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
 
 
-export const BUILD = 'ar-v13';
+export const BUILD = 'ar-v14';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -201,6 +202,24 @@ function photoMat(B, s) { // the picture for one section; a plain painted stand-
     for (const D of B.decals) if (D.sec === s.idx) { g.fillStyle = paint(D.col); path(D.pts); } for (const P of B.polys) if (P.sec === s.idx) { g.fillStyle = paint(P.top); path(P.pts); } }), { ws: THREE.ClampToEdgeWrapping, wt: THREE.ClampToEdgeWrapping });
   const m = new THREE.MeshStandardMaterial({ map: t, roughness: .46, metalness: 0, envMapIntensity: .3 }); PHOTO[k] = shiny(m); m.userData.len = len; return m;
 }
+// ---- the workbench the board lies on while it is being built (12/30, Nate: "it's not sitting on a workbench for me to work on").
+// It is as long as the board needs. The tools are photographs lying flat on it, each with its own shade (img/ui/tools.webp, made by _build/photos/bench.py)
+const BENCH = { y: 3.4, hw: 62, tools: [ // name, cell on the sheet, size of the cell in cm, where it lies (across, along), how far it is turned
+  ['marbles', 10, 14.4, -27, 20, .12], ['pencil', 0, 20.4, 25.5, 6, -.5], ['paint', 5, 18, 28, 44, .5], ['shave', 8, 15.6, -26, 62, 0], ['plane', 4, 27.6, -43, 38, 1.35], ['square', 1, 32.4, 46, 22, .25], ['chisel', 2, 28.8, 27, 92, .55],
+  ['dowel', 9, 15.6, -27, 104, .6], ['tape', 3, 18, 45, 72, -.4], ['mallet', 7, 32.4, -45, 84, .9], ['glue', 11, 21.6, 28, 134, 1.2], ['sand', 6, 15.6, -26, 146, .3]] };
+function benchFor(L, y00) {
+  const g = new THREE.Group(), z0 = -58, z1 = L + 46, H = BENCH.hw, Y = BENCH.y, wood = MAT.bench || (MAT.bench = new THREE.MeshLambertMaterial({ map: tex('ui/benchtop', () => flatTex('#7d5532', '#6b4526'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.MirroredRepeatWrapping }) })), edge = MAT.benchE || (MAT.benchE = new THREE.MeshLambertMaterial({ map: wood.map, color: 0x8d8078 }));
+  const slab = (x0, x1, a, b, c, d, m) => { const o = new THREE.BoxGeometry(x1 - x0, b - a, d - c), uv = o.attributes.uv, q = o.attributes.position, n = o.attributes.normal; o.translate((x0 + x1) / 2, (a + b) / 2, (c + d) / 2); // the planks run the length of the bench
+    for (let i = 0; i < uv.count; i++) { const X = q.getX(i), Yy = q.getY(i), Z = q.getZ(i); uv.setXY(i, (Math.abs(n.getZ(i)) > .5 ? X : Z) / 132, (Math.abs(n.getY(i)) > .5 ? X : Yy) / 88); } const me = new THREE.Mesh(o, m); g.add(me); return me; };
+  slab(-H, H, Y - 8, Y, z0, z1, wood).receiveShadow = true; slab(-H + 3, H - 3, Y - 20, Y - 8, z0 + 4, z1 - 4, edge); const legs = [z0 + 10]; for (let z = z0 + 170; z < z1 - 60; z += 170) legs.push(z); legs.push(z1 - 10); for (const z of legs) for (const sx of [-1, 1]) slab(sx * (H - 10) - 5, sx * (H - 10) + 5, -84, Y - 8, z - 5, z + 5, edge);
+  // the soft shade under the board, wider toward the high end
+  const sh = MAT.benchS || (MAT.benchS = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0x0d0603, alphaMap: canvasTex(64, 64, c => { const im = c.createImageData(64, 64); for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) { const e = Math.min(1, Math.min(x, 63 - x) / 15) , f = Math.min(1, Math.min(y, 63 - y) / 3), k = e * e * (3 - 2 * e) * f * .72; im.data.set([k * 255, k * 255, k * 255, 255], (y * 64 + x) * 4); } c.putImageData(im, 0, 0); }) })); sh.alphaMap.colorSpace = THREE.NoColorSpace;
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(2 * FW + 15, L + 40).rotateX(-PI / 2), sh); s.position.set(1.2, Y + .05, (L - 27) / 2 + 1); g.add(s);
+  const tm = MAT.tools || (MAT.tools = new THREE.MeshBasicMaterial({ map: tex('ui/tools', () => canvasTex(4, 4, c => c.clearRect(0, 0, 4, 4)), { ws: THREE.ClampToEdgeWrapping, wt: THREE.ClampToEdgeWrapping }), transparent: true, depthWrite: false })), A = { pos: [], nor: [], uv: [], col: [], idx: [] };
+  for (let k = 0; k * 176 < L + 30; k++) for (const [, c, S, x0, z, a0] of BENCH.tools) { const x = k % 2 ? -x0 : x0, zz = z - 24 + k * 176, a = a0 + k * 2.2, h = S / 2, cs = Math.cos(a), sn = Math.sin(a), u = (c % 4) / 4, v = 1 - Math.floor(c / 4) / 3, i = A.pos.length / 3; if (zz + h > z1 || zz - h < z0) continue;
+    for (const [px, pz] of [[-h, -h], [h, -h], [h, h], [-h, h]]) { A.pos.push(x + px * cs - pz * sn, Y + .09, zz + px * sn + pz * cs); A.nor.push(0, 1, 0); A.uv.push(u + (px / S + .5) / 4, v - (pz / S + .5) / 3); } A.idx.push(i, i + 2, i + 1, i, i + 3, i + 2); }
+  const t = new THREE.Mesh(accGeo(A), tm); t.renderOrder = 1; g.add(t); return g;
+}
 function accs() { const all = {}; return { all, get: name => all[name] || (all[name] = { pos: [], nor: [], uv: [], col: [], idx: [] }) }; }
 function accGeo(a) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(a.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(a.nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(a.uv, 2)); if (a.col.length) g.setAttribute('color', new THREE.Float32BufferAttribute(a.col, 3)); g.setIndex(a.idx); return g; }
 // four corners and their normals (one, or one each); the picture is laid on by where the face is, so wood grain runs the right way
@@ -356,7 +375,7 @@ function buildWorld(B) {
   // the garage beside the board: a few metal posts, a plank and a shelf edge going by out of focus
   const props = new THREE.Group(), pm = (c) => new THREE.MeshLambertMaterial({ color: c }), steel = [pm(0x6f757c), pm(0x9aa0a6), pm(0x2b2d31)], wood = pm(0x5b4027), put = (m, w, h, dd, x, y, z, ry = 0) => { const o = new THREE.Mesh(BOX1, m); o.scale.set(w, h, dd); o.position.set(x, y, z); o.rotation.y = ry; props.add(o); };
   for (let z = -40, k = 0; z < L + 260; z += 88 + (k * 37) % 40, k++) { const sd = k % 2 ? 1 : -1, x = sd * (62 + (k * 23) % 30); put(steel[k % 3], 5, 420, 5, x, 150, z, .3); put(steel[(k + 2) % 3], 3, 420, 8, x + sd * 11, 150, z + 9); if (k % 3 === 0) put(wood, 90, 6, 9, sd * 98, 46 + (k * 13) % 30, z + 30, .12 * sd); if (k % 3 === 1) put(steel[2], 60, 120, 50, sd * 118, 40, z + 40); if (k % 4 === 2) put(pm(0x4a100d), 11, 34, 11, sd * 76, 20, z + 20, .6); }
-  scene.add(props); legs.add(props);
+  scene.add(props); legs.add(props); const bench = benchFor(L, y00); legs.add(bench);
   boardG.add(g); boardG.rotation.x = TILT; boardG.position.set(0, y00, 0); boardG.updateMatrixWorld(true); scene.add(legs);
   const c = []; for (const x of [-FW - 2, FW + 2]) for (const h of [-3, RAILH + 3]) for (const z of [-20, L + 3]) c.push(bw(x, h, z, new THREE.Vector3()));
   // moving parts: swinging arms and paddle wheels, made from the same painted bars as the loose pieces
@@ -364,7 +383,7 @@ function buildWorld(B) {
     for (const [r0, r1, kind, L, a] of bars) { const G0 = ownGeo(kind, 1, bars.length > 1 ? (a ? Math.round(a) % 3 : 0) : 0), bar = new THREE.Group(), top = new THREE.Mesh(G0.top, ownMat(1)), side = new THREE.Mesh(G0.side, M.side); bar.add(top, side); bar.position.x = (r0 + r1) / 2; bar.scale.set((r1 - r0) / L, 1, mv.th); if (a) { const sp = new THREE.Group(); sp.rotation.y = -a; sp.add(bar); hold.add(sp); } else hold.add(bar); }
     hold.position.set(mv.x, .06, mv.y); g.add(hold); if (mv.k === 'arm') { const disc = new THREE.Mesh(ownDisc(1), ownMat(0)); disc.scale.setScalar(1.5 / 1.3); disc.position.set(mv.x, 2.6, mv.y); g.add(disc); } return { mv, hold }; });
   const own = drawOwn(B, g);
-  world = { g, legs, props, B, gate, discs, movers, own, hi: null, corners: c, mid: bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
+  world = { g, legs, props, bench, B, gate, discs, movers, own, hi: null, corners: c, mid: bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
   return world;
 }
 function highlight(secs, bad) { // a bright frame round some sections
@@ -429,7 +448,13 @@ const G = { mode: 'load', pieces: [], sel: -1, name: 'My board', id: null, T: nu
 const ed = { az: PI, el: .5, dist: 300, tgt: new THREE.Vector3(), az2: PI, el2: .5, dist2: 300, tgt2: new THREE.Vector3(), auto: 0 };
 function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id)); }
 function runs() { return store.get('boards', []); }
-function saveRun(touched) { if (G.mode !== 'ed' || !G.id) return; if (touched) G.fresh = false; if (G.fresh) return; const all = runs(), i = all.findIndex(r => r.id === G.id), rec = { id: G.id, name: G.name, p: pack(G.pieces), t: Date.now(), best: (all[i] && all[i].p === pack(G.pieces)) ? all[i].best : 0 }; if (i >= 0) all[i] = rec; else all.unshift(rec); store.set('boards', all); }
+// a board is kept only once something is done with it, and goes up to the person's own list (cloud.js) whenever it has really changed
+function saveRun(touched) { if (G.mode !== 'ed' || !G.id) return; if (touched) G.fresh = false; if (G.fresh) return; const all = runs(), i = all.findIndex(r => r.id === G.id), o = all[i], p = pack(G.pieces); if (o && o.name === G.name && o.p === p) return;
+  const same = o && o.p === p, rec = { ...(o || {}), id: G.id, name: G.name, p, best: same ? o.best : 0, by: same ? o.by : '' }; if (i >= 0) all[i] = rec; else all.unshift(rec); store.set('boards', all); cloud.touch(G.id); }
+function dropRun(id) { const rec = runs().find(r => r.id === id); if (!rec) return; store.set('boards', runs().filter(r => r.id !== id)); cloud.gone(rec); if (rec.s) store.set('shelf', shelf().filter(q => q.id !== id)); }
+const shelf = () => store.get('shelf', []);
+function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if (!r) return; r.s = on ? 1 : 0; store.set('boards', all); store.set('shelf', shelf().filter(q => q.id !== id)); if (on) store.set('shelf', [{ id, n: r.name, p: r.p, b: r.by ? r.best : 0, w: r.by || '', o: cloud.who() }, ...shelf()]); cloud.touch(id); cloud.sync();
+  toast(on ? `"${r.name}" is on the shelf. Everyone who plays can race on it.` : `"${r.name}" is off the shelf. It is still in your boards.`, 3600); }
 
 // ---- the front screen
 const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"bw":[736,143],"dm00":[879,83],"dm01":[962,83],"dm10":[1045,134],"dm11":[1179,134],"fin":[1313,125],"fn0":[1438,66],"fn1":[1504,66],"is00":[1570,123],"is01":[1693,123],"is10":[1816,177],"is11":[1993,177],"ln0":[2170,74],"ln1":[2244,126],"op01":[2370,57],"op10":[2427,114],"op11":[2541,114],"pg0":[2655,81],"pg1":[2736,134],"ps0":[2870,94],"ps1":[2964,147],"pw":[3111,97],"rv00":[3208,114],"rv01":[3322,114],"rv02":[3436,114],"rv10":[3550,195],"rv11":[3745,195],"rv12":[3940,195],"sl0":[4135,101],"sl1":[4236,160],"sn00":[4396,133],"sn01":[4529,133],"sn02":[4662,133],"sn10":[4795,190],"sn11":[4985,190],"sn12":[5175,190],"sp":[5365,143],"tr00":[5508,123],"tr01":[5631,123],"tr10":[5754,191],"tr11":[5945,191],"tt":[6136,107],"wd0":[6243,61],"wd1":[6304,61],"wd2":[6365,61],"zz00":[6426,128],"zz01":[6554,128],"zz10":[6682,187],"zz11":[6869,187],"ow":[7056,113],"gt":[7169,114]};
@@ -449,21 +474,28 @@ function drawPlan(cv) {
 }
 function drawPlans() { if (G.mode === 'home') document.querySelectorAll('#home canvas[data-p]').forEach(drawPlan); }
 const secs = n => n === 1 ? '1 section' : n + ' sections';
+const bestLine = (b, w) => b && w ? `best time ${b.toFixed(1)} seconds, by ${esc(w)}` : '';
+function homeLists() {
+  const mine = runs(), sh = shelf(), me = cloud.who(), low = me.toLowerCase(), lim = G.shelfAll ? sh.length : 9; $('minehead').style.display = mine.length ? '' : 'none';
+  $('mine').innerHTML = mine.map(r => { const id = esc(r.id), b = bestLine(r.best, r.by); return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${b ? ', ' + b : ''}</p><div class="row"><button class="btn sm" data-race="${id}">Race</button><button class="btn sm line" data-edit="${id}">Change it</button><span class="sp"></span><button class="del" data-del="${id}" aria-label="Delete ${esc(r.name)}">Delete</button></div><button class="onsh" data-sh="${id}" aria-pressed="${!!r.s}">${r.s ? '<b>On the shelf.</b> Take it off' : 'Put it on the shelf'}</button></article>`; }).join('');
+  $('shelf').innerHTML = sh.slice(0, lim).map(r => { const id = esc(r.id), b = bestLine(r.b, r.w), own = String(r.o).toLowerCase() === low; return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.n)}</h3><p>Built by ${own ? 'you' : esc(r.o)}${b ? '<br>' + b[0].toUpperCase() + b.slice(1) : '<br>Nobody has raced on it yet'}</p><div class="row"><button class="btn sm" data-sr="${id}">Race</button><button class="btn sm line" data-sc="${id}">Make a copy</button></div></article>`; }).join('');
+  $('shnote').textContent = cloud.C.off ? "Can't reach the shelf just now. Your boards are safe on this device and go up by themselves when you're back online." : sh.length ? 'Boards people have put out for everyone to race on. The best times are for the marbles people picked, not the computer\u2019s.' : 'Nothing here yet. Put one of your boards on the shelf and everyone who plays can race on it.';
+  $('shmore').style.display = sh.length > lim ? '' : 'none'; $('shmore').textContent = `Show all ${sh.length} boards`; $('whoami').textContent = me ? `Playing as ${me}` : '';
+  $('marbhead').style.display = MINE.length ? '' : 'none'; $('marbs').innerHTML = MINE.map(m => `<div class="mrow paper">${mi({ cu: m.id })}<b>${esc(m.name)}</b><button class="btn sm line" data-repaint="${esc(m.id)}">Repaint</button><button class="del" data-bin="${esc(m.id)}" aria-label="Throw ${esc(m.name)} away">Throw away</button></div>`).join('');
+  $('tpls').innerHTML = TEMPLATES.map((t, i) => `<article class="plan paper"><canvas data-p="${t.p}"></canvas><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm line" data-te="${i}">Change it</button></div></article>`).join('');
+}
 function homeShift() { viewShift = Math.round(window.innerHeight * (camera.aspect < 1 ? .1 : .16)); viewShiftX = 0; resize(); }
 function home() {
   if (window.__arFresh) { window.__arFresh = false; saveRun(); location.reload(); return; }
   rollStop(G.race); G.mode = 'home'; G.race = null; ghosts.count = 0; show('home'); $('count').style.display = 'none';
-  const mine = runs(); $('minehead').style.display = mine.length ? '' : 'none';
-  $('mine').innerHTML = mine.map(r => `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${r.best ? ', best time ' + r.best.toFixed(1) + ' seconds' : ''}</p><div class="row"><button class="btn sm" data-race="${r.id}">Race</button><button class="btn sm line" data-edit="${r.id}">Change it</button><span class="sp"></span><button class="del" data-del="${r.id}" aria-label="Delete ${esc(r.name)}">Delete</button></div></article>`).join('');
-  $('marbhead').style.display = MINE.length ? '' : 'none'; $('marbs').innerHTML = MINE.map(m => `<div class="mrow paper">${mi({ cu: m.id })}<b>${esc(m.name)}</b><button class="btn sm line" data-repaint="${m.id}">Repaint</button><button class="del" data-bin="${m.id}" aria-label="Throw ${esc(m.name)} away">Throw away</button></div>`).join('');
-  $('tpls').innerHTML = TEMPLATES.map((t, i) => `<article class="plan paper"><canvas data-p="${t.p}"></canvas><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm line" data-te="${i}">Change it</button></div></article>`).join('');
+  homeLists();
   if (!G.T || G.homeT !== G.T) { G.pieces = unpack(TEMPLATES[0].p); rebuild(false); G.homeT = G.T; }
   homeShift(); drawPlans();
   bw(0, 0, camera.aspect < 1 ? 16 : 30, ed.tgt2); ed.dist2 = camera.aspect < 1 ? 84 : 70; ed.el2 = camera.aspect < 1 ? .18 : .15; ed.az2 = PI; ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2; ed.el = ed.el2; ed.az = ed.az2;
   parkMarbles(G.T); sndLabels(); rollStop(G.race);
 }
-function openRun(rec, copy) { G.pieces = unpack(rec.p); G.name = copy ? rec.name + ' (mine)' : rec.name; G.id = copy ? 'r' + Date.now().toString(36) : rec.id; G.sel = -1; G.fresh = !!copy; editor(); }
-function newRun(pieces, name) { G.pieces = pieces; G.name = name; G.id = 'r' + Date.now().toString(36); G.sel = -1; G.fresh = true; editor(); } // not kept until something is done with it
+function openRun(rec, copy) { G.pieces = unpack(rec.p); G.name = copy ? rec.name.slice(0, 21) + ' (mine)' : rec.name; G.id = copy ? cloud.newId('r') : rec.id; G.sel = -1; G.fresh = !!copy; editor(); }
+function newRun(pieces, name) { G.pieces = pieces; G.name = name; G.id = cloud.newId('r'); G.sel = -1; G.fresh = true; editor(); } // not kept until something is done with it
 
 // ---- the builder
 function rebuild(checkIt = true) {
@@ -478,6 +510,7 @@ function runCheck() {
   [41, 59, 77, 101].forEach((sd, i) => setTimeout(() => { if (G.chk !== c || c.T !== G.T || G.mode !== 'ed') return; c.R.push(check(c.T, 9, sd, 420)); checkTag(); }, 900 + i * 700));
 }
 function checkTag() {
+  if (!G.pieces.length) { G.rep = {}; setTag($('edmsg'), '', 'An empty board, ready to build on. Tap Add a section to put the first one down.'); strip(); return; }
   const c = G.chk, m = $('edmsg'), R2 = c.R, stalls = {}; for (const r of R2) for (const k in r.stalls) stalls[k] = (stalls[k] || 0) + r.stalls[k];
   const worst = o => Object.keys(o).sort((x, y) => o[y] - o[x])[0], secsN = Math.round(R2.reduce((t, r) => t + r.first, 0) / R2.length), jams = R2.filter(r => r.jam), was = m.textContent;
   G.rep = { stalls, secs: secsN, warn: Object.keys(stalls).map(Number) }; const rj = G.raceJam && G.raceJam.p === pack(G.pieces) ? G.raceJam : null;
@@ -485,15 +518,16 @@ function checkTag() {
     setTag(m, 'bad', share > .97 ? `No test marble gets past ${pname(k)}. Open a way through.` : share > .5 ? `Most test marbles never get past ${pname(k)}. Open a wider way through.` : jams.length * 2 > R2.length ? `Some test marbles never get past ${pname(k)}. Open a wider way through.` : `Now and then a marble gets stuck for good at ${pname(k)}. Open that spot up a little.`); }
   else if (rj) { G.rep.go = rj.sec; if (!G.rep.warn.includes(rj.sec)) G.rep.warn.push(rj.sec); setTag(m, 'bad', `In the last race a marble got stuck for good at ${pname(rj.sec)}. It is a rare one, so open that spot up a little.`); }
   else if (Object.keys(stalls).length) { const k = +worst(stalls); G.rep.go = k; setTag(m, 'warn', `Marbles get held up at ${pname(k)}. They still get down: the board gets a tap.`); }
-  else setTag(m, 'good', `Clean board: every marble made it down in the test races. The winner takes about ${secsN < 90 ? (secsN === 1 ? '1 second' : secsN + ' seconds') : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`);
+  else setTag(m, 'good', `No jams: every marble made it down in the test races. The winner takes about ${secsN < 90 ? (secsN === 1 ? '1 second' : secsN + ' seconds') : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`);
   if (R2.length === 2 || m.textContent !== was) { strip(); if (G.sel < 0) highlight([], false); }
 }
 function strip() {
   const rep = G.rep || {}, cls = pc => (rep.warn && rep.warn.includes(pc) ? ' warn' : '');
   $('strip').innerHTML = `<button class="pc fix${cls(0)}" data-fix="0"><i style="${thumb('op10', 60, 44)}"></i>Start</button>` + G.pieces.map((p, i) => `<button class="pc${i === G.sel ? ' on' : ''}${cls(i + 1)}" data-i="${i}"><i style="${thumb(pieceKey(p), 60, 44, p.m)}"></i>${i + 1} ${PIECES[p.t].own ? 'Your own' : PIECES[p.t].name}</button>`).join('') + `<button class="pc fix${cls(G.pieces.length + 1)}" data-fix="1"><i style="${thumb('fin', 60, 44)}"></i>Finish</button>`;
+  const none = !G.pieces.length; $('badd').classList.toggle('pine', !none); $('brace').classList.toggle('pine', none); $('btest').disabled = $('brace').disabled = none; // on an empty board the one thing to do is add a section
   const p = G.pieces[G.sel]; $('edtools').style.display = p ? 'flex' : 'none';
   $('opts').innerHTML = p ? Object.keys(PIECES[p.t].opt).map(k => `<div class="grp">${PIECES[p.t].opt[k].map((lab, v) => `<button class="chip${p[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${lab}</button>`).join('')}</div>`).join('') + (PIECES[p.t].own ? `<div class="grp"><button class="btn sm" id="owopen">Open the workbench</button><span class="small">${(n => n ? (n === 1 ? '1 piece' : n + ' pieces') + ' on it' : 'Nothing on it yet')(ownList(p.x).length)}</span></div>` : '')
-    : `<p class="small">${G.pieces.length ? 'Tap a section to change it. New sections go after the one you picked, or at the end.' : 'An empty board: just the start gate and the finish. Add a section.'}</p>`;
+    : `<p class="small">${G.pieces.length ? 'Tap a section to change it. New sections go after the one you picked, or at the end.' : 'Just the start gate and the finish so far. Put anything you like in between.'}</p>`;
   const on = $('strip').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   setTimeout(edShift, 0);
 }
@@ -503,11 +537,12 @@ function edShift() { // keep the board in the part of the screen the builder's t
 function select(i, look = true) { G.sel = i; strip(); if (i >= 0) { highlight([i + 1], false); if (look) lookAt(i + 1); } else highlight([], false); }
 function lookAt(pc) { const s = G.T.secs[pc]; if (!s) return; bw(0, 0, (s.y0 + s.y1) / 2, ed.tgt2); const len = s.y1 - s.y0, tall = camera.aspect < 1; ed.dist2 = clamp((tall ? 2.5 : 1.25) * Math.max(len, 36) + 30, 80, 900); ed.el2 = .95; ed.az2 = PI - .32; }
 function fitCam(snap) { // stand at the top end, a little to one side, looking down the board
-  const L = G.T.len, tall = camera.aspect < 1; bw(0, 0, Math.min(L * .45, tall ? 62 : 80), ed.tgt2); ed.dist2 = clamp(L * .9 + 40, 110, tall ? 215 : 190); ed.el2 = .6; ed.az2 = PI - .3;
+  const L = G.T.len, tall = camera.aspect < 1; bw(0, 0, Math.min(L * .45, tall ? 62 : 80), ed.tgt2); ed.dist2 = clamp(L * .9 + 40, tall ? 190 : 125, tall ? 215 : 190); ed.el2 = tall ? .56 : .5; ed.az2 = PI - .3;
   if (snap) { ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2; ed.az = ed.az2; ed.el = ed.el2; }
 }
 function changed(keepSel) { rebuild(); if (!keepSel) G.sel = Math.min(G.sel, G.pieces.length - 1); strip(); if (G.sel >= 0) { highlight([G.sel + 1], false); lookAt(G.sel + 1); } else fitCam(); saveRun(true); }
 function editor() {
+  G.sid = null;
   ghosts.count = 0; G.mode = 'ed'; show('ed'); viewShiftX = 0; $('count').style.display = 'none'; $('edname').value = G.name; rollStop(G.race); G.race = null; rebuild(); strip(); fitCam(true); saveRun();
   if (!store.get('hinted', 0)) { store.set('hinted', 1); $('edhint').style.display = ''; } else $('edhint').style.display = 'none';
 }
@@ -515,7 +550,7 @@ function addPiece(t) { const at = G.sel >= 0 ? G.sel + 1 : G.pieces.length; if (
 
 // ---- racing
 function setupSheet() {
-  if (!G.players || !G.players.length) { let who = 'You'; try { who = JSON.parse(localStorage.getItem('mb.who') || '""') || localStorage.getItem('mb.who') || 'You'; } catch (e) { who = localStorage.getItem('mb.who') || 'You'; } G.players = [{ name: String(who).slice(0, 14), mi: 0 }]; }
+  const me = cloud.who(); if (!G.players || !G.players.length) G.players = [{ name: me || 'You', mi: 0 }]; else if (me && G.players[0].name === 'You') G.players[0].name = me;
   for (const p of G.players) if (p.cu && !mineRec(p.cu)) { delete p.cu; p.mi = MARBLES.findIndex((d, i) => !G.players.some(q => q !== p && q.mi === i)); }
   G.active = clamp(G.active, 0, G.players.length - 1); const act = G.players[G.active], maxC = 10 - G.players.length; G.comp = clamp(G.comp, G.players.length > 1 ? 0 : 1, Math.min(8, maxC));
   const taken = (k, v) => G.players.some((p, i) => i !== G.active && p[k] === v);
@@ -549,7 +584,8 @@ function results() {
   $('rhead').textContent = win.state !== 2 ? 'Nobody reached the finish' : wp.human ? does(wp.name, 'wins') + '!' : `${pdef(wp).name} wins`;
   $('rlist').innerHTML = st.map((m, k) => { const p = r.f[m.id], d = pdef(p); return `<div class="${p.human ? 'me' : ''}"><b>${k + 1}</b>${mi(p)}<span>${esc(p.human ? p.name + ', ' + d.name : d.name)}</span><em>${m.state === 2 ? (k ? '+' + (m.fin - win.fin).toFixed(2) : m.fin.toFixed(2) + ' s') : r.sim.jam ? 'stuck on the board' : 'still rolling'}</em></div>`; }).join('');
   const all = runs(), i = all.findIndex(x => x.id === G.id); let note = 'All results under protest. Uncle Dave'; if (r.sim.jam) { const sm = r.sim.M.find(q => q.state === 0), sec = sm ? sm.sec : 0; G.raceJam = { p: pack(G.pieces), sec }; note = `${r.sim.jam === 1 ? 'One marble' : r.sim.jam + ' marbles'} got stuck for good at ${pname(sec)}. Change that spot and test it again.`; }
-  const wt = win.fin; if (i >= 0 && win.state === 2 && (!all[i].best || wt < all[i].best)) { if (all[i].best) note = `A new best time for this board: ${wt.toFixed(2)} seconds. ` + note; all[i].best = wt; store.set('boards', all); }
+  const hm = st.find(m => m.state === 2 && r.f[m.id].human), sh = shelf(), q = sh.find(x => x.id === (G.sid || G.id)), own = i >= 0 ? all[i] : null, bid = G.sid || (own && own.id), had = own ? (own.by ? own.best : 0) : q ? q.b : 0; // a board's best time is the fastest marble a person picked, whoever's phone it was on
+  if (hm && bid && (own || q) && (!had || hm.fin < had)) { const by = r.f[hm.id].name, t = Math.round(hm.fin * 1000) / 1000, pk = pack(G.pieces); if (had) note = `${by === 'You' ? 'You have' : by + ' has'} the best time on this board now: ${t.toFixed(2)} seconds. ` + note; if (own) { own.best = t; own.by = by; store.set('boards', all); } if (q) { q.b = t; q.w = by; store.set('shelf', sh); } cloud.addTime(bid, pk, by, t); }
   $('rnote').textContent = note; const B = r.B; bw(0, 0, (B.slot[0] + B.slot[1]) / 2 - 4, ed.tgt2); ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2 = camera.aspect < 1 ? 64 : 52; ed.el = ed.el2 = .95; ed.az = ed.az2 = PI; camera.up.set(0, 1, 0); setTimeout(() => { resShift(); const L = $('rlist'); L.scrollTop = 0; L.classList.toggle('more', L.scrollHeight > L.clientHeight + 6); }, 0);
 }
 function resShift() { if (G.mode !== 'res') return; const p = $('res').querySelector('.paper').getBoundingClientRect(), w = window.innerWidth, h = window.innerHeight, side = p.left > w * .3, sat = $('satp').offsetHeight, B = G.race && G.race.B;
@@ -676,7 +712,7 @@ function ownCheck() { // roll test marbles through this stretch, alone and then 
     else if (c.stuck) setTag(m, 'warn', 'Now and then a marble stops for good at an orange ring. Open that spot up a little, or turn the piece so it slopes.');
     else if (uniq.length) setTag(m, 'warn', 'Marbles get held up at the orange rings, then roll on when the board gets a tap. Turn that piece so it slopes more.');
     else if (c.n < c.want) setTag(m, '', 'Nothing stops on this stretch by itself. Now rolling marbles down the whole board to make sure…');
-    else setTag(m, 'good', 'Clean: every test marble rolls through. Tap Roll marbles through it to watch.');
+    else setTag(m, 'good', 'No jams: every test marble rolls through. Tap Roll marbles through it to watch.');
     if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null;
     if (uniq.length && W && world) { const grp = new THREE.Group(), geo = new THREE.RingGeometry(1.15, 1.55, 28).rotateX(-PI / 2); for (const q of uniq.slice(0, 12)) { const r = new THREE.Mesh(geo, mats().bad); r.position.set(q[0], 2.6, q[1]); r.renderOrder = 10; grp.add(r); } OW.marks = grp; world.g.add(grp); } }
 }
@@ -741,7 +777,7 @@ function paintClose(keptId) { PB.grp.visible = false; camera.up.set(0, 1, 0); if
 function paintKeep() {
   if (!PB.id && MINE.length >= 8) { toast('Eight painted marbles is all the tin holds. Repaint one, or throw one away first.', 3600); return; } if (PB.dirty) pFlush();
   const name = ($('pbname').value.trim() || 'My marble').slice(0, 14), d = PB.cv.toDataURL('image/jpeg', .9), t = Date.now().toString(36); let rec = PB.id && mineRec(PB.id);
-  if (rec) { rec.name = name; rec.d = d; rec.t = t; } else { rec = { id: 'm' + t, name, d, t }; MINE.push(rec); } store.set('mine', MINE); PB.kept = t; cuMat(rec.id); const from = PB.from; paintClose(rec.id); toast(from === 'setup' ? `${name} is ready to race.` : `${name} is in the tin. Pick it when you line up for a race.`, 3200);
+  if (rec) { rec.name = name; rec.d = d; rec.t = t; } else { rec = { id: cloud.newId('m'), name, d, t }; MINE.push(rec); } store.set('mine', MINE); cloud.touchMarble(rec.id); PB.kept = t; cuMat(rec.id); const from = PB.from; paintClose(rec.id); toast(from === 'setup' ? `${name} is ready to race.` : `${name} is in the tin. Pick it when you line up for a race.`, 3200);
 }
 
 // ---------------------------------------------------------------- every frame
@@ -760,11 +796,11 @@ function tick(dt) {
     if (G.mode === 'res' && G.race) { ed.az2 = PI + Math.sin(now * .0003) * .7; const sim = G.race.sim; G.race.acc = Math.min(G.race.acc + dt, .06); while (G.race.acc >= STEP) { step(sim); G.race.acc -= STEP; } sim.M.forEach((m, k) => placeMarble(G.race.f[k].mesh, m)); spinParts(sim.t); }
     else spinParts(now * .001);
     const k = 1 - Math.exp(-dt * 7); ed.az = lerp(ed.az, ed.az2, k); ed.el = lerp(ed.el, ed.el2, k); ed.dist = lerp(ed.dist, ed.dist2, k); ed.tgt.lerp(ed.tgt2, k);
-    const ce = Math.cos(ed.el); camera.position.set(ed.tgt.x + Math.sin(ed.az) * ce * ed.dist, Math.max(3, ed.tgt.y + Math.sin(ed.el) * ed.dist), ed.tgt.z + Math.cos(ed.az) * ce * ed.dist);
+    const ce = Math.cos(ed.el); camera.position.set(ed.tgt.x + Math.sin(ed.az) * ce * ed.dist, Math.max(G.mode === 'ed' ? 9 : 3, ed.tgt.y + Math.sin(ed.el) * ed.dist), ed.tgt.z + Math.cos(ed.az) * ce * ed.dist);
     if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.up.set(0, 1, 0); camera.lookAt(ed.tgt);
     if (G.mode !== 'load' && world) shadowBox(ed.tgt.x, ed.tgt.y, ed.tgt.z, clamp(ed.dist * .75, 90, 520));
   }
-  wall.visible = G.mode === 'home'; backdrop.visible = ground.visible = !wall.visible; if (world) world.props.visible = !wall.visible;
+  wall.visible = G.mode === 'home'; backdrop.visible = ground.visible = !wall.visible; const bn = G.mode === 'ed' || G.mode === 'own' || (G.mode === 'race' && G.race && G.race.test); ground.position.y = bn ? -84 : 0; if (bn !== ground.userData.bn) { ground.userData.bn = bn; ground.userData.dark = ground.userData.dark || ground.material; ground.material = bn ? MAT.floor || (MAT.floor = new THREE.MeshLambertMaterial({ map: tex('ui/benchtop', () => flatTex('#4a3524', '#3d2b1c'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.MirroredRepeatWrapping, rep: [.95, 1.45] }), color: 0x6f625a })) : ground.userData.dark; scene.fog.far = bn ? 2400 : BG_R * .5; scene.fog.color.set(bn ? 0x1a100a : 0x0b0a09); } if (world) { world.props.visible = !wall.visible && !bn; world.bench.visible = bn; }
   placeBlobs(); POST.focus = G.mode === 'race' && G.race ? G.race.focus || 60 : G.mode === 'paint' ? PB.D : ed.dist; POST.blur = G.mode === 'race' || G.mode === 'paint' ? 1 : G.mode === 'own' ? 0 : G.mode === 'home' ? .1 : .5; if (!window.__arSkip) POST.draw();
 }
 
@@ -795,15 +831,18 @@ canvas.addEventListener('wheel', e => { if (G.mode !== 'ed') return; e.preventDe
 
 // ---------------------------------------------------------------- buttons
 const on = (id, fn) => $(id).addEventListener('click', fn);
-on('bnew', () => newRun([newPiece('rv'), newPiece('dm'), newPiece('pg')], 'My board ' + (runs().length + 1)));
+on('bnew', () => newRun([], 'My board ' + (runs().length + 1)));
 on('bpaint', () => paintOpen(null, 'home'));
 on('brand', () => newRun(randomRun(), 'Surprise board ' + (runs().length + 1)));
 $('home').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.del) { const rec = runs().find(r => r.id === d.del); if (rec) ask(`Delete "${rec.name}" for good?`, 'Delete it', 'Keep it', () => { store.set('boards', runs().filter(r => r.id !== d.del)); home(); }); return; }
+  if (d.del) { const rec = runs().find(r => r.id === d.del); if (rec) ask(`Delete "${rec.name}" for good?`, 'Delete it', 'Keep it', () => { dropRun(d.del); home(); }); return; }
   if (d.repaint) { paintOpen(d.repaint, 'home'); return; }
-  if (d.bin) { const rec = mineRec(d.bin); if (rec) ask(`Throw ${rec.name} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== d.bin); store.set('mine', MINE); home(); }); return; }
-  if (d.race || d.edit) { const rec = runs().find(r => r.id === (d.race || d.edit)); if (!rec) return; if (d.edit) openRun(rec); else { G.pieces = unpack(rec.p); G.name = rec.name; G.id = rec.id; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } }
-  if (d.tr !== undefined) { const t = TEMPLATES[+d.tr]; G.pieces = unpack(t.p); G.name = t.name; G.id = null; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); }
+  if (d.bin) { const rec = mineRec(d.bin); if (rec) ask(`Throw ${rec.name} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== d.bin); store.set('mine', MINE); cloud.goneMarble(d.bin); home(); }); return; }
+  if (d.race || d.edit) { const rec = runs().find(r => r.id === (d.race || d.edit)); if (!rec) return; if (d.edit) openRun(rec); else { G.pieces = unpack(rec.p); G.name = rec.name; G.id = rec.id; G.sid = null; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } }
+  if (d.sh) { const r = runs().find(q => q.id === d.sh); if (r) { shelve(r.id, !r.s); homeLists(); drawPlans(); } return; }
+  if (b.id === 'shmore') { G.shelfAll = true; homeLists(); drawPlans(); return; }
+  if (d.sr || d.sc) { const r = shelf().find(q => q.id === (d.sr || d.sc)); if (!r) return; const own = runs().find(q => q.id === r.id); if (d.sc) openRun({ p: r.p, name: r.n }, true); else { G.pieces = unpack(r.p); G.name = r.n; G.id = own ? r.id : null; G.sid = own ? null : r.id; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } return; }
+  if (d.tr !== undefined) { const t = TEMPLATES[+d.tr]; G.pieces = unpack(t.p); G.name = t.name; G.id = null; G.sid = null; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); }
   if (d.te !== undefined) openRun({ p: TEMPLATES[+d.te].p, name: TEMPLATES[+d.te].name }, true); });
 on('edback', () => { saveRun(); home(); });
 $('edname').addEventListener('input', e => { G.name = e.target.value.slice(0, 28) || 'My board'; saveRun(true); });
@@ -821,10 +860,12 @@ $('palgrid').addEventListener('click', e => { const b = e.target.closest('button
 on('palx', () => $('pal').classList.remove('on'));
 on('btest', () => { saveRun(); G.from = 'ed'; startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true); });
 on('brace', () => { saveRun(true); G.from = 'ed'; setupSheet(); $('setup').classList.add('on'); });
-on('edmore', () => { setupSheet(); $('more').classList.add('on'); }); on('mx', () => $('more').classList.remove('on'));
+on('edmore', () => { const r = runs().find(q => q.id === G.id); $('mshelf').textContent = r && r.s ? 'Take it off the shelf' : 'Put it on the shelf'; $('more').classList.add('on'); });
+on('mshelf', () => { saveRun(true); $('more').classList.remove('on'); const r = runs().find(q => q.id === G.id); if (r) shelve(r.id, !r.s); });
+on('bwho', () => switchWho()); on('mx', () => $('more').classList.remove('on'));
 on('mrand', () => { $('more').classList.remove('on'); ask('Swap this board for a surprise one?', 'Yes, surprise me', 'Keep mine', () => { G.pieces = randomRun(); G.sel = -1; changed(); }); });
 on('mclear', () => { $('more').classList.remove('on'); ask('Take every section out and start over?', 'Start over', 'Keep it', () => { G.pieces = []; G.sel = -1; changed(); }); });
-on('mdel', () => { $('more').classList.remove('on'); ask(`Delete "${G.name}" for good?`, 'Delete it', 'Keep it', () => { store.set('boards', runs().filter(r => r.id !== G.id)); G.id = null; G.mode = 'x'; home(); }); });
+on('mdel', () => { $('more').classList.remove('on'); ask(`Delete "${G.name}" for good?`, 'Delete it', 'Keep it', () => { dropRun(G.id); G.id = null; G.mode = 'x'; home(); }); });
 on('mshare', async () => { const url = location.origin + location.pathname + '?run=' + pack(G.pieces) + '&name=' + encodeURIComponent(G.name); $('more').classList.remove('on');
   try { if (navigator.share) await navigator.share({ title: "Uncle Dave's Marble Maze", text: `Race on my marble board, "${G.name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') { ask('', 'Done', '', () => {}); $('askt').innerHTML = 'Copy this link and send it:<input class="name paper" id="asklink" readonly style="width:100%;margin-top:12px">'; $('asklink').value = url; $('asklink').focus(); $('asklink').select(); } } });
 $('players').addEventListener('click', e => { const x = e.target.closest('button[data-px]'); if (x) { G.players.splice(+x.dataset.px, 1); G.active = 0; setupSheet(); return; } const r = e.target.closest('.prow'); if (r && +r.dataset.p !== G.active && e.target.tagName !== 'INPUT') { G.active = +r.dataset.p; setupSheet(); } });
@@ -839,7 +880,7 @@ on('hquit', () => { const r = G.race; if (!r) return; if (r.test) leave(); else 
 on('ragain', () => { const f = G.race.f.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name, human: p.human } : { mi: p.mi || 0, name: p.name, human: p.human }); startRace(f, false); });
 $('rlist').addEventListener('scroll', e => { const L = e.currentTarget; L.classList.toggle('more', L.scrollTop + L.clientHeight < L.scrollHeight - 6); }, { passive: true });
 on('rmarb', () => { setupSheet(); $('setup').classList.add('on'); });
-on('redit', () => { if (!G.id) { G.id = 'r' + Date.now().toString(36); G.name += ' (mine)'; G.fresh = true; } camera.up.set(0, 1, 0); editor(); });
+on('redit', () => { if (!G.id) { G.id = cloud.newId('r'); G.name = G.name.slice(0, 21) + ' (mine)'; G.sid = null; G.fresh = true; } camera.up.set(0, 1, 0); editor(); });
 $('mgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const act = G.players[G.active], d = b.dataset;
   if (d.paint) { PB.back = G.mode; paintOpen(null, 'setup'); return; }
   if (d.cu) { if (act.cu === d.cu) return; const other = G.players.find(p => p !== act && p.cu === d.cu); if (other) { delete other.cu; other.mi = act.cu ? MARBLES.findIndex((x, i) => !G.players.some(p => p.mi === i)) : act.mi; } act.cu = d.cu; delete act.mi; setupSheet(); return; }
@@ -859,7 +900,7 @@ $('owcols').addEventListener('click', e => { const b = e.target.closest('button[
 on('owclear', () => { if (!OW.list.length) return; ask('Take every piece off this stretch?', 'Clear it', 'Keep them', () => { OW.list = []; OW.sel = -1; ownCommit(); ownSel(); }); });
 // the paint bench
 $('pots').addEventListener('click', e => { const b = e.target.closest('button[data-c]'); if (!b) return; PB.col = +b.dataset.c; paintUI(); });
-$('pbtools').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.t) PB.tool = d.t; else if (d.s) PB.size = +d.s; else if (d.coat) { pSnap(); pCoat(POTS[PB.col][1]); } else if (d.bin) { const rec = mineRec(PB.id); ask(`Throw ${rec ? rec.name : 'this marble'} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== PB.id); store.set('mine', MINE); paintClose(null); }); return; } paintUI(); });
+$('pbtools').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.t) PB.tool = d.t; else if (d.s) PB.size = +d.s; else if (d.coat) { pSnap(); pCoat(POTS[PB.col][1]); } else if (d.bin) { const rec = mineRec(PB.id); ask(`Throw ${rec ? rec.name : 'this marble'} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== PB.id); store.set('mine', MINE); cloud.goneMarble(PB.id); paintClose(null); }); return; } paintUI(); });
 on('pbundo', () => { const u = PB.undo.pop(); if (u) { PB.img.data.set(u); pFlush(); } $('pbundo').disabled = !PB.undo.length; });
 on('pbkeep', paintKeep); on('pbback', () => { if (PB.undo.length) ask('Leave without keeping this marble?', 'Leave', 'Stay', () => paintClose(null)); else paintClose(null); });
 on('rhome', () => { G.race = null; G.homeT = null; camera.up.set(0, 1, 0); home(); });
@@ -882,5 +923,19 @@ if (shared && shared.length) { history.replaceState(null, '', location.pathname)
 $('load').style.display = 'none';
 try { history.replaceState({ ar: 0 }, '', location.pathname); history.pushState({ ar: 1 }, '', location.pathname); } catch (e) {} // one step of history of our own, so Back goes back a screen; the address never keeps a sent board's text
 MINE.forEach(r => cuMat(r.id));
-window.__ar = { SFX, ownOpen, paintOpen, OW, PB, micon, boardPt, pDab, pLay, open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
+
+// ---------------------------------------------------------------- who is playing (the code and name screen is in index.html)
+let homeT = 0;
+cloud.C.changed = () => { MINE = store.get('mine', []); MINE.forEach(r => cuMat(r.id)); clearTimeout(homeT); homeT = setTimeout(() => {
+  if (G.mode === 'home' && !document.querySelector('.sheet.on')) { homeLists(); drawPlans(); }
+  if (G.mode === 'ed' && G.id && !G.fresh && !document.querySelector('.sheet.on')) { const r = runs().find(q => q.id === G.id); if (r && !store.get('dirty', {})[r.id] && (r.p !== pack(G.pieces) || r.name !== G.name)) { G.pieces = unpack(r.p); G.name = r.name; G.sel = -1; editor(); toast('This board was changed on your other device. Here is the newest one.', 3600); } } }, 0); };
+cloud.C.swapped = (a, b) => { if (G.id === a) { G.id = b; const r = G.name.slice(0, 24) + ' (2)'; G.name = r; if (G.mode === 'ed') $('edname').value = r; } toast('That board was changed on another device too, so both are kept. Yours has a (2) after its name.', 5000); };
+cloud.C.full = () => toast('That is all the boards one person can keep. Delete one to make room.', 4000);
+cloud.C.locked = () => window.__arGate && window.__arGate('The code has changed. Type the new one.');
+async function switchWho() { const go = () => { cloud.signOut(); location.reload(); }; await cloud.sync(); const n = cloud.waiting();
+  ask(n ? `${n === 1 ? 'Something' : 'Some things'} you made here ${n === 1 ? 'has' : 'have'} not been saved online yet, and will be lost. Switch anyway?` : `Stop playing as ${cloud.who()} on this device? Your boards are kept. Type the same name to get them back.`, n ? 'Switch and lose them' : 'Switch', 'Stay', go); }
+export function seated() { G.players = store.get('players', null); if (G.players && G.players[0]) { G.players[0].name = cloud.who(); store.set('players', G.players); } if (G.mode === 'home') { homeLists(); drawPlans(); } } // called when the name has been typed; a board that was sent is already open behind the screen
+if (cloud.signedIn()) cloud.sync();
+setInterval(() => { if (G.mode === 'home' && document.visibilityState === 'visible' && cloud.signedIn()) cloud.sync(); }, 45000);
+window.__ar = { cloud, runs, shelf, get MINE() { return MINE; }, SFX, ownOpen, paintOpen, OW, PB, micon, boardPt, pDab, pLay, open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
 requestAnimationFrame(frame);
