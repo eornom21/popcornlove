@@ -13,7 +13,7 @@ const WARM = [PAINT.yellow, PAINT.orange, PAINT.red], COOL = [PAINT.blue, PAINT.
 // ---------------------------------------------------------------- shapes a section is made of
 function ctx() { return { polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [] }; }
 // a block standing on the board: its outline, how tall, what its top and sides are made of, and whether marbles hit it
-function poly(S, pts, o = {}) { const p = { pts, h: o.h ?? 1.9, top: o.top ?? 'pine', side: o.side ?? 'pine', bev: o.bev ?? .16, col: o.col !== false, base: o.base || 0, e: o.e ?? .42 }; S.polys.push(p); return p; }
+function poly(S, pts, o = {}) { const p = { pts, h: o.h ?? 1.9, top: o.top ?? 'pine', side: o.side ?? 'pine', bev: o.bev ?? .16, col: o.col !== false, base: o.base || 0, e: o.e ?? .42 }; if (o.hide) p.hide = 1; S.polys.push(p); return p; }
 const peg = (S, x, y, r, o = {}) => S.pegs.push({ x, y, r, h: o.h ?? 2.3, cap: o.cap ?? PAINT.black, kind: o.kind || 'peg', e: o.e ?? .45, own: o.own });
 const decal = (S, pts, col, o = {}) => S.decals.push({ pts, col, ...o });
 const dot = (S, x, y, r, col, h) => S.dots.push({ x, y, r, col, h });
@@ -221,12 +221,17 @@ export const PIECES = {
       decal(S, [[3.6, 4.2], [8.1, 7.2], [12.6, 4.2], [12.6, 5.6], [8.1, 8.6], [3.6, 5.6]], PAINT.red); decal(S, [[-12.6, 4.2], [-8.1, 7.2], [-3.6, 4.2], [-3.6, 5.6], [-8.1, 8.6], [-12.6, 5.6]], PAINT.green);
       return y1 + 3;
     } },
-  bw: { name: 'Spiral bowl', blurb: 'Round and round a carved bowl, down the hole in the middle and out through a tunnel', opt: { m: ['In from the right', 'In from the left'] }, def: { m: 0 },
-    build(S) {
+  bw: { name: 'Spiral bowl', blurb: 'Round and round a carved bowl, then down the hole in the middle to the level below', opt: { m: ['In from the right', 'In from the left'], l: ['Out through a tunnel', 'Down to the next level'] }, def: { m: 0, l: 1 },
+    build(S, p) {
       const cy = 25.5, r = 13, pt = d => [r * Math.cos(d * PI / 180), cy + r * Math.sin(d * PI / 180)], a = -38, b = -6, pts = [[-EDGE, 2.5], [10.4, 10.2], pt(a)];
       for (let d = a - 4; d > b - 360; d -= 4) pts.push(pt(d)); pts.push(pt(b), [EDGE, 15.5], [EDGE, 41.5], [-EDGE, 41.5]); // one plank wrapped round the bowl, open at the top right where the marbles come in along the rail
       poly(S, pts, { top: 'pine', h: 2.1, bev: .14 });
       decal(S, Array.from({ length: 60 }, (_, i) => pt(i * 6)), '#cdb891', { bowl: 1 }); decal(S, Array.from({ length: 24 }, (_, i) => [1.75 * Math.cos(i * PI / 12), cy + 1.75 * Math.sin(i * PI / 12)]), '#0c0a09');
+      // Uncle Dave, 12/30: "on the funnel one, ideally it would funnel down to another level". The upper board ends at `yj`; everything past that is the board below, which starts `back` further uphill, right under the bowl, FALL lower down.
+      // The hole at cy lets a marble fall straight through to the spot under it
+      if (p && p.l) { const yj = 41.6, back = 25.6, e = FALL - back * SIN; S.prof = { e: y => y > yj ? e : 0, d: () => 0, b: y => y > yj ? back : 0 }; S.folds = [{ y: yj, back, D: FALL, hole: cy }];
+        poly(S, [[-EDGE, yj + .05], [EDGE, yj + .05], [EDGE, yj + 1.5], [-EDGE, yj + 1.5]], { top: 'pine', h: 2, hide: 1 });
+        S.zones.push({ k: 'bowl', x: 0, y: cy, r: r - .2, pull: 175, drag: .55, hole: 1.25, ex: 0, ey: cy + back, drop: FALL }); return 76; }
       S.zones.push({ k: 'bowl', x: 0, y: cy, r: r - .2, pull: 175, drag: .55, hole: 1.25, ex: 0, ey: 41.5 + R + .08 }); // down the hole, along under the block, and out of a tunnel mouth cut in its downhill face
       return 50;
     } },
@@ -316,6 +321,7 @@ export function newPiece(t) { return { t, ...PIECES[t].def }; }
 export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p.t].opt).map(k => p[k]).join('') + (PIECES[p.t].own ? p.x || '' : (p.h ? 'h' : '') + (p.u ? 'u' : ''))).join('-'); }
 export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); const rest = part.slice(2 + Object.keys(d.opt).length); if (d.own) o.x = rest; else { o.h = rest.includes('h'); o.u = rest.includes('u'); } const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
 export const MAXP = 30;
+const FALL = 13; // how far below a spiral bowl the next level is
 
 export const SHAPE = { tn: 1, rm: 1, dp: 1, lf: 1 }; // the sections that change where the board goes: plain floor, drawn bent
 // which photograph of a real wooden section goes on this one (img/s/<name>.webp); left-first and right-first share one, turned over
@@ -323,7 +329,7 @@ export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow' |
 
 // ---------------------------------------------------------------- the whole board
 export function buildBoard(pieces, opt = {}) {
-  const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [], drops: [], belts: [] }; let y = 0;
+  const n = clamp(opt.n || 8, 1, 10), B = { n, HW, secs: [], polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [], drops: [], belts: [], folds: [] }; let y = 0;
   const add = (def, p, idx, t) => {
     const S = ctx(), len = def.build(S, p, n), mx = p && !p.m !== !p.h ? -1 : 1; if (p && p.u) upside(S, len); const fx = q => q[2] ? [q[0] * mx, q[1] + y, q[2]] : [q[0] * mx, q[1] + y];
     for (const P of S.polys) { P.pts = P.pts.map(fx); P.sec = idx; B.polys.push(P); }
@@ -331,6 +337,7 @@ export function buildBoard(pieces, opt = {}) {
     for (const k of ['pegs', 'dots', 'mounds', 'tufts', 'zones', 'own', 'movers']) for (const o of S[k]) { o.x *= mx; o.y += y; o.sec = idx; if (k === 'zones') { if (o.k === 'bowl') { o.ex *= mx; o.ey += y; o.spin = mx; } else o.w *= mx; } if (k === 'movers' && mx < 0) { o.w = o.k === 'wheel' ? -o.w : o.w; if (o.k === 'arm') { o.a0 = PI - o.a0; o.amp = -o.amp; } } B[k].push(o); }
     if (S.fin) { B.finY = S.fin + y; B.slot = [S.slot[0] + y, S.slot[1] + y]; }
     if (S.drops) for (const o of S.drops) B.drops.push({ ...o, y: o.y + y }); if (S.belts) for (const o of S.belts) B.belts.push({ ...o, y0: o.y0 + y, y1: o.y1 + y });
+    if (S.folds) for (const o of S.folds) B.folds.push({ ...o, y: o.y + y, hole: o.hole + y, sec: idx });
     if (S.turn || S.prof) B.shaped = true;
     B.secs.push({ turn: S.turn, prof: S.prof, t, idx, y0: y, y1: y + len, m: mx < 0, u: !!(p && p.u), key: photoKey(t, p) }); y += len;
   };
@@ -359,13 +366,13 @@ export function moverAt(mv, t, out = []) {
 // ---- where the board goes. The marbles always run in the board's own directions: x across, y along it, however it bends. This is what turns such a spot into a
 // place in the room, measured from the start: X across at the start gate, Y up, Z away down the first stretch.
 function layOut(B) { let x = 0, h = 0, z = 0, a = 0; B.low = 0;
-  for (const s of B.secs) { s.f = { x, h, z, a }; const len = s.y1 - s.y0; if (s.turn) { const T = s.turn, a1 = a + T.s * T.a; x += T.s * TURNR * (Math.cos(a) - Math.cos(a1)); z += T.s * TURNR * (Math.sin(a1) - Math.sin(a)); a = a1; } else { x += Math.sin(a) * len * COS; z += Math.cos(a) * len * COS; } h -= len * SIN + (s.prof ? s.prof.e(len) : 0); B.low = Math.min(B.low, h); } }
+  for (const s of B.secs) { s.f = { x, h, z, a }; const len = s.y1 - s.y0; if (s.turn) { const T = s.turn, a1 = a + T.s * T.a; x += T.s * TURNR * (Math.cos(a) - Math.cos(a1)); z += T.s * TURNR * (Math.sin(a1) - Math.sin(a)); a = a1; } else { const l = len - (s.prof && s.prof.b ? s.prof.b(len) : 0); x += Math.sin(a) * l * COS; z += Math.cos(a) * l * COS; } h -= len * SIN + (s.prof ? s.prof.e(len) : 0); B.low = Math.min(B.low, h); } }
 const SIN = Math.sin(TILT), COS = Math.cos(TILT);
 // the middle of the board at y: where it is, which way it heads (a), and how steep it is there (its slope down, sd, and level part, cd, for a step of one along it)
 export function frameAt(B, y, o = {}) { const s = B.secs[secAt(B, y)], f = s.f, u = y - s.y0, e = s.prof ? s.prof.e(u) : 0, d = s.prof ? s.prof.d(u) : 0; let sd = SIN + d, cd = COS; const g = Math.hypot(sd, cd); o.g = g; o.sd = sd / g; o.cd = cd / g; o.h = f.h - u * SIN - e;
   if (s.turn && u >= 0 && u <= s.y1 - s.y0) { const T = s.turn, a = f.a + T.s * u / TURNR; o.a = a; o.x = f.x + T.s * TURNR * (Math.cos(f.a) - Math.cos(a)); o.z = f.z + T.s * TURNR * (Math.sin(a) - Math.sin(f.a)); }
   else if (s.turn) { const len = s.y1 - s.y0, a = u < 0 ? f.a : f.a + s.turn.s * s.turn.a, v = u < 0 ? u : u - len; o.a = a; const w = u < 0 ? f.a : a; o.x = f.x + s.turn.s * TURNR * (Math.cos(f.a) - Math.cos(w)) + Math.sin(a) * v; o.z = f.z + s.turn.s * TURNR * (Math.sin(w) - Math.sin(f.a)) + Math.cos(a) * v; }
-  else { o.a = f.a; o.x = f.x + Math.sin(f.a) * u * COS; o.z = f.z + Math.cos(f.a) * u * COS; } return o; }
+  else { const v = s.prof && s.prof.b ? u - s.prof.b(u) : u; o.a = f.a; o.x = f.x + Math.sin(f.a) * v * COS; o.z = f.z + Math.cos(f.a) * v * COS; } return o; }
 const _f = {};
 export function placeAt(B, x, h, y, o, q) { const f = q || frameAt(B, y, _f), sa = Math.sin(f.a), ca = Math.cos(f.a); o[0] = f.x + x * ca + h * f.sd * sa; o[1] = f.h + h * f.cd; o[2] = f.z - x * sa + h * f.sd * ca; return o; }
 // does the board run into itself? Two stretches that cross need enough height between them for the blocks on the lower one and a marble
@@ -382,7 +389,7 @@ export const TEMPLATES = [
   { name: 'Switchback', blurb: 'Back and forth down the hill, then up the lift and round again', p: 'dm00-tn01-rm00-bp0-tn11-dp1-ln0-tn01-lf1-pg00-tn11-br000' },
   { name: 'The One-Minute Board', blurb: 'River, diamonds, islands, pegs, bars, the turntable, the snake', p: 'rv100-dm10-is10-tr000-pg10-br100-tt00-ln0-wd0-sn000-fn0-sl0-bp0' },
   { name: 'First Board', blurb: 'Short and quick: a good one to change', p: 'rv000-dm00-pg00-br000' },
-  { name: 'The Works', blurb: 'The moving parts: swinging gates, a paddle wheel, the spiral bowl, two ways down and the staircase', p: 'rv000-ps00-zz010-pw00-bw0-gt00-sp0-zz100-ps10' },
+  { name: 'The Works', blurb: 'The moving parts: swinging gates, a paddle wheel, the spiral bowl, two ways down and the staircase', p: 'rv000-ps00-zz010-pw00-bw01-gt00-sp0-zz100-ps10' },
   { name: 'Hand-Built', blurb: 'One stretch put together piece by piece at the workbench. Open it and move things about', p: 'rv000-ow1l03o3m2l4d03mmr98c8m0b63mb43b1d2b43p028fk0p45af00p28cfk0p6bef00p4egfk0h000jg0hdgojg0u98cjq0-pw00-zz000-br000' },
   { name: 'Plinko Alley', blurb: 'Pegs, bumpers and slats all the way down', p: 'pg10-sl0-bp1-pg11-sl1-fn0-pg00' },
   { name: 'The Long Way Round', blurb: 'Bars and snakes: slow, close racing', p: 'br100-sn100-wd1-br111-sn021-ln1' },

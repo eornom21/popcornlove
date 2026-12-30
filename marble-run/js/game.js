@@ -3,10 +3,11 @@
 import * as cloud from './cloud.js';
 import * as THREE from './three.module.min.js';
 import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, moverAt, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts, flipPiece, ownFlip, SHAPE, TURNR, frameAt, placeAt, crossing } from './board.js';
-import { makeSim, step, openGate, standing, check, STEP } from './sim.js';
+import { makeSim, step, openGate, standing, check, ahead, STEP } from './sim.js';
+const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v21';
+export const BUILD = 'ar-v22';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -185,6 +186,7 @@ function mats() {
   MAT.drum = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, map: canvasTex(512, 64, (g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = 'rgba(214,228,232,.11)'; g.fillRect(0, 0, w, h); for (const [x, ww, a] of [[40, 26, .5], [84, 7, .34], [196, 40, .26], [300, 9, .4], [322, 22, .2], [430, 30, .36], [476, 6, .3]]) { const gr = g.createLinearGradient(x - ww, 0, x + ww, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(.5, `rgba(255,255,255,${a})`); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - ww, 0, ww * 2, h); } g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(0, 0, w, 3); g.fillStyle = 'rgba(190,205,210,.34)'; g.fillRect(0, h - 4, w, 4); }) }); // a clear acrylic drum: nearly nothing, but for the light it catches
   MAT.gloss = shiny(new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: .35, clearcoat: 1, clearcoatRoughness: .05, envMapIntensity: 1 }));
   MAT.rubber = shiny(new THREE.MeshStandardMaterial({ color: 0xb8231c, roughness: .5, envMapIntensity: .7 }));
+  MAT.spout = shiny(new THREE.MeshStandardMaterial({ color: 0xb87a4b, roughness: .3, metalness: 1, envMapIntensity: 1.1, side: THREE.DoubleSide }));
   MAT.steel = shiny(new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: .28, metalness: 1, envMapIntensity: 1.2 }));
   MAT.paint = shiny(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, envMapIntensity: .3, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })); MAT.cleat = new THREE.MeshLambertMaterial({ color: 0xd9b57c });
   MAT.grass = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
@@ -197,7 +199,7 @@ const ALT = { op10: 2, pg0: 1, pg1: 1, dm00: 1, dm10: 1, bp0: 1 }; // how many e
 const SYM = { dm: 1, pg: 1, sl: 1, is: 1, wd: 1, bp: 1, op: 1, tt: 1, start: 1, ow: 1, ac: 1 }; // sections that are the same either way round: their photo can be turned over
 function photoMat(B, s) { // the picture for one section; a plain painted stand-in shows until it arrives
   const k = s.pk || s.key; if (PHOTO[k]) return PHOTO[k];
-  const len = k.startsWith('op10') ? 40 : s.y1 - s.y0;
+  const len = k.startsWith('op10') ? 40 : k === 'bw' ? 50 : s.y1 - s.y0; /* the bowl's photo is of the upper board alone */
   const t = tex('s/' + k, () => canvasTex(168, Math.round(168 * len / (2 * FW)), (g, w) => { const q = w / (2 * FW), mx = s.m ? -1 : 1; g.fillStyle = '#b5aa9e'; g.fillRect(0, 0, 999, 999); g.fillStyle = '#dcc39a'; g.fillRect(0, 0, RAILW * q, 999); g.fillRect(w - RAILW * q, 0, 99, 999); const path = pts => { g.beginPath(); for (const p of pts) g.lineTo((p[0] * mx + FW) * q, (s.u ? s.y1 - p[1] : p[1] - s.y0) * q); g.closePath(); g.fill(); };
     const paint = c => c[0] === '#' ? c : c === 'carbon' ? '#26282e' : c === 'checker' ? '#8a8a88' : c === 'clear' ? 'rgba(255,255,255,.2)' : '#e4d0ab';
     for (const D of B.decals) if (D.sec === s.idx) { g.fillStyle = paint(D.col); path(D.pts); } for (const P of B.polys) if (P.sec === s.idx) { g.fillStyle = paint(P.top); path(P.pts); } }), { ws: THREE.ClampToEdgeWrapping, wt: THREE.ClampToEdgeWrapping });
@@ -354,20 +356,21 @@ const _ex = new THREE.Vector3(), _ey = new THREE.Vector3(), _ez = new THREE.Vect
 function frameM(B, x, h, y, M) { const f = frameAt(B, y, _fr), sa = Math.sin(f.a), ca = Math.cos(f.a); unTilt(_ex, ca, 0, -sa); unTilt(_ey, f.sd * sa, f.cd, f.sd * ca); unTilt(_ez, f.cd * sa, -f.sd, f.cd * ca); at(x, h, y, _ep, B); return M.makeBasis(_ex, _ey, _ez).setPosition(_ep); }
 function bend(geo, B) { // a shape made in the board's own directions, bent to where the board goes
   if (!B.shaped) return geo; const p = geo.attributes.position, n = geo.attributes.normal, M = new THREE.Matrix4(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), h = p.getY(i), y = p.getZ(i); if (n) { frameM(B, 0, 0, y, M); _ep.set(n.getX(i), n.getY(i), n.getZ(i)).transformDirection(M); n.setXYZ(i, _ep.x, _ep.y, _ep.z); } at(x, h, y, _ep, B); p.setXYZ(i, _ep.x, _ep.y, _ep.z); } geo.computeBoundingSphere(); return geo; }
-function ribbon(B, xa, xb, ya, yb, h) { const A = { pos: [], nor: [], uv: [], col: [], idx: [] }, n = Math.max(1, Math.ceil((yb - ya) / 1.5)); for (let i = 0; i < n; i++) { const a = lerp(ya, yb, i / n), b = lerp(ya, yb, (i + 1) / n); quad(A, 10, [[xa, h, a], [xb, h, a], [xb, h, b], [xa, h, b]], [0, 1, 0], null); } return bend(accGeo(A), B); }
+function ribbon(B, xa, xb, ya, yb, h) { const A = { pos: [], nor: [], uv: [], col: [], idx: [] }, n = Math.max(1, Math.ceil((yb - ya) / 1.5)); for (let i = 0; i < n; i++) { const a = lerp(ya, yb, i / n), b = lerp(ya, yb, (i + 1) / n); if (B.folds.some(f => a <= f.y && b > f.y)) continue; quad(A, 10, [[xa, h, a], [xb, h, a], [xb, h, b], [xa, h, b]], [0, 1, 0], null); } return bend(accGeo(A), B); }
 const secG = (idx, w = world) => w.sg ? w.sg[idx] : w.g; // what a thing standing on a section is hung on
 const railTop = (B, y) => { let h = RAILH; for (const d of B.drops) if (y > d.y) h = Math.max(h, RAILH + d.D * (1 - (y - d.y) / (d.D * 1.8))); return h; }; // below an edge the side boards start as high as the level above and slope down to the usual height
 const RED = new THREE.Color('#c8261e'), WHT = new THREE.Color('#ece6d8'), YEL = new THREE.Color('#e9b812'), BLT = new THREE.Color('#1b1a1c');
 // one section's floor, rails and base, in short lengths so it can bend
-function bendy(B, s, F, W, sd, dm) {
-  const P = W.get('pine'), up = [0, 1, 0], ys = []; const curved = !!SHAPE[s.t], a0 = s.idx <= 0 ? s.y0 - (s.idx === 0 ? 0 : 0) : s.y0;
-  if (curved) { const n = Math.ceil((s.y1 - s.y0) / 1.1); for (let i = 0; i <= n; i++) ys.push(lerp(s.y0, s.y1, i / n)); for (const d of B.drops) if (d.y > s.y0 && d.y < s.y1) { ys.push(d.y - 1e-3, d.y + 1e-3); for (let k = 1; k < 5; k++) ys.push(d.y + d.D * 1.8 * k / 4); } ys.sort((a, b) => a - b); } else ys.push(a0, s.y1);
-  for (let i = 0; i < ys.length - 1; i++) { const a = ys[i], b = ys[i + 1]; if (b - a < 1e-6) continue; const cliff = b - a < .003 && b - a > .001; if (cliff) continue; const ha = railTop(B, a), hb = railTop(B, b);
+function bendy(B, s, F, W, sd, dm, F2) {
+  const P = W.get('pine'), up = [0, 1, 0], ys = []; const fold = s.idx >= 0 && B.folds.find(f => f.sec === s.idx), F1 = F, curved = !!SHAPE[s.t], a0 = s.idx <= 0 ? s.y0 - (s.idx === 0 ? 0 : 0) : s.y0;
+  if (curved) { const n = Math.ceil((s.y1 - s.y0) / 1.1); for (let i = 0; i <= n; i++) ys.push(lerp(s.y0, s.y1, i / n)); for (const d of B.drops) if (d.y > s.y0 && d.y < s.y1) { ys.push(d.y - 1e-3, d.y + 1e-3); for (let k = 1; k < 5; k++) ys.push(d.y + d.D * 1.8 * k / 4); } ys.sort((a, b) => a - b); } else if (fold) ys.push(a0, fold.y - 1e-3, fold.y + 1e-3, s.y1); else ys.push(a0, s.y1);
+  for (let i = 0; i < ys.length - 1; i++) { const a = ys[i], b = ys[i + 1]; if (b - a < 1e-6) continue; const cliff = b - a < .003 && b - a > .001; if (cliff) continue; F = fold && a > fold.y ? F2 : F1; const ha = railTop(B, a), hb = railTop(B, b);
     pquad(F, [[-HW, 0, a], [HW, 0, a], [HW, 0, b], [-HW, 0, b]].reverse());
     for (const sx of [-1, 1]) { const x0 = sx < 0 ? -FW : HW, x1 = sx < 0 ? -HW : FW; pquad(F, [[x0, ha, a], [x1, ha, a], [x1, hb, b], [x0, hb, b]].reverse());
       sawn(sd, [[sx * HW, ha, a], [sx * HW, hb, b], [sx * HW, 0, b], [sx * HW, 0, a]], [-sx, 0, 0], shade(.8), shade(.3), [[a / 22, 1], [b / 22, 1], [b / 22, 0], [a / 22, 0]]);
       quad(P, SC.pine, [[sx * FW, ha, a], [sx * FW, hb, b], [sx * FW, -1.7, b], [sx * FW, -1.7, a]], [sx, 0, 0], dm); }
     quad(P, SC.pine, [[-FW, -1.7, a], [FW, -1.7, a], [FW, -1.7, b], [-FW, -1.7, b]], [0, -1, 0], shade(.4)); }
+  if (fold) underBowl(B, fold, W, dm);
   if (!curved) return; const C = W.get('paint'), strip = (xa, xb, a, b, h, c) => { const n = Math.max(1, Math.ceil((b - a) / 1.1)); for (let i = 0; i < n; i++) { const p = lerp(a, b, i / n), q = lerp(a, b, (i + 1) / n), hp = h === null ? railTop(B, p) + .03 : h, hq = h === null ? railTop(B, q) + .03 : h; quad(C, 1, [[xa, hp, p], [xb, hp, p], [xb, hq, q], [xa, hq, q]], up, c); } };
   const chev = y => { const f = x => y + 2.6 * (1 - Math.abs(x) / 5); for (let x = -5; x < 4.9; x += 1) quad(C, 1, [[x, .035, f(x)], [x + 1, .035, f(x + 1)], [x + 1, .035, f(x + 1) + 1.5], [x, .035, f(x) + 1.5]], up, YEL); }; // in short lengths, so it lies flat on a floor that bends
   if (s.turn) { const o = -s.turn.s, n = Math.round((s.y1 - s.y0) / 4.9), l = (s.y1 - s.y0) / n; for (let k = 0; k < n; k++) strip(Math.min(o * HW, o * FW), Math.max(o * HW, o * FW), s.y0 + k * l, s.y0 + (k + 1) * l, null, k % 2 ? WHT : RED); // the outside rail is painted like a race track's kerb
@@ -377,6 +380,14 @@ function bendy(B, s, F, W, sd, dm) {
   if (s.t === 'rm') { const Lr = s.y1 - s.y0; for (let y = 5; y < Lr - 8; y += 9) chev(s.y0 + y); }
   for (const b of B.belts) if (b.y0 >= s.y0 && b.y1 <= s.y1) strip(-HW + .15, HW - .15, b.y0 - .3, b.y1 + .3, .025, BLT);
 }
+// the level under a spiral bowl: the cut ends of the two boards, the posts that hold the upper one up, the funnel's spout, and a painted ring where the marbles land
+function underBowl(B, f, W, dm) {
+  const P = W.get('pine'), C = W.get('paint'), up = [0, 1, 0], a = f.y - 1e-3, b = f.y + 1e-3, face = (y, n) => { for (const [x0, x1, h] of [[-FW, -HW, RAILH], [-HW, HW, 0], [HW, FW, RAILH]]) quad(P, SC.pine, [[x0, h, y], [x1, h, y], [x1, -1.7, y], [x0, -1.7, y]], [0, 0, n], n > 0 ? shade(.85) : dm); };
+  face(a, 1); face(b, -1); box(P, SC.pine, -HW, HW, 0, 2, f.y + .05, f.y + 1.5, shade(.9));
+  for (const sx of [-1, 1]) for (const y of [f.y + 5, f.y + f.back - 3.2]) { const x = sx * (HW + RAILW / 2), w = RAILW / 2 - .1; box(P, SC.pine, x - w, x + w, RAILH - .02, f.D - 1.7, y - 1.2, y + 1.2, shade(.72)); }
+  const y0 = f.hole + f.back, ring = (r0, r1, c) => { for (let k = 0; k < 40; k++) { const p = k / 40 * PI * 2, q = (k + 1) / 40 * PI * 2, v = (r, t) => [r * Math.cos(t), .035, y0 + r * Math.sin(t)]; quad(C, 1, [v(r0, p), v(r1, p), v(r1, q), v(r0, q)], up, c); } };
+  ring(5.2, 6.6, RED); ring(3.4, 5.2, WHT); ring(1.7, 3.4, RED); ring(0, 1.7, WHT);
+}
 function footprint(B) { const L = [], o = [0, 0, 0]; for (let y = -27; y <= B.len; y += 3) { placeAt(B, 0, 0, y, o); L.push([o[0], o[2], o[1], y]); } return L; } // the middle of the board from overhead, every few centimetres
 function floorBox(B) { const b = [1e9, -1e9, 1e9, -1e9]; for (const q of footprint(B)) { b[0] = Math.min(b[0], q[0]); b[1] = Math.max(b[1], q[0]); b[2] = Math.min(b[2], q[1]); b[3] = Math.max(b[3], q[1]); } return b; }
 let world = null;
@@ -385,27 +396,28 @@ function buildWorld(B) {
   { const need = new Set(B.secs.flatMap(s => [s.key, s.key + 'b', s.key + 'c'])), ks = Object.keys(PHOTO); if (ks.length > 14) for (const k of ks) if (!need.has(k)) { const m = PHOTO[k], i = ENV.users.indexOf(m); if (i >= 0) ENV.users.splice(i, 1); for (const c in texCache) if (texCache[c] === m.map) delete texCache[c]; m.map.dispose(); m.dispose(); delete PHOTO[k]; } } // a phone's memory: keep only the photos this board uses
   const M = mats(), GG = geos(), g = new THREE.Group(), W = accs(), L = B.len, d = new THREE.Object3D();
   // the board itself, one section at a time: floor, tops and rail tops from that section's photo; then the rails, the base, a board across each end
-  const pine = W.get('pine'), S = W.get('side'), lt = shade(.9), dm = shade(.62), PH = [], up = [0, 1, 0];
+  const pine = W.get('pine'), S = W.get('side'), lt = shade(.9), dm = shade(.62), PH = [], low = [], up = [0, 1, 0];
   const SHP = !!B.shaped, sgs = SHP ? B.secs.map(s => { const o = new THREE.Group(); o.matrixAutoUpdate = false; frameM(B, 0, 0, s.y0 + 1e-4, o.matrix).multiply(new THREE.Matrix4().makeTranslation(0, 0, -s.y0)); g.add(o); return o; }) : null, GA = y => SHP ? sgs[secAt(B, y)] : g;
   const RUN = 27; // bare board behind the marbles, as in the video: nothing rolls there
   { const seen = {}; for (const s of B.secs) { const n = seen[s.key] = (seen[s.key] || 0) + 1, alts = (ALT[s.key] || 0) + 1, v = (n - 1) % alts, turn = SYM[s.t] ? Math.floor((n - 1) / alts) % 2 : 0; s.pk = v ? s.key + 'bcd'[v - 1] : s.key; s.flip = s.t === 'start' ? 0 : turn; } }
   for (const s of [{ ...B.secs[0], idx: -1, y0: -RUN, y1: 0 }, ...B.secs]) {
     const mat = photoMat(B, s), F = { a: { pos: [], nor: [], uv: [], col: [], idx: [] }, mat, mx: (s.m ? -1 : 1) * (s.flip ? -1 : 1), y0: s.y0 - (s.idx === 0 ? RUN : 0), len: mat.userData.len, u: s.u }; if (s.idx < 0) F.y0 = -RUN; PH[s.idx < 0 ? B.secs.length : s.idx] = F; if (SHAPE[s.t]) { F.fold = 1; F.len = 40; } F.sec = s.idx;
-    if (SHP) bendy(B, s, F, W, S, dm); else {
+    const F2 = s.idx >= 0 && B.folds.some(f => f.sec === s.idx) ? { a: { pos: [], nor: [], uv: [], col: [], idx: [] }, mat: photoMat(B, { ...s, key: 'op10', pk: 'op10' }), mx: 1, y0: s.y0, len: 40, fold: 1, sec: s.idx } : null; if (F2) low.push(F2);
+    if (SHP) bendy(B, s, F, W, S, dm, F2); else {
     pquad(F, [[-HW, 0, s.y0], [HW, 0, s.y0], [HW, 0, s.y1], [-HW, 0, s.y1]].reverse()); for (const sx of [-1, 1]) { const a = sx < 0 ? -FW : HW, b = sx < 0 ? -HW : FW; pquad(F, [[a, RAILH, s.y0], [b, RAILH, s.y0], [b, RAILH, s.y1], [a, RAILH, s.y1]].reverse()); 
       sawn(S, [[sx * HW, RAILH, s.y0], [sx * HW, RAILH, s.y1], [sx * HW, 0, s.y1], [sx * HW, 0, s.y0]], [-sx, 0, 0], shade(.8), shade(.3), [[s.y0 / 22, 1], [s.y1 / 22, 1], [s.y1 / 22, 0], [s.y0 / 22, 0]]); } }
     if (s.y0 > 0) { quad(W.get('dark'), 10, [[-HW, .008, s.y0 - .035], [HW, .008, s.y0 - .035], [HW, .008, s.y0 + .035], [-HW, .008, s.y0 + .035]], up); for (const sx of [-1, 1]) quad(W.get('dark'), 10, [[sx * HW, RAILH + .008, s.y0 - .03], [sx * FW, RAILH + .008, s.y0 - .03], [sx * FW, RAILH + .008, s.y0 + .03], [sx * HW, RAILH + .008, s.y0 + .03]], up); }
   }
   if (SHP) { box(pine, SC.pine, -FW, FW, -1.7, 0, -RUN - RAILW, -RUN, dm); box(pine, SC.pine, -FW, FW, -1.7, 0, L, L + RAILW, dm); } else { box(pine, SC.pine, -FW, FW, -1.7, -.02, -RUN - RAILW, L + RAILW, dm); box(pine, SC.pine, -FW - .02, -HW - .02, -.02, RAILH - .02, -RUN - RAILW, L + RAILW, dm); box(pine, SC.pine, HW + .02, FW + .02, -.02, RAILH - .02, -RUN - RAILW, L + RAILW, dm); }
   box(pine, SC.pine, -FW, FW, -.02, RAILH, -RUN - RAILW, -RUN, lt); box(pine, SC.pine, -FW, FW, -.02, RAILH, L, L + RAILW, lt);
-  for (const P of B.polys) if (P.own === undefined) addPoly(W, PH[P.sec], P);
+  for (const P of B.polys) if (P.own === undefined && !P.hide) addPoly(W, PH[P.sec], P);
   for (const p of B.pegs) if (p.kind === 'peg' && !p.own && !['gt'].includes(B.secs[p.sec].t)) pflat(PH[p.sec], Array.from({ length: 22 }, (_, k) => [clamp(p.x + p.r * Math.cos(k / 22 * PI * 2), -HW - .02, HW + .02), p.y + p.r * Math.sin(k / 22 * PI * 2)]), p.h);
-  for (const F of PH) { const me = new THREE.Mesh(bend(accGeo(F.a), B), F.mat); me.receiveShadow = true; me.userData.sec = F.sec; g.add(me); }
+  for (const F of [...PH, ...low]) { const me = new THREE.Mesh(bend(accGeo(F.a), B), F.mat); me.receiveShadow = true; me.userData.sec = F.sec; g.add(me); }
   // trestles: a beam under the board every so often, and legs down to the bench
   const legs = new THREE.Group(), LA = { pos: [], nor: [], uv: [], col: [], idx: [] }, sin = Math.sin(TILT), cos = Math.cos(TILT), y00 = SHP ? BASE - B.low : BASE + L * sin, fp = SHP ? footprint(B) : null, fb = SHP ? floorBox(B) : null;
   const stations = [-18]; for (let z = 120; z < L - 60; z += 120) stations.push(z); stations.push(L - 8);
-  if (SHP) { const o = [0, 0, 0], f = {}; for (let z = -20; z < L + 10; z += 46) { box(pine, SC.pine, -FW - 1.5, FW + 1.5, -4.2, -1.7, z - 2, z + 2, dm);
-      for (const sx of [-1, 1]) { placeAt(B, sx * (FW - 3), -4.2, z, o); const wy = y00 + o[1]; if (wy < 1 || fp.some(q => Math.abs(q[3] - z) > 26 && q[2] < o[1] && Math.hypot(q[0] - o[0], q[1] - o[2]) < FW + 5)) continue; // no leg where it would come down on a lower stretch of the board
+  if (SHP) { const o = [0, 0, 0], f = {}; for (let z = -20; z < L + 10; z += 46) { if (B.folds.some(q => Math.abs(q.y - z) < 3)) continue; const cr = q3 => B.folds.some(q => (z <= q.y) !== (q3 <= q.y)); box(pine, SC.pine, -FW - 1.5, FW + 1.5, -4.2, -1.7, z - 2, z + 2, dm);
+      for (const sx of [-1, 1]) { placeAt(B, sx * (FW - 3), -4.2, z, o); const wy = y00 + o[1]; if (wy < 1 || fp.some(q => (Math.abs(q[3] - z) > 26 || cr(q[3])) && q[2] < o[1] - 5 && Math.hypot(q[0] - o[0], q[1] - o[2]) < FW + 5)) continue; // no leg where it would come down on a lower stretch of the board
         const k = LA.pos.length / 3; box(LA, SC.pine, -1.8, 1.8, 0, wy + .3, -1.8, 1.8, dm); const a = frameAt(B, z, f).a, ca = Math.cos(a), sa = Math.sin(a); for (let i = k * 3; i < LA.pos.length; i += 3) for (const A of [LA.pos, LA.nor]) { const x = A[i], y = A[i + 2]; A[i] = x * ca + y * sa + (A === LA.pos ? o[0] : 0); A[i + 2] = -x * sa + y * ca + (A === LA.pos ? o[2] : 0); } } } }
   else for (const z of stations) { box(pine, SC.pine, -FW - 1.5, FW + 1.5, -4.2, -1.7, z - 2, z + 2, dm); for (const sx of [-1, 1]) { const wy = y00 - 4.2 * cos - z * sin, wz = -4.2 * sin + z * cos; if (wy > 1) box(LA, SC.pine, sx * (FW - 3) - 1.8, sx * (FW - 3) + 1.8, 0, wy + .3, wz - 1.8, wz + 1.8, dm); } }
   const lm = new THREE.Mesh(accGeo(LA), M.pine); legs.add(lm);
@@ -420,9 +432,10 @@ function buildWorld(B) {
   // turntables: the disc that spins, a steel hub, and a clear lid over it
   const discs = B.zones.map(z => { const m = new THREE.Mesh(new THREE.CircleGeometry(z.r - .08, 72), M.disc); m.rotation.x = -PI / 2; m.position.set(z.x, .025, z.y); m.receiveShadow = true; if (z.k !== 'bowl') GA(z.y).add(m); // a bowl has a clear ring round it; a turntable has only its painted disc and hub, because a drum or ring over it looks like glass the marbles roll through
     const hub = new THREE.Mesh(GG.cap, M.steel); hub.scale.set(.7, .2, .7); hub.position.set(z.x, .1, z.y); if (z.k !== 'bowl') GA(z.y).add(hub);
-    const rim = new THREE.Mesh(new THREE.RingGeometry(z.r + .06, z.r + .34, 72), M.clearTop); rim.rotation.x = -PI / 2; rim.position.set(z.x, 4.72, z.y); rim.renderOrder = 4; if (z.k === 'bowl') GA(z.y).add(rim); return { m, w: z.w }; });
+    const rim = new THREE.Mesh(new THREE.RingGeometry(z.r + .06, z.r + .34, 72), M.clearTop); rim.rotation.x = -PI / 2; rim.position.set(z.x, 4.72, z.y); rim.renderOrder = 4; if (z.k === 'bowl' && !z.drop) GA(z.y).add(rim); return { m, w: z.w }; });
   // the bowl's way out: a dark tunnel mouth in the downhill face of its block
-  for (const z of B.zones) if (z.k === 'bowl') { const sh = new THREE.Shape(); sh.moveTo(-1.55, 0); sh.lineTo(-1.55, 1.05); sh.absarc(0, 1.05, 1.55, PI, 0, true); sh.lineTo(1.55, 0); sh.lineTo(-1.55, 0); const a = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16), new THREE.MeshBasicMaterial({ color: 0x0c0a09 })); a.position.set(z.ex, .01, z.ey - R - .08 + .03); GA(z.y).add(a); }
+  for (const z of B.zones) if (z.k === 'bowl' && z.drop) { const pts = [[5.2, -1.7], [4.6, -2.6], [2.6, -4], [1.75, -5.2], [1.7, -6.4], [1.4, -6.4], [1.45, -5], [2.2, -3.8]].map(q => new THREE.Vector2(q[0], q[1])), sp = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), M.spout); sp.position.set(z.x, 0, z.y); GA(z.y).add(sp); }
+  for (const z of B.zones) if (z.k === 'bowl' && !z.drop) { const sh = new THREE.Shape(); sh.moveTo(-1.55, 0); sh.lineTo(-1.55, 1.05); sh.absarc(0, 1.05, 1.55, PI, 0, true); sh.lineTo(1.55, 0); sh.lineTo(-1.55, 0); const a = new THREE.Mesh(new THREE.ShapeGeometry(sh, 16), new THREE.MeshBasicMaterial({ color: 0x0c0a09 })); a.position.set(z.ex, .01, z.ey - R - .08 + .03); GA(z.y).add(a); }
   // the start gate: a clear bar across, held by a block on each rail
   const gate = new THREE.Group(), bar = new THREE.Mesh(new THREE.BoxGeometry(2 * HW - .1, 2.3, .5), M.clear), edge = new THREE.Mesh(new THREE.BoxGeometry(2 * HW - .1, .08, .5), M.clearTop); bar.position.y = 1.2; edge.position.y = 2.38; bar.renderOrder = edge.renderOrder = 4; gate.add(bar, edge); gate.position.set(0, 0, B.gateY); g.add(gate);
   for (const sx of [-1, 1]) { const blk = new THREE.Mesh(tinted(new THREE.BoxGeometry(RAILW + .6, 1.4, 2.4), .85), M.pine); blk.position.set(sx * (HW + RAILW / 2), RAILH + .7, B.gateY); g.add(blk); }
@@ -543,10 +556,11 @@ function planBent(cv, B, W, dpr) {
   const line = (x, y, a) => { placeAt(B, x, 0, y, o); g[a ? 'moveTo' : 'lineTo'](o[2], o[0]); }, band = (xa, xb, ya, yb, c) => { g.beginPath(); const n = Math.max(1, Math.ceil((yb - ya) / 3)); for (let i = 0; i <= n; i++) line(xa, lerp(ya, yb, i / n), !i); for (let i = n; i >= 0; i--) line(xb, lerp(ya, yb, i / n)); g.closePath(); g.fillStyle = c; g.fill(); };
   const chev = y => { g.beginPath(); [[-6, 0], [0, 3], [6, 0], [6, 2], [0, 5], [-6, 2]].forEach((q, i) => line(q[0], y + q[1], !i)); g.fillStyle = '#e2ab10'; g.fill(); };
   for (const s of B.secs.slice().sort((a, b) => a.f.h - b.f.h)) { const len = s.y1 - s.y0, e = .01, a = s.y0 + e, b = s.y1 - e;
-    g.save(); g.shadowColor = 'rgba(40,20,5,.5)'; g.shadowBlur = 5 * dpr; band(-FW, FW, a, b, '#dcc39a'); g.restore();
+    const fo = B.folds.find(f => f.sec === s.idx); if (fo) { band(-FW, FW, fo.y + e, b, '#dcc39a'); band(-HW, HW, fo.y + e, b, '#b9a78f'); }
+    g.save(); g.shadowColor = 'rgba(40,20,5,.5)'; g.shadowBlur = 5 * dpr; band(-FW, FW, a, fo ? fo.y - e : b, '#dcc39a'); g.restore();
     if (s.turn) { band(-HW, HW, a, b, '#b9a78f'); const q = -s.turn.s, n = Math.round(len / 4.9); for (let k = 0; k < n; k++) band(q * HW, q * FW, a + len * k / n, Math.min(b, a + len * (k + 1) / n), k % 2 ? '#ece6d8' : '#c8261e'); for (let y = s.y0 + 6; y < s.y1 - 6; y += 11) chev(y); continue; }
     if (SHAPE[s.t]) { band(-HW, HW, a, b, '#b9a78f'); if (s.t === 'rm') for (let y = s.y0 + 5; y < s.y1 - 6; y += 9) chev(y); for (const d of B.drops) if (d.y > s.y0 && d.y < s.y1) { band(-HW, HW, d.y - 1.6, d.y, '#e2ab10'); band(-HW, HW, d.y, d.y + 2.6, 'rgba(30,15,5,.55)'); } for (const t of B.belts) if (t.y0 >= s.y0 && t.y1 <= s.y1) { band(-HW, HW, t.y0, t.y1, '#232124'); for (let y = t.y0 + 2; y < t.y1; y += t.p) band(-HW + 1, HW - 1, y, y + 1.4, '#d9b57c'); } continue; }
-    const t = THUMBS[s.t === 'gt' ? 'gt' : s.key] || T0, full = s.key === 'op10' && s.t !== 'gt' ? 40 : len, sa = Math.sin(s.f.a), ca = Math.cos(s.f.a); g.save(); g.transform(-sa, ca, ca, sa, s.f.z, s.f.x); if (s.m) g.scale(-1, 1); if (s.u) { g.translate(0, len); g.scale(1, -1); } g.drawImage(THIMG, 0, t[0], 96, t[1] * Math.min(1, len / full), -FW, 0, 2 * FW, len + .15); g.restore();
+    const t = THUMBS[s.t === 'gt' ? 'gt' : s.key] || T0, len1 = fo ? fo.y - s.y0 : len, full = fo ? 50 : s.key === 'op10' && s.t !== 'gt' ? 40 : len, sa = Math.sin(s.f.a), ca = Math.cos(s.f.a); g.save(); g.transform(-sa, ca, ca, sa, s.f.z, s.f.x); if (s.m) g.scale(-1, 1); if (s.u) { g.translate(0, len1); g.scale(1, -1); } g.drawImage(THIMG, 0, t[0], 96, t[1] * Math.min(1, len1 / full), -FW, 0, 2 * FW, len1 + .15); g.restore();
     for (const q of B.own) if (q.sec === s.idx) { const d = OWN[q.k]; g.fillStyle = d.r ? (q.k === 'u' ? '#c8261e' : '#e4d0ab') : OWN_COLS[q.c][1] === 'pine' ? '#e4d0ab' : OWN_COLS[q.c][1]; g.beginPath(); if (d.r) { placeAt(B, q.x, 0, q.y, o); g.arc(o[2], o[0], d.r, 0, 7); } else ownPts(q).forEach((v, i) => line(v[0], v[1], !i)); g.fill(); } }
 }
 function drawPlans() { if (G.mode === 'home') document.querySelectorAll('#home canvas[data-p]').forEach(drawPlan); }
@@ -689,11 +703,12 @@ const Y1 = new THREE.Vector3(0, 1, 0), _pk = new THREE.Vector3(), _a = new THREE
 function raceFrame(dt) {
   const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt;
   if (r.phase === 'count') { const n = 3 - Math.floor(r.t / .8); if (n <= 0) { r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); r.gateT = 0; } else if ($('count').textContent !== String(n)) $('count').textContent = n; } // the only sound at the start is the bar lifting
-  // a close finish is shown close up and slowed down, the way the video ends: only when the first two reach the funnel together
-  if (r.phase === 'go' && !r.test && r.slow === 0 && sim.finished === 0 && M.length > 1) { const s2 = standing(sim); if (s2[0].y > B.slot[0] - 12 && s2[0].y - s2[1].y < 4.5) { r.slow = 1; r.slowT = 0; r.snap = true; feed('Slow motion'); } }
+  // a photo finish is slowed down, and nothing else is (Uncle Dave, 12/30: "it appears to slow down at the end, no matter what"; the old rule, two marbles close together in the funnel, went off in 55 races of 100
+  // for about nine seconds). When the leader is on its way into the slot the finish is worked out ahead on a copy: only if the second will be home within a quarter of a second does it slow, from just before the line to just after the second one crosses
+  if (r.phase === 'go' && !r.test && r.slow === 0 && sim.finished === 0 && M.length > 1) { let y = 0; for (const m of M) if (m.y > y) y = m.y; if (y > B.slot[0] - 16 && (r.look = (r.look || 0) + 1) % 4 === 1) { const a = ahead(sim, .5); if (a && a.first < .42) { r.slow = a.gap < PHOTO_GAP ? 1 : 2; if (r.slow === 1) { r.slowT = 0; feed('Photo finish'); } } } }
   if (!r.test && r.phase === 'go') { const nx = standing(sim).find(m => m.state !== 2), top = Math.min(3, M.length), was = r.finCam; // the finish is filmed looking down into the funnel as the first ones come home, then the camera goes back to the rest
     r.finCam = (sim.finished < top && nx && nx.y > B.finY - 22 && (r.cam !== 1 || sim.finished === 0)) || (r.winT > 0 && r.t - r.winT < 1.6); if (was && !r.finCam) r.snap = true; }
-  if (r.slow === 1) { r.slowT += dt; if (sim.finished >= Math.min(3, M.length) || r.slowT > 9) { r.slow = 2; r.snap = true; } }
+  if (r.slow === 1) { r.slowT += dt; if (sim.finished > 1 && !r.slowE) r.slowE = r.slowT; if ((r.slowE && r.slowT - r.slowE > .35) || r.slowT > 5) { r.slow = 2; if (!r.finCam) r.snap = true; } }
   r.ts = lerp(r.ts, r.slow === 1 ? .3 : 1, 1 - Math.exp(-dt * 6));
   r.acc = Math.min(r.acc + dt * r.ts, .06); while (r.acc >= STEP) { step(sim); r.acc -= STEP; }
   if (r.phase !== 'count') { r.gateT += dt; const k = Math.min(1, r.gateT * 4); world.gate.position.y = k * 4.6; world.gate.rotation.x = -k * .5; }
@@ -719,7 +734,7 @@ function raceFrame(dt) {
 const CUT = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);
 function liftLid(r, dt, eye, look, y) {
   const fp = world && world.fp; if (!fp) { if (renderer.clippingPlanes.length) renderer.clippingPlanes = []; return; } if (!renderer.clippingPlanes.length) { renderer.clippingPlanes = [CUT]; CUT.constant = 1e4; } const y00 = world.y00; let lid = 1e9;
-  for (const q of fp) { const h = q[2] + y00; if (Math.abs(q[3] - y) < 40 || h < look.y + 6 || h > eye.y + 6) continue; const t = clamp((eye.y - h) / Math.max(1, eye.y - look.y), 0, 1); if (Math.hypot(lerp(eye.x, look.x, t) - q[0], lerp(eye.z, look.z, t) - q[1]) < FW + 13) lid = Math.min(lid, h - 5.5); }
+  for (const q of fp) { const h = q[2] + y00; if (Math.abs(q[3] - y) < 40 || world.B.folds.some(f => q[3] <= f.y && q[3] > f.y - 60 && y > f.y && y < f.y + 75) || h < look.y + 6 || h > eye.y + 6) continue; const t = clamp((eye.y - h) / Math.max(1, eye.y - look.y), 0, 1); if (Math.hypot(lerp(eye.x, look.x, t) - q[0], lerp(eye.z, look.z, t) - q[1]) < FW + 13) lid = Math.min(lid, h - 5.5); }
   const top = y00 + 14; if (lid < 1e8) { r.lid = lerp(Math.min(r.lid || top, top), Math.max(lid, look.y + 4.5), 1 - Math.exp(-dt * 7)); } else if (r.lid) { r.lid = lerp(r.lid, top + 6, 1 - Math.exp(-dt * 4)); if (r.lid > top + 4) r.lid = 0; } CUT.constant = r.lid || 1e4; }
 const lidOff = () => { if (renderer.clippingPlanes.length) renderer.clippingPlanes = []; };
 // the camera is a phone held over the board: behind the marbles and looking down the run, or straight overhead
@@ -727,7 +742,7 @@ function raceCam(dt, r, st) {
   const B = r.B, sim = r.sim, snap = r.snap, tall = camera.aspect < 1; r.snap = false;
   const racing = st.filter(m => m.state !== 2); let f = racing[0] || st[st.length - 1], zf = f.y, xf = f.x;
   if (r.cam === 1 && r.me >= 0) { f = sim.M[r.me]; zf = f.y; xf = f.x; } else if (racing.length > 2) { const mid = racing[Math.min(racing.length - 1, 3)]; zf = Math.max(f.y - 16, lerp(f.y, mid.y, .4)); xf = lerp(f.x, mid.x, .4); }
-  zf = clamp(zf, 2, B.len - 9); const k = snap ? 1 : 1 - Math.exp(-dt * 3.2); r.fz = lerp(r.fz, zf, k); r.fx = lerp(r.fx, xf, k);
+  zf = clamp(zf, 2, B.len - 9); for (const f of B.folds) { if (zf > f.y && r.fz <= f.y && r.fz > f.y - 45) r.fz = Math.max(f.y + .1, r.fz + f.back); else if (zf <= f.y && r.fz > f.y && r.fz < f.y + 40) r.fz = Math.min(f.y - .1, r.fz - f.back); } /* the spot under the bowl is the same place, so the camera does not travel to it */ const k = snap ? 1 : 1 - Math.exp(-dt * 3.2); r.fz = lerp(r.fz, zf, k); r.fx = lerp(r.fx, xf, k);
   let fov = 46; _up.set(0, 1, 0);
   if (r.slow === 1 || r.finCam) { cw(tall ? 2 : 5, tall ? 44 : 31, B.finY - (tall ? 17 : 20), _b); cw(0, 0, B.finY + (tall ? 5 : 3), _c); fov = tall ? 58 : 42; } // looking down into the funnel, so no wall is between you and the first one home
   else if (r.cam === 3) { cw(r.fx * .3, tall ? 34 : 24, Math.min(B.len + 30, r.fz + (tall ? 40 : 46)), _b); cw(r.fx * .45, 0, r.fz - (tall ? 4 : 8), _c); fov = tall ? 60 : 46; }
@@ -735,7 +750,7 @@ function raceCam(dt, r, st) {
   else if (r.cam === 2) { const hf = Math.atan(Math.tan(23 * PI / 180) * camera.aspect), H = Math.min(150, Math.max(64, (FW + 1.5) / Math.tan(hf))), z = r.fz - H * .16; cw(0, H, z, _b); cw(0, 0, z, _c); if (B.shaped) { const a = headAt(z); _b.set(_c.x, _c.y + H, _c.z); _up.set(-Math.sin(a), 0, -Math.cos(a)); } else _up.set(0, Math.sin(TILT), -Math.cos(TILT)); }
   else if (B.shaped) { // on a board that bends, stand back far enough to hold the leader and the ones just behind it, wherever the corner puts them
     const L = r.cam === 1 && r.me >= 0 ? [f] : racing.filter((m, i) => i < 4 && f.y - m.y < 42); if (!L.length) L.push(f); const C = _pk.set(0, 0, 0); let S = 0, wt = 0; L.forEach((m, i) => { const q = i ? 1 : 1.6; C.addScaledVector(bw(m.x, R, m.y, _a), q); wt += q; }); C.multiplyScalar(1 / wt); for (const m of L) S = Math.max(S, bw(m.x, R, m.y, _a).distanceTo(C));
-    r.sp = r.sp === undefined || snap ? S : lerp(r.sp, S, 1 - Math.exp(-dt * 2)); const half = Math.tan((tall ? 30 : 23) * PI / 180) * Math.min(1, camera.aspect), D = clamp((r.sp + 5) / half, tall ? 50 : 42, tall ? 88 : 70), a = headAt(clamp(r.fz - 4, 0, B.len)), e = tall ? .92 : .66;
+    r.sp = r.sp === undefined || snap ? S : lerp(r.sp, S, 1 - Math.exp(-dt * 2)); const half = Math.tan((tall ? 30 : 23) * PI / 180) * Math.min(1, camera.aspect), D = clamp((r.sp + 5) / half, tall ? 50 : 42, tall ? 88 : 70), a = headAt(clamp(r.fz - 4, 0, B.len)), e1 = (tall ? .92 : .66) + .42 * B.folds.reduce((t, q) => Math.max(t, clamp((f.y - q.y) / 3, 0, 1) * clamp((q.y + 62 - f.y) / 16, 0, 1)), 0), e = r.el = r.el === undefined || snap ? e1 : lerp(r.el, e1, 1 - Math.exp(-dt * 3)); /* just past a bowl, look down more steeply, over the edge of the level above */
     _b.set(C.x - Math.sin(a) * Math.cos(e) * D, C.y + Math.sin(e) * D, C.z - Math.cos(a) * Math.cos(e) * D); const ah = tall ? 4 : 7; _c.set(C.x + Math.sin(a) * ah, C.y - 1, C.z + Math.cos(a) * ah); fov = tall ? 60 : 46; }
   else { const back = tall ? 27 : 34, up = tall ? 34 : 24; cw(r.fx * .3, up, r.fz - back, _b); cw(r.fx * .5, 0, r.fz + (tall ? 8 : 13), _c); fov = tall ? 60 : 46; }
   { const t = r.t, w = (a, b) => Math.sin(t * a + b) * .6 + Math.sin(t * a * 2.31 + b * 1.7) * .3 + Math.sin(t * a * 5.7 + b * 3.1) * .08, k = r.cam === 2 ? .7 : 1; // a hand is never quite still: it drifts, dips, and tilts a little

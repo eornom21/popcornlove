@@ -10,7 +10,7 @@ export const JAM = 14;
 const MV = [];
 const SIN = Math.sin(TILT), COS = Math.cos(TILT);
 const VREST = 2.6, MU = .1, E_MM = .86, XMAX = HW - R;
-function rng(seed) { let a = seed >>> 0 || 1; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function rng(seed) { let a = seed >>> 0 || 1; const f = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.copy = () => rng(a); return f; }
 
 export function makeSim(B, n, seed = 1) {
   const rnd = rng(seed), lanes = B.starts.slice(0, n); for (let i = lanes.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [lanes[i], lanes[j]] = [lanes[j], lanes[i]]; }
@@ -38,7 +38,8 @@ export function step(sim) {
       else if (s.prof) { const sd = SIN + s.prof.d(u); m.g = Math.hypot(sd, COS); ay = 5 / 7 * G * sd / m.g; }
       if (m.z > 0 || m.vz > 0) { m.vz -= G * dt; m.z += m.vz * dt; if (m.z <= 0) { const v = -m.vz; m.z = 0; hit(sim, 0, v * .55, m.x, m.y); m.vz = v > 45 ? v * .36 : 0; if (m.vz) { m.vx += (sim.rnd() - .5) * 10; m.vy += (sim.rnd() - .5) * 6; } } else if (!s.turn) { ax = 0; ay = 0; } } }
     for (const z of B.zones) { const dx = m.x - z.x, dy = m.y - z.y, d2 = dx * dx + dy * dy; if (d2 >= z.r * z.r) continue;
-      if (z.k === 'bowl') { const d = Math.sqrt(d2) || 1e-6; m.zone = 2; if (d < z.hole) { m.hole = .7; m.hx = z.ex; m.hy = z.ey; m.x = z.x; m.y = z.y; hit(sim, 6, Math.hypot(m.vx, m.vy), z.x, z.y); m.vx = m.vy = 0; break; } ax -= dx / d * z.pull + m.vx * z.drag; ay -= dy / d * z.pull + m.vy * z.drag + GD * .6; } // a bowl pulls toward its middle, and a ball rolling round it slowly loses its speed
+      if (z.k === 'bowl') { const d = Math.sqrt(d2) || 1e-6; m.zone = 2; if (d < z.hole && z.drop) { hit(sim, 6, Math.hypot(m.vx, m.vy), z.x, z.y); const v = Math.hypot(m.vx, m.vy) || 1, k = Math.min(v, 4) / v; m.x = z.ex + dx * .3; m.y = z.ey + dy * .3; m.vx *= k; m.vy *= k; m.z = z.drop; m.vz = 0; m.zone = 0; m.py = m.by = m.y; m.pt = m.bt = 0; m.sec = secAt(B, m.y); ax = ay = 0; m.lh += z.drop; break; } // straight through the hole, to the board below
+        if (d < z.hole) { m.hole = .7; m.hx = z.ex; m.hy = z.ey; m.x = z.x; m.y = z.y; hit(sim, 6, Math.hypot(m.vx, m.vy), z.x, z.y); m.vx = m.vy = 0; break; } ax -= dx / d * z.pull + m.vx * z.drag; ay -= dy / d * z.pull + m.vy * z.drag + GD * .6; } // a bowl pulls toward its middle, and a ball rolling round it slowly loses its speed
       else { // a turntable. Rolling onto it, a marble skids on the moving disc until it has caught up, which throws it sideways by 2/7 of the disc's speed at that spot (a skid of about a sixth of a second); after that a ball rolling on a turning disc curves
         if (!m.on) { m.on = 1; m.kx = -2 / 7 * z.w * dy; m.ky = 2 / 7 * z.w * dx; }
         const k = Math.hypot(m.kx, m.ky); if (k > .01) { const f = Math.min(1, SKID * dt / k), gx = m.kx * f, gy = m.ky * f; m.vx += gx; m.vy += gy; m.kx -= gx; m.ky -= gy; }
@@ -50,7 +51,7 @@ export function step(sim) {
     m.ax = ax; m.ay = ay; m.vx += ax * dt; m.vy += ay * dt; m.x += m.vx * dt; if (B.drops.length) { const y0 = m.y; m.y += m.vy * dt / m.g; for (const d of B.drops) if (y0 <= d.y && m.y > d.y) m.z += d.D; } else m.y += m.vy * dt / m.g; if (m.rest > 0) m.rest--; if (m.hit > 0) m.hit -= dt;
   }
   for (let it = 0; it < 2; it++) for (let i = 0; i < M.length; i++) for (let j = i + 1; j < M.length; j++) {
-    const a = M[i], b = M[j]; if (a.hole > 0 || b.hole > 0) continue; const gg = (a.g + b.g) / 2, dx = b.x - a.x, dy = (b.y - a.y) * gg, d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R || d2 < 1e-9 || (B.drops.length && Math.abs(a.z - a.lh - b.z + b.lh) > 1.7 * R)) continue; // one of them is in the air above the other
+    const a = M[i], b = M[j]; if (a.hole > 0 || b.hole > 0) continue; const gg = (a.g + b.g) / 2, dx = b.x - a.x, dy = (b.y - a.y) * gg, d2 = dx * dx + dy * dy; if (d2 >= 4 * R * R || d2 < 1e-9 || ((B.drops.length || B.folds.length) && Math.abs(a.z - a.lh - b.z + b.lh) > 1.7 * R)) continue; // one of them is in the air above the other
     const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, pen = (2 * R - d) / 2; a.x -= nx * pen; a.y -= ny * pen / gg; b.x += nx * pen; b.y += ny * pen / gg;
     const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny; if (vn < 0) { const j = -(1 + (-vn > VREST ? E_MM : 0)) * vn / 2; a.vx -= nx * j; a.vy -= ny * j; b.vx += nx * j; b.vy += ny * j; if (-vn > VREST) hit(sim, 5, -vn, a.x + nx * R, a.y + ny * R); }
   }
@@ -91,6 +92,12 @@ export function step(sim) {
   else if (sim.open) { let jam = 0; for (const m of M) if (m.state === 0 && m.bt > JAM) jam++; if (jam && jam + sim.finished >= M.length) { sim.jam = jam; sim.done = true; } } // the ones left have got nowhere for a long while: they are stuck for good
 }
 export function standing(sim) { return sim.M.slice().sort((a, b) => (a.state === 2 ? (b.state === 2 ? a.fin - b.fin : -1) : (b.state === 2 ? 1 : b.y - a.y))); }
+// how the finish is going to come out, worked out ahead of time on a copy: how long until the first one is home, and how far behind it the second is (seconds). null if that is more than `far` away
+export function ahead(sim, far = 1.2) {
+  const c = { ...sim, M: sim.M.map(m => ({ ...m })), events: [], hits: [], rnd: sim.rnd.copy() }, t0 = c.raceT; let first = -1;
+  while (c.raceT - t0 < far + 1) { step(c); c.hits.length = 0; const f = c.events.filter(e => e.k === 'fin'); if (f.length > 1) return { first: f[0].t - t0, gap: f[1].t - f[0].t }; if (f.length) first = f[0].t; else if (c.raceT - t0 > far) return null; }
+  return first < 0 ? null : { first: first - t0, gap: 9 };
+}
 // a whole race with nothing drawn: how long it takes and whether anything got stuck, by section
 export function check(B, n = 6, seed = 7, maxT = 400) {
   const sim = makeSim(B, n, seed); for (let k = 0; k < 120; k++) step(sim); openGate(sim);
