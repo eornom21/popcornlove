@@ -123,23 +123,23 @@ html.locked #gate{display:flex}
 
 <section class="scr" id="home">
   <h1>Aggie Run<br>Builder</h1>
-  <p class="by">Build a marble run. Test it. Race on it.<br><span class="small">Dreamed up by Uncle Dave</span></p>
-  <div class="row"><button class="btn" id="bnew">Build a new run</button><button class="btn ghost" id="brand">Surprise me</button></div>
-  <h2 id="minehead">Your runs</h2><div class="cards" id="mine"></div>
-  <h2>Ready-made runs</h2><div class="cards" id="tpls"></div>
+  <p class="by">Build a marble board. Test it. Race on it.<br><span class="small">Dreamed up by Uncle Dave</span></p>
+  <div class="row"><button class="btn" id="bnew">Build a new board</button><button class="btn ghost" id="brand">Surprise me</button></div>
+  <h2 id="minehead">Your boards</h2><div class="cards" id="mine"></div>
+  <h2>Ready-made boards</h2><div class="cards" id="tpls"></div>
   <p class="foot"><button id="bhow">How it works</button> · <button class="bsnd">Sound on</button> · <button class="bann">Announcer on</button><br><button id="bver">Check for the latest version</button> · <span id="vno"></span></p>
 </section>
 
 <section class="scr" id="ed">
-  <div id="edtop"><button class="btn ghost" id="edback" aria-label="Back to the front screen">&#8592; Runs</button><input id="edname" maxlength="28" aria-label="Name of this run" autocomplete="off"><button class="btn ghost" id="edmore" aria-label="More">&#8943;</button></div>
-  <button id="edmsg">Checking the run…</button>
-  <div id="edhint">Drag to look around · pinch to zoom · tap a piece</div>
+  <div id="edtop"><button class="btn ghost" id="edback" aria-label="Back to the front screen">&#8592; Boards</button><input id="edname" maxlength="28" aria-label="Name of this board" autocomplete="off"><button class="btn ghost" id="edmore" aria-label="More">&#8943;</button></div>
+  <button id="edmsg">Rolling test marbles down it…</button>
+  <div id="edhint">Drag to look around · pinch to zoom · tap a section</div>
   <div class="sp"></div>
   <div id="edpanel">
     <div id="strip"></div>
-    <div id="edtools"><button class="chip" id="mvl" aria-label="Move this piece earlier">&#9664; Earlier</button><button class="chip" id="mvr" aria-label="Move this piece later">Later &#9654;</button><button class="chip" id="dup">Copy</button><button class="chip" id="del">Remove</button></div>
+    <div id="edtools"><button class="chip" id="mvl" aria-label="Move this section earlier">&#9664; Earlier</button><button class="chip" id="mvr" aria-label="Move this section later">Later &#9654;</button><button class="chip" id="dup">Copy</button><button class="chip" id="del">Remove</button></div>
     <div id="opts"></div>
-    <div id="edacts"><button class="btn sm ghost" id="badd">+ Add a piece</button><button class="btn sm ghost" id="btest">Test it</button><button class="btn sm" id="brace">Race</button></div>
+    <div id="edacts"><button class="btn sm ghost" id="badd">+ Add a section</button><button class="btn sm ghost" id="btest">Test it</button><button class="btn sm" id="brace">Race</button></div>
   </div>
 </section>
 
@@ -154,25 +154,23 @@ html.locked #gate{display:flex}
   <div class="sp"></div>
   <div class="panel"><h2 id="rhead">Results</h2><div id="rlist"></div><p class="small" id="rnote" style="text-align:center;margin:10px 0"></p>
     <div class="row"><button class="btn" id="ragain">Race again</button></div>
-    <div class="row" style="margin-top:10px"><button class="btn ghost" id="rmarb">Change marbles</button><button class="btn ghost" id="redit">Edit this run</button><button class="btn ghost" id="rhome">All runs</button></div></div>
+    <div class="row" style="margin-top:10px"><button class="btn ghost" id="rmarb">Change marbles</button><button class="btn ghost" id="redit">Edit this board</button><button class="btn ghost" id="rhome">All boards</button></div></div>
   <div class="sp"></div>
 </section>
 
-<div class="sheet" id="pal"><div class="panel"><h2>Add a piece</h2><div id="palgrid"></div><div class="row" style="margin-top:14px"><button class="btn ghost" id="palx">Close</button></div></div></div>
+<div class="sheet" id="pal"><div class="panel"><h2>Add a section</h2><div id="palgrid"></div><div class="row" style="margin-top:14px"><button class="btn ghost" id="palx">Close</button></div></div></div>
 <div class="sheet" id="setup"><div class="panel"><h2>Line them up</h2>
   <h3>Who is racing on this screen</h3><div id="players"></div><button class="chip" id="padd">+ Add a friend</button>
   <h3 id="mhead">Pick a marble</h3><div id="mgrid"></div>
   <h3>Computer marbles to race against</h3><div class="step"><button id="cminus" aria-label="Fewer">&#8722;</button><b id="cnum">5</b><button id="cplus" aria-label="More">+</button><span class="small" id="cnote"></span></div>
-  <h3>Where</h3><div class="row" id="places" style="justify-content:flex-start"></div>
   <div class="row" style="margin-top:18px"><button class="btn" id="sgo">To the start line</button><button class="btn ghost" id="sx">Back</button></div></div></div>
-<div class="sheet" id="more"><div class="panel"><h2>This run</h2><div class="row" style="justify-content:flex-start">
-  <button class="btn ghost" id="mshare">Send it to someone</button><button class="btn ghost" id="mrand">Surprise me</button><button class="btn ghost" id="mclear">Start over</button><button class="btn ghost" id="mdel">Delete this run</button><button class="btn ghost" id="mx">Close</button></div>
-  <h3>Where</h3><div class="row" id="places2" style="justify-content:flex-start"></div></div></div>
+<div class="sheet" id="more"><div class="panel"><h2>This board</h2><div class="row" style="justify-content:flex-start">
+  <button class="btn ghost" id="mshare">Send it to someone</button><button class="btn ghost" id="mrand">Surprise me</button><button class="btn ghost" id="mclear">Start over</button><button class="btn ghost" id="mdel">Delete this board</button><button class="btn ghost" id="mx">Close</button></div></div></div>
 <div class="sheet" id="how"><div class="panel"><h2>How it works</h2>
-  <p><b>Build.</b> Add pieces one after another: curves, spirals, drops, jumps, a loop, funnels, peg boards. Tap a piece to change it, move it or take it out.</p><br>
-  <p><b>Test.</b> The line at the top tells you what happens when marbles run it: where they fly off or get stuck. Tap Test it to watch. Then fix it and try again.</p><br>
-  <p><b>Race.</b> Pick your marble and how many to race against. Nobody steers. The gate lifts, and the run decides.</p><br>
-  <p class="small">Friends can each pick a marble on the same screen, or you can send them your run.</p>
+  <p><b>Build.</b> It is one long tilted board. Add sections one after another: a river, diamond blocks, pegs, slanted bars, a turntable, a snake. Tap a section to change it, move it or take it out.</p><br>
+  <p><b>Test.</b> Every change, test marbles roll down it and the line at the top says how long the winner takes and whether anything holds them up. Tap Test it to watch. Then change it and try again.</p><br>
+  <p><b>Race.</b> Pick your marble and how many to race against, up to ten on the board. Nobody steers. The gate lifts, and the board decides.</p><br>
+  <p class="small">Friends can each pick a marble on the same screen, or you can send them your board.</p>
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="howx">Got it</button></div></div></div>
 <div class="sheet" id="ask"><div class="panel"><p id="askt"></p><div class="row" style="margin-top:14px"><button class="btn" id="askn"></button><button class="btn ghost" id="asky"></button></div></div></div>
 <div id="count"></div><div id="toast" role="status"></div><div id="load">Setting up the workshop…</div>
