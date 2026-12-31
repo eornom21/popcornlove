@@ -2,17 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script>if(location.protocol==='http:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1')location.replace('https://'+location.host+location.pathname+location.search)</script>
+<script>/* The game lives at themarblemaze.com (12/30). The same file answers at the old address, where it only sends people on, taking what they made on this device along in the part of the address after # (browsers never send that part to anyone). */
+(function(){var H='https://themarblemaze.com',L=location,O='https://popcornlove.net',N=L.hostname==='localhost'||L.hostname==='127.0.0.1';
+if(L.hostname==='popcornlove.net'||L.hostname==='www.popcornlove.net'){var h=L.hash;try{var d={},n=0;for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('ar.')===0&&k!=='ar.shelf'){d[k]=localStorage.getItem(k);n++}}if(JSON.stringify(d).length>60000){delete d['ar.mine'];delete d['ar.mdirty']}if(n)h='#mv='+encodeURIComponent(JSON.stringify(d))}catch(e){}
+if(window.stop)window.stop();L.replace(H+'/'+L.search+h);return}
+if(L.protocol==='http:'&&!N){L.replace('https://'+L.host+L.pathname+L.search);return}
+if(L.hash.indexOf('#mv=')===0){try{var ok=document.referrer.indexOf(O+'/')===0||document.referrer===O;if(ok&&!localStorage.getItem('ar.boards')&&!localStorage.getItem('ar.who')){var m=JSON.parse(decodeURIComponent(L.hash.slice(4)));for(var q in m)if(/^ar\.[a-z]{2,10}$/i.test(q)&&typeof m[q]==='string')localStorage.setItem(q,m[q])}}catch(e){}history.replaceState(null,'',L.pathname+L.search)}
+})()</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#24150d">
 <meta name="description" content="Build a wooden marble run, section by section. Test it, then race marbles down it. Free, in your browser, nothing to install.">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="Uncle Dave's Marble Maze">
-<meta property="og:title" content="Uncle Dave's Marble Maze: build a marble run and race on it">
+<meta property="og:site_name" content="The Marble Maze">
+<meta property="og:title" content="The Marble Maze: build a marble run and race on it">
 <meta property="og:description" content="Build a wooden marble board, section by section. Test it, then race marbles down it. Free, in your browser, nothing to install.">
-<meta property="og:url" content="https://popcornlove.net/marble-run/">
-<meta property="og:image" content="https://popcornlove.net/marble-run/img/share.jpg">
+<meta property="og:url" content="https://themarblemaze.com/">
+<meta property="og:image" content="https://themarblemaze.com/img/share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Colored marbles racing down a wooden board past pegs and painted blocks">
@@ -22,11 +28,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Marble Maze">
+<link rel="canonical" href="https://themarblemaze.com/">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <link rel="preload" href="fonts/besley.woff2" as="font" type="font/woff2" crossorigin>
-<title>Uncle Dave's Marble Maze</title>
+<title>The Marble Maze</title>
 <style>
 /* The interface is a woodworker's shop. Fumed oak for the fixed furniture (bars, trays, the sign), paper for anything you read
    or choose from (plans, score sheets, tags), enamel paint for the one thing to press next, pine for everything else you press. */
@@ -273,7 +280,7 @@ html.asapp .tapp,html.asapp [data-app],html.asapp .appp{display:none}
 </head>
 <body>
 <script>/* nobody needs a code to play (12/30): without one you are a guest, and your boards stay on this device */try{if(!localStorage.getItem('ar.code')||!localStorage.getItem('ar.who'))document.documentElement.classList.add('guest');if(localStorage.getItem('ar.code')&&!localStorage.getItem('ar.who'))document.documentElement.classList.add('locked')/* signed out with Not you?: straight to the name */}catch(e){document.documentElement.classList.add('guest')}</script>
-<div id="gate"><img src="img/ui/sign.webp" alt="Uncle Dave's Marble Maze" width="1100" height="437">
+<div id="gate"><img src="img/ui/sign-the.webp" alt="The Marble Maze" width="1100" height="431">
   <form class="paper" id="gform"><p><b>Got a code?</b> Type the code you were sent, and your boards follow you to your phone and your computer.</p>
     <input id="gcode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="The code" aria-label="The code">
     <button class="btn" id="ggo" type="submit">Open the workshop</button><p id="gmsg" role="status"></p></form>
@@ -284,7 +291,7 @@ html.asapp .tapp,html.asapp [data-app],html.asapp .appp{display:none}
 <canvas id="gl"></canvas>
 
 <section class="scr" id="home">
-  <div class="hero"><h1><img src="img/ui/sign.webp" alt="Uncle Dave's Marble Maze" width="1100" height="437"></h1></div>
+  <div class="hero"><h1><img src="img/ui/sign-the.webp" alt="The Marble Maze" width="1100" height="431"></h1></div>
   <div class="bench">
     <p class="lede">Build a marble board. Test it. Race on it.</p>
     <div class="start"><button class="btn" id="bnew">Build a new board</button><button class="btn pine" id="bpaint">Paint a marble</button><button class="btn pine" id="brand">Surprise board</button></div>

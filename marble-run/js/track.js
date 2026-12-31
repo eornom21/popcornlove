@@ -1,4 +1,4 @@
-/* Visitor counts for Uncle Dave's Marble Maze (Google Analytics G-JWB6JTMSEJ, property "Marble Maze"), with a cookie choice.
+/* Visitor counts for The Marble Maze (Google Analytics G-JWB6JTMSEJ, property "Marble Maze"), with a cookie choice.
    The same rules as the coloring pages: visitors in Europe (EU, EEA, UK, Switzerland; by the browser's time zone) see a bar and
    Analytics loads only after they tap OK; everyone else gets it unless the browser sends Global Privacy Control or they chose
    "No thanks" under Cookie choices at the foot of the front screen. The choice is kept as ar.consent = "yes" | "no".
@@ -8,7 +8,7 @@
 (function () {
   var GA_ID = 'G-JWB6JTMSEJ', KEY = 'ar.consent', loaded = false;
   window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
-  var live = location.hostname === 'popcornlove.net'; // test copies and local servers are not counted
+  var live = location.hostname === 'themarblemaze.com'; // test copies and local servers are not counted
   window.track = function (name, params) { try { if (loaded) gtag('event', name, params || {}); } catch (e) {} };
   var from = ''; try { from = (new URLSearchParams(location.search).get('from') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 30); } catch (e) {}
   var SRC = { fb: 'facebook', ig: 'instagram', rd: 'reddit', dc: 'discord', mc: 'marbleconnection', yt: 'youtube', tt: 'tiktok', video: 'video' }, pre = from.split('-')[0];
@@ -22,7 +22,7 @@
     if (loaded || !live) return; loaded = true; window['ga-disable-' + GA_ID] = false;
     var s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID; document.head.appendChild(s);
     var app = false; try { app = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
-    gtag('js', new Date()); gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: page, page_title: "Uncle Dave's Marble Maze", as_app: app ? 1 : 0 });
+    gtag('js', new Date()); gtag('config', GA_ID, { allow_google_signals: false, allow_ad_personalization_signals: false, page_location: page, page_title: "The Marble Maze", as_app: app ? 1 : 0 });
   }
   var bar = null; function hide() { if (bar) { bar.remove(); bar = null; } }
   function show() {

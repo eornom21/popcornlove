@@ -4,7 +4,7 @@
 // gets recorded. Nothing leaves the device: the finished file is handed to the phone's own share sheet, or saved.
 // game.js decides what happens in the video (VID there); this file only records and paints the words.
 export const VW = 720, VH = 1280, FPS = 30;
-const SITE = 'popcornlove.net/marble-run';
+const SITE = 'themarblemaze.com';
 const apple = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Safari\//.test(navigator.userAgent) && !/Chrom(e|ium)\/|Edg\/|Firefox\//.test(navigator.userAgent));
 const ok = t => { try { return MediaRecorder.isTypeSupported(t); } catch (e) { return false; } };
 export function canRecord() { try { return !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && pick() !== null); } catch (e) { return false; } }
@@ -19,7 +19,7 @@ function pick() {
 const R = { on: false, cv: null, g: null, rec: null, parts: [], stream: null, tap: null, sign: null, t0: 0, n: 0, type: '' };
 export const recOn = () => R.on;
 const sign = new Image(); sign.decoding = 'async';
-export function recWarm() { if (!sign.src) sign.src = 'img/ui/sign.webp'; try { document.fonts.load('700 60px Besley'); document.fonts.load('600 30px Franklin'); } catch (e) {} }
+export function recWarm() { if (!sign.src) sign.src = 'img/ui/sign-the.webp'; try { document.fonts.load('700 60px Besley'); document.fonts.load('600 30px Franklin'); } catch (e) {} }
 
 // start(gl, audio): gl is the game's own canvas; audio is { ctx, node } for the sounds, or null
 export function recStart(gl, audio) {

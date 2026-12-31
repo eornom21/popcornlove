@@ -227,7 +227,7 @@ export const PIECES = {
       for (let d = a - 4; d > b - 360; d -= 4) pts.push(pt(d)); pts.push(pt(b), [EDGE, 15.5], [EDGE, 41.5], [-EDGE, 41.5]); // one plank wrapped round the bowl, open at the top right where the marbles come in along the rail
       poly(S, pts, { top: 'pine', h: 2.1, bev: .14 });
       decal(S, Array.from({ length: 60 }, (_, i) => pt(i * 6)), '#cdb891', { bowl: 1 }); decal(S, Array.from({ length: 24 }, (_, i) => [1.75 * Math.cos(i * PI / 12), cy + 1.75 * Math.sin(i * PI / 12)]), '#0c0a09');
-      // Uncle Dave, 12/30: "on the funnel one, ideally it would funnel down to another level". The upper board ends at `yj`; everything past that is the board below, which starts `back` further uphill, right under the bowl, FALL lower down.
+      // a player, 12/30: "on the funnel one, ideally it would funnel down to another level". The upper board ends at `yj`; everything past that is the board below, which starts `back` further uphill, right under the bowl, FALL lower down.
       // The hole at cy lets a marble fall straight through to the spot under it
       if (p && p.l) { const yj = 41.6, back = 25.6, e = FALL - back * SIN; S.prof = { e: y => y > yj ? e : 0, d: () => 0, b: y => y > yj ? back : 0 }; S.folds = [{ y: yj, back, D: FALL, hole: cy }];
         poly(S, [[-EDGE, yj + .05], [EDGE, yj + .05], [EDGE, yj + 1.5], [-EDGE, yj + 1.5]], { top: 'pine', h: 2, hide: 1 });
@@ -271,7 +271,7 @@ export const PIECES = {
       if (p.d) for (let y = 4; y < len - 5; y += 7) decal(S, [[-6, y], [0, y + 3], [6, y], [6, y + 1.6], [0, y + 4.6], [-6, y + 1.6]], PAINT.yellow);
       return len;
     } },
-  // ---- sections that change where the board goes (12/30, Uncle Dave: "add some turns, where it can go like left and right, and then some levels up and down").
+  // ---- sections that change where the board goes (12/30, a player: "add some turns, where it can go like left and right, and then some levels up and down").
   // They have nothing standing on them. A turn gives S.turn (which way, how far round), the others S.prof (how much further down the floor is than a plain board's at each spot), S.drops (edges to fall off) and S.belts (a lift)
   tn: { name: 'Turn', blurb: 'The board swings round a corner. The fast ones ride the outside', opt: { d: ['Turn left', 'Turn right'], a: ['A corner', 'All the way round'] }, def: { d: 0, a: 0 },
     build(S, p) { const a = p.a ? PI : PI / 2; S.turn = { s: p.d ? -1 : 1, a }; return TURNR * a; } },
@@ -302,7 +302,7 @@ const FINISH = { build(S, p, n) {
 
 // ---------------------------------------------------------------- a run as a short text, for saving and for links
 export function cleanPiece(p) { const d = PIECES[p.t]; if (!d) return null; const o = { t: p.t }; for (const k in d.opt) o[k] = clamp(Math.round(+p[k] || 0), 0, d.opt[k].length - 1); if (d.own) o.x = ownText(ownList(p.x, OWN_LEN[o.s ? 1 : 0])); if (p.h && FLIP_H[p.t]) o.h = 1; if (p.u && FLIP_V[p.t]) o.u = 1; return o; }
-// Flipping a section (Uncle Dave, 12/30: "flipping pieces horizontal and vertical"). Left to right: a section with an `m` option turns that over, a turntable or
+// Flipping a section (a player, 12/30: "flipping pieces horizontal and vertical"). Left to right: a section with an `m` option turns that over, a turntable or
 // paddle wheel turns the other way, FLIP_H are mirrored by `h`, and the rest are the same either way round. Top to bottom (`u`): only FLIP_V, where every edge still
 // leans downhill the other way up; anywhere else the slopes would lean uphill and hold the marbles. In a board's text the flips are the letters h and u after the options.
 export const FLIP_H = { ln: 1, fn: 1 }, FLIP_V = { dm: 1, tr: 1, wd: 1, bp: 1 };

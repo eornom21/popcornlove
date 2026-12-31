@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v28';
+export const BUILD = 'ar-v29';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -504,7 +504,7 @@ function sndPan(x, y) { bw(x, R, y, _sp); _sp.project(camera); return clamp(_sp.
 const sndNear = (y, f) => Math.max(.25, 1 / (1 + ((y - f) / 55) ** 2)); // quieter the further up or down the board from where the camera is looking
 function knock(name, vol, rate, pan, delay) { const c = SFX.ctx, b = SFX.buf.knocks; if (!b || !sndOk()) return; const q = pick(KN[name]), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.playbackRate.value = rate; g.gain.value = vol; s.connect(g); sndOut(g, pan); s.start(c.currentTime + (delay || 0), q[0], q[1]); }
 // the knocks since the last picture: the seven hardest are played, each a touch apart so two at once do not land as one
-// three beeps and a longer, higher one for go (Uncle Dave, 12/30: "it needs beeping noises on the countdown for the start, beep, beep, beep, go"). Made on the spot; nothing else in a race is anything but marbles and wood
+// three beeps and a longer, higher one for go (a player, 12/30: "it needs beeping noises on the countdown for the start, beep, beep, beep, go"). Made on the spot; nothing else in a race is anything but marbles and wood
 function beep(go) { const c = SFX.ctx; if (!c || !sndOk()) return; const t = c.currentTime + .01, d = go ? .5 : .15, g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(); o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = o2.frequency.value = go ? 1320 : 660; g2.gain.value = .25; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .008); g.gain.setValueAtTime(.2, t + d * .6); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); o2.connect(g2); g2.connect(g); sndOut(g, 0); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02); SFX.beeps = (SFX.beeps || '') + (go ? 'G' : 'b'); }
 function sndHits(r, sm) {
   const H = r.sim.hits, n = H.length; if (!n) return;
@@ -517,7 +517,7 @@ const ROLLW = [1, .7, .45, .25, .1];
 function rollSet(r, sm) {
   const c = SFX.ctx, b = SFX.buf.roll, M = r.sim.M; if (!b || !sndOk()) return;
   if (!r.rv || r.rvGen !== SFX.gen) { rollStop(r); r.rv = M.map(() => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); const p = sndOut(g, 0); s.start(0, Math.random() * b.duration); return { s, g, p, v: 0, t: -1, x: 0, y: 0 }; }); r.rvGen = SFX.gen; }
-  // how fast each marble really moved since the last picture. (A marble at rest keeps a little speed in its sums, about 2.5, so by that the whole stack went on hissing after the race: Uncle Dave, 12/30, "it continues after the last marble stops rolling")
+  // how fast each marble really moved since the last picture. (A marble at rest keeps a little speed in its sums, about 2.5, so by that the whole stack went on hissing after the race: a player, 12/30, "it continues after the last marble stops rolling")
   const t = c.currentTime, st = r.sim.t; for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k], dt = st - V.t; if (dt > 0) { const d = Math.hypot(m.x - V.x, m.y - V.y), w = d / dt; V.v = !(V.t >= 0) || w > 220 ? 0 : lerp(V.v || 0, w, .5); V.x = m.x; V.y = m.y; V.t = st; }
     V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) ? 0 : .5 * Math.pow(Math.min(1.6, V.v / 40), 1.1) * sndNear(m.y, r.fz); }
   const L = r.rv.slice().sort((p, q) => q.q - p.q); L.forEach((V, i) => { V.w = ROLLW[i] || 0; }); // ten marbles rolling at full loudness run together into a hiss: the nearest and fastest few are heard, the rest hardly
@@ -534,7 +534,7 @@ function runs() { return store.get('boards', []); }
 // a board is kept only once something is done with it, and goes up to the person's own list (cloud.js) whenever it has really changed
 function saveRun(touched) { if (G.mode !== 'ed' || !G.id) return; if (touched) G.fresh = false; if (G.fresh) return; const all = runs(), i = all.findIndex(r => r.id === G.id), o = all[i], p = pack(G.pieces); if (o && o.name === G.name && o.p === p) return;
   const same = o && o.p === p, rec = { ...(o || {}), id: G.id, name: G.name, p, best: same ? o.best : 0, by: same ? o.by : '' }; if (i >= 0) all[i] = rec; else { all.unshift(rec); track('board_kept', { sections: G.pieces.length }); } store.set('boards', all); cloud.touch(G.id); savedLine(); }
-// the line under the tag that says whether this board is kept (Uncle Dave, 12/30: "how do I make sure that a racing board design has been saved?")
+// the line under the tag that says whether this board is kept (a player, 12/30: "how do I make sure that a racing board design has been saved?")
 function savedLine() { const e = $('edsave'); if (!e) return; const w = G.fresh || !runs().some(r => r.id === G.id); e.className = w ? 'no' : ''; e.textContent = w ? 'Not saved yet. It saves by itself once you change it.' : !cloud.signedIn() ? 'Saved on this device, in Your boards' : cloud.C.off ? 'Saved on this device. It goes to your others when you\u2019re back online.' : 'Saved in Your boards'; }
 function dropRun(id) { const rec = runs().find(r => r.id === id); if (!rec) return; store.set('boards', runs().filter(r => r.id !== id)); cloud.gone(rec); if (rec.s) store.set('shelf', shelf().filter(q => q.id !== id)); }
 const shelf = () => store.get('shelf', []);
@@ -642,7 +642,7 @@ function strip() {
 function edShift() { // keep the board in the part of the screen the builder's tray leaves free: above it, or beside it on a phone held sideways
   if (G.mode !== 'ed') return; const p = $('edpanel').getBoundingClientRect(), w = window.innerWidth, side = p.left > w * .4 && p.width < w * .55, sx = side ? Math.round(p.width * .5) : 0, sy = side ? 0 : Math.round(p.height * .42);
   if (Math.abs(viewShift - sy) > 12 || Math.abs(viewShiftX - sx) > 12) { viewShift = sy; viewShiftX = sx; resize(); } }
-function select(i, look = true) { G.sel = i; strip(); const pc = i === START_SEL ? 0 : i + 1; if (i !== -1) { highlight([pc], false); if (look) lookAt(pc); } else highlight([], false); } // -1: nothing picked. START_SEL: the start, so a section can go in ahead of the first one (Uncle Dave, 12/30)
+function select(i, look = true) { G.sel = i; strip(); const pc = i === START_SEL ? 0 : i + 1; if (i !== -1) { highlight([pc], false); if (look) lookAt(pc); } else highlight([], false); } // -1: nothing picked. START_SEL: the start, so a section can go in ahead of the first one (a player, 12/30)
 function lookAt(pc) { const s = G.T.secs[pc]; if (!s) return; bw(0, 0, (s.y0 + s.y1) / 2, ed.tgt2); const len = s.y1 - s.y0, tall = camera.aspect < 1; ed.dist2 = clamp((tall ? 2.5 : 1.25) * Math.max(len, 36) + 30, 80, 900); ed.el2 = .95; ed.az2 = turnTo(headAt((s.y0 + s.y1) / 2) + PI - .32, ed.az); }
 const turnTo = (a, from) => a + Math.round((from - a) / (2 * PI)) * 2 * PI; // the shorter way round
 function fitCam(snap) { // stand at the top end, a little to one side, looking down the board
@@ -668,7 +668,7 @@ function setupSheet() {
   $('padd').style.display = G.players.length < 6 ? '' : 'none'; $('mhead').textContent = G.players.length > 1 ? `Pick a marble for ${act.name || 'this player'}` : 'Pick your marble';
   $('mgrid').innerHTML = MARBLES.map((d, i) => `<button class="mb${!act.cu && act.mi === i ? ' on' : ''}${taken('mi', i) ? ' used' : ''}" data-m="${i}">${mi({ mi: i })}${esc(d.name)}</button>`).join('')
     + MINE.map(r => `<button class="mb${act.cu === r.id ? ' on' : ''}${taken('cu', r.id) ? ' used' : ''}" data-cu="${r.id}">${mi({ cu: r.id })}${esc(r.name)}</button>`).join('') + `<button class="mb new" data-paint="1"><i class="mi">+</i>Paint one</button>`;
-  // the number is every marble in the race, the players' own included (Uncle Dave, 12/30: "it shows eight, but they're actually nine selected")
+  // the number is every marble in the race, the players' own included (a player, 12/30: "it shows eight, but they're actually nine selected")
   const pn = G.players.length; $('cnum').textContent = pn + G.comp; $('cnote').textContent = (pn > 1 ? `Your ${pn} marbles` : 'Your marble') + (G.comp ? ` and ${G.comp} from the computer` : ' and none from the computer');
   $('cminus').disabled = G.comp <= (pn > 1 ? 0 : 1); $('cplus').disabled = G.comp >= Math.min(9, maxC);
   store.set('players', G.players); store.set('comp', G.comp);
@@ -692,13 +692,13 @@ function hud(force) {
   $('hpos').innerHTML = st.map((m, k) => { const p = r.f[m.id]; return `<div class="${p.human ? 'me' : ''}"><span>${k + 1}</span>${mi(p)}${esc(p.human ? p.name : pdef(p).name)}${m.state === 2 ? ' &#10003;' : ''}</div>`; }).join('');
   clock(r);
 }
-// the race clock: it stops on the last marble's own time, though the race runs on for a second so that marble can settle in the slot (Uncle Dave, 12/30)
+// the race clock: it stops on the last marble's own time, though the race runs on for a second so that marble can settle in the slot (a player, 12/30)
 function clock(r) { const s = r.sim, all = s.finished >= s.M.length, t = all ? Math.max(...s.M.map(m => m.fin)).toFixed(2) : s.raceT.toFixed(1); if (r.clk !== t) $('htime').textContent = r.clk = t; }
 function results(again) {
   const r = G.race, st = standing(r.sim), win = st[0], wp = r.f[win.id]; G.mode = 'res'; show('res'); $('rvid').style.display = canRecord() ? '' : 'none'; if (!again) { recWarm(); track('race_finish', { secs: Math.round(r.sim.raceT), stuck: r.sim.jam || 0 }); }
   $('rhead').textContent = win.state !== 2 ? 'Nobody reached the finish' : wp.human ? does(wp.name, 'wins') + '!' : `${pdef(wp).name} wins`;
   $('rlist').innerHTML = st.map((m, k) => { const p = r.f[m.id], d = pdef(p); return `<div class="${p.human ? 'me' : ''}"><b>${k + 1}</b>${mi(p)}<span>${esc(p.human ? p.name + ', ' + d.name : d.name)}</span><em>${m.state === 2 ? (k ? '+' + (m.fin - win.fin).toFixed(2) : m.fin.toFixed(2) + ' s') : r.sim.jam ? 'stuck on the board' : 'still rolling'}</em></div>`; }).join('');
-  const all = runs(), i = all.findIndex(x => x.id === G.id); let note = 'All results under protest. Uncle Dave'; if (r.sim.jam) { const sm = r.sim.M.find(q => q.state === 0), sec = sm ? sm.sec : 0; G.raceJam = { p: pack(G.pieces), sec }; note = `${r.sim.jam === 1 ? 'One marble' : r.sim.jam + ' marbles'} got stuck for good at ${pname(sec)}. Change that spot and test it again.`; }
+  const all = runs(), i = all.findIndex(x => x.id === G.id); let note = 'All results under protest.'; if (r.sim.jam) { const sm = r.sim.M.find(q => q.state === 0), sec = sm ? sm.sec : 0; G.raceJam = { p: pack(G.pieces), sec }; note = `${r.sim.jam === 1 ? 'One marble' : r.sim.jam + ' marbles'} got stuck for good at ${pname(sec)}. Change that spot and test it again.`; }
   const hm = st.find(m => m.state === 2 && r.f[m.id].human), sh = shelf(), q = sh.find(x => x.id === (G.sid || G.id)), own = i >= 0 ? all[i] : null, bid = G.sid || (own && own.id), had = own ? (own.by ? own.best : 0) : q ? q.b : 0; // a board's best time is the fastest marble a person picked, whoever's phone it was on
   if (hm && bid && (own || q) && (!had || hm.fin < had)) { const by = r.f[hm.id].name, t = Math.round(hm.fin * 1000) / 1000, pk = pack(G.pieces); if (had) note = `${by === 'You' ? 'You have' : by + ' has'} the best time on this board now: ${t.toFixed(2)} seconds. ` + note; if (own) { own.best = t; own.by = by; store.set('boards', all); } if (q) { q.b = t; q.w = by; store.set('shelf', sh); } cloud.addTime(bid, pk, by, t); }
   $('rnote').textContent = note; const B = r.B; bw(0, 0, (B.slot[0] + B.slot[1]) / 2 - 4, ed.tgt2); ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2 = camera.aspect < 1 ? 64 : 52; ed.el = ed.el2 = .95; G.resA = headAt(B.slot[0]) + PI; ed.az = ed.az2 = G.resA; camera.up.set(0, 1, 0); setTimeout(() => { resShift(); const L = $('rlist'); L.scrollTop = 0; L.classList.toggle('more', L.scrollHeight > L.clientHeight + 6); }, 0);
@@ -740,7 +740,7 @@ function vidFile() { const o = VID.out; return o ? new File([o.blob], 'marble-ma
 function vidSheet() { const o = VID.out, v = $('vplay'); if (VID.url) URL.revokeObjectURL(VID.url); VID.url = URL.createObjectURL(o.blob); v.src = VID.url; v.muted = !SFX.on; const f = vidFile(); let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) {}
   $('vshare').style.display = can ? '' : 'none'; $('vsave').className = can ? 'btn pine' : 'btn'; $('vnote').textContent = o.ext === 'webm' ? 'This browser made a .webm file. Facebook takes it. For Instagram, make the video on a phone.' : can ? 'Share it opens your own share menu: pick Instagram, Facebook, Messages, or Save Video.' : 'Save it, then add it to a post.'; $('vsheet').classList.add('on'); const p = v.play(); if (p && p.catch) p.catch(() => {}); }
 function vidClose() { const v = $('vplay'); try { v.pause(); } catch (e) {} $('vsheet').classList.remove('on'); }
-async function vidShare() { const f = vidFile(); if (!f) return; try { $('vplay').pause(); } catch (e) {} try { await navigator.share({ files: [f], title: "Uncle Dave's Marble Maze", text: 'Build your own marble board and race it: https://popcornlove.net/marble-run/?from=video' }); track('video_share'); } catch (e) { if (e && e.name !== 'AbortError') { toast('Couldn\u2019t open the share menu. Use Save it.', 3600); } } }
+async function vidShare() { const f = vidFile(); if (!f) return; try { $('vplay').pause(); } catch (e) {} try { await navigator.share({ files: [f], title: "The Marble Maze", text: 'Build your own marble board and race it: https://themarblemaze.com/?from=video' }); track('video_share'); } catch (e) { if (e && e.name !== 'AbortError') { toast('Couldn\u2019t open the share menu. Use Save it.', 3600); } } }
 function vidSave() { const o = VID.out; if (!o) return; const a = document.createElement('a'); a.href = VID.url; a.download = 'marble-maze.' + o.ext; document.body.appendChild(a); a.click(); a.remove(); track('video_save'); }
 // a video of a board: it goes together on the bench one section at a time, then marbles race down it
 function vidOfBoard() {
@@ -764,7 +764,7 @@ const Y1 = new THREE.Vector3(0, 1, 0), _pk = new THREE.Vector3(), _a = new THREE
 function raceFrame(dt) {
   const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt;
   if (r.phase === 'count') { const n = 3 - Math.floor(r.t / .8); if (n <= 0) { if (r.vid) while (r.ns < r.gs) { step(sim); r.ns++; } else r.gs = r.ns; r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r || VID.on) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); beep(true); r.gateT = 0; } else { if (r.bn !== n && (sndOk() || !SFX.on || !SFX.ctx || r.t % .8 > .3)) { r.bn = n; beep(false); } if ($('count').textContent !== String(n)) $('count').textContent = n; } } // beep, beep, beep, go, and the bar lifting
-  // a photo finish is slowed down, and nothing else is (Uncle Dave, 12/30: "it appears to slow down at the end, no matter what"; the old rule, two marbles close together in the funnel, went off in 55 races of 100
+  // a photo finish is slowed down, and nothing else is (a player, 12/30: "it appears to slow down at the end, no matter what"; the old rule, two marbles close together in the funnel, went off in 55 races of 100
   // for about nine seconds). When the leader is on its way into the slot the finish is worked out ahead on a copy: only if the second will be home within a quarter of a second does it slow, from just before the line to just after the second one crosses
   if (r.phase === 'go' && !r.test && r.slow === 0 && sim.finished === 0 && M.length > 1) { let y = 0; for (const m of M) if (m.y > y) y = m.y; if (y > B.slot[0] - 16 && (r.look = (r.look || 0) + 1) % 4 === 1) { const a = ahead(sim, .5); if (a && a.first < .42) { r.slow = a.gap < PHOTO_GAP ? 1 : 2; if (r.slow === 1) { r.slowT = 0; feed('Photo finish'); } } } }
   if (!r.test && r.phase === 'go') { const nx = standing(sim).find(m => m.state !== 2), top = Math.min(3, M.length), was = r.finCam; // the finish is filmed looking down into the funnel as the first ones come home, then the camera goes back to the rest
@@ -966,7 +966,7 @@ function paintKeep() {
 
 // ---------------------------------------------------------------- every frame
 let last = performance.now(), fpsT = 0, fpsN = 0;
-// how many pictures a second are worth drawing (12/30, Uncle Dave: "My laptop fans are humming"). Full speed only for a race, the workbench, painting, and while someone is moving the view; a still board barely needs any
+// how many pictures a second are worth drawing (12/30, a player: "My laptop fans are humming"). Full speed only for a race, the workbench, painting, and while someone is moving the view; a still board barely needs any
 let lastHand = 0; for (const t of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'click', 'resize']) window.addEventListener(t, () => { lastHand = performance.now(); }, { passive: true, capture: true });
 function pace(now) {
   if (VID.on) return 30; if (G.mode === 'race') return 60; const busy = now - lastHand < 1500; if (G.mode === 'home') return $('home').scrollTop > $('home').querySelector('.hero').offsetHeight ? 5 : 30; if (G.mode === 'res') return busy ? 60 : 30;
@@ -1036,7 +1036,7 @@ $('home').addEventListener('click', e => { const b = e.target.closest('button');
   if (d.sr || d.sc) { const r = shelf().find(q => q.id === (d.sr || d.sc)); if (!r) return; const own = runs().find(q => q.id === r.id); if (d.sc) openRun({ p: r.p, name: r.n }, true); else { G.pieces = unpack(r.p); G.name = r.n; G.id = own ? r.id : null; G.sid = own ? null : r.id; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } return; }
   if (d.tr !== undefined) { const t = TEMPLATES[+d.tr]; G.pieces = unpack(t.p); G.name = t.name; G.id = null; G.sid = null; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); }
   if (d.te !== undefined) openRun({ p: TEMPLATES[+d.te].p, name: TEMPLATES[+d.te].name }, true); });
-// the front screen says there is more further down until the first scroll (Uncle Dave, 12/30: "unclear to me at first that you had to scroll")
+// the front screen says there is more further down until the first scroll (a player, 12/30: "unclear to me at first that you had to scroll")
 function moreBelow() { const h = $('home'); $('toboards').classList.toggle('gone', h.scrollTop > 40); }
 $('home').addEventListener('scroll', moreBelow, { passive: true });
 on('toboards', () => { const h = $('home'), t = [$('minehead'), $('shhead'), $('tplhead')].filter(e => e.offsetParent).sort((a, b) => a.offsetTop - b.offsetTop)[0], top = t.getBoundingClientRect().top - h.getBoundingClientRect().top + h.scrollTop - 18 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--sat')) || 0); h.scrollTo({ top, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); });
@@ -1051,7 +1051,7 @@ on('mvr', () => { const i = G.sel; if (i >= 0 && i < G.pieces.length - 1) { [G.p
 on('dup', () => { const i = G.sel; if (i >= 0 && G.pieces.length < MAXP) { G.pieces.splice(i + 1, 0, { ...G.pieces[i] }); G.sel = i + 1; changed(true); } });
 on('del', () => { const i = G.sel; if (i < 0) return; const go = () => { G.pieces.splice(i, 1); G.sel = -1; changed(); }, n = PIECES[G.pieces[i].t].own ? ownList(G.pieces[i].x).length : 0; if (n) ask(`Take out this stretch and the ${n === 1 ? 'piece' : n + ' pieces'} you put on it?`, 'Take it out', 'Keep it', go); else go(); });
 on('edmsg', () => { if (G.rep && G.rep.go !== undefined) { const pc = G.rep.go; if (pc >= 1 && pc <= G.pieces.length) select(pc - 1); else lookAt(pc); } });
-// the same card of sections adds one, or puts a different kind where the picked one is (Uncle Dave, 12/30: "be able to replace a piece rather than have to delete it and then put a new one in that position")
+// the same card of sections adds one, or puts a different kind where the picked one is (a player, 12/30: "be able to replace a piece rather than have to delete it and then put a new one in that position")
 function openPal(swap) { G.swap = swap; const now = swap >= 0 ? G.pieces[swap].t : ''; $('palt').textContent = now ? `Replace ${PIECES[now].own ? 'your own stretch' : PIECES[now].name} with` : 'Add a section'; $('palgrid').innerHTML = ORDER.map(t => PIECES[t].own ? `<button class="sec paper wide" data-t="${t}"><i class="th" data-key="ow"></i><div><b>${PIECES[t].name}</b><br><span style="padding:0">${PIECES[t].blurb}</span></div></button>` : `<button class="sec paper" data-t="${t}"><i class="th" data-key="${pieceKey(newPiece(t))}"></i><b>${PIECES[t].name}</b><span>${PIECES[t].blurb}</span></button>`).join(''); if (now) { const b = document.querySelector(`#palgrid [data-t="${now}"]`); if (b) b.classList.add('now'); } $('pal').classList.add('on'); $('pal').firstElementChild.scrollTop = $('palgrid').scrollTop = 0;
   document.querySelectorAll('#palgrid .th[data-key]').forEach(el => { const w = el.clientWidth, h = el.clientHeight, t = THUMBS[el.dataset.key] || THUMBS.op10, k = w / 96, th = t[1] * k; if (SHAPE[el.dataset.key]) { el.style.cssText += thumb(el.dataset.key, w, h); return; } el.style.backgroundSize = w + 'px auto'; el.style.backgroundPosition = `0 ${-(t[0] * k + Math.max(0, (th - h) / 2)).toFixed(1)}px`; }); }
 $('palgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('pal').classList.remove('on'); if (G.swap >= 0) swapPiece(G.swap, b.dataset.t); else addPiece(b.dataset.t); });
@@ -1068,7 +1068,7 @@ on('mclear', () => { $('more').classList.remove('on'); ask('Take every section o
 on('mdel', () => { $('more').classList.remove('on'); ask(`Delete "${G.name}" for good?`, 'Delete it', 'Keep it', () => { dropRun(G.id); G.id = null; G.mode = 'x'; home(); }); });
 on('mshare', () => { $('more').classList.remove('on'); sendRun(G.name, pack(G.pieces)); });
 async function sendRun(name, p) { const url = location.origin + location.pathname + '?run=' + p + '&name=' + encodeURIComponent(name); track('board_send');
-  try { if (navigator.share) await navigator.share({ title: "Uncle Dave's Marble Maze", text: `Race on my marble board, "${name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') { ask('', 'Done', '', () => {}); $('askt').innerHTML = 'Copy this link and send it:<input class="name paper" id="asklink" readonly style="width:100%;margin-top:12px">'; $('asklink').value = url; $('asklink').focus(); $('asklink').select(); } } }
+  try { if (navigator.share) await navigator.share({ title: "The Marble Maze", text: `Race on my marble board, "${name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') { ask('', 'Done', '', () => {}); $('askt').innerHTML = 'Copy this link and send it:<input class="name paper" id="asklink" readonly style="width:100%;margin-top:12px">'; $('asklink').value = url; $('asklink').focus(); $('asklink').select(); } } }
 $('players').addEventListener('click', e => { const x = e.target.closest('button[data-px]'); if (x) { G.players.splice(+x.dataset.px, 1); G.active = 0; setupSheet(); return; } const r = e.target.closest('.prow'); if (r && +r.dataset.p !== G.active && e.target.tagName !== 'INPUT') { G.active = +r.dataset.p; setupSheet(); } });
 $('players').addEventListener('focusin', e => { const i = e.target.dataset.pn; if (i !== undefined && +i !== G.active) { G.active = +i; document.querySelectorAll('.prow').forEach((r, k) => r.classList.toggle('on', k === G.active)); } });
 $('players').addEventListener('input', e => { const i = e.target.dataset.pn; if (i !== undefined) { G.players[+i].name = e.target.value.slice(0, 14); store.set('players', G.players); } });
