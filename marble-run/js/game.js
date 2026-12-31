@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v29';
+export const BUILD = 'ar-v30';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -56,7 +56,7 @@ function tex(name, fb, opt = {}) {
   const t = fb(); texCache[key] = t;
   const apply = x => { x.wrapS = opt.ws || THREE.RepeatWrapping; x.wrapT = opt.wt || THREE.RepeatWrapping; if (opt.rep) x.repeat.set(opt.rep[0], opt.rep[1]); x.anisotropy = 8; x.colorSpace = THREE.SRGBColorSpace; x.needsUpdate = true; };
   apply(t);
-  loader.load('img/' + name + '.webp?v=' + BUILD, im => { t.dispose(); t.image = im.image; apply(t); t.userData.real = true; if (opt.onload) opt.onload(t); }, undefined, () => {});
+  loader.load('img/' + name + '.webp?v=' + BUILD, im => { t.dispose(); t.image = im.image; apply(t); t.userData.real = true; if (opt.onload) opt.onload(t); }, undefined, () => { t.userData.failed = true; });
   return t;
 }
 
@@ -683,7 +683,7 @@ function startRace(f, test, opt = {}) {
   G.race = { B, sim, f, test, back: opt.back, phase: 'count', t: 0, acc: 0, ts: 1, slow: 0, slowT: 0, lead: -1, leadT: 0, cam: opt.cam !== undefined ? opt.cam : test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0, seed, ns: 0, gs: opt.gs || 0, vid: opt.vid || null };
   if (G.race.vid) { G.race.cam = 0; G.race.me = -1; }
   if (G.race.me < 0 && G.race.cam === 1) G.race.cam = 0;
-  G.mode = 'race'; show(G.race.vid ? 'vid' : 'hud'); viewShift = viewShiftX = 0; resize(); if (!test && !G.race.vid) track('race_start', { marbles: f.length, people: f.filter(p => p.human).length, sections: (opt.pieces || G.pieces).length }); $('hquit').textContent = test ? 'Back to building' : 'Leave'; $('hcam').textContent = CAMB[G.race.cam]; $('feed').classList.remove('on'); $('count').style.display = G.race.vid ? 'none' : 'flex'; $('count').textContent = '3';
+  G.mode = 'race'; show(G.race.vid ? 'vid' : 'hud'); viewShift = viewShiftX = 0; resize(); if (!test && !G.race.vid) track('race_start', { marbles: f.length, people: f.filter(p => p.human).length, sections: (opt.pieces || G.pieces).length }); $('hquit').textContent = test ? 'Back to building' : 'Leave'; $('hcam').textContent = CAMB[G.race.cam]; $('feed').classList.remove('on'); $('count').style.display = 'none'; $('count').textContent = '';
   sndInit(); hud(true);
 }
 function feed(t) { const e = $('feed'); e.textContent = t; e.classList.add('on'); clearTimeout(feed.t); feed.t = setTimeout(() => e.classList.remove('on'), 2600); }
@@ -721,7 +721,7 @@ function vidOfRace() {
 }
 function vidRace(r, dt) {
   const v = r.vid, sim = r.sim, s = VID.s; if (v.over) return;
-  s.count = r.phase === 'count' ? String(clamp(3 - Math.floor(r.t / .8), 1, 3)) : r.gateT < .75 ? 'GO!' : ''; s.clock = r.phase === 'count' ? '' : (sim.finished >= sim.M.length ? Math.max(...sim.M.map(m => m.fin)).toFixed(2) : sim.raceT.toFixed(1));
+  s.count = r.phase === 'count' ? r.c0 === undefined ? '' : String(clamp(3 - Math.floor((r.t - r.c0) / .8 + 1e-6), 1, 3)) : r.gateT < .75 ? 'GO!' : ''; s.clock = r.phase === 'count' ? '' : (sim.finished >= sim.M.length ? Math.max(...sim.M.map(m => m.fin)).toFixed(2) : sim.raceT.toFixed(1));
   if (v.cut && !v.cutDone && sim.raceT >= v.cut[0]) { v.fade = Math.min(1, v.fade + dt / .28); if (v.fade >= 1) { let k = 0; while (sim.raceT < v.cut[1] && k++ < 90000) { step(sim); r.ns++; sim.hits.length = 0; } r.n = sim.events.length; r.lead = standing(sim)[0].id; r.snap = true; v.cutDone = true; v.tagT = 2.4; } }
   else if (v.cutDone && v.fade > 0) v.fade = Math.max(0, v.fade - dt / .28);
   s.fade = v.fade; v.tagT -= dt; s.tag = v.tagT > 0 ? v.tag : '';
@@ -761,9 +761,17 @@ function endTest() { const r = G.race, st = r.sim.events.filter(e => e.k === 'st
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const Y1 = new THREE.Vector3(0, 1, 0), _pk = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _dq = new THREE.Quaternion(), _up = new THREE.Vector3();
+// the countdown waits until everyone is at the line (12/31, a player: "sometimes the beep for the countdown happens when you select To the start line"). A new board takes a moment to be drawn the first time, and the 3 and its beep used to run during that moment.
+// Now: the marbles are shown at the line first, for a second and a quarter at least, and until the board's photos are in, the pictures come smoothly and the sound is awake (four seconds at the most)
+function lineReady(r, dt) {
+  const now = performance.now(); r.held = (r.held || 0) + dt; r.heldAt = r.heldAt || now; r.even = dt < .049 ? (r.even || 0) + 1 : 0; if (r.held > 4 || now - r.heldAt > 4000) return true; if (r.held < (r.vid ? .5 : 1.25) || r.even < 10) return false;
+  if (SFX.on && SFX.ctx && SFX.ctx.state !== 'running' && r.held < 2.5) return false;
+  return Object.values(PHOTO).every(m => m.map.userData.real || m.map.userData.failed);
+}
 function raceFrame(dt) {
   const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt;
-  if (r.phase === 'count') { const n = 3 - Math.floor(r.t / .8); if (n <= 0) { if (r.vid) while (r.ns < r.gs) { step(sim); r.ns++; } else r.gs = r.ns; r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r || VID.on) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); beep(true); r.gateT = 0; } else { if (r.bn !== n && (sndOk() || !SFX.on || !SFX.ctx || r.t % .8 > .3)) { r.bn = n; beep(false); } if ($('count').textContent !== String(n)) $('count').textContent = n; } } // beep, beep, beep, go, and the bar lifting
+  if (r.phase === 'count' && r.c0 === undefined && lineReady(r, dt)) { r.c0 = r.t; if (!r.vid) $('count').style.display = 'flex'; }
+  if (r.phase === 'count' && r.c0 !== undefined) { const n = 3 - Math.floor((r.t - r.c0) / .8 + 1e-6); if (n <= 0) { if (r.vid) while (r.ns < r.gs) { step(sim); r.ns++; } else r.gs = r.ns; r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r || VID.on) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); beep(true); r.gateT = 0; } else { if (r.bn !== n) { r.bn = n; beep(false); } if ($('count').textContent !== String(n)) $('count').textContent = n; } } // beep, beep, beep, go, and the bar lifting
   // a photo finish is slowed down, and nothing else is (a player, 12/30: "it appears to slow down at the end, no matter what"; the old rule, two marbles close together in the funnel, went off in 55 races of 100
   // for about nine seconds). When the leader is on its way into the slot the finish is worked out ahead on a copy: only if the second will be home within a quarter of a second does it slow, from just before the line to just after the second one crosses
   if (r.phase === 'go' && !r.test && r.slow === 0 && sim.finished === 0 && M.length > 1) { let y = 0; for (const m of M) if (m.y > y) y = m.y; if (y > B.slot[0] - 16 && (r.look = (r.look || 0) + 1) % 4 === 1) { const a = ahead(sim, .5); if (a && a.first < .42) { r.slow = a.gap < PHOTO_GAP ? 1 : 2; if (r.slow === 1) { r.slowT = 0; feed('Photo finish'); } } } }
