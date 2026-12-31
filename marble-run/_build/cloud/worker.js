@@ -1,4 +1,4 @@
-// Uncle Dave's Marble Maze: the game's own store (12/30/2026). It keeps each person's boards and painted
+// The Marble Maze (Uncle Dave's Marble Maze until 12/30): the game's own store (12/30/2026). It keeps each person's boards and painted
 // marbles so they are the same on that person's phone and computer, and the shelf of boards everyone can race on.
 // It is separate from the Monroe Xmas store on purpose: Nate sends this game to people outside the family.
 //
@@ -14,7 +14,11 @@
 // anyone with the code can type any name. That is the deal Nate chose; keep nothing here that would matter if read.
 const CODE_SHA256 = 'SET_IN_THE_DEPLOYED_WORKER_ONLY';
 
-const ORIGINS = ['https://popcornlove.net'];
+// The same Worker is the game's address (12/30): themarblemaze.com hands out the files that GitHub Pages publishes at
+// popcornlove.net/marble-run/, and every other host attached to it (www, buildamarblerun.com) forwards there.
+// GET is the site, POST is the store. A push to the repo's main branch is live here as soon as Pages has built it.
+const HOME = 'themarblemaze.com', SRC = 'https://popcornlove.net/marble-run';
+const ORIGINS = ['https://' + HOME, 'https://popcornlove.net'];
 const MAX_BODY = 1200000, MAX_PEOPLE = 500, MAX_BOARDS = 80, MAX_MARBLES = 8, MAX_SHELF = 200;
 const TRIES = 40, TRY_MS = 3600000;                 // wrong codes one address may type in an hour
 const ID = /^[a-z0-9]{4,24}$/, PACK = /^[0-9a-zA-Z-]{0,7000}$/, PIC = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{100,120000}$/;
@@ -26,6 +30,7 @@ const sha = async s => hex(await crypto.subtle.digest('SHA-256', new TextEncoder
 
 export default {
   async fetch(req, env) {
+    if (req.method === 'GET' || req.method === 'HEAD') { try { return await site(req); } catch (e) { return new Response('The workshop is busy. Try again in a minute.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } }); } }
     const o = req.headers.get('Origin') || '', H = { 'Access-Control-Allow-Origin': ORIGINS.includes(o) ? o : ORIGINS[0], 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400', 'Vary': 'Origin', 'Cache-Control': 'no-store', 'Content-Type': 'application/json' };
     const say = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: H });
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: H });
@@ -41,6 +46,22 @@ export default {
     } catch (e) { return say({ err: 'oops' }, 500); }
   }
 };
+
+// ---- the site. Pictures, sounds and fonts are kept at Cloudflare for ten minutes (sw.js asks for each with ?v=<version>, so a new
+// version never gets the last one's); the page, the code and the manifest are asked for afresh every time
+const FRESH = /(\/|\.(html|js|webmanifest|json))$/;
+async function site(req) {
+  const u = new URL(req.url), local = u.hostname === 'localhost' || u.hostname === '127.0.0.1';
+  if (!local && (u.hostname !== HOME || u.protocol === 'http:')) return Response.redirect('https://' + HOME + u.pathname + u.search, 301);
+  if (/\/_|\.\./.test(u.pathname)) return new Response('Not here', { status: 404 });
+  if (!/\.[a-z0-9]+$/i.test(u.pathname) && !u.pathname.endsWith('/')) return Response.redirect('https://' + HOME + u.pathname + '/' + u.search, 301);
+  const fresh = FRESH.test(u.pathname) && !u.pathname.endsWith('three.module.min.js'), v = /^ar-v\d{1,5}$/.test(u.searchParams.get('v') || '') ? '?v=' + u.searchParams.get('v') : '';
+  const up = await fetch(SRC + u.pathname + (fresh ? '?t=' + Date.now() : v), fresh ? { redirect: 'follow' } : { redirect: 'follow', cf: { cacheTtlByStatus: { '200-299': 600, '400-599': 0 }, cacheEverything: true } });
+  if (!up.ok) return new Response(up.status === 404 ? 'Not here' : 'The workshop is busy. Try again in a minute.', { status: up.status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  const H = new Headers({ 'Cache-Control': fresh ? 'no-cache' : 'public, max-age=600', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+  for (const k of ['Content-Type', 'Last-Modified']) { const x = up.headers.get(k); if (x) H.set(k, x); }
+  return new Response(req.method === 'HEAD' ? null : up.body, { status: 200, headers: H });
+}
 
 // is the code right? An address that keeps getting it wrong has to wait
 async function gate(req, env, code) {
