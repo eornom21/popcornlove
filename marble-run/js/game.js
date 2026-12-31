@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v25';
+export const BUILD = 'ar-v26';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -1074,6 +1074,32 @@ on('sgo', () => { G.players.forEach((p, i) => { if (!p.name.trim()) p.name = 'Pl
 on('sx', () => { $('setup').classList.remove('on'); if (G.mode !== 'res' && G.from === 'home') { G.homeT = null; home(); } });
 on('hcam', () => { const r = G.race; if (!r) return; do { r.cam = (r.cam + 1) % 4; } while (r.cam === 1 && r.me < 0); if (!r.test) store.set('cam', r.cam); $('hcam').textContent = CAMB[r.cam]; feed(CAMS[r.cam]); });
 on('hquit', () => { const r = G.race; if (!r) return; if (r.test) leave(); else ask('Leave this race?', 'Leave', 'Keep watching', leave); });
+// ---------------------------------------------------------------- the idea box and the "make it an app" card (12/30, Nate: "several places throughout that say we're looking for feedback and suggestions…
+// type it up here and the game maker will consider your request"; "somewhere obvious… how to make this web page an app on your phone. No download or login necessary")
+// An idea goes to the Google Form "Marble Maze Ideas" in Nate's Drive (one paragraph question); its answers are read there. Anything with data-idea opens the box, anything with data-app the card.
+const IDEA_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSeJ0KN-cOE5ebacAjlYVW8Cw64ybBXOJCZCn6Pxs7RV1uF8xA/formResponse', IDEA_FIELD = 'entry.1699316236';
+const closeSheets = () => document.querySelectorAll('.sheet.on').forEach(s => { if (s.id === 'setup') return; s.classList.remove('on'); });
+function ideaOpen(where) { closeSheets(); G.ideaFrom = where || 'front'; $('ideamsg').textContent = ''; $('ideago').disabled = false; $('ideasheet').classList.add('on'); if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => $('ideatext').focus(), 80); }
+async function ideaSend() {
+  const text = $('ideatext').value.trim(), who = $('ideawho').value.trim().replace(/\s+/g, ' ').slice(0, 20), msg = $('ideamsg'); if (text.length < 4) { msg.textContent = 'Type your idea first.'; return; }
+  const day = new Date().toISOString().slice(0, 10), n = store.get('ideas', {}); if (n.d === day && n.n >= 8) { msg.textContent = 'That\u2019s a lot of ideas for one day! Send more tomorrow.'; return; }
+  $('ideago').disabled = true; msg.textContent = 'Sending\u2026';
+  const note = `[${who || 'no name'} | ${G.ideaFrom} | version ${BUILD.replace('ar-v', '')} | ${cloud.signedIn() ? 'has a code' : 'guest'} | ${matchMedia('(pointer: coarse)').matches ? 'phone or tablet' : 'computer'}]`;
+  try { await fetch(IDEA_URL, { method: 'POST', mode: 'no-cors', body: new URLSearchParams({ [IDEA_FIELD]: text.slice(0, 800) + '\n\n' + note }) }); store.set('ideas', { d: day, n: (n.d === day ? n.n : 0) + 1 }); track('idea_sent', { where: G.ideaFrom }); $('ideatext').value = ''; msg.textContent = 'Got it, thank you! The game maker reads every one. Send another any time.'; }
+  catch (e) { msg.textContent = 'Couldn\u2019t send it. Are you online? Your words are still here.'; } $('ideago').disabled = false;
+}
+const APPS = { ios: ['On an iPhone or iPad', ['Open this page in Safari.', 'Tap the Share button, the square with an arrow pointing up. On newer iPhones it is inside the three-dot menu.', 'Scroll down and tap Add to Home Screen.', 'Tap Add. Then look for the Marble Maze icon and open the game from there.']],
+  android: ['On an Android phone', ['Open this page in Chrome.', 'Tap the three dots at the top right.', 'Tap Add to Home screen, or Install app.', 'Tap Install. Then open Marble Maze from its own icon.']],
+  pc: ['On a computer', ['Open this page in Chrome or Edge.', 'Click the install icon at the right end of the address bar, or open the browser\u2019s menu and look for Install.', 'Click Install. Marble Maze opens in its own window.'], 'In Safari on a Mac, it is File, then Add to Dock.'] };
+let installEv = null; window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEv = e; });
+function appOpen(where) { closeSheets(); const ua = navigator.userAgent, ios = /iP(hone|ad|od)/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1), me = ios ? 'ios' : /Android/.test(ua) ? 'android' : 'pc', inapp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|TikTok|Messenger/i.test(ua);
+  const list = k => `<h3>${APPS[k][0]}</h3><ol>${APPS[k][1].map(s => `<li>${s}</li>`).join('')}</ol>${APPS[k][2] ? `<p class="small">${APPS[k][2]}</p>` : ''}`; $('appin').hidden = !inapp; $('appgo').hidden = !installEv;
+  $('appsteps').innerHTML = list(me) + '<details><summary>Steps for other phones and computers</summary>' + ['ios', 'android', 'pc'].filter(k => k !== me).map(list).join('') + '</details>'; $('appsheet').classList.add('on'); track('app_how', { where: where || 'front', device: me }); }
+try { if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) document.documentElement.classList.add('asapp'); } catch (e) {}
+window.addEventListener('appinstalled', () => { track('app_installed'); document.documentElement.classList.add('asapp'); });
+document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-idea],[data-app]'); if (!t) return; if (t.dataset.idea !== undefined) ideaOpen(t.dataset.idea); else appOpen(t.dataset.app); });
+on('bapp', () => appOpen('front')); on('appx', () => $('appsheet').classList.remove('on')); on('ideax', () => $('ideasheet').classList.remove('on')); on('ideago', () => ideaSend());
+on('appgo', async () => { if (!installEv) return; try { installEv.prompt(); await installEv.userChoice; } catch (e) {} installEv = null; $('appgo').hidden = true; });
 on('rvid', () => vidOfRace()); on('vidx', () => vidEnd(true)); on('vclose', () => vidClose()); on('vshare', () => vidShare()); on('vsave', () => vidSave()); on('mvid', () => { $('more').classList.remove('on'); vidOfBoard(); });
 on('ragain', () => { const f = G.race.f.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name, human: p.human } : { mi: p.mi || 0, name: p.name, human: p.human }); startRace(f, false); });
 $('rlist').addEventListener('scroll', e => { const L = e.currentTarget; L.classList.toggle('more', L.scrollTop + L.clientHeight < L.scrollHeight - 6); }, { passive: true });
@@ -1107,7 +1133,7 @@ on('rhome', () => { G.race = null; G.homeT = null; camera.up.set(0, 1, 0); home(
 on('bhow', () => $('how').classList.add('on')); on('howx', () => $('how').classList.remove('on'));
 document.querySelectorAll('.bsnd').forEach(b => b.addEventListener('click', () => { SFX.on = !SFX.on; store.set('snd', SFX.on); if (SFX.master) SFX.master.gain.value = SFX.on ? 1 : 0; sndLabels(); }));
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s && s.id !== 'ask' && s.id !== 'setup') s.classList.remove('on'); }));
-function goBack() { const open = document.querySelector('.sheet.on'); if (open) { if (open.id === 'setup') $('sx').click(); else open.classList.remove('on'); return true; } if (G.mode === 'race') $('hquit').click(); else if (G.mode === 'ed') $('edback').click(); else if (G.mode === 'own') ownDone(); else if (G.mode === 'paint') $('pbback').click(); else if (G.mode === 'res') $('rhome').click(); else return false; return true; }
+function goBack() { if (VID.on) { vidEnd(true); return true; } const open = document.querySelector('.sheet.on'); if (open) { if (open.id === 'setup') $('sx').click(); else open.classList.remove('on'); return true; } if (G.mode === 'race') $('hquit').click(); else if (G.mode === 'ed') $('edback').click(); else if (G.mode === 'own') ownDone(); else if (G.mode === 'paint') $('pbback').click(); else if (G.mode === 'res') $('rhome').click(); else return false; return true; }
 window.addEventListener('popstate', () => { if (goBack()) { try { history.pushState({ ar: 1 }, '', location.pathname); } catch (e) {} } else { try { history.back(); } catch (e) {} } }); // on the front screen with nothing open, Back leaves as it should
 window.addEventListener('keydown', e => { if (e.key === 'Escape') { goBack(); return; }
   if (G.mode === 'own' && OW.sel >= 0 && !document.querySelector('.sheet.on') && !(e.target && e.target.tagName === 'INPUT')) { const it = OW.list[OW.sel], st = e.shiftKey ? 1 : .25, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key]; // a keyboard works the workbench too

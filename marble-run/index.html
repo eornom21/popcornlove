@@ -111,6 +111,12 @@ html.locked #gate{display:flex}html.guest .inonly{display:none!important}html:no
 .plan p{font-size:14px;color:var(--pencil-soft);margin:3px 0 12px;flex:1}
 .foot{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:22px;font-size:14px;align-items:center}
 .foot button{padding:10px 8px;min-height:44px;color:var(--cream);text-decoration:underline;text-decoration-color:rgba(243,232,203,.4);text-underline-offset:3px}
+.tapp{display:block;width:100%;margin-top:12px;padding:12px 14px;text-align:left;font:500 15px/1.35 var(--sans);color:var(--pencil);border-left:5px solid var(--green);min-height:48px}.tapp b{font-family:var(--serif);font-size:16px}
+html.asapp .tapp,html.asapp [data-app],html.asapp .appp{display:none}
+.idea{margin:26px auto 0 0;align-self:flex-start;padding:16px 16px 18px;max-width:560px}.idea h3{font:800 20px/1.2 var(--serif);margin-bottom:6px}.idea p{margin-bottom:12px;font-size:15px;line-height:1.45}
+.ilink{display:inline;padding:6px 2px;min-height:32px;font:inherit;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px}#res .ilink{display:block;margin:10px auto 0;font-size:14px;color:var(--pencil-soft)}
+#ideatext,#ideawho{display:block;width:100%;font:16px/1.4 var(--sans);padding:12px;border-radius:6px;border:1.5px solid var(--pencil-soft);background:#fffaf0;color:var(--pencil);margin:0 0 10px;user-select:text;-webkit-user-select:text;resize:vertical}#ideasheet p{margin-bottom:12px}#ideamsg{min-height:18px;color:#ffe9b0}
+#appsteps h3{margin:16px 0 6px;color:#ffe9b0;font:700 17px/1.2 var(--serif)}#appsteps ol{margin:0 0 8px 22px;padding:0}#appsteps li{margin-bottom:7px;color:rgba(243,232,203,.92)}#appsteps details{margin-top:10px}#appsteps summary{cursor:pointer;padding:10px 0;min-height:44px;color:var(--cream);text-decoration:underline;text-underline-offset:3px}#appgo{margin:4px 0 8px}
 .foot span{opacity:.6;padding:0 8px}.foot a{padding:10px 8px;min-height:44px;display:inline-flex;align-items:center;color:var(--cream);text-decoration:underline;text-decoration-color:rgba(243,232,203,.4);text-underline-offset:3px}
 #ckbar{position:fixed;left:12px;right:12px;bottom:calc(var(--sab) + 12px);z-index:60;max-width:640px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.6)}#ckbar p{flex:1 1 260px;margin:0}#ckbar div{display:flex;gap:8px}#ckbar a{color:var(--red-deep)}
 
@@ -282,11 +288,13 @@ html.locked #gate{display:flex}html.guest .inonly{display:none!important}html:no
   <div class="bench">
     <p class="lede">Build a marble board. Test it. Race on it.</p>
     <div class="start"><button class="btn" id="bnew">Build a new board</button><button class="btn pine" id="bpaint">Paint a marble</button><button class="btn pine" id="brand">Surprise board</button></div>
+    <button class="tapp paper" id="bapp"><b>Make this an app on your phone.</b> No download, no login. Tap to see how.</button>
     <h2 id="minehead">Your boards</h2><p class="shnote" id="minenote"><span class="inonly">Every board you build saves here by itself, on every phone and computer where you type your name.</span><span class="guestonly">Every board you build saves here by itself, on this device.</span></p><div class="plans" id="mine"></div>
     <h2 id="shhead" class="inonly">Everyone's shelf</h2><p class="shnote inonly" id="shnote"></p><div class="plans inonly" id="shelf"></div><button class="btn sm pine inonly" id="shmore" style="display:none"></button>
     <h2 id="marbhead">Your marbles</h2><div id="marbs"></div>
     <h2 id="tplhead">Ready-made boards</h2><div class="plans" id="tpls"></div>
-    <div class="foot"><span id="whoami"></span><button id="bwho">Not you?</button><button id="bhow">How it works</button><button class="bsnd">Sound on</button><button id="bver">Check for the latest version</button><a href="privacy/">Privacy</a><button data-cookie-choices>Cookie choices</button><span id="vno"></span></div>
+    <div class="idea paper"><h3>Bright ideas wanted</h3><p>Bigger, bouncier, brainier: what would make Marble Maze more marvelous? Any time an idea pops into your head, type it up and the game maker will consider it.</p><button class="btn sm" data-idea="front">Share an idea</button></div>
+    <div class="foot"><span id="whoami"></span><button id="bwho">Not you?</button><button id="bhow">How it works</button><button data-idea="foot">Suggest something</button><button data-app="foot">Make it an app</button><button class="bsnd">Sound on</button><button id="bver">Check for the latest version</button><a href="privacy/">Privacy</a><button data-cookie-choices>Cookie choices</button><span id="vno"></span></div>
   </div>
   <button class="btn sm pine" id="toboards"><span></span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 </section>
@@ -344,11 +352,11 @@ html.locked #gate{display:flex}html.guest .inonly{display:none!important}html:no
   <div class="sp"></div>
   <div class="paper"><h2 id="rhead">Results</h2><div id="rlist"></div><p id="rnote"></p>
     <div class="row"><button class="btn" id="ragain">Race again</button><button class="btn pine" id="rvid">Make a video</button></div>
-    <div class="row three" style="margin-top:10px;flex-wrap:nowrap"><button class="btn sm line" id="rmarb">Pick marbles</button><button class="btn sm line" id="redit">Change board</button><button class="btn sm line" id="rhome">All boards</button></div></div>
+    <div class="row three" style="margin-top:10px;flex-wrap:nowrap"><button class="btn sm line" id="rmarb">Pick marbles</button><button class="btn sm line" id="redit">Change board</button><button class="btn sm line" id="rhome">All boards</button></div><button class="ilink" data-idea="results">Got a wild wish for the game? Tell the game maker</button></div>
   <div class="sp"></div>
 </section>
 
-<div class="sheet" id="pal"><div class="panel oak"><h2 id="palt">Add a section</h2><div id="palgrid"></div><div class="row pin"><button class="btn sm quiet" id="palx">Close</button></div></div></div>
+<div class="sheet" id="pal"><div class="panel oak"><h2 id="palt">Add a section</h2><div id="palgrid"></div><div class="row pin"><button class="btn sm quiet" id="palx">Close</button><button class="btn sm quiet" data-idea="sections">Missing a piece? Suggest a section</button></div></div></div>
 <div class="sheet" id="setup"><div class="panel oak"><h2>Line them up</h2>
   <h3>Who is racing on this screen</h3><div id="players"></div><button class="chip dim" id="padd">Add a friend</button>
   <h3 id="mhead">Pick a marble</h3><div id="mgrid"></div>
@@ -356,7 +364,7 @@ html.locked #gate{display:flex}html.guest .inonly{display:none!important}html:no
   <div class="row pin"><button class="btn" id="sgo">To the start line</button><button class="btn quiet" id="sx">Back</button></div></div></div>
 <div class="sheet" id="mix"><div class="panel oak" style="max-width:460px"><h2>Pick any color</h2><div class="paper" id="mixgrid"></div><label class="chip" id="mixany">Mix a color of your own<input type="color" id="mixin" aria-label="Mix a color of your own"></label><div class="row pin"><button class="btn sm quiet" id="mixx">Close</button></div></div></div>
 <div class="sheet" id="more"><div class="panel oak"><h2>This board</h2><div class="row">
-  <button class="btn sm pine inonly" id="mshelf">Let everyone race it</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mvid">Make a video of this board</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
+  <button class="btn sm pine inonly" id="mshelf">Let everyone race it</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mvid">Make a video of this board</button><button class="btn sm pine" data-idea="builder">Suggest something to the game maker</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
 <div class="sheet" id="how"><div class="panel oak how"><h2>How it works</h2>
   <p><b>Build.</b> It starts as one tilted board. Add sections one after another: a river, diamond blocks, pegs, a staircase, a paddle wheel, a turntable. A Turn swings the board left or right, a Ramp, a Drop off or a Spiral bowl takes it down a level, and a Lift carries the marbles back up. Tap a section to change it, move it, replace it with another kind or take it out. Or add a Build your own section and put every block, bar, peg and bumper on it yourself.</p>
   <p><b>Test.</b> After every change, test marbles roll down it and the tag at the top says how long the winner takes and whether anything holds them up. Tap Test it to watch. Then change it and try again.</p>
@@ -364,8 +372,22 @@ html.locked #gate{display:flex}html.guest .inonly{display:none!important}html:no
   <p class="inonly"><b>Share.</b> Tap Let everyone race it and your board goes on everyone's shelf, where anyone who plays can race on it, make a copy, or try for its best time.</p><p class="guestonly"><b>Share.</b> Tap Send it to someone and your board goes as a link. Whoever opens it can race on it and change their own copy.</p>
   <p class="inonly"><b>Saving.</b> There is no Save button. Your boards and painted marbles save by themselves as you work, and they follow you: type the same name on your phone and your computer and they are on both.</p><p class="guestonly"><b>Saving.</b> There is no Save button. Your boards and painted marbles save by themselves on this device as you work.</p>
   <p><b>Show it off.</b> After a race, tap Make a video for a short clip you can post or send. In the builder, More has Make a video of this board, which shows it going together and then a race.</p>
+  <p><b>Ideas.</b> We are looking for feedback and suggestions to make Marble Maze more fun, more fiendish and more fantastic. <button class="ilink" data-idea="how">Tell the game maker</button></p>
+  <p class="appp"><b>As an app.</b> It can sit on your phone like any app, with nothing to download and no login. <button class="ilink" data-app="how">See how</button></p>
   <p class="small">Friends can each pick a marble on the same screen, too.</p>
   <div class="row pin"><button class="btn sm quiet" id="howx">Got it</button></div></div></div>
+<div class="sheet" id="ideasheet"><div class="panel oak" style="max-width:480px"><h2>Make the Maze more marvelous</h2>
+  <p>We are looking for feedback and suggestions: anything that would make Marble Maze more fun, more fiendish or more fantastic. A new kind of section, a rule, a race idea, something that bugged you. The game maker reads every one and will consider it.</p>
+  <textarea id="ideatext" maxlength="800" rows="5" placeholder="Type your idea here" aria-label="Your idea"></textarea>
+  <input id="ideawho" type="text" maxlength="20" autocomplete="off" placeholder="Your first name, if you like" aria-label="Your first name, if you like">
+  <p class="small" id="ideamsg" role="status"></p>
+  <div class="row pin"><button class="btn" id="ideago">Send it to the game maker</button><button class="btn sm quiet" id="ideax">Close</button></div></div></div>
+<div class="sheet" id="appsheet"><div class="panel oak how" style="max-width:520px"><h2>Make it an app on your phone</h2>
+  <p>Marble Maze is a web page that works like an app: its own icon, the whole screen, and it opens even with no signal. There is nothing to download and no login.</p>
+  <p id="appin" hidden><b>You are inside another app's browser.</b> First tap its menu (the three dots) and choose Open in browser, then follow the steps there.</p>
+  <button class="btn" id="appgo" hidden>Install it now</button>
+  <div id="appsteps"></div>
+  <div class="row pin"><button class="btn sm quiet" id="appx">Got it</button></div></div></div>
 <div class="sheet" id="vsheet"><div class="panel oak" style="max-width:430px"><h2>Your video</h2><video id="vplay" playsinline controls loop></video><p class="small" id="vnote"></p><div class="row pin"><button class="btn" id="vshare">Share it</button><button class="btn pine" id="vsave">Save it</button><button class="btn sm quiet" id="vclose">Close</button></div></div></div>
 <div class="sheet" id="ask"><div class="panel paper"><p id="askt"></p><div class="row" style="margin-top:18px"><button class="btn sm" id="askn"></button><button class="btn sm line" id="asky"></button></div></div></div>
 <div id="count"></div><div id="toast" role="status"></div><div id="load">Opening the workshop…</div>
