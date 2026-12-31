@@ -6,6 +6,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#24150d">
+<meta name="description" content="Build a wooden marble run, section by section. Test it, then race marbles down it. Free, in your browser, nothing to install.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Uncle Dave's Marble Maze">
+<meta property="og:title" content="Uncle Dave's Marble Maze: build a marble run and race on it">
+<meta property="og:description" content="Build a wooden marble board, section by section. Test it, then race marbles down it. Free, in your browser, nothing to install.">
+<meta property="og:url" content="https://popcornlove.net/marble-run/">
+<meta property="og:image" content="https://popcornlove.net/marble-run/img/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Colored marbles racing down a wooden board past pegs and painted blocks">
+<meta name="twitter:card" content="summary_large_image">
+<script src="js/track.js"></script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,6 +42,9 @@
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--oak-dark);color:var(--cream);font:400 16px/1.45 var(--sans);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-text-size-adjust:100%}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+/* while a video is being made the picture is a tall 9 by 16 frame in the middle of the screen, whatever the window's shape */
+html.vid #gl{inset:auto;left:50%;top:50%;width:min(100vw,56.25svh);height:auto;aspect-ratio:9/16;transform:translate(-50%,-50%);box-shadow:0 0 0 100vmax #120b07}
+#vid{align-items:center}#vidtop{align-self:center;margin-top:4px}#vplay{display:block;width:100%;max-height:50svh;border-radius:8px;background:#000;margin-bottom:10px}#vnote{color:rgba(243,232,203,.85);margin-bottom:6px}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input{font:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -68,7 +83,7 @@ h1,h2,h3{font-family:var(--serif);font-weight:700;letter-spacing:0}
 
 /* the family code */
 #gate{position:fixed;inset:0;z-index:50;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:var(--oak-dark) url(img/ui/bench.webp) center/cover;padding:20px}
-html.locked #gate{display:flex}
+html.locked #gate{display:flex}html.guest .inonly{display:none!important}html:not(.guest) .guestonly{display:none!important}#gback{color:var(--cream);text-decoration:underline;text-underline-offset:3px;padding:12px 16px;min-height:44px;font-size:16px}
 #gate img{width:min(86vw,420px);height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.6))}
 #gate form{max-width:380px;width:100%;padding:20px;text-align:center}
 #gate input{width:100%;font-size:20px;padding:12px;border-radius:6px;border:1.5px solid var(--pencil-soft);background:#fffaf0;color:var(--pencil);margin:14px 0;text-align:center;user-select:text;-webkit-user-select:text}
@@ -96,7 +111,8 @@ html.locked #gate{display:flex}
 .plan p{font-size:14px;color:var(--pencil-soft);margin:3px 0 12px;flex:1}
 .foot{display:flex;flex-wrap:wrap;gap:2px 6px;margin-top:22px;font-size:14px;align-items:center}
 .foot button{padding:10px 8px;min-height:44px;color:var(--cream);text-decoration:underline;text-decoration-color:rgba(243,232,203,.4);text-underline-offset:3px}
-.foot span{opacity:.6;padding:0 8px}
+.foot span{opacity:.6;padding:0 8px}.foot a{padding:10px 8px;min-height:44px;display:inline-flex;align-items:center;color:var(--cream);text-decoration:underline;text-decoration-color:rgba(243,232,203,.4);text-underline-offset:3px}
+#ckbar{position:fixed;left:12px;right:12px;bottom:calc(var(--sab) + 12px);z-index:60;max-width:640px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;font-size:15px;box-shadow:0 10px 30px rgba(0,0,0,.6)}#ckbar p{flex:1 1 260px;margin:0}#ckbar div{display:flex;gap:8px}#ckbar a{color:var(--red-deep)}
 
 /* building a board */
 .topbar{display:flex;gap:8px;align-items:center}
@@ -250,15 +266,15 @@ html.locked #gate{display:flex}
 </style>
 </head>
 <body>
-<script>try{if(!localStorage.getItem('ar.code')||!localStorage.getItem('ar.who'))document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
+<script>/* nobody needs a code to play (12/30): without one you are a guest, and your boards stay on this device */try{if(!localStorage.getItem('ar.code')||!localStorage.getItem('ar.who'))document.documentElement.classList.add('guest');if(localStorage.getItem('ar.code')&&!localStorage.getItem('ar.who'))document.documentElement.classList.add('locked')/* signed out with Not you?: straight to the name */}catch(e){document.documentElement.classList.add('guest')}</script>
 <div id="gate"><img src="img/ui/sign.webp" alt="Uncle Dave's Marble Maze" width="1100" height="437">
-  <form class="paper" id="gform"><p><b>Come on in.</b> Type the code you were sent.</p>
+  <form class="paper" id="gform"><p><b>Got a code?</b> Type the code you were sent, and your boards follow you to your phone and your computer.</p>
     <input id="gcode" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="The code" aria-label="The code">
     <button class="btn" id="ggo" type="submit">Open the workshop</button><p id="gmsg" role="status"></p></form>
   <form class="paper" id="gname" hidden><p><b>What's your name?</b> A first name is fine.</p>
     <input id="gwho" type="text" maxlength="14" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" placeholder="Your name" aria-label="Your name">
     <button class="btn" id="gwgo" type="submit">Start building</button><p class="small" id="gwtip">Use the same name on your phone and your computer, and your boards will be on both.</p><p id="gwmsg" role="status"></p></form>
-  <div class="paper" id="gsame" hidden><p id="gsamet"></p><button class="btn" id="gyes">Yes, that's me</button><button class="btn line" id="gnot">No, use another name</button></div></div>
+  <div class="paper" id="gsame" hidden><p id="gsamet"></p><button class="btn" id="gyes">Yes, that's me</button><button class="btn line" id="gnot">No, use another name</button></div><button id="gback" type="button">Not now, just play</button></div>
 <canvas id="gl"></canvas>
 
 <section class="scr" id="home">
@@ -266,11 +282,11 @@ html.locked #gate{display:flex}
   <div class="bench">
     <p class="lede">Build a marble board. Test it. Race on it.</p>
     <div class="start"><button class="btn" id="bnew">Build a new board</button><button class="btn pine" id="bpaint">Paint a marble</button><button class="btn pine" id="brand">Surprise board</button></div>
-    <h2 id="minehead">Your boards</h2><p class="shnote" id="minenote">Every board you build saves here by itself, on every phone and computer where you type your name.</p><div class="plans" id="mine"></div>
-    <h2 id="shhead">Everyone's shelf</h2><p class="shnote" id="shnote"></p><div class="plans" id="shelf"></div><button class="btn sm pine" id="shmore" style="display:none"></button>
+    <h2 id="minehead">Your boards</h2><p class="shnote" id="minenote"><span class="inonly">Every board you build saves here by itself, on every phone and computer where you type your name.</span><span class="guestonly">Every board you build saves here by itself, on this device.</span></p><div class="plans" id="mine"></div>
+    <h2 id="shhead" class="inonly">Everyone's shelf</h2><p class="shnote inonly" id="shnote"></p><div class="plans inonly" id="shelf"></div><button class="btn sm pine inonly" id="shmore" style="display:none"></button>
     <h2 id="marbhead">Your marbles</h2><div id="marbs"></div>
     <h2 id="tplhead">Ready-made boards</h2><div class="plans" id="tpls"></div>
-    <div class="foot"><span id="whoami"></span><button id="bwho">Not you?</button><button id="bhow">How it works</button><button class="bsnd">Sound on</button><button id="bver">Check for the latest version</button><span id="vno"></span></div>
+    <div class="foot"><span id="whoami"></span><button id="bwho">Not you?</button><button id="bhow">How it works</button><button class="bsnd">Sound on</button><button id="bver">Check for the latest version</button><a href="privacy/">Privacy</a><button data-cookie-choices>Cookie choices</button><span id="vno"></span></div>
   </div>
   <button class="btn sm pine" id="toboards"><span></span><svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
 </section>
@@ -322,11 +338,12 @@ html.locked #gate{display:flex}
   <div class="row"><button class="btn sm quiet" id="hcam">Camera</button><button class="btn sm quiet" id="hquit">Leave</button></div>
 </section>
 
+<section class="scr" id="vid"><div class="tag paper" id="vidtop">Making your video. Keep this screen open.</div><div class="sp"></div><div class="row"><button class="btn sm quiet" id="vidx">Cancel</button></div></section>
 <i id="satp"></i>
 <section class="scr" id="res">
   <div class="sp"></div>
   <div class="paper"><h2 id="rhead">Results</h2><div id="rlist"></div><p id="rnote"></p>
-    <div class="row"><button class="btn" id="ragain">Race again</button></div>
+    <div class="row"><button class="btn" id="ragain">Race again</button><button class="btn pine" id="rvid">Make a video</button></div>
     <div class="row three" style="margin-top:10px;flex-wrap:nowrap"><button class="btn sm line" id="rmarb">Pick marbles</button><button class="btn sm line" id="redit">Change board</button><button class="btn sm line" id="rhome">All boards</button></div></div>
   <div class="sp"></div>
 </section>
@@ -339,15 +356,17 @@ html.locked #gate{display:flex}
   <div class="row pin"><button class="btn" id="sgo">To the start line</button><button class="btn quiet" id="sx">Back</button></div></div></div>
 <div class="sheet" id="mix"><div class="panel oak" style="max-width:460px"><h2>Pick any color</h2><div class="paper" id="mixgrid"></div><label class="chip" id="mixany">Mix a color of your own<input type="color" id="mixin" aria-label="Mix a color of your own"></label><div class="row pin"><button class="btn sm quiet" id="mixx">Close</button></div></div></div>
 <div class="sheet" id="more"><div class="panel oak"><h2>This board</h2><div class="row">
-  <button class="btn sm pine" id="mshelf">Let everyone race it</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
+  <button class="btn sm pine inonly" id="mshelf">Let everyone race it</button><button class="btn sm pine" id="mshare">Send it to someone</button><button class="btn sm pine" id="mvid">Make a video of this board</button><button class="btn sm pine" id="mrand">Swap for a surprise</button><button class="btn sm pine" id="mclear">Start over</button><button class="btn sm pine" id="mdel">Delete this board</button><button class="btn sm quiet" id="mx">Close</button></div></div></div>
 <div class="sheet" id="how"><div class="panel oak how"><h2>How it works</h2>
   <p><b>Build.</b> It starts as one tilted board. Add sections one after another: a river, diamond blocks, pegs, a staircase, a paddle wheel, a turntable. A Turn swings the board left or right, a Ramp, a Drop off or a Spiral bowl takes it down a level, and a Lift carries the marbles back up. Tap a section to change it, move it, replace it with another kind or take it out. Or add a Build your own section and put every block, bar, peg and bumper on it yourself.</p>
   <p><b>Test.</b> After every change, test marbles roll down it and the tag at the top says how long the winner takes and whether anything holds them up. Tap Test it to watch. Then change it and try again.</p>
   <p><b>Race.</b> Pick a marble, or paint your own, and choose how many to race against, up to ten on the board. Nobody steers. The gate lifts, and the board decides.</p>
-  <p><b>Share.</b> Tap Let everyone race it and your board goes on everyone's shelf, where anyone who plays can race on it, make a copy, or try for its best time.</p>
-  <p><b>Saving.</b> There is no Save button. Your boards and painted marbles save by themselves as you work, and they follow you: type the same name on your phone and your computer and they are on both.</p>
+  <p class="inonly"><b>Share.</b> Tap Let everyone race it and your board goes on everyone's shelf, where anyone who plays can race on it, make a copy, or try for its best time.</p><p class="guestonly"><b>Share.</b> Tap Send it to someone and your board goes as a link. Whoever opens it can race on it and change their own copy.</p>
+  <p class="inonly"><b>Saving.</b> There is no Save button. Your boards and painted marbles save by themselves as you work, and they follow you: type the same name on your phone and your computer and they are on both.</p><p class="guestonly"><b>Saving.</b> There is no Save button. Your boards and painted marbles save by themselves on this device as you work.</p>
+  <p><b>Show it off.</b> After a race, tap Make a video for a short clip you can post or send. In the builder, More has Make a video of this board, which shows it going together and then a race.</p>
   <p class="small">Friends can each pick a marble on the same screen, too.</p>
   <div class="row pin"><button class="btn sm quiet" id="howx">Got it</button></div></div></div>
+<div class="sheet" id="vsheet"><div class="panel oak" style="max-width:430px"><h2>Your video</h2><video id="vplay" playsinline controls loop></video><p class="small" id="vnote"></p><div class="row pin"><button class="btn" id="vshare">Share it</button><button class="btn pine" id="vsave">Save it</button><button class="btn sm quiet" id="vclose">Close</button></div></div></div>
 <div class="sheet" id="ask"><div class="panel paper"><p id="askt"></p><div class="row" style="margin-top:18px"><button class="btn sm" id="askn"></button><button class="btn sm line" id="asky"></button></div></div></div>
 <div id="count"></div><div id="toast" role="status"></div><div id="load">Opening the workshop…</div>
 
@@ -362,7 +381,8 @@ const step = id => { ['gform', 'gname', 'gsame'].forEach(q => $(q).hidden = q !=
 const trouble = r => r.status === 429 ? 'Too many tries. Wait a while and try again.' : "Couldn't check just now. Try again in a minute.";
 window.__arGate = msg => { code = ''; document.documentElement.classList.add('locked'); step('gform'); $('gmsg').textContent = msg || ''; };
 if (document.documentElement.classList.contains('locked')) step(code ? 'gname' : 'gform');
-const come = async () => { const p = cloud.signIn(code, name); await Promise.race([p, new Promise(r => setTimeout(r, 5000))]); document.documentElement.classList.remove('locked'); document.activeElement && document.activeElement.blur(); seated(); };
+const come = async () => { const p = cloud.signIn(code, name); await Promise.race([p, new Promise(r => setTimeout(r, 5000))]); document.documentElement.classList.remove('locked', 'guest'); document.activeElement && document.activeElement.blur(); seated(); try { window.track && window.track('code_signin'); } catch (e) {} };
+$('gback').addEventListener('click', () => { if (!cloud.who()) { try { localStorage.removeItem('ar.code'); } catch (e) {} code = ''; } document.documentElement.classList.remove('locked'); document.activeElement && document.activeElement.blur(); });
 $('gform').addEventListener('submit', async e => {
   e.preventDefault(); const c = $('gcode').value.trim(), msg = $('gmsg'); if (!c) return; $('ggo').disabled = true; msg.textContent = 'Checking\u2026';
   try { const r = await cloud.hello(c); if (r.ok) { code = c; msg.textContent = ''; if (cloud.who()) { cloud.set('code', c); name = cloud.who(); await come(); } else step('gname'); } else msg.textContent = r.status === 403 ? "That's not the code. Try again." : trouble(r); }

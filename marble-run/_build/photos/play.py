@@ -18,16 +18,16 @@ The page is driven frame by frame (it does not run by itself), so always call g.
 Sound cannot be heard here, and nothing here can tell how a thumb feels on glass."""
 import http.server, threading, functools
 from playwright.sync_api import sync_playwright
-SIZES = {'iphone': (402, 874, 3, True, (59, 34)), 'iphone-max': (440, 956, 3, True, (62, 34)), 'iphone-wide': (874, 402, 3, True, (0, 21)), 'pc': (1440, 900, 1, False, None), 'pc-small': (1280, 720, 1, False, None), 'pc-big': (1920, 1080, 1, False, None)}
+SIZES = {'og': (1200, 630, 2, False, None), 'iphone': (402, 874, 3, True, (59, 34)), 'iphone-max': (440, 956, 3, True, (62, 34)), 'iphone-wide': (874, 402, 3, True, (0, 21)), 'pc': (1440, 900, 1, False, None), 'pc-small': (1280, 720, 1, False, None), 'pc-big': (1920, 1080, 1, False, None)}
 class _H(http.server.SimpleHTTPRequestHandler):
     def log_message(s, *a): pass
 class Game:
-    def __init__(self, site, size='iphone', url='', store=None):
+    def __init__(self, site, size='iphone', url='', store=None, guest=False):
         w, h, d, touch, safe = SIZES[size]; self.touch = touch; self.size = (w, h)
         self.srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(_H, directory=site)); threading.Thread(target=self.srv.serve_forever, daemon=True).start()
-        self.pw = sync_playwright().start(); self.b = self.pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'])
+        self.pw = sync_playwright().start(); self.b = self.pw.chromium.launch(args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'])
         self.c = self.b.new_context(viewport={'width': w, 'height': h}, device_scale_factor=min(d, 2), has_touch=touch)
-        init = "window.__arStop=true;window.__arApi='http://127.0.0.1:8791';if(!sessionStorage.getItem('seeded')){localStorage.setItem('ar.code','\"testmarbles\"');localStorage.setItem('ar.who','\"Tester\"');}" + ''.join("if(!sessionStorage.getItem('seeded'))localStorage.setItem(%r,%r);" % (k, v) for k, v in (store or {}).items()) + "sessionStorage.setItem('seeded','1');"
+        init = "window.__arStop=true;window.__arApi='http://127.0.0.1:8791';" + ("" if guest else "if(!sessionStorage.getItem('seeded')){localStorage.setItem('ar.code','\"testmarbles\"');localStorage.setItem('ar.who','\"Tester\"');}") + ''.join("if(!sessionStorage.getItem('seeded'))localStorage.setItem(%r,%r);" % (k, v) for k, v in (store or {}).items()) + "sessionStorage.setItem('seeded','1');"
         self.c.add_init_script(init); self.p = self.c.new_page(); self.errors = []
         self.p.on('pageerror', lambda e: self.errors.append(str(e))); self.p.on('console', lambda m: self.errors.append(m.text) if m.type == 'error' else None)
         self.base = f'http://127.0.0.1:{self.srv.server_port}/'; self.p.goto(self.base + url, wait_until='networkidle')

@@ -4,10 +4,14 @@ import * as cloud from './cloud.js';
 import * as THREE from './three.module.min.js';
 import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, moverAt, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts, flipPiece, ownFlip, SHAPE, TURNR, frameAt, placeAt, crossing } from './board.js';
 import { makeSim, step, openGate, standing, check, ahead, STEP } from './sim.js';
+import { VW, VH, canRecord, recStart, recStop, recFrame, recWarm } from './rec.js';
+const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) {} }; // counts only (js/track.js): never a name, a board's name or anything typed
+// making a video (js/rec.js): while VID.on the game is drawn tall, 720 by 1280, whatever the window's shape, and each picture is recorded
+const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v24';
+export const BUILD = 'ar-v25';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -30,7 +34,7 @@ const sun = new THREE.DirectionalLight(0xffe6c4, 3.1); sun.castShadow = true; su
 const fill = new THREE.DirectionalLight(0xdfe8ff, 0.5); scene.add(fill);
 let viewShift = 0, viewShiftX = 0, wallFit = null; const ENV = { map: null, users: [] };
 function resize() {
-  const w = window.innerWidth, h = window.innerHeight; renderer.setPixelRatio(Math.min(Q.high ? Q.dpr : Math.min(Q.dpr, 1.25), Math.max(1, Math.sqrt(3.2e6 / (w * h)))));  /* a big window on a sharp screen is drawn a little coarser: past about three million dots the eye gains nothing and the fans do the work */ renderer.setSize(w, h, false); if (POST.rt) POST.size();
+  const w = VID.on ? VW : window.innerWidth, h = VID.on ? VH : window.innerHeight; renderer.setPixelRatio(VID.on ? 1 : Math.min(Q.high ? Q.dpr : Math.min(Q.dpr, 1.25), Math.max(1, Math.sqrt(3.2e6 / (w * h)))));  /* a big window on a sharp screen is drawn a little coarser: past about three million dots the eye gains nothing and the fans do the work */ renderer.setSize(w, h, false); if (POST.rt) POST.size();
   camera.aspect = w / h; if (viewShift || viewShiftX) camera.setViewOffset(w, h, viewShiftX, viewShift, w, h); else camera.clearViewOffset(); camera.updateProjectionMatrix(); if (wallFit) wallFit();
 }
 window.addEventListener('resize', () => { resize(); if (G.mode === 'own') ownCam(); if (G.mode === 'paint') paintCam(); if (G.mode === 'home') { homeShift(); drawPlans(); } if (G.mode === 'ed') edShift(); if (G.mode === 'res') resShift(); }); window.addEventListener('orientationchange', () => setTimeout(resize, 300));
@@ -393,7 +397,7 @@ function floorBox(B) { const b = [1e9, -1e9, 1e9, -1e9]; for (const q of footpri
 let world = null;
 function buildWorld(B) {
   BB = B; if (world) { boardG.remove(world.g); scene.remove(world.legs); for (const grp of [world.g, world.legs]) grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); for (const k in world.own) { world.own[k].tx.dispose(); world.own[k].sh.material.dispose(); } }
-  { const need = new Set(B.secs.flatMap(s => [s.key, s.key + 'b', s.key + 'c'])), ks = Object.keys(PHOTO); if (ks.length > 14) for (const k of ks) if (!need.has(k)) { const m = PHOTO[k], i = ENV.users.indexOf(m); if (i >= 0) ENV.users.splice(i, 1); for (const c in texCache) if (texCache[c] === m.map) delete texCache[c]; m.map.dispose(); m.dispose(); delete PHOTO[k]; } } // a phone's memory: keep only the photos this board uses
+  { const need = new Set(B.secs.flatMap(s => [s.key, s.key + 'b', s.key + 'c'])), ks = Object.keys(PHOTO); if (ks.length > 14 && !VID.on) for (const k of ks) if (!need.has(k)) { const m = PHOTO[k], i = ENV.users.indexOf(m); if (i >= 0) ENV.users.splice(i, 1); for (const c in texCache) if (texCache[c] === m.map) delete texCache[c]; m.map.dispose(); m.dispose(); delete PHOTO[k]; } } // a phone's memory: keep only the photos this board uses
   const M = mats(), GG = geos(), g = new THREE.Group(), W = accs(), L = B.len, d = new THREE.Object3D();
   // the board itself, one section at a time: floor, tops and rail tops from that section's photo; then the rails, the base, a board across each end
   const pine = W.get('pine'), S = W.get('side'), lt = shade(.9), dm = shade(.62), PH = [], low = [], up = [0, 1, 0];
@@ -493,7 +497,7 @@ function sndWake() {
 }
 document.addEventListener('visibilitychange', () => { const c = SFX.ctx; if (!c) return; if (document.hidden) { SFX.away = true; try { const p = c.suspend(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } else sndWake(); });
 ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => { sndInit(); }, true)); window.addEventListener('pageshow', sndWake);
-const sndOk = () => SFX.ctx && SFX.on && SFX.ctx.state === 'running';
+const sndOk = () => SFX.ctx && (SFX.on || SFX.rec) && SFX.ctx.state === 'running'; // a video has the board's sounds even when this device's sound is switched off (the speakers stay quiet: master is at 0)
 function sndOut(node, pan) { const c = SFX.ctx; if (!c.createStereoPanner) { node.connect(SFX.bus); return null; } const s = c.createStereoPanner(); s.pan.value = pan; node.connect(s); s.connect(SFX.bus); return s; }
 const _sp = new THREE.Vector3();
 function sndPan(x, y) { bw(x, R, y, _sp); _sp.project(camera); return clamp(_sp.x, -1, 1) * .6; } // left and right as they are on the screen
@@ -525,9 +529,9 @@ function show(id) { document.querySelectorAll('.scr').forEach(s => s.classList.t
 function runs() { return store.get('boards', []); }
 // a board is kept only once something is done with it, and goes up to the person's own list (cloud.js) whenever it has really changed
 function saveRun(touched) { if (G.mode !== 'ed' || !G.id) return; if (touched) G.fresh = false; if (G.fresh) return; const all = runs(), i = all.findIndex(r => r.id === G.id), o = all[i], p = pack(G.pieces); if (o && o.name === G.name && o.p === p) return;
-  const same = o && o.p === p, rec = { ...(o || {}), id: G.id, name: G.name, p, best: same ? o.best : 0, by: same ? o.by : '' }; if (i >= 0) all[i] = rec; else all.unshift(rec); store.set('boards', all); cloud.touch(G.id); savedLine(); }
+  const same = o && o.p === p, rec = { ...(o || {}), id: G.id, name: G.name, p, best: same ? o.best : 0, by: same ? o.by : '' }; if (i >= 0) all[i] = rec; else { all.unshift(rec); track('board_kept', { sections: G.pieces.length }); } store.set('boards', all); cloud.touch(G.id); savedLine(); }
 // the line under the tag that says whether this board is kept (Uncle Dave, 12/30: "how do I make sure that a racing board design has been saved?")
-function savedLine() { const e = $('edsave'); if (!e) return; const w = G.fresh || !runs().some(r => r.id === G.id); e.className = w ? 'no' : ''; e.textContent = w ? 'Not saved yet. It saves by itself once you change it.' : cloud.C.off ? 'Saved on this device. It goes to your others when you\u2019re back online.' : 'Saved in Your boards'; }
+function savedLine() { const e = $('edsave'); if (!e) return; const w = G.fresh || !runs().some(r => r.id === G.id); e.className = w ? 'no' : ''; e.textContent = w ? 'Not saved yet. It saves by itself once you change it.' : !cloud.signedIn() ? 'Saved on this device, in Your boards' : cloud.C.off ? 'Saved on this device. It goes to your others when you\u2019re back online.' : 'Saved in Your boards'; }
 function dropRun(id) { const rec = runs().find(r => r.id === id); if (!rec) return; store.set('boards', runs().filter(r => r.id !== id)); cloud.gone(rec); if (rec.s) store.set('shelf', shelf().filter(q => q.id !== id)); }
 const shelf = () => store.get('shelf', []);
 function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if (!r) return; r.s = on ? 1 : 0; store.set('boards', all); store.set('shelf', shelf().filter(q => q.id !== id)); if (on) store.set('shelf', [{ id, n: r.name, p: r.p, b: r.by ? r.best : 0, w: r.by || '', o: cloud.who() }, ...shelf()]); cloud.touch(id); cloud.sync();
@@ -570,12 +574,12 @@ const secs = n => n === 1 ? '1 section' : n + ' sections';
 const bestLine = (b, w) => b && w ? `best time ${b.toFixed(1)} seconds, by ${esc(w)}` : '';
 function homeLists() {
   const mine = runs(), sh = shelf(), me = cloud.who(), low = me.toLowerCase(), lim = G.shelfAll ? sh.length : 9; $('minehead').style.display = $('minenote').style.display = mine.length ? '' : 'none';
-  $('mine').innerHTML = mine.map(r => { const id = esc(r.id), b = bestLine(r.best, r.by); return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${b ? ', ' + b : ''}</p><div class="row"><button class="btn sm" data-race="${id}">Race</button><button class="btn sm line" data-edit="${id}">Change it</button><span class="sp"></span><button class="del" data-del="${id}" aria-label="Delete ${esc(r.name)}">Delete</button></div><button class="onsh" data-sh="${id}" aria-pressed="${!!r.s}">${r.s ? '<b>On everyone\u2019s shelf.</b> Take it off' : 'Let everyone race it'}</button></article>`; }).join('');
+  $('mine').innerHTML = mine.map(r => { const id = esc(r.id), b = bestLine(r.best, r.by); return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${b ? ', ' + b : ''}</p><div class="row"><button class="btn sm" data-race="${id}">Race</button><button class="btn sm line" data-edit="${id}">Change it</button><span class="sp"></span><button class="del" data-del="${id}" aria-label="Delete ${esc(r.name)}">Delete</button></div>${me ? `<button class="onsh" data-sh="${id}" aria-pressed="${!!r.s}">${r.s ? '<b>On everyone\u2019s shelf.</b> Take it off' : 'Let everyone race it'}</button>` : `<button class="onsh" data-send="${id}">Send it to someone</button>`}</article>`; }).join('');
   $('shelf').innerHTML = sh.slice(0, lim).map(r => { const id = esc(r.id), b = bestLine(r.b, r.w), own = String(r.o).toLowerCase() === low; return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.n)}</h3><p>Built by ${own ? 'you' : esc(r.o)}${b ? '<br>' + b[0].toUpperCase() + b.slice(1) : '<br>Nobody has raced on it yet'}</p><div class="row"><button class="btn sm" data-sr="${id}">Race</button><button class="btn sm line" data-sc="${id}">Make a copy</button></div></article>`; }).join('');
   { const B0 = $('tpls').parentElement, S = ['shhead', 'shnote', 'shelf', 'shmore'].map($), at = sh.length ? $('marbhead') : $('tpls').nextElementSibling; for (const e of S) B0.insertBefore(e, at); } // an empty shelf goes below the ready-made boards, so it doesn't hide them
   { const n = mine.length + sh.length + TEMPLATES.length; $('toboards').firstElementChild.textContent = n + ' boards below'; moreBelow(); }
   $('shnote').textContent = cloud.C.off ? "Can't reach the shelf just now. Your boards are safe on this device and go up by themselves when you're back online." : sh.length ? 'Boards people have put out for everyone to race on. The best times are for the marbles people picked, not the computer\u2019s.' : 'Nothing here yet. Tap Let everyone race it under one of your boards and it shows up here for everyone who plays.';
-  $('shmore').style.display = sh.length > lim ? '' : 'none'; $('shmore').textContent = `Show all ${sh.length} boards`; $('whoami').textContent = me ? `Playing as ${me}` : '';
+  $('shmore').style.display = sh.length > lim ? '' : 'none'; $('shmore').textContent = `Show all ${sh.length} boards`; $('whoami').textContent = me ? `Playing as ${me}` : ''; $('bwho').textContent = me ? 'Not you?' : 'I have a code';
   $('marbhead').style.display = MINE.length ? '' : 'none'; $('marbs').innerHTML = MINE.map(m => `<div class="mrow paper">${mi({ cu: m.id })}<b>${esc(m.name)}</b><button class="btn sm line" data-repaint="${esc(m.id)}">Repaint</button><button class="del" data-bin="${esc(m.id)}" aria-label="Throw ${esc(m.name)} away">Throw away</button></div>`).join('');
   $('tpls').innerHTML = TEMPLATES.map((t, i) => `<article class="plan paper"><canvas data-p="${t.p}"></canvas><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm line" data-te="${i}">Change it</button></div></article>`).join('');
 }
@@ -669,12 +673,13 @@ function field() { const f = G.players.map(p => p.cu && mineRec(p.cu) ? { cu: p.
 const CAMS = ['Following the leader', 'Following my marble', 'From overhead', 'From the front'], CAMB = ['Camera: leader', 'Camera: mine', 'Camera: overhead', 'Camera: front'];
 function startRace(f, test, opt = {}) {
   $('setup').classList.remove('on'); const B = buildBoard(opt.pieces || G.pieces, { n: f.length }); buildWorld(B); highlight([], false);
-  rollStop(G.race); const sim = makeSim(B, f.length, (Math.random() * 1e9) | 0); for (let k = 0; k < 200; k++) step(sim); sim.hits.length = 0;
+  rollStop(G.race); const seed = opt.seed !== undefined ? opt.seed : (Math.random() * 1e9) | 0, sim = makeSim(B, f.length, seed); for (let k = 0; k < 200; k++) step(sim); sim.hits.length = 0; // the same seed and the same number of steps before the bar lifts (gs) give the same race again, which is how a video of a race is made after it has been run
   everyMesh().forEach(m => m.visible = false); f.forEach((p, k) => { const me = p.cu ? cuMesh(p.cu) : meshes[p.mi]; me.visible = true; me.quaternion.set(Math.random() - .5, Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); p.mesh = me; });
   const me = f.findIndex(p => p.human);
-  G.race = { B, sim, f, test, back: opt.back, phase: 'count', t: 0, acc: 0, ts: 1, slow: 0, slowT: 0, lead: -1, leadT: 0, cam: opt.cam !== undefined ? opt.cam : test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0 };
+  G.race = { B, sim, f, test, back: opt.back, phase: 'count', t: 0, acc: 0, ts: 1, slow: 0, slowT: 0, lead: -1, leadT: 0, cam: opt.cam !== undefined ? opt.cam : test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0, seed, ns: 0, gs: opt.gs || 0, vid: opt.vid || null };
+  if (G.race.vid) { G.race.cam = 0; G.race.me = -1; }
   if (G.race.me < 0 && G.race.cam === 1) G.race.cam = 0;
-  G.mode = 'race'; show('hud'); viewShift = viewShiftX = 0; resize(); $('hquit').textContent = test ? 'Back to building' : 'Leave'; $('hcam').textContent = CAMB[G.race.cam]; $('feed').classList.remove('on'); $('count').style.display = 'flex'; $('count').textContent = '3';
+  G.mode = 'race'; show(G.race.vid ? 'vid' : 'hud'); viewShift = viewShiftX = 0; resize(); if (!test && !G.race.vid) track('race_start', { marbles: f.length, people: f.filter(p => p.human).length, sections: (opt.pieces || G.pieces).length }); $('hquit').textContent = test ? 'Back to building' : 'Leave'; $('hcam').textContent = CAMB[G.race.cam]; $('feed').classList.remove('on'); $('count').style.display = G.race.vid ? 'none' : 'flex'; $('count').textContent = '3';
   sndInit(); hud(true);
 }
 function feed(t) { const e = $('feed'); e.textContent = t; e.classList.add('on'); clearTimeout(feed.t); feed.t = setTimeout(() => e.classList.remove('on'), 2600); }
@@ -685,8 +690,8 @@ function hud(force) {
 }
 // the race clock: it stops on the last marble's own time, though the race runs on for a second so that marble can settle in the slot (Uncle Dave, 12/30)
 function clock(r) { const s = r.sim, all = s.finished >= s.M.length, t = all ? Math.max(...s.M.map(m => m.fin)).toFixed(2) : s.raceT.toFixed(1); if (r.clk !== t) $('htime').textContent = r.clk = t; }
-function results() {
-  const r = G.race, st = standing(r.sim), win = st[0], wp = r.f[win.id]; G.mode = 'res'; show('res');
+function results(again) {
+  const r = G.race, st = standing(r.sim), win = st[0], wp = r.f[win.id]; G.mode = 'res'; show('res'); $('rvid').style.display = canRecord() ? '' : 'none'; if (!again) { recWarm(); track('race_finish', { secs: Math.round(r.sim.raceT), stuck: r.sim.jam || 0 }); }
   $('rhead').textContent = win.state !== 2 ? 'Nobody reached the finish' : wp.human ? does(wp.name, 'wins') + '!' : `${pdef(wp).name} wins`;
   $('rlist').innerHTML = st.map((m, k) => { const p = r.f[m.id], d = pdef(p); return `<div class="${p.human ? 'me' : ''}"><b>${k + 1}</b>${mi(p)}<span>${esc(p.human ? p.name + ', ' + d.name : d.name)}</span><em>${m.state === 2 ? (k ? '+' + (m.fin - win.fin).toFixed(2) : m.fin.toFixed(2) + ' s') : r.sim.jam ? 'stuck on the board' : 'still rolling'}</em></div>`; }).join('');
   const all = runs(), i = all.findIndex(x => x.id === G.id); let note = 'All results under protest. Uncle Dave'; if (r.sim.jam) { const sm = r.sim.M.find(q => q.state === 0), sec = sm ? sm.sec : 0; G.raceJam = { p: pack(G.pieces), sec }; note = `${r.sim.jam === 1 ? 'One marble' : r.sim.jam + ' marbles'} got stuck for good at ${pname(sec)}. Change that spot and test it again.`; }
@@ -698,6 +703,55 @@ function resShift() { if (G.mode !== 'res') return; const p = $('res').querySele
   viewShiftX = side ? Math.round((w - p.left) / 2) : 0; viewShift = side ? 0 : Math.round(h / 2 - (sat + p.top) / 2);
   if (B && !side) { const free = Math.max(120, p.top - sat - 16), L = B.slot[1] - B.finY + 5; bw(0, 0, (B.slot[1] + B.finY) / 2, ed.tgt2); ed.tgt.copy(ed.tgt2); ed.dist = ed.dist2 = clamp(L * .86 * h / (2 * Math.tan(camera.fov * PI / 360) * free), 52, 170); }
   resize(); }
+// ---------------------------------------------------------------- a video of a race (12/30). The race just run is run again, exactly (same seed, same steps before the bar lifts), drawn tall and recorded:
+// the start, a cut to the last stretch if the race is long, the finish, then a card with the winner and the address. js/rec.js does the recording and paints the words.
+function foresee(B, n, seed, gs) { const s = makeSim(B, n, seed); for (let k = 0; k < 200 + gs; k++) step(s); openGate(s); let k = 0; while (!s.done && s.raceT < 200 && k++ < 80000) { step(s); s.hits.length = 0; } const st = standing(s)[0]; return st && st.state === 2 ? st.fin : 0; }
+function vidBegin(kind) { VID.on = true; VID.kind = kind; VID.s = {}; VID.out = null; SFX.rec = true; document.documentElement.classList.add('vid'); $('count').style.display = 'none'; resize();
+  try { recStart(canvas, SFX.ctx ? { ctx: SFX.ctx, node: SFX.bus } : null); } catch (e) { VID.on = false; SFX.rec = false; document.documentElement.classList.remove('vid'); resize(); toast('This device can\u2019t make the video. Your phone\u2019s own screen recording will work instead.', 5200); track('video_fail'); return false; }
+  show('vid'); return true; }
+function vidPlan(B, n, seed, gs, a = 9) { const tw = foresee(B, n, seed, gs), v = { tw, limit: (tw || 26) + 9, fade: 0, tagT: 0 }; if (tw > a + 25) { v.cut = [a, tw - 9.5]; v.tag = Math.round(v.cut[1] - v.cut[0]) + ' seconds later'; } return v; }
+function vidOfRace() {
+  const o = G.race; if (!o || VID.on || G.mode !== 'res') return; if (!canRecord()) { toast('This browser can\u2019t make videos. Try it on a phone, or in Chrome.', 4000); return; } sndInit();
+  const f = o.f.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name, human: p.human } : { mi: p.mi || 0, name: p.name, human: p.human });
+  VID.prev = o; if (!vidBegin('race')) { VID.prev = null; return; } startRace(f, false, { seed: o.seed, gs: o.gs, vid: vidPlan(o.B, f.length, o.seed, o.gs) });
+}
+function vidRace(r, dt) {
+  const v = r.vid, sim = r.sim, s = VID.s; if (v.over) return;
+  s.count = r.phase === 'count' ? String(clamp(3 - Math.floor(r.t / .8), 1, 3)) : r.gateT < .75 ? 'GO!' : ''; s.clock = r.phase === 'count' ? '' : (sim.finished >= sim.M.length ? Math.max(...sim.M.map(m => m.fin)).toFixed(2) : sim.raceT.toFixed(1));
+  if (v.cut && !v.cutDone && sim.raceT >= v.cut[0]) { v.fade = Math.min(1, v.fade + dt / .28); if (v.fade >= 1) { let k = 0; while (sim.raceT < v.cut[1] && k++ < 90000) { step(sim); r.ns++; sim.hits.length = 0; } r.n = sim.events.length; r.lead = standing(sim)[0].id; r.snap = true; v.cutDone = true; v.tagT = 2.4; } }
+  else if (v.cutDone && v.fade > 0) v.fade = Math.max(0, v.fade - dt / .28);
+  s.fade = v.fade; v.tagT -= dt; s.tag = v.tagT > 0 ? v.tag : '';
+  if (!v.endAt) { if (sim.done || sim.finished >= Math.min(3, sim.M.length) || (r.winT && r.t - r.winT > 5) || sim.raceT > v.limit) v.endAt = r.t + (sim.done ? 1 : 1.4); }
+  else if (r.t >= v.endAt) { if (!v.card) { const w = standing(sim)[0], p = r.f[w.id], nm = p.human && p.name !== 'You' && !/^Player \d$/.test(p.name) ? p.name : pdef(p).name; v.card = w.state === 2 ? { head: nm + ' wins!', line: w.fin.toFixed(2) + ' seconds, ' + sim.M.length + ' marbles' } : { head: 'Nobody made it down', line: 'This board needs work' }; v.cardT = 0; }
+    v.cardT += dt; s.card = { ...v.card, a: v.cardT / .3 }; if (v.cardT > 3.2) vidEnd(false); }
+}
+async function vidEnd(cancel) {
+  if (!VID.on) return; const r = G.race, kind = VID.kind; if (r && r.vid) r.vid.over = true; VID.on = false; SFX.rec = false; document.documentElement.classList.remove('vid'); rollStop(r); $('count').style.display = 'none'; camera.up.set(0, 1, 0);
+  if (kind === 'race' && VID.prev) { G.race = VID.prev; VID.prev = null; G.race.f.forEach(p => { if (p.mesh) p.mesh.visible = true; }); results(true); } else { G.race = null; editor(); }
+  const out = await recStop(); if (cancel) return; if (!out) { toast('The video didn\u2019t come out on this device. Your phone\u2019s own screen recording will work instead.', 5200); track('video_fail'); return; }
+  VID.out = out; track('video_made', { secs: Math.round(out.secs), kind }); vidSheet();
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && VID.on) vidEnd(true); });
+function vidFile() { const o = VID.out; return o ? new File([o.blob], 'marble-maze.' + o.ext, { type: o.type }) : null; }
+function vidSheet() { const o = VID.out, v = $('vplay'); if (VID.url) URL.revokeObjectURL(VID.url); VID.url = URL.createObjectURL(o.blob); v.src = VID.url; v.muted = !SFX.on; const f = vidFile(); let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [f] })); } catch (e) {}
+  $('vshare').style.display = can ? '' : 'none'; $('vsave').className = can ? 'btn pine' : 'btn'; $('vnote').textContent = o.ext === 'webm' ? 'This browser made a .webm file. Facebook takes it. For Instagram, make the video on a phone.' : can ? 'Share it opens your own share menu: pick Instagram, Facebook, Messages, or Save Video.' : 'Save it, then add it to a post.'; $('vsheet').classList.add('on'); const p = v.play(); if (p && p.catch) p.catch(() => {}); }
+function vidClose() { const v = $('vplay'); try { v.pause(); } catch (e) {} $('vsheet').classList.remove('on'); }
+async function vidShare() { const f = vidFile(); if (!f) return; try { $('vplay').pause(); } catch (e) {} try { await navigator.share({ files: [f], title: "Uncle Dave's Marble Maze", text: 'Build your own marble board and race it: https://popcornlove.net/marble-run/?from=video' }); track('video_share'); } catch (e) { if (e && e.name !== 'AbortError') { toast('Couldn\u2019t open the share menu. Use Save it.', 3600); } } }
+function vidSave() { const o = VID.out; if (!o) return; const a = document.createElement('a'); a.href = VID.url; a.download = 'marble-maze.' + o.ext; document.body.appendChild(a); a.click(); a.remove(); track('video_save'); }
+// a video of a board: it goes together on the bench one section at a time, then marbles race down it
+function vidOfBoard() {
+  if (VID.on || G.mode !== 'ed') return; if (!canRecord()) { toast('This browser can\u2019t make videos. Try it on a phone, or in Chrome.', 4000); return; } if (!G.pieces.length) { toast('Add a section first.'); return; } sndInit(); saveRun();
+  const P = G.pieces.slice(); clearTimeout(G.chk); G.sel = -1; highlight([], false); VID.b = { P, k: 0, t: 0, per: clamp(9 / P.length, .3, .8), hold: 0 }; VID.prev = null; if (!vidBegin('build')) return; G.mode = 'vidb'; viewShift = viewShiftX = 0; resize(); vidBuildStep(true); VID.s.tag = 'Start with an empty board';
+}
+function vidBuildStep(snap) { const b = VID.b; G.T = buildBoard(b.P.slice(0, b.k), { n: 9 }); buildWorld(G.T); parkMarbles(G.T); shadowBox(world.mid.x, world.mid.y, world.mid.z, 200); if (b.k) lookAt(b.k); else fitCam(snap); if (b.k) { knock('wood', .75, .78 + Math.random() * .2, 0); knock('wood', .4, 1.05, 0, .045); VID.s.tag = PIECES[b.P[b.k - 1].t].name; } }
+function vidBuild(dt) {
+  const b = VID.b, n = b.P.length; b.t += dt; VID.s.clock = ''; VID.s.count = '';
+  if (b.k < n) { if (b.t >= (b.k ? b.per : 1.1)) { b.t = 0; b.k++; vidBuildStep(); } return; }
+  if (!b.hold) { if (b.t < b.per + .15) return; b.hold = 1; b.t = 0; fitCam(); VID.s.tag = n === 1 ? 'One section. Now race it.' : n + ' sections. Now race it.'; return; }
+  if (b.t < 2.3) return;
+  const f = G.players && G.players.length ? field() : [0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), seed = (Math.random() * 1e9) | 0, B = buildBoard(G.pieces, { n: f.length });
+  VID.s.tag = ''; startRace(f, false, { seed, gs: 864, vid: vidPlan(B, f.length, seed, 864, 6) });
+}
 function leave() { const r = G.race; if (!r) return; $('count').style.display = 'none'; rollStop(r); camera.up.set(0, 1, 0); if (r.back === 'own') ownOpen(OW.i); else if (r.test || G.from === 'ed') editor(); else home(); }
 function endTest() { const r = G.race, st = r.sim.events.filter(e => e.k === 'stall').length, w = standing(r.sim)[0]; camera.up.set(0, 1, 0); if (r.back === 'own') { ownOpen(OW.i); return; } editor(); toast(r.sim.jam ? `Test done: ${r.sim.jam} marble${r.sim.jam > 1 ? 's' : ''} never got through. The tag at the top says where.` : st ? `Test done: marbles were held up ${st} time${st > 1 ? 's' : ''}. The line at the top says where.` : `Test done: every marble made it down. The winner took ${w.fin.toFixed(1)} seconds.`, 3600); }
 
@@ -705,15 +759,16 @@ const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
 const Y1 = new THREE.Vector3(0, 1, 0), _pk = new THREE.Vector3(), _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _dq = new THREE.Quaternion(), _up = new THREE.Vector3();
 function raceFrame(dt) {
   const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt;
-  if (r.phase === 'count') { const n = 3 - Math.floor(r.t / .8); if (n <= 0) { r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); beep(true); r.gateT = 0; } else { if (r.bn !== n && (sndOk() || !SFX.on || !SFX.ctx || r.t % .8 > .3)) { r.bn = n; beep(false); } if ($('count').textContent !== String(n)) $('count').textContent = n; } } // beep, beep, beep, go, and the bar lifting
+  if (r.phase === 'count') { const n = 3 - Math.floor(r.t / .8); if (n <= 0) { if (r.vid) while (r.ns < r.gs) { step(sim); r.ns++; } else r.gs = r.ns; r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r || VID.on) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); beep(true); r.gateT = 0; } else { if (r.bn !== n && (sndOk() || !SFX.on || !SFX.ctx || r.t % .8 > .3)) { r.bn = n; beep(false); } if ($('count').textContent !== String(n)) $('count').textContent = n; } } // beep, beep, beep, go, and the bar lifting
   // a photo finish is slowed down, and nothing else is (Uncle Dave, 12/30: "it appears to slow down at the end, no matter what"; the old rule, two marbles close together in the funnel, went off in 55 races of 100
   // for about nine seconds). When the leader is on its way into the slot the finish is worked out ahead on a copy: only if the second will be home within a quarter of a second does it slow, from just before the line to just after the second one crosses
   if (r.phase === 'go' && !r.test && r.slow === 0 && sim.finished === 0 && M.length > 1) { let y = 0; for (const m of M) if (m.y > y) y = m.y; if (y > B.slot[0] - 16 && (r.look = (r.look || 0) + 1) % 4 === 1) { const a = ahead(sim, .5); if (a && a.first < .42) { r.slow = a.gap < PHOTO_GAP ? 1 : 2; if (r.slow === 1) { r.slowT = 0; feed('Photo finish'); } } } }
   if (!r.test && r.phase === 'go') { const nx = standing(sim).find(m => m.state !== 2), top = Math.min(3, M.length), was = r.finCam; // the finish is filmed looking down into the funnel as the first ones come home, then the camera goes back to the rest
-    r.finCam = (sim.finished < top && nx && nx.y > B.finY - 22 && (r.cam !== 1 || sim.finished === 0)) || (r.winT > 0 && r.t - r.winT < 1.6); if (was && !r.finCam) r.snap = true; }
+    r.finCam = (sim.finished < top && nx && nx.y > B.finY - 22 && (r.cam !== 1 || sim.finished === 0)) || (r.winT > 0 && r.t - r.winT < 1.6) || !!(r.vid && r.vid.endAt); if (was && !r.finCam) r.snap = true; }
   if (r.slow === 1) { r.slowT += dt; if (sim.finished > 1 && !r.slowE) r.slowE = r.slowT; if ((r.slowE && r.slowT - r.slowE > .35) || r.slowT > 5) { r.slow = 2; if (!r.finCam) r.snap = true; } }
   r.ts = lerp(r.ts, r.slow === 1 ? .3 : 1, 1 - Math.exp(-dt * 6));
-  r.acc = Math.min(r.acc + dt * r.ts, .06); while (r.acc >= STEP) { step(sim); r.acc -= STEP; }
+  r.acc = Math.min(r.acc + dt * r.ts, .06); while (r.acc >= STEP) { if (r.vid && r.phase === 'count' && r.ns >= r.gs) { r.acc = 0; break; } step(sim); r.ns++; r.acc -= STEP; }
+  if (r.vid) vidRace(r, dt);
   if (r.phase !== 'count') { r.gateT += dt; const k = Math.min(1, r.gateT * 4); world.gate.position.y = k * 4.6; world.gate.rotation.x = -k * .5; }
   spinParts(sim.t);
   // marbles: where they are, and turning as they roll
@@ -731,7 +786,7 @@ function raceFrame(dt) {
   }
   smear(r); raceCam(dt, r, st);
   r.hudT += dt; if (r.hudT > .25) { r.hudT = 0; hud(); } else clock(r);
-  if (sim.done || (r.winT && r.t - r.winT > 45)) { r.endT += dt; if (r.endT > (r.test ? .8 : 1.6)) { rollStop(r); if (r.test) endTest(); else results(); } }
+  if (!r.vid && (sim.done || (r.winT && r.t - r.winT > 45))) { r.endT += dt; if (r.endT > (r.test ? .8 : 1.6)) { rollStop(r); if (r.test) endTest(); else results(); } }
 }
 // where the board passes over itself the upper stretch would hide the race below it. Whatever stands between the camera and the marbles is cut away from above (CUT, a level lid on what is drawn) and comes back once it is out of the way
 const CUT = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e4);
@@ -910,7 +965,7 @@ let last = performance.now(), fpsT = 0, fpsN = 0;
 // how many pictures a second are worth drawing (12/30, Uncle Dave: "My laptop fans are humming"). Full speed only for a race, the workbench, painting, and while someone is moving the view; a still board barely needs any
 let lastHand = 0; for (const t of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'click', 'resize']) window.addEventListener(t, () => { lastHand = performance.now(); }, { passive: true, capture: true });
 function pace(now) {
-  if (G.mode === 'race') return 60; const busy = now - lastHand < 1500; if (G.mode === 'home') return $('home').scrollTop > $('home').querySelector('.hero').offsetHeight ? 5 : 30; if (G.mode === 'res') return busy ? 60 : 30;
+  if (VID.on) return 30; if (G.mode === 'race') return 60; const busy = now - lastHand < 1500; if (G.mode === 'home') return $('home').scrollTop > $('home').querySelector('.hero').offsetHeight ? 5 : 30; if (G.mode === 'res') return busy ? 60 : 30;
   if (busy || (G.mode === 'ed' && (Math.abs(ed.az - ed.az2) > .002 || Math.abs(ed.el - ed.el2) > .002 || Math.abs(ed.dist - ed.dist2) > .3 || ed.tgt.distanceToSquared(ed.tgt2) > .05))) return 60;
   if (G.mode === 'ed' && world) return world.belts.length || world.B.movers.length || world.B.zones.length ? 30 : 8; return 15;
 }
@@ -923,7 +978,7 @@ function tick(dt) {
   else if (G.mode === 'own') { lidOff(); ownFrame(); }
   else if (G.mode === 'paint') { lidOff(); paintFrame(); }
   else { lidOff();
-    const now = performance.now();
+    const now = performance.now(); if (G.mode === 'vidb') vidBuild(dt); if (G.mode === 'race') return;
     if (G.mode === 'home') ed.az2 = PI + Math.sin(now * .00022) * .3;
     if (G.mode === 'res' && G.race) { ed.az2 = G.resA + Math.sin(now * .0003) * .7; const sim = G.race.sim; G.race.acc = Math.min(G.race.acc + dt, .06); while (G.race.acc >= STEP) { step(sim); G.race.acc -= STEP; } sim.M.forEach((m, k) => placeMarble(G.race.f[k].mesh, m)); spinParts(sim.t); }
     else spinParts(now * .001);
@@ -932,8 +987,8 @@ function tick(dt) {
     if (camera.fov !== 46) { camera.fov = 46; camera.updateProjectionMatrix(); } camera.up.set(0, 1, 0); camera.lookAt(ed.tgt);
     if (G.mode !== 'load' && world) shadowBox(ed.tgt.x, ed.tgt.y, ed.tgt.z, clamp(ed.dist * .75, 90, 520));
   }
-  wall.visible = G.mode === 'home'; backdrop.visible = ground.visible = !wall.visible; const bn = G.mode === 'ed' || G.mode === 'own' || (G.mode === 'race' && G.race && G.race.test); ground.position.y = bn ? -84 : 0; if (bn !== ground.userData.bn) { ground.userData.bn = bn; ground.userData.dark = ground.userData.dark || ground.material; ground.material = bn ? MAT.floor || (MAT.floor = new THREE.MeshLambertMaterial({ map: tex('ui/benchtop', () => flatTex('#4a3524', '#3d2b1c'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.MirroredRepeatWrapping, rep: [.95, 1.45] }), color: 0x6f625a })) : ground.userData.dark; scene.fog.far = bn ? 2400 : BG_R * .5; scene.fog.color.set(bn ? 0x1a100a : 0x0b0a09); } if (world) { world.props.visible = !wall.visible && !bn; world.bench.visible = bn; }
-  placeBlobs(); POST.focus = G.mode === 'race' && G.race ? G.race.focus || 60 : G.mode === 'paint' ? PB.D : ed.dist; POST.blur = G.mode === 'race' || G.mode === 'paint' ? 1 : G.mode === 'own' ? 0 : G.mode === 'home' ? .1 : .5; if (!window.__arSkip) POST.draw();
+  wall.visible = G.mode === 'home'; backdrop.visible = ground.visible = !wall.visible; const bn = G.mode === 'ed' || G.mode === 'vidb' || G.mode === 'own' || (G.mode === 'race' && G.race && G.race.test); ground.position.y = bn ? -84 : 0; if (bn !== ground.userData.bn) { ground.userData.bn = bn; ground.userData.dark = ground.userData.dark || ground.material; ground.material = bn ? MAT.floor || (MAT.floor = new THREE.MeshLambertMaterial({ map: tex('ui/benchtop', () => flatTex('#4a3524', '#3d2b1c'), { ws: THREE.MirroredRepeatWrapping, wt: THREE.MirroredRepeatWrapping, rep: [.95, 1.45] }), color: 0x6f625a })) : ground.userData.dark; scene.fog.far = bn ? 2400 : BG_R * .5; scene.fog.color.set(bn ? 0x1a100a : 0x0b0a09); } if (world) { world.props.visible = !wall.visible && !bn; world.bench.visible = bn; }
+  placeBlobs(); POST.focus = G.mode === 'race' && G.race ? G.race.focus || 60 : G.mode === 'paint' ? PB.D : ed.dist; POST.blur = G.mode === 'race' || G.mode === 'paint' ? 1 : G.mode === 'own' ? 0 : G.mode === 'home' ? .1 : .5; if (!window.__arSkip) POST.draw(); if (VID.on) recFrame(VID.s);
 }
 
 // ---------------------------------------------------------------- fingers on the builder
@@ -971,6 +1026,7 @@ $('home').addEventListener('click', e => { const b = e.target.closest('button');
   if (d.repaint) { paintOpen(d.repaint, 'home'); return; }
   if (d.bin) { const rec = mineRec(d.bin); if (rec) ask(`Throw ${rec.name} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== d.bin); store.set('mine', MINE); cloud.goneMarble(d.bin); home(); }); return; }
   if (d.race || d.edit) { const rec = runs().find(r => r.id === (d.race || d.edit)); if (!rec) return; if (d.edit) openRun(rec); else { G.pieces = unpack(rec.p); G.name = rec.name; G.id = rec.id; G.sid = null; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } }
+  if (d.send) { const r = runs().find(q => q.id === d.send); if (r) sendRun(r.name, r.p); return; }
   if (d.sh) { const r = runs().find(q => q.id === d.sh); if (r) { shelve(r.id, !r.s); homeLists(); drawPlans(); } return; }
   if (b.id === 'shmore') { G.shelfAll = true; homeLists(); drawPlans(); return; }
   if (d.sr || d.sc) { const r = shelf().find(q => q.id === (d.sr || d.sc)); if (!r) return; const own = runs().find(q => q.id === r.id); if (d.sc) openRun({ p: r.p, name: r.n }, true); else { G.pieces = unpack(r.p); G.name = r.n; G.id = own ? r.id : null; G.sid = own ? null : r.id; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } return; }
@@ -1000,14 +1056,15 @@ on('badd', () => openPal(-1)); on('swap', () => { if (G.sel >= 0) openPal(G.sel)
 on('palx', () => $('pal').classList.remove('on'));
 on('btest', () => { saveRun(); G.from = 'ed'; startRace([0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), true); });
 on('brace', () => { saveRun(true); G.from = 'ed'; setupSheet(); $('setup').classList.add('on'); });
-on('edmore', () => { const r = runs().find(q => q.id === G.id); $('mshelf').textContent = r && r.s ? 'Take it off everyone\u2019s shelf' : 'Let everyone race it'; $('more').classList.add('on'); });
+on('edmore', () => { $('mvid').style.display = canRecord() ? '' : 'none'; recWarm(); const r = runs().find(q => q.id === G.id); $('mshelf').textContent = r && r.s ? 'Take it off everyone\u2019s shelf' : 'Let everyone race it'; $('more').classList.add('on'); });
 on('mshelf', () => { saveRun(true); $('more').classList.remove('on'); const r = runs().find(q => q.id === G.id); if (r) shelve(r.id, !r.s); });
-on('bwho', () => switchWho()); on('mx', () => $('more').classList.remove('on'));
+on('bwho', () => cloud.signedIn() ? switchWho() : window.__arGate && window.__arGate('')); on('mx', () => $('more').classList.remove('on'));
 on('mrand', () => { $('more').classList.remove('on'); ask('Swap this board for a surprise one?', 'Yes, surprise me', 'Keep mine', () => { G.pieces = randomRun(); G.sel = -1; changed(); }); });
 on('mclear', () => { $('more').classList.remove('on'); ask('Take every section out and start over?', 'Start over', 'Keep it', () => { G.pieces = []; G.sel = -1; changed(); }); });
 on('mdel', () => { $('more').classList.remove('on'); ask(`Delete "${G.name}" for good?`, 'Delete it', 'Keep it', () => { dropRun(G.id); G.id = null; G.mode = 'x'; home(); }); });
-on('mshare', async () => { const url = location.origin + location.pathname + '?run=' + pack(G.pieces) + '&name=' + encodeURIComponent(G.name); $('more').classList.remove('on');
-  try { if (navigator.share) await navigator.share({ title: "Uncle Dave's Marble Maze", text: `Race on my marble board, "${G.name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') { ask('', 'Done', '', () => {}); $('askt').innerHTML = 'Copy this link and send it:<input class="name paper" id="asklink" readonly style="width:100%;margin-top:12px">'; $('asklink').value = url; $('asklink').focus(); $('asklink').select(); } } });
+on('mshare', () => { $('more').classList.remove('on'); sendRun(G.name, pack(G.pieces)); });
+async function sendRun(name, p) { const url = location.origin + location.pathname + '?run=' + p + '&name=' + encodeURIComponent(name); track('board_send');
+  try { if (navigator.share) await navigator.share({ title: "Uncle Dave's Marble Maze", text: `Race on my marble board, "${name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') { ask('', 'Done', '', () => {}); $('askt').innerHTML = 'Copy this link and send it:<input class="name paper" id="asklink" readonly style="width:100%;margin-top:12px">'; $('asklink').value = url; $('asklink').focus(); $('asklink').select(); } } }
 $('players').addEventListener('click', e => { const x = e.target.closest('button[data-px]'); if (x) { G.players.splice(+x.dataset.px, 1); G.active = 0; setupSheet(); return; } const r = e.target.closest('.prow'); if (r && +r.dataset.p !== G.active && e.target.tagName !== 'INPUT') { G.active = +r.dataset.p; setupSheet(); } });
 $('players').addEventListener('focusin', e => { const i = e.target.dataset.pn; if (i !== undefined && +i !== G.active) { G.active = +i; document.querySelectorAll('.prow').forEach((r, k) => r.classList.toggle('on', k === G.active)); } });
 $('players').addEventListener('input', e => { const i = e.target.dataset.pn; if (i !== undefined) { G.players[+i].name = e.target.value.slice(0, 14); store.set('players', G.players); } });
@@ -1017,6 +1074,7 @@ on('sgo', () => { G.players.forEach((p, i) => { if (!p.name.trim()) p.name = 'Pl
 on('sx', () => { $('setup').classList.remove('on'); if (G.mode !== 'res' && G.from === 'home') { G.homeT = null; home(); } });
 on('hcam', () => { const r = G.race; if (!r) return; do { r.cam = (r.cam + 1) % 4; } while (r.cam === 1 && r.me < 0); if (!r.test) store.set('cam', r.cam); $('hcam').textContent = CAMB[r.cam]; feed(CAMS[r.cam]); });
 on('hquit', () => { const r = G.race; if (!r) return; if (r.test) leave(); else ask('Leave this race?', 'Leave', 'Keep watching', leave); });
+on('rvid', () => vidOfRace()); on('vidx', () => vidEnd(true)); on('vclose', () => vidClose()); on('vshare', () => vidShare()); on('vsave', () => vidSave()); on('mvid', () => { $('more').classList.remove('on'); vidOfBoard(); });
 on('ragain', () => { const f = G.race.f.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name, human: p.human } : { mi: p.mi || 0, name: p.name, human: p.human }); startRace(f, false); });
 $('rlist').addEventListener('scroll', e => { const L = e.currentTarget; L.classList.toggle('more', L.scrollTop + L.clientHeight < L.scrollHeight - 6); }, { passive: true });
 on('rmarb', () => { setupSheet(); $('setup').classList.add('on'); });
@@ -1073,11 +1131,11 @@ cloud.C.changed = () => { MINE = store.get('mine', []); MINE.forEach(r => cuMat(
   if (G.mode === 'ed' && G.id && !G.fresh && !document.querySelector('.sheet.on')) { const r = runs().find(q => q.id === G.id); if (r && !store.get('dirty', {})[r.id] && (r.p !== pack(G.pieces) || r.name !== G.name)) { G.pieces = unpack(r.p); G.name = r.name; G.sel = -1; editor(); toast('This board was changed on your other device. Here is the newest one.', 3600); } } }, 0); };
 cloud.C.swapped = (a, b) => { if (G.id === a) { G.id = b; const r = G.name.slice(0, 24) + ' (2)'; G.name = r; if (G.mode === 'ed') $('edname').value = r; } toast('That board was changed on another device too, so both are kept. Yours has a (2) after its name.', 5000); };
 cloud.C.full = () => toast('That is all the boards one person can keep. Delete one to make room.', 4000);
-cloud.C.locked = () => window.__arGate && window.__arGate('The code has changed. Type the new one.');
+cloud.C.locked = () => { document.documentElement.classList.add('guest'); if (G.mode === 'home') homeLists(); window.__arGate && window.__arGate('The code has changed. Type the new one.'); };
 async function switchWho() { const go = () => { cloud.signOut(); location.reload(); }; await cloud.sync(); const n = cloud.waiting();
   ask(n ? `${n === 1 ? 'Something' : 'Some things'} you made here ${n === 1 ? 'has' : 'have'} not been saved online yet, and will be lost. Switch anyway?` : `Stop playing as ${cloud.who()} on this device? Your boards are kept. Type the same name to get them back.`, n ? 'Switch and lose them' : 'Switch', 'Stay', go); }
 export function seated() { G.players = store.get('players', null); if (G.players && G.players[0]) { G.players[0].name = cloud.who(); store.set('players', G.players); } if (G.mode === 'home') { homeLists(); drawPlans(); } } // called when the name has been typed; a board that was sent is already open behind the screen
 if (cloud.signedIn()) cloud.sync();
 setInterval(() => { if (G.mode === 'home' && document.visibilityState === 'visible' && cloud.signedIn()) cloud.sync(); }, 45000);
-window.__ar = { frame, cloud, runs, shelf, get MINE() { return MINE; }, SFX, ownOpen, paintOpen, OW, PB, micon, boardPt, pDab, pLay, open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
+window.__ar = { VID, vidOfRace, vidOfBoard, vidEnd, frame, cloud, runs, shelf, get MINE() { return MINE; }, SFX, ownOpen, paintOpen, OW, PB, micon, boardPt, pDab, pLay, open: (p, name) => newRun(unpack(p), name || 'Test board'), G, ed, tick, frame, renderer, scene, camera, startRace, editor, home, select, addPiece, meshes, MARBLES, get world() { return world; }, field, results, setQuality, boardG, POST, shot(l) { shadowBox(l.x, l.y, l.z, 70); placeBlobs(); POST.focus = camera.position.distanceTo(l) * .95; POST.blur = 1; POST.draw(); } };
 requestAnimationFrame(frame);

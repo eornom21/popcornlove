@@ -16,16 +16,16 @@ with sync_playwright() as pw:
         p.goto(B+url,wait_until='networkidle'); p.wait_for_timeout(700); return p
     F="n=>{window.__arSkip=1;for(let i=0;i<n;i++)__ar.tick(1/60);window.__arSkip=0;__ar.tick(1/60)}"
     def enter(p,code,name,same=None):
-        p.fill('#gcode',code); p.click('#ggo'); p.wait_for_timeout(500)
+        p.evaluate("window.__arGate('')"); p.fill('#gcode',code); p.click('#ggo'); p.wait_for_timeout(500)
         if name is None: return
         p.fill('#gwho',name); p.click('#gwgo'); p.wait_for_timeout(600)
         if same is not None: p.click('#gyes' if same else '#gnot'); p.wait_for_timeout(700)
     names=lambda p:p.evaluate("__ar.runs().map(r=>r.name)")
     sync=lambda p:(p.evaluate("__ar.cloud.sync()"),p.wait_for_timeout(500))
     old={'mb.code':'x','ar.boards':json.dumps([{'id':'roldone1','name':'From before','p':'rv000-pg00','t':1,'best':12.5}])}
-    ph=dev(402,874,True,old); ok('old family code does not open it',ph.evaluate("document.documentElement.classList.contains('locked')")); ph.screenshot(path='/tmp/g1.png')
+    ph=dev(402,874,True,old); ok('old family code does not sign anyone in',ph.evaluate("document.documentElement.classList.contains('guest')")); ph.screenshot(path='/tmp/g1.png')
     enter(ph,'wrong one',None); ok('wrong code said',"not the code" in ph.inner_text('#gmsg'),ph.inner_text('#gmsg'))
-    ph.fill('#gcode','TEST marbles'); ph.click('#ggo'); ph.wait_for_timeout(500); ph.screenshot(path='/tmp/g2.png'); ph.fill('#gwho','Uncle Dave'); ph.click('#gwgo'); ph.wait_for_timeout(900)
+    ph.evaluate("window.__arGate('')"); ph.fill('#gcode','TEST marbles'); ph.click('#ggo'); ph.wait_for_timeout(500); ph.screenshot(path='/tmp/g2.png'); ph.fill('#gwho','Uncle Dave'); ph.click('#gwgo'); ph.wait_for_timeout(900)
     ok('in',not ph.evaluate("document.documentElement.classList.contains('locked')")); ok('older board is his now',sql("select owner,name from boards")==[{'owner':'uncle dave','name':'From before'}],sql("select * from boards"))
     # build on the phone
     ph.click('#bnew'); ph.wait_for_timeout(200); ok('new board is empty',ph.evaluate("__ar.G.pieces.length")==0); ph.evaluate("__ar.addPiece('rv');__ar.addPiece('dm')"); ph.fill('#edname','River thing'); ph.click('#edback'); ph.wait_for_timeout(200); sync(ph)

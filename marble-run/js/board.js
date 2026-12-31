@@ -384,7 +384,7 @@ export function secAt(B, y) { const s = B.secs; let lo = 0, hi = s.length - 1; w
 
 // ---------------------------------------------------------------- ready-made runs
 export const TEMPLATES = [
-  { name: 'The Two-Minute Board', blurb: 'Twenty-four sections, about two minutes: the long one, like the board in the video', p: 'rv100-dm10-is10-tr000-pg10-sl1-br100-tt00-ln0-fn0-ac0-sn100-wd0-br110-dm00-bp1-is01-tr101-pg11-tt11-ln1-sn021-sl0-br001' },
+  { name: 'The Two-Minute Board', blurb: 'Twenty-four sections and about two minutes: the long one', p: 'rv100-dm10-is10-tr000-pg10-sl1-br100-tt00-ln0-fn0-ac0-sn100-wd0-br110-dm00-bp1-is01-tr101-pg11-tt11-ln1-sn021-sl0-br001' },
   { name: 'Over and Under', blurb: 'Turns, ramps and drops: the board goes all the way round and passes underneath itself', p: 'rv000-tn00-pg00-tn00-rm10-tn00-dm00-tn00-dp0-tt00-tn10-ln0' },
   { name: 'Switchback', blurb: 'Back and forth down the hill, then up the lift and round again', p: 'dm00-tn01-rm00-bp0-tn11-dp1-ln0-tn01-lf1-pg00-tn11-br000' },
   { name: 'The One-Minute Board', blurb: 'River, diamonds, islands, pegs, bars, the turntable, the snake', p: 'rv100-dm10-is10-tr000-pg10-br100-tt00-ln0-wd0-sn000-fn0-sl0-bp0' },

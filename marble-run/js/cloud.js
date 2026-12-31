@@ -16,7 +16,7 @@ async function post(path, body, keep) { const r = await fetch(API + path, { meth
 export const hello = (code, name) => post('/hello', { code, name });
 
 export function signIn(code, name) { // boards already on this device become this person's
-  set('code', code); set('who', name); const d = {}; for (const r of get('boards', [])) d[r.id] = 1; set('dirty', d); const m = {}; for (const r of get('mine', [])) m[r.id] = 1; set('mdirty', m); return sync(); }
+  set('code', code); set('who', name); drop('times'); const d = {}; for (const r of get('boards', [])) d[r.id] = 1; set('dirty', d); const m = {}; for (const r of get('mine', [])) m[r.id] = 1; set('mdirty', m); return sync(); }
 export const waiting = () => Object.keys(get('dirty', {})).length + Object.keys(get('gone', {})).length + Object.keys(get('mdirty', {})).length + Object.keys(get('mgone', {})).length;
 export function signOut() { ['who', 'boards', 'mine', 'dirty', 'gone', 'mdirty', 'mgone', 'times', 'players', 'shelf'].forEach(drop); }
 
