@@ -960,5 +960,29 @@
    "J",
    "[excited] They are nose to tail at the front of this race!"
   ]
+ ],
+ "j-start3p": [
+  [
+   "J",
+   "[excited] Down they go! We are underway at the Cat's Eye Derby!"
+  ]
+ ],
+ "j-ghostp": [
+  [
+   "J",
+   "[excited] The chef's ghost is on the course!"
+  ]
+ ],
+ "r-ghostp": [
+  [
+   "R",
+   "[matter-of-fact] That's the chef, Jim. He goes where he wants."
+  ]
+ ],
+ "r-protestp": [
+  [
+   "R",
+   "[matter-of-fact] You know who loves a protest, Jim? Whoever is losing."
+  ]
  ]
 }

@@ -9,10 +9,21 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Aggie Run">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Cat's Eye Derby">
+<meta name="description" content="A free 3D marble racing game. Six glass marbles, six downhill courses, two announcers. Watch a race or steer your own. No download, no login.">
+<meta property="og:title" content="Cat's Eye Derby">
+<meta property="og:description" content="Six glass marbles, one hill, two announcers. Watch a race or steer your own. Free, no download, no login.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://catseyederby.com/">
+<meta property="og:image" content="https://catseyederby.com/img/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="derby.webmanifest">
+<script>/* two faces: the public one is this page as written; the family one adds js/family.js (see its first lines) */
+window.__mbPub=/(^|\.)catseyederby\.com$/.test(location.hostname)||/[?&]pub=1/.test(location.search);
+if(__mbPub){document.documentElement.classList.add('pub');document.write('<script src="js/track.js?v=37"><\/script>')}else document.write('<script src="js/family.js?v=37"><\/script>')</script>
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Aggie Run</title>
+<title>Cat's Eye Derby</title>
 <style>
 @font-face{font-family:Bungee;src:url(fonts/bungee.woff2) format('woff2');font-display:swap}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -30,6 +41,21 @@ h1,h2,.big,.btn,#count,#banner,#hpos,#rhead{font-family:Bungee,Impact,'Arial Bla
 .sp{flex:1}
 .panel{background:rgba(10,16,34,.78);border-radius:20px;padding:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 12px 40px rgba(0,0,0,.45);width:100%;max-width:520px;margin:0 auto}
 .dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 12%,var(--c) 38%,color-mix(in srgb,var(--c) 55%,#000) 100%);box-shadow:0 0 0 1.5px rgba(255,255,255,.75);vertical-align:-2px;margin-right:8px;flex:none}
+html:not(.pub) .pubonly,html.pub .famonly{display:none!important}
+html.pub #title h1{font-size:clamp(36px,10.5vw,84px)}
+.appp{margin-top:12px;background:rgba(255,248,230,.94);color:#2a1c08;border:0;border-radius:12px;padding:10px 14px;font:14px/1.35 system-ui,sans-serif;max-width:420px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+html.asapp .appp{display:none!important}
+#title .foot a{color:#fff;padding:10px}
+.sheet{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,9,22,.72);z-index:60;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 14px);overflow:auto;touch-action:pan-y}
+.sheet.on{display:flex}.sheet h2{font-size:22px;margin-bottom:8px;color:#ffe066}.sheet ol{margin:6px 0 6px 22px}.sheet li{margin:6px 0}
+.sheet textarea,.sheet input{width:100%;margin-top:8px;border-radius:10px;border:0;padding:10px;font:16px system-ui,sans-serif;user-select:text;-webkit-user-select:text}
+.sheet h3{font:700 15px system-ui,sans-serif;margin-top:10px}
+#vplay{width:100%;max-height:52vh;border-radius:12px;background:#000}
+#vidbar{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:none;z-index:55;justify-content:center;align-items:center;gap:12px;text-shadow:0 2px 6px #000}
+html.vid #vidbar{display:flex}html.vid .scr{display:none!important}
+html.vid #gl{inset:auto;left:50%;top:50%;width:min(100vw,56.25vh);height:min(100vh,177.78vw);transform:translate(-50%,-50%)}
+#ckbar{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);z-index:70;background:rgba(10,16,34,.95);border-radius:14px;padding:12px 14px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#ckbar a{color:#ffe066}#ckbar div{display:flex;gap:10px;justify-content:flex-end;margin-top:8px}#ckbar .btn{font-size:14px;min-height:40px;padding:8px 16px}
 /* title */
 #title{background:linear-gradient(180deg,rgba(8,14,34,.15) 0,rgba(8,14,34,0) 40%,rgba(8,14,34,.9) 100%),url(img/hero.webp) center/cover,linear-gradient(#2f6fb8,#14213d);align-items:center;text-align:center;pointer-events:auto}
 #title h1{font-size:clamp(44px,13vw,92px);line-height:.92;margin-top:5vh;color:#ffe066;text-shadow:0 4px 0 #a8321a,0 8px 0 #5a1408,0 14px 26px rgba(0,0,0,.55);transform:rotate(-3deg)}
@@ -159,22 +185,21 @@ body[data-watch="1"] #pushw{display:none}
 </style>
 </head>
 <body>
-<script>try{if(!localStorage.getItem('mb.code')||!localStorage.getItem('mb.who'))document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}</script>
-<div id="gate"><form class="panel" id="gform"><h1>Aggie<br>Run</h1><p><b>Family only.</b> Type the family code, the same one as Monroe Xmas.</p>
-  <input id="gcode" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Family code" aria-label="Family code">
-  <button class="btn" id="ggo" type="submit">Let me in</button><p id="gmsg" role="status"></p></form>
-  <div class="panel" id="gwho" hidden><h2>Who's playing?</h2><p>So the family can challenge you to a race.</p><div id="gnames"></div></div></div>
+<script>if(window.__mbFam){try{if(!localStorage.getItem('mb.code')||!localStorage.getItem('mb.who'))document.documentElement.classList.add('locked')}catch(e){document.documentElement.classList.add('locked')}}</script>
+<div id="gate"></div>
 <canvas id="gl"></canvas><div id="joy"></div>
 
 <section class="scr on" id="title">
-  <h1>Aggie<br>Run</h1>
-  <p class="by">Dreamed up by Uncle Dave</p>
+  <h1>Cat’s Eye<br>Derby</h1>
+  <p class="by" id="tby"></p>
   <div class="sp"></div>
   <div class="row"><button class="btn" id="bwatch">Watch a race</button><button class="btn" id="bplay">Play a race</button></div>
-  <div class="row" style="margin-top:12px"><button class="btn" id="bchal" style="background:linear-gradient(#ff8a70,#d0261c);color:#fff;box-shadow:0 5px 0 #7a120c,0 10px 22px rgba(0,0,0,.4)">Challenge someone</button></div>
-  <div class="row" style="margin-top:12px"><button class="btn gold2" id="bcup">Monroe Cup</button><button class="btn ghost" id="brec">Family records</button></div>
+  <div class="row famonly" style="margin-top:12px"><button class="btn" id="bchal" style="background:linear-gradient(#ff8a70,#d0261c);color:#fff;box-shadow:0 5px 0 #7a120c,0 10px 22px rgba(0,0,0,.4)">Challenge someone</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn gold2" id="bcup">Race a Cup</button><button class="btn ghost" id="brec">Your records</button></div>
   <p class="foot" style="margin-top:10px"><button id="bhow">How to play</button></p>
-  <p class="foot"><button class="bsnd">Sound on</button> · <button class="bann">Announcer on</button><br><button id="bver">Check for the latest version</button><br><span id="vno"></span><br><button id="bwho"></button></p>
+  <p class="foot"><button class="bsnd">Sound on</button> · <button class="bann">Announcer on</button><br><button id="bver">Check for the latest version</button><br><span id="vno"></span><span class="famonly"><br><button id="bwho"></button></span></p>
+  <button class="appp pubonly" data-app="front"><b>Make this an app on your phone.</b> No download, no login. Tap to see how.</button>
+  <p class="foot pubonly"><button data-idea="front">Suggest something</button> · <a href="privacy/">Privacy</a> · <button data-cookie-choices>Cookie choices</button></p>
 </section>
 
 <section class="scr" id="pick">
@@ -188,7 +213,7 @@ body[data-watch="1"] #pushw{display:none}
 </section>
 
 <section class="scr" id="course">
-  <h2 id="ctitle">Pick your course</h2><p class="lnote" id="cupnote" style="display:none;text-align:center;margin-bottom:8px;text-shadow:0 2px 6px #000">Three races. 10 points for a win, then 7, 5, 3, 2, 1. The Monroe Cup is the first three courses, the Ferguson Cup the other three.</p>
+  <h2 id="ctitle">Pick your course</h2><p class="lnote" id="cupnote" style="display:none;text-align:center;margin-bottom:8px;text-shadow:0 2px 6px #000">Three races. 10 points for a win, then 7, 5, 3, 2, 1. The Backyard Cup is the first three courses, the Orchard Cup the other three.</p>
   <div class="lapsrow" id="cupsel" style="display:none"></div><div class="lapsrow ctlrow" id="cctl"></div><div class="lapsrow ctlrow" id="cstyle"></div><div class="lapsrow" id="claps"></div>
   <div id="clist"></div>
   <div class="row" style="margin-top:14px"><button class="btn cuponly" id="cupgo">Start the Cup</button><button class="btn ghost" id="cback">Change marble</button><button class="btn ghost bhome">Main menu</button></div>
@@ -211,7 +236,7 @@ body[data-watch="1"] #pushw{display:none}
 <section class="scr" id="results">
   <div class="panel"><div id="rhead"></div><p id="rtime"></p><div id="rphoto"></div><div id="rtro"></div><ol class="res" id="rlist"></ol><div id="rcup"></div><p id="rnote"></p>
   <div class="row"><button class="btn" id="ragain">Race again</button></div>
-  <div class="row" style="margin-top:12px"><button class="btn ghost" id="rreplay">Watch the replay</button></div>
+  <div class="row" style="margin-top:12px"><button class="btn ghost" id="rreplay">Watch the replay</button><button class="btn ghost" id="rvideo">Make a video</button></div>
   <div class="row" style="margin-top:12px"><button class="btn ghost" id="rcourse">New course</button><button class="btn ghost" id="rmarble">New marble</button></div>
   <div class="row" style="margin-top:12px"><button class="btn ghost bhome">Main menu</button></div></div>
 </section>
@@ -231,19 +256,23 @@ body[data-watch="1"] #pushw{display:none}
 </section>
 <section class="scr" id="podium">
   <div class="sp"></div>
-  <div class="panel"><h2 id="pohead" style="text-align:center;color:#ffe066"></h2><div id="potro"></div><ol class="res" id="polist"></ol><p style="text-align:center;font-style:italic;font-size:13px;opacity:.85;margin-bottom:10px">All results under protest.  — Uncle Dave</p>
+  <div class="panel"><h2 id="pohead" style="text-align:center;color:#ffe066"></h2><div id="potro"></div><ol class="res" id="polist"></ol><p style="text-align:center;font-style:italic;font-size:13px;opacity:.85;margin-bottom:10px" id="pounder">All results under protest.</p>
   <div class="row"><button class="btn" id="poagain">Another Cup</button><button class="btn ghost bhome">Main menu</button></div></div>
 </section>
 <section class="scr" id="records">
-  <h2>Family records</h2>
+  <h2 id="rech">Your records</h2>
   <div class="panel recs" style="margin-top:10px">
     <h3>Fastest times</h3><div class="lapsrow" id="reclaps"></div><div id="rectimes"></div>
-    <h3>The family table</h3><div id="recwins"></div>
+    <h3 id="rech2">Your wins</h3><div id="recwins"></div>
     <h3>Your trophies</h3><div id="rectro"></div>
   </div>
   <div class="row" style="margin-top:12px"><button class="btn ghost bhome">Main menu</button></div>
 </section>
 
+<div class="sheet" id="appsheet" role="dialog" aria-modal="true" aria-label="Make this an app"><div class="panel"><h2>Make this an app</h2><div id="appbody"></div><div class="row" style="margin-top:14px"><button class="btn" id="appinst" style="display:none">Install it now</button><button class="btn ghost" data-close>Close</button></div></div></div>
+<div class="sheet" id="ideasheet" role="dialog" aria-modal="true" aria-label="Suggest something"><div class="panel"><h2>Bright ideas wanted</h2><p class="lnote">A course you’d like, something Jim should say, a thing that annoyed you: type it here and the game maker will read it.</p><textarea id="ideatext" maxlength="800" rows="5" placeholder="Your idea"></textarea><input id="ideaname" maxlength="30" placeholder="Your first name (optional)" autocomplete="off"><p id="ideamsg" role="status"></p><div class="row" style="margin-top:10px"><button class="btn" id="ideago">Send it</button><button class="btn ghost" data-close>Close</button></div></div></div>
+<div class="sheet" id="vsheet" role="dialog" aria-modal="true" aria-label="Your video"><div class="panel"><h2>Your video</h2><video id="vplay" playsinline controls loop></video><p class="lnote" id="vnote"></p><div class="row" style="margin-top:10px"><button class="btn" id="vshare">Share it</button><button class="btn ghost" id="vsave">Save it</button><button class="btn ghost" data-close>Close</button></div></div></div>
+<div id="vidbar"><b>Making your video…</b><button class="btn ghost" id="vidstop">Cancel</button></div>
 <div id="tut"><div class="panel"><small id="tutn"></small><div id="tutpic"></div><h2 id="tuth"></h2><p id="tutp"></p>
   <div class="row" style="margin-top:14px"><button class="btn ghost" id="tutskip">Skip</button><button class="btn" id="tutnext">Next</button></div></div></div>
 <div id="invite"><b id="invt"></b><div class="row" style="margin-top:8px"><button class="btn" id="invy">Race</button><button class="btn ghost" id="invn">Not now</button></div></div>
@@ -251,26 +280,11 @@ body[data-watch="1"] #pushw{display:none}
 
 <script type="module">
 import { BUILD } from './js/game.js';
+import './js/extras.js';
 const $ = id => document.getElementById(id);
 $('vno').textContent = 'Version ' + BUILD.replace('mb-v', '');
 const toast = t => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; setTimeout(() => e.style.display = 'none', 2600); };
-// the family code is checked by the Monroe Xmas service; nothing secret lives in this page
-const PEOPLE = ['Nate', 'Courtenay', 'Will', 'Abby', 'Charlie', 'Vivi', 'Amy', 'Grandma', 'Uncle Dave', 'Taylor', 'Miguel', 'Arcelia'];
-const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem('mb.' + k) || ''; localStorage.setItem('mb.' + k, v); } catch (e) { return ''; } };
-const askWho = () => { $('gform').hidden = true; $('gwho').hidden = false; $('gnames').innerHTML = PEOPLE.map(p => `<button class="chipb" data-n="${p}">${p}</button>`).join(''); };
-if (ls('code') && !ls('who')) askWho();
-$('gnames').addEventListener('click', e => { const b = e.target.closest('button[data-n]'); if (!b) return; ls('who', b.dataset.n); if (!ls('dev')) ls('dev', 'mb' + Math.random().toString(36).slice(2, 12)); location.reload(); });
-$('gform').addEventListener('submit', async e => {
-  e.preventDefault(); const code = $('gcode').value.trim(), msg = $('gmsg'); if (!code) return;
-  $('ggo').disabled = true; msg.textContent = 'Checking\u2026';
-  try {
-    const r = await fetch(window.__mbApi ? window.__mbApi.replace('/sync', '/push/key') : 'https://monroe-holidays.natemonroe21.workers.dev/push/key', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
-    if (r.ok) { ls('code', code); msg.textContent = ''; askWho(); }
-    else if (r.status === 403) msg.textContent = "That's not the code. Try again.";
-    else msg.textContent = "Couldn't check just now. Try again in a minute.";
-  } catch (err) { msg.textContent = "Couldn't check. Are you online?"; }
-  $('ggo').disabled = false;
-});
+if (window.__mbFam) window.__mbFam.dom();
 let reg = null;
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => reg = r).catch(() => {});
 $('bver').addEventListener('click', async () => {
