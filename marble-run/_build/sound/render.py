@@ -4,7 +4,7 @@ SR = 32000
 def rd(p):
     w = wave.open(p); a = np.frombuffer(w.readframes(w.getnframes()), '<i2').astype(float) / 32768; return a, w.getframerate()
 MAP = {0: ('wood', 1, .9), 1: ('peg', 1, .7), 2: ('bumper', 1, .7), 3: ('wood', 1.12, .9), 4: ('clear', 1, .8), 5: ('glass', 1, 1), 6: ('drop', 1, .8), 7: ('wood', .8, .5), 8: ('wood', .86, .8)}
-PRM = dict(hit_ref=40, hit_pow=.8, hit_gain=1.3, roll_gain=.3, roll_ref=40, roll_pow=1.1, roll_r0=.8, roll_rk=90, att=55, floor=.25)
+PRM = dict(hit_ref=40, hit_pow=.8, hit_gain=1.3, roll_gain=.5, roll_ref=40, roll_pow=1.1, roll_r0=.72, roll_rk=75, att=55, floor=.25)
 def render(race, adir, prm=PRM, seed=1):
     K, ksr = rd(os.path.join(adir, 'knocks.wav')); Rb, rsr = rd(os.path.join(adir, 'roll.wav')); T = json.load(open('table.json'))['table']; rng = np.random.default_rng(seed)
     fr = race['frames']; nf = len(fr); n = int((nf / 60 + .5) * SR); y = np.zeros(n); foc = np.zeros(nf); f = fr[0]['f']
@@ -15,10 +15,12 @@ def render(race, adir, prm=PRM, seed=1):
         nm, rate, kg = MAP[k]; o, d = T[nm][rng.integers(len(T[nm]))]; rate *= (1 + (rng.random() - .5) * .14) * (.94 + .12 * min(1, v / 50)); seg = K[int(o * ksr): int((o + d) * ksr)]
         m = int(len(seg) / rate * SR / ksr); s = np.interp(np.arange(m) * rate * ksr / SR, np.arange(len(seg)), seg); g = prm['hit_gain'] * kg * min(1.25, max(.02, (v / prm['hit_ref']) ** prm['hit_pow'])) * att(hy, foc[min(nf - 1, int(t * 60))])
         i0 = int(t * SR); y[i0:i0 + m] += s[:max(0, n - i0)] * g
-    ts = np.arange(n) / SR * 60; fi = np.arange(nf)
+    ts = np.arange(n) / SR * 60; fi = np.arange(nf); X = np.array([[q[0] for q in f['m']] for f in fr]); Y = np.array([[q[1] for q in f['m']] for f in fr]); VV = np.vstack([np.zeros((1, race['n'])), np.hypot(np.diff(X, axis=0), np.diff(Y, axis=0)) * 60]); VV[VV > 220] = 0  # real movement, as in game.js
+    for i in range(1, nf): VV[i] = VV[i - 1] + (VV[i] - VV[i - 1]) * .5
+    VV[VV < 1.5] = 0; Gq = prm['roll_gain'] * np.minimum(1.6, VV / prm['roll_ref']) ** prm['roll_pow'] * np.array([[att(Y[i, j], foc[i]) for j in range(race['n'])] for i in range(nf)]); rk = np.argsort(np.argsort(-Gq, axis=1), axis=1); Gq = Gq * np.array([1, .7, .45, .25, .1] + [0] * 20)[rk]  # the loudest few (ROLLW)
     for mi in range(race['n']):
-        v = np.array([fr[i]['m'][mi][2] * (0 if fr[i]['m'][mi][3] else 1) for i in range(nf)]); yy = np.array([fr[i]['m'][mi][1] for i in range(nf)])
-        g = prm['roll_gain'] * np.minimum(1.6, v / prm['roll_ref']) ** prm['roll_pow'] * att(yy, foc); rate = np.clip(prm['roll_r0'] + v / prm['roll_rk'], prm['roll_r0'], 1.45)
+        v = VV[:, mi]
+        g = Gq[:, mi]; rate = np.clip(prm['roll_r0'] + v / prm['roll_rk'], prm['roll_r0'], 1.5)
         gs = np.interp(ts, fi, g); ph = (np.cumsum(np.interp(ts, fi, rate) * rsr / SR) + rng.random() * len(Rb)) % len(Rb); i0 = ph.astype(int); fr_ = ph - i0; y += gs * (Rb[i0] * (1 - fr_) + Rb[(i0 + 1) % len(Rb)] * fr_)
     return y
 E = np.array([125 * 2 ** (i / 3) for i in range(22)])

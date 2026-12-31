@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v26';
+export const BUILD = 'ar-v27';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -513,11 +513,15 @@ function sndHits(r, sm) {
   H.length = 0;
 }
 // rolling: one quiet loop for each marble, its loudness and pitch following that marble's own speed
+const ROLLW = [1, .7, .45, .25, .1];
 function rollSet(r, sm) {
   const c = SFX.ctx, b = SFX.buf.roll, M = r.sim.M; if (!b || !sndOk()) return;
-  if (!r.rv || r.rvGen !== SFX.gen) { rollStop(r); r.rv = M.map(() => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); const p = sndOut(g, 0); s.start(0, Math.random() * b.duration); return { s, g, p }; }); r.rvGen = SFX.gen; }
-  const t = c.currentTime; for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k], v = m.hole > 0 || r.phase !== 'go' ? 0 : Math.hypot(m.vx, m.vy);
-    V.g.gain.setTargetAtTime(v < .8 ? 0 : .3 * Math.pow(Math.min(1.6, v / 40), 1.1) * sndNear(m.y, r.fz), t, .04); V.s.playbackRate.setTargetAtTime(clamp(.8 + v / 90, .8, 1.45) * sm, t, .06); if (V.p) V.p.pan.setTargetAtTime(sndPan(m.x, m.y), t, .08); }
+  if (!r.rv || r.rvGen !== SFX.gen) { rollStop(r); r.rv = M.map(() => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); const p = sndOut(g, 0); s.start(0, Math.random() * b.duration); return { s, g, p, v: 0, t: -1, x: 0, y: 0 }; }); r.rvGen = SFX.gen; }
+  // how fast each marble really moved since the last picture. (A marble at rest keeps a little speed in its sums, about 2.5, so by that the whole stack went on hissing after the race: Uncle Dave, 12/30, "it continues after the last marble stops rolling")
+  const t = c.currentTime, st = r.sim.t; for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k], dt = st - V.t; if (dt > 0) { const d = Math.hypot(m.x - V.x, m.y - V.y), w = d / dt; V.v = !(V.t >= 0) || w > 220 ? 0 : lerp(V.v || 0, w, .5); V.x = m.x; V.y = m.y; V.t = st; }
+    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) ? 0 : .5 * Math.pow(Math.min(1.6, V.v / 40), 1.1) * sndNear(m.y, r.fz); }
+  const L = r.rv.slice().sort((p, q) => q.q - p.q); L.forEach((V, i) => { V.w = ROLLW[i] || 0; }); // ten marbles rolling at full loudness run together into a hiss: the nearest and fastest few are heard, the rest hardly
+  for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k]; V.g.gain.setTargetAtTime(V.q * V.w, t, V.q ? .07 : .03); if (V.q) { V.s.playbackRate.setTargetAtTime(clamp(.72 + V.v / 75, .72, 1.5) * sm, t, .08); if (V.p) V.p.pan.setTargetAtTime(sndPan(m.x, m.y), t, .08); } }
 }
 function rollStop(r) { if (!r || !r.rv) return; for (const V of r.rv) { try { const t = V.g.context.currentTime; V.g.gain.setTargetAtTime(0, t, .05); V.s.stop(t + .4); } catch (e) {} } r.rv = null; }
 function sndLabels() { document.querySelectorAll('.bsnd').forEach(b => b.textContent = SFX.on ? 'Sound on' : 'Sound off'); }

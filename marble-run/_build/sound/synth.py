@@ -35,13 +35,27 @@ def drop(rng):
     def knock(f0, tau, g): m = int(SR * .15); return g * norm(.35 * norm(split(m, bed, rng, 3, 7, fx=1200)) + norm(modes(m, [(f0, 1, tau), (f0 * 2.2, .35, tau * .5), (f0 * 3.9, .12, tau * .3)], rng, det=.06)))
     a = knock(420, 16, 1); y[:len(a)] += a; d = int(SR * (.1 + rng.random() * .03)); b = knock(300, 22, .5); y[d:d + len(b)] += b[:n - d]; return fade(norm(y), 20)
 KINDS = [('glass', glass, 6), ('wood', wood, 6), ('peg', peg, 4), ('bumper', bumper, 3), ('clear', clear, 3), ('drop', drop, 2)]
-def roll(rng, secs=6.0, rate=1100, big=9):
-    n = int(RSR * secs); x = np.zeros(n + 800); k = rng.poisson(rate * secs); pos = rng.integers(0, n, k); np.add.at(x, pos, rng.lognormal(0, .8, k) * rng.choice([-1, 1], k))
-    kb = rng.poisson(big * secs); np.add.at(x, rng.integers(0, n, kb), rng.lognormal(.9, .35, kb) * rng.choice([-1, 1], kb))
-    m = int(RSR * .02); y = np.zeros(n); part = rng.integers(0, 16, n + 800)  # sixteen different tiny knocks, so no one colour of noise repeats
-    for q in range(16): ir = shaped(m, bed, rng, sr=RSR) * env(m, 2.5, sr=RSR, att_ms=.2); y += np.convolve(np.where(part == q, x, 0), ir)[:n]
-    lf = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / RSR); lf[f > 5] = 0; w = np.fft.irfft(lf, n); w /= w.std(); y = y * np.exp(.2 * w)
-    c = int(RSR * .5); t = np.linspace(0, np.pi / 2, c); y[:c] = y[:c] * np.sin(t) + y[-c:] * np.cos(t); y = y[:-c]; y = y * 10 ** (-24 / 20) / np.sqrt((y * y).mean()); return np.tanh(y / .8) * .8
+def roll(rng, secs=7.0, grains=95, taps=7, turn=4.6):
+    """one marble rolling on a wooden board (rebuilt 12/30: the first one was 1,100 tiny clicks a second, which is as good as static; Uncle Dave on his phone: "wind or hissing or static").
+    A few dozen separate little bumps a second, each a soft push that makes the board ring low and wooden, coming and going as the ball turns over. Made in a circle, so the loop has no seam."""
+    n = int(RSR * secs); t = np.arange(n) / RSR; m = int(RSR * .09); tm = np.arange(m) / RSR; y = np.zeros(n)
+    # the ball turning: rough and smooth sides come round again and again, never quite the same (whole turns in the loop)
+    turns = round(turn * secs); ph = 2 * np.pi * turns * t / secs; slow = np.zeros(n)
+    for k in range(1, 9): slow += rng.standard_normal() * np.sin(2 * np.pi * k * t / secs + rng.random() * 6.28) / 2
+    swell = np.exp(.55 * np.sin(ph + .9 * slow) + .3 * np.sin(2 * ph + 1.3 + slow) + .22 * slow)
+    BOARD = [(265, .5, 15), (430, .8, 12), (610, 1, 9.5), (850, .9, 7), (1180, .62, 4.8), (1650, .28, 3.2)]
+    kinds = []
+    for q in range(24):
+        r = np.zeros(m)
+        for f, a, tau in BOARD: r += a * rng.lognormal(0, .35) * np.sin(2 * np.pi * f * (1 + (rng.random() - .5) * .12) * tm) * np.exp(-tm / (tau / 1000))
+        w = int(RSR * (.0009 + .0007 * rng.random())); push = np.sin(np.pi * np.arange(w) / w) ** 2; kinds.append(np.convolve(r, push / push.sum())[:m])
+    def put(at, g): idx = (at + np.arange(m)) % n; y[idx] += g * kinds[rng.integers(24)]
+    for at in rng.integers(0, n, rng.poisson(grains * secs)): put(at, .5 * rng.lognormal(0, .75) * swell[at])
+    for at in rng.integers(0, n, rng.poisson(taps * secs)): put(at, 1.5 * rng.lognormal(0, .3) * swell[at] ** .5)
+    # a low rumble underneath, for speakers that can play it
+    X = np.fft.rfft(rng.standard_normal(n)); f = np.fft.rfftfreq(n, 1 / RSR); g = np.exp(-.5 * (np.log2(np.maximum(f, 1) / 190) / .55) ** 2); u = np.fft.irfft(X * g, n); y += .28 * y.std() * u / u.std() * swell
+    Y = np.fft.rfft(y); Y *= 1 / (1 + (f / 2300) ** 6) * (f / 110) ** 2 / (1 + (f / 110) ** 2); y = np.fft.irfft(Y, n)
+    y = y * 10 ** (-24 / 20) / np.sqrt((y * y).mean()); return np.tanh(y / .8) * .8
 def wav(path, x, sr):
     w = wave.open(path, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((np.clip(x, -1, 1) * 32767).astype('<i2').tobytes()); w.close()
 if __name__ == '__main__':
