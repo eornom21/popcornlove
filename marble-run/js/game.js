@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v27';
+export const BUILD = 'ar-v28';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -488,7 +488,7 @@ const HITK = [['wood', 1, .9], ['peg', 1, .7], ['bumper', 1, .7], ['wood', 1.12,
 function sndCtx(AC) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} const c = SFX.ctx = new AC(); SFX.master = c.createGain(); SFX.master.gain.value = SFX.on ? 1 : 0; SFX.bus = c.createDynamicsCompressor(); const q = SFX.bus; q.threshold.value = -9; q.knee.value = 6; q.ratio.value = 6; q.attack.value = .002; q.release.value = .09; q.connect(SFX.master); SFX.master.connect(c.destination); SFX.gen++; SFX.dead = false; SFX.away = false; }
 function sndInit() {
   if (SFX.ctx) { sndWake(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; sndCtx(AC);
-  ['knocks', 'roll'].forEach(n => fetch('audio/' + n + '.wav?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).then(d => { SFX.buf[n] = d; }).catch(() => {}));
+  ['knocks'].forEach(n => /* no rolling sound since v28 (12/30): two made-up ones were wrong (static, then a warbling tube). To bring rolling back, put a real recording of a marble on wood at audio/roll.wav and add 'roll' here; rollSet does the rest */ fetch('audio/' + n + '.wav?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).then(d => { SFX.buf[n] = d; }).catch(() => {}));
 }
 function sndWake() {
   const c = SFX.ctx; if (!c) return;
