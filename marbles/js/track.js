@@ -1,11 +1,11 @@
-/* Visitor counts for Cat's Eye Derby (Google Analytics G-XXXXXXXXXX, property to be made), with a cookie choice.
+/* Visitor counts for Cat's Eye Derby (Google Analytics G-TLS3SYFDTK, property to be made), with a cookie choice.
    The same rules as the coloring pages: visitors in Europe (EU, EEA, UK, Switzerland; by the browser's time zone) see a bar and
    Analytics loads only after they tap OK; everyone else gets it unless the browser sends Global Privacy Control or they chose
    "No thanks" under Cookie choices at the foot of the front screen. The choice is kept as mb.consent = "yes" | "no".
    Only counts are sent: window.track('race_start', {course: 'yard'}). Never a name, a marble's name or anything typed. A link can say where it was posted: ?from=fb-universe
    is counted as source facebook, campaign fb-universe (fb, ig, rd reddit, dc discord, mc marbleconnection, yt, tt; anything else is its own source). */
 (function () {
-  var GA_ID = 'G-XXXXXXXXXX', KEY = 'mb.consent', loaded = false;
+  var GA_ID = 'G-TLS3SYFDTK', KEY = 'mb.consent', loaded = false;
   window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); };
   var live = location.hostname === 'catseyederby.com' && GA_ID.indexOf('XXXX') < 0; // test copies and local servers are not counted
   window.track = function (name, params) { try { if (loaded) gtag('event', name, params || {}); } catch (e) {} };

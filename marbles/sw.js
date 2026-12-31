@@ -1,5 +1,5 @@
 // Marble Derby offline copy. Bump VERSION with BUILD in js/game.js whenever files change.
-const VERSION = 'mb-v37';
+const VERSION = 'mb-v38';
 // the public site (catseyederby.com) has no family.js: its Worker refuses that file, so it is only kept at the family address
 const PUBLIC = /(^|\.)catseyederby\.com$/.test(self.location.hostname);
 const CORE = ['./', 'index.html', 'js/game.js', 'js/rec.js', 'js/extras.js', 'js/three.module.min.js', 'fonts/bungee.woff2', PUBLIC ? 'derby.webmanifest' : 'manifest.webmanifest'].concat(PUBLIC ? ['js/track.js'] : ['js/family.js']);

@@ -3,7 +3,7 @@
 import * as THREE from './three.module.min.js';
 import { VW, VH, canRecord, recStart, recStop, recFrame } from './rec.js';
 
-export const BUILD = 'mb-v37';
+export const BUILD = 'mb-v38';
 const R = 0.5, G = 9.8, DS = 0.5, W = 3.6, U0 = 1.2, KW = 0.35;
 const $ = id => document.getElementById(id);
 // Two faces of one game. The public one (catseyederby.com) is what this file says by itself. The family one is this file plus
