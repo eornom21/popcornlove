@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v34';
+export const BUILD = 'ar-v35';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -363,6 +363,17 @@ function frameM(B, x, h, y, M) { const f = frameAt(B, y, _fr), sa = Math.sin(f.a
 function bend(geo, B) { // a shape made in the board's own directions, bent to where the board goes
   if (!B.shaped) return geo; const p = geo.attributes.position, n = geo.attributes.normal, M = new THREE.Matrix4(); for (let i = 0; i < p.count; i++) { const x = p.getX(i), h = p.getY(i), y = p.getZ(i); if (n) { frameM(B, 0, 0, y, M); _ep.set(n.getX(i), n.getY(i), n.getZ(i)).transformDirection(M); n.setXYZ(i, _ep.x, _ep.y, _ep.z); } at(x, h, y, _ep, B); p.setXYZ(i, _ep.x, _ep.y, _ep.z); } geo.computeBoundingSphere(); return geo; }
 function ribbon(B, xa, xb, ya, yb, h) { const A = { pos: [], nor: [], uv: [], col: [], idx: [] }, n = Math.max(1, Math.ceil((yb - ya) / 1.5)); for (let i = 0; i < n; i++) { const a = lerp(ya, yb, i / n), b = lerp(ya, yb, (i + 1) / n); if (B.folds.some(f => a <= f.y && b > f.y)) continue; quad(A, 10, [[xa, h, a], [xb, h, a], [xb, h, b], [xa, h, b]], [0, 1, 0], null); } return bend(accGeo(A), B); }
+// a bumper lights up when a marble hits it, and dings (a player, 1/1: "it would be cool if the bumpers lit up when something hit them and they could even make a dinging sound if it's not too much")
+const LAMPG = new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2); LAMPG.userData.keep = true; let GLOW = null;
+function glowTex() { if (GLOW) return GLOW; const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), q = g.createRadialGradient(64, 64, 8, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.35, 'rgba(255,255,255,.62)'); q.addColorStop(.7, 'rgba(255,255,255,.16)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); return GLOW = new THREE.CanvasTexture(c); }
+function lamp(b) { // made the first time a bumper is hit: a glowing skin over its body, and its light on the floor round it
+  const GG = geos(), col = new THREE.Color(b.cap); const hs = col.getHSL({}); if (hs.s < .25 || hs.l > .85) col.set(hs.l > .5 ? '#ffd27a' : '#8fb4ff'); const hot = col.clone().lerp(new THREE.Color('#fff3c8'), .45), o = new THREE.Group(), add = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false };
+  const skin = new THREE.Mesh(GG.cyl, new THREE.MeshBasicMaterial({ color: hot, ...add })); skin.position.y = b.h / 2 + .02; skin.scale.set(b.r - .53, b.h + .02, b.r - .53); const floor = new THREE.Mesh(LAMPG, new THREE.MeshBasicMaterial({ map: glowTex(), color: col, ...add })); floor.position.y = .07; floor.scale.setScalar(b.r * 6);
+  const air = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: hot, ...add })); air.position.y = b.h + .25; air.scale.setScalar(b.r * 3.4); skin.renderOrder = floor.renderOrder = 2; air.renderOrder = 4; o.add(skin, floor, air); o.position.set(b.x, 0, b.y); (world.sg ? world.sg[secAt(world.B, b.y)] : world.g).add(o); return { b, o, air, m: [skin.material, floor.material, air.material], k: 0 }; }
+function lightHits(r, dt) { const W = world, H = r.sim.hits; if (!W.bumps) W.bumps = W.B.pegs.filter(p => p.kind === 'bumper'); if (!W.bumps.length) return;
+  for (let i = 0; i < H.length; i += 4) if (H[i] === 2 && H[i + 1] >= 3) { const b = bumperAt(H[i + 2], H[i + 3]); if (!b) continue; const L = W.lamps.get(b) || lamp(b); W.lamps.set(b, L); L.k = Math.max(L.k, clamp(.45 + H[i + 1] / 50, .45, 1)); }
+  for (const L of W.lamps.values()) { L.o.visible = L.k > .01; L.m[0].opacity = L.k * .8; L.m[1].opacity = L.k * .75; L.m[2].opacity = L.k * .55; if (L.o.visible) { L.o.worldToLocal(_b.copy(camera.position)); _b.y -= L.b.h; _b.normalize().multiplyScalar(2.4); L.air.position.set(_b.x, L.b.h + _b.y, _b.z); } /* in front of the bumper's top, not cut in half by it */ L.k *= Math.exp(-dt * 5); if (L.k < .01) L.k = 0; } }
+function bumperAt(x, y) { let b = null, d = 9; for (const p of world.bumps || []) { const q = Math.abs(Math.hypot(p.x - x, p.y - y) - p.r); if (q < d) { d = q; b = p; } } return d < 1.5 ? b : null; }
 const secG = (idx, w = world) => w.sg ? w.sg[idx] : w.g; // what a thing standing on a section is hung on
 const railTop = (B, y) => { let h = RAILH; for (const d of B.drops) if (y > d.y) h = Math.max(h, RAILH + d.D * (1 - (y - d.y) / (d.D * 1.8))); return h; }; // below an edge the side boards start as high as the level above and slope down to the usual height
 const RED = new THREE.Color('#c8261e'), WHT = new THREE.Color('#ece6d8'), YEL = new THREE.Color('#e9b812'), BLT = new THREE.Color('#1b1a1c');
@@ -398,7 +409,7 @@ function footprint(B) { const L = [], o = [0, 0, 0]; for (let y = -27; y <= B.le
 function floorBox(B) { const b = [1e9, -1e9, 1e9, -1e9]; for (const q of footprint(B)) { b[0] = Math.min(b[0], q[0]); b[1] = Math.max(b[1], q[0]); b[2] = Math.min(b[2], q[1]); b[3] = Math.max(b[3], q[1]); } return b; }
 let world = null;
 function buildWorld(B) {
-  BB = B; if (world) { boardG.remove(world.g); scene.remove(world.legs); for (const grp of [world.g, world.legs]) grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); for (const k in world.own) { world.own[k].tx.dispose(); world.own[k].sh.material.dispose(); } }
+  BB = B; if (world) { boardG.remove(world.g); scene.remove(world.legs); for (const grp of [world.g, world.legs]) grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); for (const k in world.own) { world.own[k].tx.dispose(); world.own[k].sh.material.dispose(); } for (const L of world.lamps.values()) for (const m of L.m) m.dispose(); }
   { const need = new Set(B.secs.flatMap(s => [s.key, s.key + 'b', s.key + 'c'])), ks = Object.keys(PHOTO); if (ks.length > 14 && !VID.on) for (const k of ks) if (!need.has(k)) { const m = PHOTO[k], i = ENV.users.indexOf(m); if (i >= 0) ENV.users.splice(i, 1); for (const c in texCache) if (texCache[c] === m.map) delete texCache[c]; m.map.dispose(); m.dispose(); delete PHOTO[k]; } } // a phone's memory: keep only the photos this board uses
   const M = mats(), GG = geos(), g = new THREE.Group(), W = accs(), L = B.len, d = new THREE.Object3D();
   // the board itself, one section at a time: floor, tops and rail tops from that section's photo; then the rails, the base, a board across each end
@@ -459,7 +470,7 @@ function buildWorld(B) {
   const belts = B.belts.map(b => { const n = Math.ceil((b.y1 - b.y0) / b.p) + 1, m = new THREE.InstancedMesh(BOX1, M.cleat, n); m.frustumCulled = false; m.receiveShadow = true; g.add(m); return { b, m, n }; });
   const own = drawOwn(B, GA);
   const over = SHP && fp.some(a => fp.some(b => b[3] - a[3] > 60 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 2 * FW + 12)); if (!over) lidOff();
-  world = { fp: over ? fp : null, belts, sg: sgs, floors: SHP ? g.children.filter(o => o.userData.sec !== undefined) : null, fb, y00, g, legs, props, bench, B, gate, discs, movers, own, hi: null, corners: c, mid: SHP ? new THREE.Vector3((fb[0] + fb[1]) / 2, y00 / 2, (fb[2] + fb[3]) / 2) : bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
+  world = { lamps: new Map(), fp: over ? fp : null, belts, sg: sgs, floors: SHP ? g.children.filter(o => o.userData.sec !== undefined) : null, fb, y00, g, legs, props, bench, B, gate, discs, movers, own, hi: null, corners: c, mid: SHP ? new THREE.Vector3((fb[0] + fb[1]) / 2, y00 / 2, (fb[2] + fb[3]) / 2) : bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
   return world;
 }
 function highlight(secs, bad) { // a bright frame round some sections
@@ -480,7 +491,7 @@ function parkMarbles(B) { for (const k in CUM) CUM[k].mesh.visible = false; mesh
 
 // ---------------------------------------------------------------- sound
 // Sound: only what the board itself would make. Every knock is played when and where it happens (sim.hits), and each marble has its own
-// rolling noise that fades in as it gets going, then stays level and only goes a little higher in pitch with speed. No voice, no music, and no beeps but the countdown's. The files are audio/knocks.wav (every kind of
+// rolling noise that fades in as it gets going, then stays level and only goes a little higher in pitch with speed. No voice, no music, and no beeps but the countdown's and the bumpers' ding. The files are audio/knocks.wav (every kind of
 // knock, end to end; KN says where each one starts and how long it is), made by _build/sound/synth.py from measurements of a real board, and
 // audio/roll.wav, a real recording of marbles rolling on a wood floor (freesound.org sound 629002, Creative Commons 0; cut by _build/sound/roll_recording.py). _build/sound/render.py plays a whole race with the same numbers as below and checks the result
 // against those measurements, so change HITK, the loudness or the speeds here and there together.
@@ -510,20 +521,26 @@ function knock(name, vol, rate, pan, delay) { const c = SFX.ctx, b = SFX.buf.kno
 function beep(go) { const c = SFX.ctx; if (!c || !sndOk()) return; const t = c.currentTime + .01, d = go ? .5 : .15, g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(); o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = o2.frequency.value = go ? 1320 : 660; g2.gain.value = .25; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .008); g.gain.setValueAtTime(.2, t + d * .6); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); o2.connect(g2); g2.connect(g); sndOut(g, 0); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02); SFX.beeps = (SFX.beeps || '') + (go ? 'G' : 'b'); }
 // a computer puts its sound to sleep after about half a minute of silence (and some headphones sooner), and waking it swallows the first short sound: that was the beep on the 3, heard after a quick rerun and missed after a spell of building (a player, 12/31). So a hum far too soft and low to hear runs from the moment the marbles are at the line, and the device is awake by the 3
 function sndAwake(on) { const c = SFX.ctx, h = SFX.hum; if (h && (!on || h.c !== c)) { SFX.hum = null; try { h.g.gain.setTargetAtTime(0, h.c.currentTime, .03); h.o.stop(h.c.currentTime + .3); } catch (e) {} } if (!on || SFX.hum || !c || c.state !== 'running') return; const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 38; g.gain.value = 0; g.gain.setTargetAtTime(.0012, c.currentTime, .05); o.connect(g); g.connect(c.destination); o.start(); SFX.hum = { c, o, g, t: performance.now() }; }
+const DING = [1, 1.122, 1.26, 1.498, 1.682]; // five notes that sound right together in any order, one to a bumper
+function ding(b, vol, pan, sm) { const c = SFX.ctx; if (!SFX.bell) { const sr = c.sampleRate, n = Math.floor(sr * .9), q = SFX.bell = c.createBuffer(1, n, sr), a = q.getChannelData(0); for (const [f, g, d] of [[1, 1, .3], [2, .3, .17], [2.76, .22, .11], [5.4, .1, .04]]) for (let i = 0; i < n; i++) { const t = i / sr; a[i] += .6 * g * Math.sin(2 * PI * 988 * f * t) * Math.exp(-t / d) * Math.min(1, t / .0015); } }
+  const t = c.currentTime; if (t - (b.dt || -1) < .12) return; b.dt = t; const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX.bell; s.playbackRate.value = DING[world.bumps.indexOf(b) % 5] * sm; g.gain.value = vol; s.connect(g); sndOut(g, pan); s.start(); SFX.dings = (SFX.dings || 0) + 1; }
 function sndHits(r, sm) {
   const H = r.sim.hits, n = H.length; if (!n) return;
   if (SFX.buf.knocks && sndOk()) { const L = []; for (let i = 0; i < n; i += 4) { const v = H[i + 1]; if (v >= 3) L.push([1.3 * HITK[H[i]][2] * clamp(Math.pow(v / 40, .8), .02, 1.25) * sndNear(H[i + 3], r.fz), i]); } L.sort((p, q) => q[0] - p[0]);
     for (let j = 0; j < L.length && j < 7; j++) { const i = L[j][1], K = HITK[H[i]]; knock(K[0], L[j][0], K[1] * (.93 + Math.random() * .14) * (.94 + .12 * Math.min(1, H[i + 1] / 50)) * sm, sndPan(H[i + 2], H[i + 3]), j ? Math.random() * .012 : 0); } }
+  if (sndOk() && world.bumps) for (let i = 0; i < n; i += 4) if (H[i] === 2 && H[i + 1] >= 6) { const b = bumperAt(H[i + 2], H[i + 3]); if (b) ding(b, .15 * clamp(Math.pow(H[i + 1] / 40, .6), .35, 1) * sndNear(H[i + 3], r.fz), sndPan(b.x, b.y), sm); }
   H.length = 0;
 }
 // rolling: one quiet loop for each marble, its loudness and pitch following that marble's own speed
+// only where there is nothing to hit: ramps, turns and the plain flat board (a player, 1/1: "I don't think it's needed on any other pieces"; not the drop off, not the lift)
+const ROLLS = { rm: 1, tn: 1, op: 1 };
 const ROLLW = [1, .7, .45, .25, .1];
 function rollSet(r, sm) {
   const c = SFX.ctx, b = SFX.buf.roll, M = r.sim.M; if (!b || !sndOk()) return;
   if (!r.rv || r.rvGen !== SFX.gen) { rollStop(r); r.rv = M.map(() => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); const p = sndOut(g, 0); s.start(0, Math.random() * b.duration); return { s, g, p, v: 0, t: -1, x: 0, y: 0 }; }); r.rvGen = SFX.gen; }
   // how fast each marble really moved since the last picture. (A marble at rest keeps a little speed in its sums, about 2.5, so by that the whole stack went on hissing after the race: a player, 12/30, "it continues after the last marble stops rolling")
   const t = c.currentTime, st = r.sim.t; for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k], dt = st - V.t; if (dt > 0) { const d = Math.hypot(m.x - V.x, m.y - V.y), w = d / dt; V.v = !(V.t >= 0) || w > 220 ? 0 : lerp(V.v || 0, w, .5); V.x = m.x; V.y = m.y; V.t = st; }
-    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) ? 0 : .25 * Math.pow(Math.min(1, V.v / 30), 1.2) * sndNear(m.y, r.fz); }
+    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) || !ROLLS[world.B.secs[secAt(world.B, m.y)].t] ? 0 : .25 * Math.pow(Math.min(1, V.v / 30), 1.2) * sndNear(m.y, r.fz); }
   const L = r.rv.slice().sort((p, q) => q.q - p.q); L.forEach((V, i) => { V.w = lerp(V.w || 0, ROLLW[i] || 0, .15); }); // ten marbles rolling at full loudness run together into a hiss: the nearest and fastest few are heard, the rest hardly
   for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k]; V.g.gain.setTargetAtTime(V.q * V.w, t, V.q ? .07 : .03); if (V.q) { V.s.playbackRate.setTargetAtTime(clamp(.82 + V.v / 190, .82, 1.3) * sm, t, .08); if (V.p) V.p.pan.setTargetAtTime(sndPan(m.x, m.y), t, .08); } }
 }
@@ -797,7 +814,7 @@ function raceFrame(dt) {
   let vsum = 0, vn = 0;
   for (let k = 0; k < M.length; k++) { const m = M[k], me = r.f[k].mesh; placeMarble(me, m); const v = Math.hypot(m.vx, m.vy), Z = me.userData; if (Z.rr !== r) { Z.rr = r; Z.rx = m.x; Z.ry = m.y; } /* it turns by how far it has really gone, never by its stored speed: a marble at rest keeps a little of that, so the ones home in the slot went on spinning (a player, 12/31) */ const ex = m.x - Z.rx, ey = (m.y - Z.ry) * (m.g || 1), e = Math.hypot(ex, ey); if (e > 8 || m.hole > 0) { Z.rx = m.x; Z.ry = m.y; } else if (e > .03) { Z.rx = m.x; Z.ry = m.y; _a.set(ey / e, 0, -ex / e); if (B.shaped) _a.applyAxisAngle(Y1, frameAt(B, m.y, _fr).a); _dq.setFromAxisAngle(_a, e / R); me.quaternion.premultiply(_dq); } if (m.state !== 2) { vsum += v; vn++; } }
   // sounds: slowed down, everything drops in pitch the way slowed film does
-  const sm = .55 + .45 * r.ts; sndHits(r, sm); rollSet(r, sm);
+  const sm = .55 + .45 * r.ts; lightHits(r, dt); sndHits(r, sm); rollSet(r, sm);
   // the story of the race
   const st = standing(sim), lead = st[0];
   while (r.n < sim.events.length) { const e = sim.events[r.n++], p = r.f[e.m], d = pdef(p), nm = p.human ? p.name : d.name;
