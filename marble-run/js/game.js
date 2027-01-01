@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v31';
+export const BUILD = 'ar-v32';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -539,7 +539,7 @@ function runs() { return store.get('boards', []); }
 function saveRun(touched) { if (G.mode !== 'ed' || !G.id) return; if (touched) G.fresh = false; if (G.fresh) return; const all = runs(), i = all.findIndex(r => r.id === G.id), o = all[i], p = pack(G.pieces); if (o && o.name === G.name && o.p === p) return;
   const same = o && o.p === p, rec = { ...(o || {}), id: G.id, name: G.name, p, best: same ? o.best : 0, by: same ? o.by : '' }; if (i >= 0) all[i] = rec; else { all.unshift(rec); track('board_kept', { sections: G.pieces.length }); } store.set('boards', all); cloud.touch(G.id); savedLine(); }
 // the line under the tag that says whether this board is kept (a player, 12/30: "how do I make sure that a racing board design has been saved?")
-function savedLine() { const e = $('edsave'); if (!e) return; const w = G.fresh || !runs().some(r => r.id === G.id); e.className = w ? 'no' : ''; e.textContent = w ? 'Not saved yet. It saves by itself once you change it.' : !cloud.signedIn() ? 'Saved on this device, in Your boards' : cloud.C.off ? 'Saved on this device. It goes to your others when you\u2019re back online.' : 'Saved in Your boards'; }
+function savedLine() { const e = $('edsave'); if (!e) return; const w = G.fresh || !runs().some(r => r.id === G.id); e.className = w ? 'no' : ''; e.textContent = w ? 'Not saved yet. It saves by itself once you edit it.' : !cloud.signedIn() ? 'Saved on this device, in Your boards' : cloud.C.off ? 'Saved on this device. It goes to your others when you\u2019re back online.' : 'Saved in Your boards'; }
 function dropRun(id) { const rec = runs().find(r => r.id === id); if (!rec) return; store.set('boards', runs().filter(r => r.id !== id)); cloud.gone(rec); if (rec.s) store.set('shelf', shelf().filter(q => q.id !== id)); }
 const shelf = () => store.get('shelf', []);
 function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if (!r) return; r.s = on ? 1 : 0; store.set('boards', all); store.set('shelf', shelf().filter(q => q.id !== id)); if (on) store.set('shelf', [{ id, n: r.name, p: r.p, b: r.by ? r.best : 0, w: r.by || '', o: cloud.who() }, ...shelf()]); cloud.touch(id); cloud.sync();
@@ -582,14 +582,14 @@ const secs = n => n === 1 ? '1 section' : n + ' sections';
 const bestLine = (b, w) => b && w ? `best time ${b.toFixed(1)} seconds, by ${esc(w)}` : '';
 function homeLists() {
   const mine = runs(), sh = shelf(), me = cloud.who(), low = me.toLowerCase(), lim = G.shelfAll ? sh.length : 9; $('minehead').style.display = $('minenote').style.display = mine.length ? '' : 'none';
-  $('mine').innerHTML = mine.map(r => { const id = esc(r.id), b = bestLine(r.best, r.by); return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${b ? ', ' + b : ''}</p><div class="row"><button class="btn sm" data-race="${id}">Race</button><button class="btn sm line" data-edit="${id}">Change it</button><span class="sp"></span><button class="del" data-del="${id}" aria-label="Delete ${esc(r.name)}">Delete</button></div>${me ? `<button class="onsh" data-sh="${id}" aria-pressed="${!!r.s}">${r.s ? '<b>On everyone\u2019s shelf.</b> Take it off' : 'Let everyone race it'}</button>` : `<button class="onsh" data-send="${id}">Send it to someone</button>`}</article>`; }).join('');
+  $('mine').innerHTML = mine.map(r => { const id = esc(r.id), b = bestLine(r.best, r.by); return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${b ? ', ' + b : ''}</p><div class="row"><button class="btn sm" data-race="${id}">Race</button><button class="btn sm line" data-edit="${id}">Edit it</button><span class="sp"></span><button class="del" data-del="${id}" aria-label="Delete ${esc(r.name)}">Delete</button></div>${me ? `<button class="onsh" data-sh="${id}" aria-pressed="${!!r.s}">${r.s ? '<b>On everyone\u2019s shelf.</b> Take it off' : 'Let everyone race it'}</button>` : `<button class="onsh" data-send="${id}">Send it to someone</button>`}</article>`; }).join('');
   $('shelf').innerHTML = sh.slice(0, lim).map(r => { const id = esc(r.id), b = bestLine(r.b, r.w), own = String(r.o).toLowerCase() === low; return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.n)}</h3><p>Built by ${own ? 'you' : esc(r.o)}${b ? '<br>' + b[0].toUpperCase() + b.slice(1) : '<br>Nobody has raced on it yet'}</p><div class="row"><button class="btn sm" data-sr="${id}">Race</button><button class="btn sm line" data-sc="${id}">Make a copy</button></div></article>`; }).join('');
   { const B0 = $('tpls').parentElement, S = ['shhead', 'shnote', 'shelf', 'shmore'].map($), at = sh.length ? $('marbhead') : $('tpls').nextElementSibling; for (const e of S) B0.insertBefore(e, at); } // an empty shelf goes below the ready-made boards, so it doesn't hide them
   { const n = mine.length + sh.length + TEMPLATES.length; $('toboards').firstElementChild.textContent = n + ' boards below'; moreBelow(); }
   $('shnote').textContent = cloud.C.off ? "Can't reach the shelf just now. Your boards are safe on this device and go up by themselves when you're back online." : sh.length ? 'Boards people have put out for everyone to race on. The best times are for the marbles people picked, not the computer\u2019s.' : 'Nothing here yet. Tap Let everyone race it under one of your boards and it shows up here for everyone who plays.';
   $('shmore').style.display = sh.length > lim ? '' : 'none'; $('shmore').textContent = `Show all ${sh.length} boards`; $('whoami').textContent = me ? `Playing as ${me}` : ''; $('bwho').textContent = me ? 'Not you?' : 'I have a code';
   $('marbhead').style.display = MINE.length ? '' : 'none'; $('marbs').innerHTML = MINE.map(m => `<div class="mrow paper">${mi({ cu: m.id })}<b>${esc(m.name)}</b><button class="btn sm line" data-repaint="${esc(m.id)}">Repaint</button><button class="del" data-bin="${esc(m.id)}" aria-label="Throw ${esc(m.name)} away">Throw away</button></div>`).join('');
-  $('tpls').innerHTML = TEMPLATES.map((t, i) => `<article class="plan paper"><canvas data-p="${t.p}"></canvas><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm line" data-te="${i}">Change it</button></div></article>`).join('');
+  $('tpls').innerHTML = TEMPLATES.map((t, i) => `<article class="plan paper"><canvas data-p="${t.p}"></canvas><h3>${esc(t.name)}</h3><p>${esc(t.blurb)}</p><div class="row"><button class="btn sm" data-tr="${i}">Race</button><button class="btn sm line" data-te="${i}">Edit it</button></div></article>`).join('');
 }
 function homeShift() { viewShift = Math.round(window.innerHeight * (camera.aspect < 1 ? .1 : .16)); viewShiftX = 0; resize(); }
 function home() {
@@ -639,7 +639,7 @@ function strip() {
   const none = !G.pieces.length; $('badd').classList.toggle('pine', !none); $('brace').classList.toggle('pine', none); $('btest').disabled = $('brace').disabled = none; // on an empty board the one thing to do is add a section
   const p = G.pieces[G.sel]; $('edtools').style.display = p ? 'flex' : 'none';
   $('opts').innerHTML = p ? Object.keys(PIECES[p.t].opt).filter(k => k !== 'm').map(k => `<div class="grp">${PIECES[p.t].opt[k].map((lab, v) => `<button class="chip${p[k] === v ? ' on' : ''}" data-k="${k}" data-v="${v}">${lab}</button>`).join('')}</div>`).join('') + (PIECES[p.t].own ? `<div class="grp"><button class="btn sm" id="owopen">Open the workbench</button><span class="small">${(n => n ? (n === 1 ? '1 piece' : n + ' pieces') + ' on it' : 'Nothing on it yet')(ownList(p.x).length)}</span></div>` : '') + flipBtns(p)
-    : `<p class="small">${G.sel === START_SEL && G.pieces.length ? 'The start is picked. The next section you add goes right after it, ahead of the first one.' : G.pieces.length ? 'Tap a section to change it. New sections go after the one you picked (the start counts too), or at the end.' : 'Just the start gate and the finish so far. Put anything you like in between.'}</p>`;
+    : `<p class="small">${G.sel === START_SEL && G.pieces.length ? 'The start is picked. The next section you add goes right after it, ahead of the first one.' : G.pieces.length ? 'Tap a section to edit it. New sections go after the one you picked (the start counts too), or at the end.' : 'Just the start gate and the finish so far. Put anything you like in between.'}</p>`;
   const on = $('strip').querySelector('.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
   setTimeout(edShift, 0);
 }
@@ -789,7 +789,7 @@ function raceFrame(dt) {
   spinParts(sim.t);
   // marbles: where they are, and turning as they roll
   let vsum = 0, vn = 0;
-  for (let k = 0; k < M.length; k++) { const m = M[k], me = r.f[k].mesh; placeMarble(me, m); const v = Math.hypot(m.vx, m.vy); if (v > .05 && !(m.hole > 0)) { _a.set(m.vy / v, 0, -m.vx / v); if (B.shaped) _a.applyAxisAngle(Y1, frameAt(B, m.y, _fr).a); _dq.setFromAxisAngle(_a, v / R * dt); me.quaternion.premultiply(_dq); } if (m.state !== 2) { vsum += v; vn++; } }
+  for (let k = 0; k < M.length; k++) { const m = M[k], me = r.f[k].mesh; placeMarble(me, m); const v = Math.hypot(m.vx, m.vy), Z = me.userData; if (Z.rr !== r) { Z.rr = r; Z.rx = m.x; Z.ry = m.y; } /* it turns by how far it has really gone, never by its stored speed: a marble at rest keeps a little of that, so the ones home in the slot went on spinning (a player, 12/31) */ const ex = m.x - Z.rx, ey = (m.y - Z.ry) * (m.g || 1), e = Math.hypot(ex, ey); if (e > 8 || m.hole > 0) { Z.rx = m.x; Z.ry = m.y; } else if (e > .03) { Z.rx = m.x; Z.ry = m.y; _a.set(ey / e, 0, -ex / e); if (B.shaped) _a.applyAxisAngle(Y1, frameAt(B, m.y, _fr).a); _dq.setFromAxisAngle(_a, e / R); me.quaternion.premultiply(_dq); } if (m.state !== 2) { vsum += v; vn++; } }
   // sounds: slowed down, everything drops in pitch the way slowed film does
   const sm = .55 + .45 * r.ts; sndHits(r, sm); rollSet(r, sm);
   // the story of the race
