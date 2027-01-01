@@ -2,7 +2,7 @@
 // The board and the marbles' motion come from board.js and sim.js; this file draws them, runs the builder and the races.
 import * as cloud from './cloud.js';
 import * as THREE from './three.module.min.js';
-import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, moverAt, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts, flipPiece, ownFlip, SHAPE, TURNR, frameAt, placeAt, crossing } from './board.js';
+import { R, HW, TILT, RAILW, RAILH, PIECES, ORDER, MAXP, buildBoard, pack, unpack, newPiece, TEMPLATES, randomRun, secAt, photoKey, ownHit, moverAt, OWN, OWN_ORDER, OWN_COLS, OWN_CAPS, OWN_MAX, OWN_LEN, ownList, ownText, ownClamp, ownPts, flipPiece, ownFlip, SHAPE, MODEL, CHW, TURNR, frameAt, placeAt, crossing } from './board.js';
 import { makeSim, step, openGate, standing, check, ahead, STEP } from './sim.js';
 import { VW, VH, canRecord, recStart, recStop, recFrame, recWarm } from './rec.js';
 const track = (n, p) => { try { if (window.track) window.track(n, p); } catch (e) {} }; // counts only (js/track.js): never a name, a board's name or anything typed
@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v35';
+export const BUILD = 'ar-v36';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -195,6 +195,9 @@ function mats() {
   MAT.spout = shiny(new THREE.MeshStandardMaterial({ color: 0xb87a4b, roughness: .3, metalness: 1, envMapIntensity: 1.1, side: THREE.DoubleSide }));
   MAT.steel = shiny(new THREE.MeshStandardMaterial({ color: 0xb8bcc2, roughness: .28, metalness: 1, envMapIntensity: 1.2 }));
   MAT.paint = shiny(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .5, envMapIntensity: .3, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })); MAT.cleat = new THREE.MeshLambertMaterial({ color: 0xd9b57c });
+  MAT.chrome = shiny(new THREE.MeshStandardMaterial({ color: 0xc3c7cc, roughness: .2, metalness: 1, envMapIntensity: 1.25 })); MAT.tin = shiny(new THREE.MeshStandardMaterial({ color: 0xc9ced3, roughness: .36, metalness: .9, envMapIntensity: 1.15, side: THREE.DoubleSide })); MAT.pawn = shiny(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .24, metalness: .92, envMapIntensity: 1.25 }));
+  MAT.black = shiny(new THREE.MeshPhysicalMaterial({ color: 0x131315, roughness: .32, clearcoat: 1, clearcoatRoughness: .08, envMapIntensity: .9 })); MAT.mahog = shiny(new THREE.MeshPhysicalMaterial({ map: pine, color: 0x5c2415, roughness: .42, clearcoat: .7, clearcoatRoughness: .15, envMapIntensity: .6 })); MAT.wood = shiny(new THREE.MeshStandardMaterial({ map: pine, color: 0xf6ead2, roughness: .5, envMapIntensity: .4 }));
+  MAT.cone = shiny(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .42, envMapIntensity: .6 }));
   MAT.grass = new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true });
   MAT.disc = shiny(new THREE.MeshStandardMaterial({ map: tex('disc', () => flatTex('#d8c49a', '#b9a070')), color: 0xe9e6ee, roughness: .5, envMapIntensity: .5 }));
   MAT.glow = new THREE.MeshBasicMaterial({ color: 0xffd23f, transparent: true, opacity: .92, depthTest: false });
@@ -202,7 +205,7 @@ function mats() {
   return MAT;
 }
 const ALT = { op10: 2, pg0: 1, pg1: 1, dm00: 1, dm10: 1, bp0: 1 }; // how many extra photographs a section has (img/s/<name>b.webp, c...)
-const SYM = { dm: 1, pg: 1, sl: 1, is: 1, wd: 1, bp: 1, op: 1, tt: 1, start: 1, ow: 1, ac: 1 }; // sections that are the same either way round: their photo can be turned over
+const SYM = { dm: 1, pg: 1, sl: 1, is: 1, wd: 1, bp: 1, op: 1, tt: 1, start: 1, ow: 1, ac: 1, st: 1, cn: 1 }; // sections that are the same either way round: their photo can be turned over
 function photoMat(B, s) { // the picture for one section; a plain painted stand-in shows until it arrives
   const k = s.pk || s.key; if (PHOTO[k]) return PHOTO[k];
   const len = k.startsWith('op10') ? 40 : k === 'bw' ? 50 : s.y1 - s.y0; /* the bowl's photo is of the upper board alone */
@@ -322,7 +325,7 @@ const SHQ = 5; // dots to the centimetre
 function ownShade(sec, items, old) {
   const len = sec.y1 - sec.y0, w = Math.round(2 * HW * SHQ), h = Math.round(len * SHQ), cv = old ? old.image : document.createElement('canvas'); cv.width = w; cv.height = h; const g = cv.getContext('2d');
   g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff';
-  for (const it of items) { const d = OWN[it.k]; g.beginPath(); if (d.r) g.arc((it.x + HW) * SHQ, (it.y - sec.y0) * SHQ, d.r * SHQ, 0, 7); else ownPts(it).forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] + HW) * SHQ, (q[1] - sec.y0) * SHQ)); g.fill(); }
+  for (const it of items) { const d = it.pts ? it : OWN[it.k] || it; g.beginPath(); if (d.r) g.arc((it.x + HW) * SHQ, (it.y - sec.y0) * SHQ, d.r * SHQ, 0, 7); else (it.pts || ownPts(it)).forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] + HW) * SHQ, (q[1] - sec.y0) * SHQ)); g.fill(); }
   const src = g.getImageData(0, 0, w, h), up = new Float32Array(w * h); for (let i = 0; i < w * h; i++) up[i] = src.data[i * 4] / 255;
   const blur = (a, r) => { const o = new Float32Array(a.length), t = new Float32Array(a.length); for (let pass = 0; pass < 2; pass++) { const s = pass ? t : a, dst = pass ? o : t; // twice over with a box is close to a soft round blur
       for (let y = 0; y < h; y++) { let acc = 0; for (let x = -r; x <= r; x++) acc += s[y * w + clamp(x, 0, w - 1)]; for (let x = 0; x < w; x++) { dst[y * w + x] = acc / (2 * r + 1); acc += s[y * w + clamp(x + r + 1, 0, w - 1)] - s[y * w + clamp(x - r, 0, w - 1)]; } }
@@ -348,7 +351,11 @@ const GEO = {}, BOX1 = new THREE.BoxGeometry(1, 1, 1); BOX1.userData.keep = true
 function tinted(g, v, lo) { const p = g.attributes.position, c = []; for (let i = 0; i < p.count; i++) { const k = lo === undefined ? v : lerp(lo, v, clamp(p.getY(i), 0, 1)); c.push(k, k * .985, k * .96); } g.setAttribute('color', new THREE.Float32BufferAttribute(c, 3)); return g; }
 function geos() { if (GEO.cyl) return GEO; GEO.cyl = new THREE.CylinderGeometry(1, 1, 1, 24); GEO.cap = new THREE.CylinderGeometry(1, 1, 1, 24); GEO.post = tinted(new THREE.CylinderGeometry(1, 1, 1, 24, 3, true).translate(0, .5, 0), .8, .28); { const n = GEO.post.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0); } GEO.ring = new THREE.TorusGeometry(1, .14, 10, 30); GEO.ring.rotateX(PI / 2);
   GEO.dome = new THREE.SphereGeometry(1, 24, 10, 0, PI * 2, 0, PI / 2); { const uv = GEO.dome.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 2, uv.getY(i) * .8); } GEO.tuft = tuftGeo(); GEO.tube = new THREE.CylinderGeometry(1, 1, 1, 32, 1, true);
+  const lathe = (a, n = 36) => new THREE.LatheGeometry(a.map(q => new THREE.Vector2(q[0], q[1])), n); GEO.slug = lathe([[0, 0], [1, 0], [1, 0], [1, .95], [1, .95], [.985, .975], [.95, .99], [.95, .99], [0, .99]]); // a turned steel post with its edge eased
+  GEO.pawn = lathe([[0, 0], [1, 0], [1, 0], [1, .07], [.93, .1], [.93, .1], [.93, .19], [.86, .23], [.5, .29], [.36, .37], [.31, .5], [.36, .6], [.56, .645], [.56, .645], [.58, .67], [.52, .7], [.34, .72], [.42, .76], [.5, .82], [.5, .88], [.42, .94], [.24, .985], [0, 1]], 30); GEO.cone = lathe([[1, 0], [1, 0], [.14, .955], [.09, .985], [0, 1]], 30);
   for (const k in GEO) GEO[k].userData.keep = true; return GEO; }
+// a block that is a model of its own, not cut from a section's photograph: a hooked stick, a steel bracket, a wooden wedge
+function solid(P, y0) { const sh = new THREE.Shape(P.pts.map(q => new THREE.Vector2(clamp(q[0], -HW, HW), q[1] - y0))), b = .12, g = new THREE.ExtrudeGeometry(sh, { depth: P.h - b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelOffset: -b, bevelSegments: 2, curveSegments: 6 }); g.translate(0, 0, -(P.h - b)); g.rotateX(PI / 2); const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / SC.pine, uv.getY(i) / SC.pine); return g; }
 const _v = new THREE.Vector3(), _v2 = new THREE.Vector3(), _c1 = new THREE.Color();
 // ---- boards that turn, climb and drop (12/30). Everything is still worked out in the board's own directions (x across, h up off the floor, y along it), as on a straight board;
 // at() bends such a spot to where it really is, in the space of the first stretch. On a straight board (B.shaped not set) that changes nothing.
@@ -369,8 +376,11 @@ function glowTex() { if (GLOW) return GLOW; const c = document.createElement('ca
 function lamp(b) { // made the first time a bumper is hit: a glowing skin over its body, and its light on the floor round it
   const GG = geos(), col = new THREE.Color(b.cap); const hs = col.getHSL({}); if (hs.s < .25 || hs.l > .85) col.set(hs.l > .5 ? '#ffd27a' : '#8fb4ff'); const hot = col.clone().lerp(new THREE.Color('#fff3c8'), .45), o = new THREE.Group(), add = { transparent: true, blending: THREE.AdditiveBlending, depthWrite: false };
   const skin = new THREE.Mesh(GG.cyl, new THREE.MeshBasicMaterial({ color: hot, ...add })); skin.position.y = b.h / 2 + .02; skin.scale.set(b.r - .53, b.h + .02, b.r - .53); const floor = new THREE.Mesh(LAMPG, new THREE.MeshBasicMaterial({ map: glowTex(), color: col, ...add })); floor.position.y = .07; floor.scale.setScalar(b.r * 6);
-  const air = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: hot, ...add })); air.position.y = b.h + .25; air.scale.setScalar(b.r * 3.4); skin.renderOrder = floor.renderOrder = 2; air.renderOrder = 4; o.add(skin, floor, air); o.position.set(b.x, 0, b.y); (world.sg ? world.sg[secAt(world.B, b.y)] : world.g).add(o); return { b, o, air, m: [skin.material, floor.material, air.material], k: 0 }; }
-function lightHits(r, dt) { const W = world, H = r.sim.hits; if (!W.bumps) W.bumps = W.B.pegs.filter(p => p.kind === 'bumper'); if (!W.bumps.length) return;
+  const air = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(), color: hot, ...add })); air.position.y = b.h + .25; air.scale.setScalar(b.r * 3.4); skin.renderOrder = floor.renderOrder = 2; air.renderOrder = 4; o.add(skin, floor, air); o.position.set(b.x, 0, b.y); o.visible = false; (world.sg ? world.sg[secAt(world.B, b.y)] : world.g).add(o); return { b, o, air, m: [skin.material, floor.material, air.material], k: 0 }; }
+// the first light used to hold up the picture for a moment while the device got ready to draw a kind of thing it had not drawn before (a player, 1/1: "it hangs for just a second when you hit a bumper"). So each race's lamps are made when its board is, and drawn, too faint to see, while the marbles wait at the line; one set is kept for good, so what the device worked out is never thrown away
+let WARM = null;
+function lampsReady() { const W = world; W.bumps = W.B.pegs.filter(p => p.kind === 'bumper'); for (const b of W.bumps) W.lamps.set(b, lamp(b)); if (!W.bumps.length) return; if (!WARM) { const L = lamp(W.bumps[0]); WARM = L.o; WARM.removeFromParent(); WARM.visible = true; WARM.scale.setScalar(.01); for (const m of L.m) m.opacity = .004; boardG.add(WARM); WARM.traverse(o => { o.frustumCulled = false; }); } }
+function lightHits(r, dt) { if (WARM) WARM.visible = r.phase !== 'go' || r.gateT < .3; const W = world, H = r.sim.hits; if (!W.bumps) W.bumps = W.B.pegs.filter(p => p.kind === 'bumper'); if (!W.bumps.length) return;
   for (let i = 0; i < H.length; i += 4) if (H[i] === 2 && H[i + 1] >= 3) { const b = bumperAt(H[i + 2], H[i + 3]); if (!b) continue; const L = W.lamps.get(b) || lamp(b); W.lamps.set(b, L); L.k = Math.max(L.k, clamp(.45 + H[i + 1] / 50, .45, 1)); }
   for (const L of W.lamps.values()) { L.o.visible = L.k > .01; L.m[0].opacity = L.k * .8; L.m[1].opacity = L.k * .75; L.m[2].opacity = L.k * .55; if (L.o.visible) { L.o.worldToLocal(_b.copy(camera.position)); _b.y -= L.b.h; _b.normalize().multiplyScalar(2.4); L.air.position.set(_b.x, L.b.h + _b.y, _b.z); } /* in front of the bumper's top, not cut in half by it */ L.k *= Math.exp(-dt * 5); if (L.k < .01) L.k = 0; } }
 function bumperAt(x, y) { let b = null, d = 9; for (const p of world.bumps || []) { const q = Math.abs(Math.hypot(p.x - x, p.y - y) - p.r); if (q < d) { d = q; b = p; } } return d < 1.5 ? b : null; }
@@ -380,8 +390,8 @@ const RED = new THREE.Color('#c8261e'), WHT = new THREE.Color('#ece6d8'), YEL = 
 // one section's floor, rails and base, in short lengths so it can bend
 function bendy(B, s, F, W, sd, dm, F2) {
   const P = W.get('pine'), up = [0, 1, 0], ys = []; const fold = s.idx >= 0 && B.folds.find(f => f.sec === s.idx), F1 = F, curved = !!SHAPE[s.t], a0 = s.idx <= 0 ? s.y0 - (s.idx === 0 ? 0 : 0) : s.y0;
-  if (curved) { const n = Math.ceil((s.y1 - s.y0) / 1.1); for (let i = 0; i <= n; i++) ys.push(lerp(s.y0, s.y1, i / n)); for (const d of B.drops) if (d.y > s.y0 && d.y < s.y1) { ys.push(d.y - 1e-3, d.y + 1e-3); for (let k = 1; k < 5; k++) ys.push(d.y + d.D * 1.8 * k / 4); } ys.sort((a, b) => a - b); } else if (fold) ys.push(a0, fold.y - 1e-3, fold.y + 1e-3, s.y1); else ys.push(a0, s.y1);
-  for (let i = 0; i < ys.length - 1; i++) { const a = ys[i], b = ys[i + 1]; if (b - a < 1e-6) continue; const cliff = b - a < .003 && b - a > .001; if (cliff) continue; F = fold && a > fold.y ? F2 : F1; const ha = railTop(B, a), hb = railTop(B, b);
+  if (curved) { const n = Math.ceil((s.y1 - s.y0) / 1.1); for (let i = 0; i <= n; i++) ys.push(lerp(s.y0, s.y1, i / n)); for (const d of B.drops) if (d.y > s.y0 && d.y < s.y1) { ys.push(d.y - 1e-3, d.y + 1e-3); for (let k = 1; k < 5; k++) ys.push(d.y + d.D * 1.8 * k / 4); } if (s.chute) ys.push(...s.chute); ys.sort((a, b) => a - b); } else if (fold) ys.push(a0, fold.y - 1e-3, fold.y + 1e-3, s.y1); else ys.push(a0, s.y1);
+  for (let i = 0; i < ys.length - 1; i++) { const a = ys[i], b = ys[i + 1]; if (b - a < 1e-6) continue; const cliff = b - a < .003 && b - a > .001; if (cliff) continue; F = fold && a > fold.y ? F2 : F1; if (s.chute && a > s.chute[0] - 1e-6 && b < s.chute[1] + 1e-6) { chute(W, a, b); continue; } const ha = railTop(B, a), hb = railTop(B, b);
     pquad(F, [[-HW, 0, a], [HW, 0, a], [HW, 0, b], [-HW, 0, b]].reverse());
     for (const sx of [-1, 1]) { const x0 = sx < 0 ? -FW : HW, x1 = sx < 0 ? -HW : FW; pquad(F, [[x0, ha, a], [x1, ha, a], [x1, hb, b], [x0, hb, b]].reverse());
       sawn(sd, [[sx * HW, ha, a], [sx * HW, hb, b], [sx * HW, 0, b], [sx * HW, 0, a]], [-sx, 0, 0], shade(.8), shade(.3), [[a / 22, 1], [b / 22, 1], [b / 22, 0], [a / 22, 0]]);
@@ -395,8 +405,12 @@ function bendy(B, s, F, W, sd, dm, F2) {
   for (const d of B.drops) if (d.y > s.y0 && d.y < s.y1) { const y = d.y - 2e-3; strip(-HW, HW, y - 1.1, y, .03, YEL); // the edge has a painted nosing, like a stair, and a sawn face below it
     sawn(sd, [[-HW, 0, y], [HW, 0, y], [HW, -d.D, y], [-HW, -d.D, y]], [0, 0, 1], shade(.92), shade(.4), [[0, 1], [1.4, 1], [1.4, 0], [0, 0]]); }
   if (s.t === 'rm') { const Lr = s.y1 - s.y0; for (let y = 5; y < Lr - 8; y += 9) chev(s.y0 + y); }
+  if (s.chute) for (const [y, n] of [[s.chute[0], 1], [s.chute[1], -1]]) for (const [x0, x1, h] of [[-FW, -HW, RAILH], [-HW, HW, 0], [HW, FW, RAILH]]) quad(P, SC.pine, [[x0, h, y], [x1, h, y], [x1, -1.7, y], [x0, -1.7, y]], [0, 0, n], shade(n > 0 ? .8 : .95)); // the cut ends of the board either side of the steel chute
   for (const b of B.belts) if (b.y0 >= s.y0 && b.y1 <= s.y1) strip(-HW + .15, HW - .15, b.y0 - .3, b.y1 + .3, .025, BLT);
 }
+// a short length of the steel chute: a folded channel, with a lip along the top of each side
+function chute(W, a, b) { const T = W.get('tin'), w = CHW, o = w + .16, h = 1.75, q = (p, n) => quad(T, 10, p, n, null); q([[-o, .01, a], [o, .01, a], [o, .01, b], [-o, .01, b]], [0, 1, 0]); q([[-o, -.16, a], [o, -.16, a], [o, -.16, b], [-o, -.16, b]], [0, -1, 0]);
+  for (const sx of [-1, 1]) { q([[sx * w, 0, a], [sx * w, h, a], [sx * w, h, b], [sx * w, 0, b]], [-sx, 0, 0]); q([[sx * o, -.16, a], [sx * o, h, a], [sx * o, h, b], [sx * o, -.16, b]], [sx, 0, 0]); q([[sx * w, h, a], [sx * (o + .5), h, a], [sx * (o + .5), h, b], [sx * w, h, b]], [0, 1, 0]); q([[sx * (o + .5), h, a], [sx * (o + .5), h - .25, a], [sx * (o + .5), h - .25, b], [sx * (o + .5), h, b]], [sx, 0, 0]); } }
 // the level under a spiral bowl: the cut ends of the two boards, the posts that hold the upper one up, the funnel's spout, and a painted ring where the marbles land
 function underBowl(B, f, W, dm) {
   const P = W.get('pine'), C = W.get('paint'), up = [0, 1, 0], a = f.y - 1e-3, b = f.y + 1e-3, face = (y, n) => { for (const [x0, x1, h] of [[-FW, -HW, RAILH], [-HW, HW, 0], [HW, FW, RAILH]]) quad(P, SC.pine, [[x0, h, y], [x1, h, y], [x1, -1.7, y], [x0, -1.7, y]], [0, 0, n], n > 0 ? shade(.85) : dm); };
@@ -409,16 +423,16 @@ function footprint(B) { const L = [], o = [0, 0, 0]; for (let y = -27; y <= B.le
 function floorBox(B) { const b = [1e9, -1e9, 1e9, -1e9]; for (const q of footprint(B)) { b[0] = Math.min(b[0], q[0]); b[1] = Math.max(b[1], q[0]); b[2] = Math.min(b[2], q[1]); b[3] = Math.max(b[3], q[1]); } return b; }
 let world = null;
 function buildWorld(B) {
-  BB = B; if (world) { boardG.remove(world.g); scene.remove(world.legs); for (const grp of [world.g, world.legs]) grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); for (const k in world.own) { world.own[k].tx.dispose(); world.own[k].sh.material.dispose(); } for (const L of world.lamps.values()) for (const m of L.m) m.dispose(); }
+  BB = B; if (world) { boardG.remove(world.g); scene.remove(world.legs); for (const grp of [world.g, world.legs]) grp.traverse(o => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); }); for (const k in world.own) { world.own[k].tx.dispose(); world.own[k].sh.material.dispose(); } for (const L of world.lamps.values()) for (const m of L.m) m.dispose(); for (const t of world.shades) t.dispose(); }
   { const need = new Set(B.secs.flatMap(s => [s.key, s.key + 'b', s.key + 'c'])), ks = Object.keys(PHOTO); if (ks.length > 14 && !VID.on) for (const k of ks) if (!need.has(k)) { const m = PHOTO[k], i = ENV.users.indexOf(m); if (i >= 0) ENV.users.splice(i, 1); for (const c in texCache) if (texCache[c] === m.map) delete texCache[c]; m.map.dispose(); m.dispose(); delete PHOTO[k]; } } // a phone's memory: keep only the photos this board uses
-  const M = mats(), GG = geos(), g = new THREE.Group(), W = accs(), L = B.len, d = new THREE.Object3D();
+  const shades = [], M = mats(), GG = geos(), g = new THREE.Group(), W = accs(), L = B.len, d = new THREE.Object3D();
   // the board itself, one section at a time: floor, tops and rail tops from that section's photo; then the rails, the base, a board across each end
   const pine = W.get('pine'), S = W.get('side'), lt = shade(.9), dm = shade(.62), PH = [], low = [], up = [0, 1, 0];
   const SHP = !!B.shaped, sgs = SHP ? B.secs.map(s => { const o = new THREE.Group(); o.matrixAutoUpdate = false; frameM(B, 0, 0, s.y0 + 1e-4, o.matrix).multiply(new THREE.Matrix4().makeTranslation(0, 0, -s.y0)); g.add(o); return o; }) : null, GA = y => SHP ? sgs[secAt(B, y)] : g;
   const RUN = 27; // bare board behind the marbles, as in the video: nothing rolls there
   { const seen = {}; for (const s of B.secs) { const n = seen[s.key] = (seen[s.key] || 0) + 1, alts = (ALT[s.key] || 0) + 1, v = (n - 1) % alts, turn = SYM[s.t] ? Math.floor((n - 1) / alts) % 2 : 0; s.pk = v ? s.key + 'bcd'[v - 1] : s.key; s.flip = s.t === 'start' ? 0 : turn; } }
   for (const s of [{ ...B.secs[0], idx: -1, y0: -RUN, y1: 0 }, ...B.secs]) {
-    const mat = photoMat(B, s), F = { a: { pos: [], nor: [], uv: [], col: [], idx: [] }, mat, mx: (s.m ? -1 : 1) * (s.flip ? -1 : 1), y0: s.y0 - (s.idx === 0 ? RUN : 0), len: mat.userData.len, u: s.u }; if (s.idx < 0) F.y0 = -RUN; PH[s.idx < 0 ? B.secs.length : s.idx] = F; if (SHAPE[s.t]) { F.fold = 1; F.len = 40; } F.sec = s.idx;
+    const mat = photoMat(B, s), F = { a: { pos: [], nor: [], uv: [], col: [], idx: [] }, mat, mx: (s.m ? -1 : 1) * (s.flip ? -1 : 1), y0: s.y0 - (s.idx === 0 ? RUN : 0), len: mat.userData.len, u: s.u }; if (s.idx < 0) F.y0 = -RUN; PH[s.idx < 0 ? B.secs.length : s.idx] = F; if (SHAPE[s.t] || MODEL[s.t]) { F.fold = 1; F.len = 40; } F.sec = s.idx;
     const F2 = s.idx >= 0 && B.folds.some(f => f.sec === s.idx) ? { a: { pos: [], nor: [], uv: [], col: [], idx: [] }, mat: photoMat(B, { ...s, key: 'op10', pk: 'op10' }), mx: 1, y0: s.y0, len: 40, fold: 1, sec: s.idx } : null; if (F2) low.push(F2);
     if (SHP) bendy(B, s, F, W, S, dm, F2); else {
     pquad(F, [[-HW, 0, s.y0], [HW, 0, s.y0], [HW, 0, s.y1], [-HW, 0, s.y1]].reverse()); for (const sx of [-1, 1]) { const a = sx < 0 ? -FW : HW, b = sx < 0 ? -HW : FW; pquad(F, [[a, RAILH, s.y0], [b, RAILH, s.y0], [b, RAILH, s.y1], [a, RAILH, s.y1]].reverse()); 
@@ -427,7 +441,7 @@ function buildWorld(B) {
   }
   if (SHP) { box(pine, SC.pine, -FW, FW, -1.7, 0, -RUN - RAILW, -RUN, dm); box(pine, SC.pine, -FW, FW, -1.7, 0, L, L + RAILW, dm); } else { box(pine, SC.pine, -FW, FW, -1.7, -.02, -RUN - RAILW, L + RAILW, dm); box(pine, SC.pine, -FW - .02, -HW - .02, -.02, RAILH - .02, -RUN - RAILW, L + RAILW, dm); box(pine, SC.pine, HW + .02, FW + .02, -.02, RAILH - .02, -RUN - RAILW, L + RAILW, dm); }
   box(pine, SC.pine, -FW, FW, -.02, RAILH, -RUN - RAILW, -RUN, lt); box(pine, SC.pine, -FW, FW, -.02, RAILH, L, L + RAILW, lt);
-  for (const P of B.polys) if (P.own === undefined && !P.hide) addPoly(W, PH[P.sec], P);
+  for (const P of B.polys) if (P.own === undefined && !P.hide && !P.mdl) addPoly(W, PH[P.sec], P);
   for (const p of B.pegs) if (p.kind === 'peg' && !p.own && !['gt'].includes(B.secs[p.sec].t)) pflat(PH[p.sec], Array.from({ length: 22 }, (_, k) => [clamp(p.x + p.r * Math.cos(k / 22 * PI * 2), -HW - .02, HW + .02), p.y + p.r * Math.sin(k / 22 * PI * 2)]), p.h);
   for (const F of [...PH, ...low]) { const me = new THREE.Mesh(bend(accGeo(F.a), B), F.mat); me.receiveShadow = true; me.userData.sec = F.sec; g.add(me); }
   // trestles: a beam under the board every so often, and legs down to the bench
@@ -446,6 +460,11 @@ function buildWorld(B) {
   inst(GG.cyl, M.gloss, bumps, o => { d.position.set(o.x, o.h / 2, o.y); d.scale.set(o.r - .55, o.h, o.r - .55); }, o => o.cap); inst(GG.ring, M.rubber, bumps, o => { d.position.set(o.x, 1, o.y); d.scale.set(o.r - .24, 2.2, o.r - .24); }); inst(GG.cap, M.steel, bumps, o => { d.position.set(o.x, o.h + .05, o.y); d.scale.set(.5, .12, .5); });
   inst(GG.tube, M.clear, clears, o => { d.position.set(o.x, o.h / 2, o.y); d.scale.set(o.r, o.h, o.r); }); inst(GG.ring, M.clearTop, clears, o => { d.position.set(o.x, o.h, o.y); d.scale.set(o.r - .1, .7, o.r - .1); });
   inst(GG.tuft, M.grass, B.tufts, (o, k) => { d.position.set(o.x, o.h, o.y); d.scale.set(o.s * 1.75, o.s * 1.2, o.s * 1.75); d.rotation.y = k * 2.1; });
+  // steel posts, chess men and cones, and the blocks that go with them
+  const of = k => B.pegs.filter(p => p.kind === k), stand = o => { d.position.set(o.x, o.b + .01, o.y); d.scale.set(o.r, o.h, o.r); };
+  inst(GG.slug, M.chrome, of('steel'), stand); inst(GG.pawn, M.pawn, of('pawn'), stand, o => o.sh === 1 ? '#3a3a40' : o.sh === 0 && B.pegs.some(q => q.sec === o.sec && q.sh === 1) ? '#f4f1e8' : '#c9ccd1'); inst(GG.cone, M.cone, of('cone'), o => { d.position.set(o.x, .01, o.y); d.scale.set(1.5, o.h, 1.5); }, o => o.cap);
+  for (const P of B.polys) if (P.mdl) { const s = B.secs[P.sec], m = new THREE.Mesh(solid(P, s.y0), M[P.mdl]); m.position.set(0, .01, s.y0); m.receiveShadow = true; GA(s.y0 + 1).add(m); }
+  for (const s of B.secs) if (MODEL[s.t] || s.chute) { const len = s.chute ? s.chute[0] - s.y0 : s.y1 - s.y0, it = [...B.pegs.filter(p => p.sec === s.idx && !p.off).map(p => p.kind === 'cone' ? { x: p.x, y: p.y, r: 1.4 } : p), ...B.polys.filter(P => P.sec === s.idx && !P.hide)], tx = ownShade({ y0: s.y0, y1: s.y0 + len }, it), sh = new THREE.Mesh(new THREE.PlaneGeometry(2 * HW, len).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); sh.position.set(0, .012, s.y0 + len / 2); GA(s.y0 + 1).add(sh); shades.push(tx, sh.material); } // the shade they throw on the floor
   // turntables: the disc that spins, a steel hub, and a clear lid over it
   const discs = B.zones.map(z => { const m = new THREE.Mesh(new THREE.CircleGeometry(z.r - .08, 72), M.disc); m.rotation.x = -PI / 2; m.position.set(z.x, .025, z.y); m.receiveShadow = true; if (z.k !== 'bowl') GA(z.y).add(m); // a bowl has a clear ring round it; a turntable has only its painted disc and hub, because a drum or ring over it looks like glass the marbles roll through
     const hub = new THREE.Mesh(GG.cap, M.steel); hub.scale.set(.7, .2, .7); hub.position.set(z.x, .1, z.y); if (z.k !== 'bowl') GA(z.y).add(hub);
@@ -470,7 +489,7 @@ function buildWorld(B) {
   const belts = B.belts.map(b => { const n = Math.ceil((b.y1 - b.y0) / b.p) + 1, m = new THREE.InstancedMesh(BOX1, M.cleat, n); m.frustumCulled = false; m.receiveShadow = true; g.add(m); return { b, m, n }; });
   const own = drawOwn(B, GA);
   const over = SHP && fp.some(a => fp.some(b => b[3] - a[3] > 60 && Math.hypot(a[0] - b[0], a[1] - b[1]) < 2 * FW + 12)); if (!over) lidOff();
-  world = { lamps: new Map(), fp: over ? fp : null, belts, sg: sgs, floors: SHP ? g.children.filter(o => o.userData.sec !== undefined) : null, fb, y00, g, legs, props, bench, B, gate, discs, movers, own, hi: null, corners: c, mid: SHP ? new THREE.Vector3((fb[0] + fb[1]) / 2, y00 / 2, (fb[2] + fb[3]) / 2) : bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
+  world = { shades, lamps: new Map(), fp: over ? fp : null, belts, sg: sgs, floors: SHP ? g.children.filter(o => o.userData.sec !== undefined) : null, fb, y00, g, legs, props, bench, B, gate, discs, movers, own, hi: null, corners: c, mid: SHP ? new THREE.Vector3((fb[0] + fb[1]) / 2, y00 / 2, (fb[2] + fb[3]) / 2) : bw(0, 0, L / 2, new THREE.Vector3()), plane: new THREE.Plane().setFromNormalAndCoplanarPoint(new THREE.Vector3(0, Math.cos(TILT), Math.sin(TILT)), bw(0, 0, 0, new THREE.Vector3())) };
   return world;
 }
 function highlight(secs, bad) { // a bright frame round some sections
@@ -502,6 +521,7 @@ function sndCtx(AC) { try { if (navigator.audioSession) navigator.audioSession.t
 function sndInit() {
   if (SFX.ctx) { sndWake(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; sndCtx(AC);
   ['knocks', 'roll'].forEach(n => fetch('audio/' + n + '.wav?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).then(d => { SFX.buf[n] = d; }).catch(() => {}));
+  setTimeout(bell, 400); // made ahead of time, so the first ding does not hold up the picture
 }
 function sndWake() {
   const c = SFX.ctx; if (!c) return;
@@ -522,8 +542,8 @@ function beep(go) { const c = SFX.ctx; if (!c || !sndOk()) return; const t = c.c
 // a computer puts its sound to sleep after about half a minute of silence (and some headphones sooner), and waking it swallows the first short sound: that was the beep on the 3, heard after a quick rerun and missed after a spell of building (a player, 12/31). So a hum far too soft and low to hear runs from the moment the marbles are at the line, and the device is awake by the 3
 function sndAwake(on) { const c = SFX.ctx, h = SFX.hum; if (h && (!on || h.c !== c)) { SFX.hum = null; try { h.g.gain.setTargetAtTime(0, h.c.currentTime, .03); h.o.stop(h.c.currentTime + .3); } catch (e) {} } if (!on || SFX.hum || !c || c.state !== 'running') return; const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 38; g.gain.value = 0; g.gain.setTargetAtTime(.0012, c.currentTime, .05); o.connect(g); g.connect(c.destination); o.start(); SFX.hum = { c, o, g, t: performance.now() }; }
 const DING = [1, 1.122, 1.26, 1.498, 1.682]; // five notes that sound right together in any order, one to a bumper
-function ding(b, vol, pan, sm) { const c = SFX.ctx; if (!SFX.bell) { const sr = c.sampleRate, n = Math.floor(sr * .9), q = SFX.bell = c.createBuffer(1, n, sr), a = q.getChannelData(0); for (const [f, g, d] of [[1, 1, .3], [2, .3, .17], [2.76, .22, .11], [5.4, .1, .04]]) for (let i = 0; i < n; i++) { const t = i / sr; a[i] += .6 * g * Math.sin(2 * PI * 988 * f * t) * Math.exp(-t / d) * Math.min(1, t / .0015); } }
-  const t = c.currentTime; if (t - (b.dt || -1) < .12) return; b.dt = t; const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX.bell; s.playbackRate.value = DING[world.bumps.indexOf(b) % 5] * sm; g.gain.value = vol; s.connect(g); sndOut(g, pan); s.start(); SFX.dings = (SFX.dings || 0) + 1; }
+function bell() { const c = SFX.ctx; if (!SFX.bell && c) { const sr = c.sampleRate, n = Math.floor(sr * .9), q = SFX.bell = c.createBuffer(1, n, sr), a = q.getChannelData(0); for (const [f, g, d] of [[1, 1, .3], [2, .3, .17], [2.76, .22, .11], [5.4, .1, .04]]) for (let i = 0; i < n; i++) { const t = i / sr; a[i] += .6 * g * Math.sin(2 * PI * 988 * f * t) * Math.exp(-t / d) * Math.min(1, t / .0015); } } }
+function ding(b, vol, pan, sm) { const c = SFX.ctx; bell(); const t = c.currentTime; if (t - (b.dt || -1) < .12) return; b.dt = t; const s = c.createBufferSource(), g = c.createGain(); s.buffer = SFX.bell; s.playbackRate.value = DING[world.bumps.indexOf(b) % 5] * sm; g.gain.value = vol; s.connect(g); sndOut(g, pan); s.start(); SFX.dings = (SFX.dings || 0) + 1; }
 function sndHits(r, sm) {
   const H = r.sim.hits, n = H.length; if (!n) return;
   if (SFX.buf.knocks && sndOk()) { const L = []; for (let i = 0; i < n; i += 4) { const v = H[i + 1]; if (v >= 3) L.push([1.3 * HITK[H[i]][2] * clamp(Math.pow(v / 40, .8), .02, 1.25) * sndNear(H[i + 3], r.fz), i]); } L.sort((p, q) => q[0] - p[0]);
@@ -533,14 +553,14 @@ function sndHits(r, sm) {
 }
 // rolling: one quiet loop for each marble, its loudness and pitch following that marble's own speed
 // only where there is nothing to hit: ramps, turns and the plain flat board (a player, 1/1: "I don't think it's needed on any other pieces"; not the drop off, not the lift)
-const ROLLS = { rm: 1, tn: 1, op: 1 };
+const ROLLS = { rm: 1, tn: 1, op: 1, ch: 1 }, ROLLV = window.matchMedia && matchMedia('(pointer: coarse)').matches ? .085 : .2; // much softer on a phone or tablet, whose small speaker makes the most of it (a player, 1/1: "still too loud on the phone")
 const ROLLW = [1, .7, .45, .25, .1];
 function rollSet(r, sm) {
   const c = SFX.ctx, b = SFX.buf.roll, M = r.sim.M; if (!b || !sndOk()) return;
   if (!r.rv || r.rvGen !== SFX.gen) { rollStop(r); r.rv = M.map(() => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); const p = sndOut(g, 0); s.start(0, Math.random() * b.duration); return { s, g, p, v: 0, t: -1, x: 0, y: 0 }; }); r.rvGen = SFX.gen; }
   // how fast each marble really moved since the last picture. (A marble at rest keeps a little speed in its sums, about 2.5, so by that the whole stack went on hissing after the race: a player, 12/30, "it continues after the last marble stops rolling")
   const t = c.currentTime, st = r.sim.t; for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k], dt = st - V.t; if (dt > 0) { const d = Math.hypot(m.x - V.x, m.y - V.y), w = d / dt; V.v = !(V.t >= 0) || w > 220 ? 0 : lerp(V.v || 0, w, .5); V.x = m.x; V.y = m.y; V.t = st; }
-    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) || !ROLLS[world.B.secs[secAt(world.B, m.y)].t] ? 0 : .25 * Math.pow(Math.min(1, V.v / 30), 1.2) * sndNear(m.y, r.fz); }
+    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) || !ROLLS[world.B.secs[secAt(world.B, m.y)].t] ? 0 : ROLLV * Math.pow(Math.min(1, V.v / 30), 1.2) * sndNear(m.y, r.fz); }
   const L = r.rv.slice().sort((p, q) => q.q - p.q); L.forEach((V, i) => { V.w = lerp(V.w || 0, ROLLW[i] || 0, .15); }); // ten marbles rolling at full loudness run together into a hiss: the nearest and fastest few are heard, the rest hardly
   for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k]; V.g.gain.setTargetAtTime(V.q * V.w, t, V.q ? .07 : .03); if (V.q) { V.s.playbackRate.setTargetAtTime(clamp(.82 + V.v / 190, .82, 1.3) * sm, t, .08); if (V.p) V.p.pan.setTargetAtTime(sndPan(m.x, m.y), t, .08); } }
 }
@@ -572,9 +592,9 @@ function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if
 const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"bw":[736,143],"dm00":[879,83],"dm01":[962,83],"dm10":[1045,134],"dm11":[1179,134],"fin":[1313,125],"fn0":[1438,66],"fn1":[1504,66],"is00":[1570,123],"is01":[1693,123],"is10":[1816,177],"is11":[1993,177],"ln0":[2170,74],"ln1":[2244,126],"op01":[2370,57],"op10":[2427,114],"op11":[2541,114],"pg0":[2655,81],"pg1":[2736,134],"ps0":[2870,94],"ps1":[2964,147],"pw":[3111,97],"rv00":[3208,114],"rv01":[3322,114],"rv02":[3436,114],"rv10":[3550,195],"rv11":[3745,195],"rv12":[3940,195],"sl0":[4135,101],"sl1":[4236,160],"sn00":[4396,133],"sn01":[4529,133],"sn02":[4662,133],"sn10":[4795,190],"sn11":[4985,190],"sn12":[5175,190],"sp":[5365,143],"tr00":[5508,123],"tr01":[5631,123],"tr10":[5754,191],"tr11":[5945,191],"tt":[6136,107],"wd0":[6243,61],"wd1":[6304,61],"wd2":[6365,61],"zz00":[6426,128],"zz01":[6554,128],"zz10":[6682,187],"zz11":[6869,187],"ow":[7056,113],"gt":[7169,114]};
 const THIMG = new Image(); THIMG.onload = () => { THIMG.ok = true; drawPlans(); }; THIMG.src = 'img/ui/thumbs.webp?v=' + BUILD;
 // a section's photograph, small, as the background of a little box: w and h are the box's size
-const SHKEYS = Object.keys(SHAPE); // turns, ramps, drops and lifts have pictures of their own, taken from an angle so their height shows: img/ui/shapes.webp, four of 384 by 288, one under the other
-function thumb(key, w, h, flip, up) { if (SHAPE[key]) return `background-image:url(img/ui/shapes.webp?v=${BUILD});background-size:${w}px auto;background-position:0 ${-(SHKEYS.indexOf(key) * w * .75 + (w * .75 - h) / 2).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip || up ? `transform:scale(${flip ? -1 : 1},${up ? -1 : 1});` : ''}`; }
-const pieceKey = p => p.t === 'ow' || p.t === 'gt' || SHAPE[p.t] ? p.t : photoKey(p.t, p);
+const SHKEYS = ['tn', 'rm', 'dp', 'lf', 'ch', 'st', 'cn', 'cm', 'hk'], PICS = Object.fromEntries(SHKEYS.map(k => [k, 1])); // turns, ramps, drops, lifts, the chute and the sections made of models have pictures of their own, taken from an angle with the game's own renderer: img/ui/shapes2.webp, 384 by 288 each, one under the other, in this order
+function thumb(key, w, h, flip, up) { if (PICS[key]) return `background-image:url(img/ui/shapes2.webp?v=${BUILD});background-size:${w}px auto;background-position:0 ${-(SHKEYS.indexOf(key) * w * .75 + (w * .75 - h) / 2).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip || up ? `transform:scale(${flip ? -1 : 1},${up ? -1 : 1});` : ''}`; }
+const pieceKey = p => p.t === 'ow' || p.t === 'gt' || PICS[p.t] ? p.t : photoKey(p.t, p);
 // a board's plan: the whole board from overhead, drawn from the sections' photographs, start at the left, wrapped onto as many rows as it needs
 function drawPlan(cv) {
   if (!THIMG.ok) return; const W = Math.max(200, Math.round(cv.parentElement.clientWidth - 28)), B = buildBoard(unpack(cv.dataset.p), { n: 10 }), RH = 30, GAP = 5, sc = RH / (2 * FW), tot = B.len * sc, rows = Math.max(1, Math.ceil(tot / W)), per = tot / rows, dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -583,9 +603,12 @@ function drawPlan(cv) {
   for (let r = 0; r < rows; r++) { g.save(); g.beginPath(); g.rect(0, r * (RH + GAP), per, RH); g.clip(); g.translate(-r * per, r * (RH + GAP)); g.transform(0, 1, 1, 0, 0, 0); // across the board runs down the strip, along it runs to the right
     for (const s of B.secs) { const a = s.y0 * sc, b = s.y1 * sc; if (b < r * per - 1 || a > (r + 1) * per + 1) continue; const t = THUMBS[s.t === 'gt' ? 'gt' : s.key] || THUMBS.op10, len = s.y1 - s.y0, full = s.key === 'op10' && s.t !== 'gt' ? 40 : len, sh = t[1] * Math.min(1, len / full);
       g.save(); if (s.m) { g.translate(RH, 0); g.scale(-1, 1); } if (s.u) { g.translate(0, a + b); g.scale(1, -1); } g.drawImage(THIMG, 0, t[0], 96, sh, 0, a, RH, b - a); g.restore();
+      if (MODEL[s.t]) planThings(g, B, s, pts => pts.forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] + FW) * sc, q[1] * sc)), p => g.arc((p.x + FW) * sc, p.y * sc, p.r * sc, 0, 7));
       for (const o of B.own) if (o.sec === s.idx) { const d = OWN[o.k]; g.fillStyle = d.r ? (o.k === 'u' ? '#c8261e' : '#e4d0ab') : OWN_COLS[o.c][1] === 'pine' ? '#e4d0ab' : OWN_COLS[o.c][1]; g.beginPath(); if (d.r) g.arc((o.x + FW) * sc, o.y * sc, d.r * sc, 0, 7); else ownPts(o).forEach((q, i) => g[i ? 'lineTo' : 'moveTo']((q[0] + FW) * sc, q[1] * sc)); g.fill(); } }
     g.restore(); }
 }
+const PLANC = { black: '#161618', mahog: '#6a2a18', tin: '#aeb4ba', wood: '#e4d0ab' };
+function planThings(g, B, s, path, disc) { for (const P of B.polys) if (P.sec === s.idx && P.mdl) { g.fillStyle = PLANC[P.mdl]; g.beginPath(); path(P.pts); g.fill(); } for (const p of B.pegs) if (p.sec === s.idx) { g.fillStyle = p.kind === 'cone' ? p.cap : p.sh === 1 ? '#3a3a40' : '#8d949b'; g.beginPath(); disc(p); g.fill(); } }
 // a board that turns, drawn from overhead: the start at the left (or the top), lower stretches first so the higher ones lie over them
 function planBent(cv, B, W, dpr) {
   const f = floorBox(B), pad = FW + 4, w0 = f[3] - f[2] + 2 * pad, h0 = f[1] - f[0] + 2 * pad, tip = h0 > w0 * 1.15, w = tip ? h0 : w0, h = tip ? w0 : h0, sc = Math.min(W / w, 190 / h, .95), H = Math.round(h * sc); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.aspectRatio = W + ' / ' + H;
@@ -594,10 +617,12 @@ function planBent(cv, B, W, dpr) {
   const chev = y => { g.beginPath(); [[-6, 0], [0, 3], [6, 0], [6, 2], [0, 5], [-6, 2]].forEach((q, i) => line(q[0], y + q[1], !i)); g.fillStyle = '#e2ab10'; g.fill(); };
   for (const s of B.secs.slice().sort((a, b) => a.f.h - b.f.h)) { const len = s.y1 - s.y0, e = .01, a = s.y0 + e, b = s.y1 - e;
     const fo = B.folds.find(f => f.sec === s.idx); if (fo) { band(-FW, FW, fo.y + e, b, '#dcc39a'); band(-HW, HW, fo.y + e, b, '#b9a78f'); }
-    g.save(); g.shadowColor = 'rgba(40,20,5,.5)'; g.shadowBlur = 5 * dpr; band(-FW, FW, a, fo ? fo.y - e : b, '#dcc39a'); g.restore();
+    g.save(); g.shadowColor = 'rgba(40,20,5,.5)'; g.shadowBlur = 5 * dpr; if (s.chute) { band(-FW, FW, a, s.chute[0], '#dcc39a'); band(-FW, FW, s.chute[1], b, '#dcc39a'); band(-2, 2, s.chute[0], s.chute[1], '#aeb4ba'); } else band(-FW, FW, a, fo ? fo.y - e : b, '#dcc39a'); g.restore();
     if (s.turn) { band(-HW, HW, a, b, '#b9a78f'); const q = -s.turn.s, n = Math.round(len / 4.9); for (let k = 0; k < n; k++) band(q * HW, q * FW, a + len * k / n, Math.min(b, a + len * (k + 1) / n), k % 2 ? '#ece6d8' : '#c8261e'); for (let y = s.y0 + 6; y < s.y1 - 6; y += 11) chev(y); continue; }
+    if (s.chute) { const [p, q] = s.chute; band(-HW, HW, a, p, '#b9a78f'); band(-HW, HW, q, b, '#b9a78f'); for (const P of B.polys) if (P.sec === s.idx && P.mdl) { g.beginPath(); P.pts.forEach((v, i) => line(clamp(v[0], -HW, HW), v[1], !i)); g.fillStyle = '#e4d0ab'; g.fill(); } band(-1.1, 1.1, p, q, '#7d848b'); continue; }
     if (SHAPE[s.t]) { band(-HW, HW, a, b, '#b9a78f'); if (s.t === 'rm') for (let y = s.y0 + 5; y < s.y1 - 6; y += 9) chev(y); for (const d of B.drops) if (d.y > s.y0 && d.y < s.y1) { band(-HW, HW, d.y - 1.6, d.y, '#e2ab10'); band(-HW, HW, d.y, d.y + 2.6, 'rgba(30,15,5,.55)'); } for (const t of B.belts) if (t.y0 >= s.y0 && t.y1 <= s.y1) { band(-HW, HW, t.y0, t.y1, '#232124'); for (let y = t.y0 + 2; y < t.y1; y += t.p) band(-HW + 1, HW - 1, y, y + 1.4, '#d9b57c'); } continue; }
     const t = THUMBS[s.t === 'gt' ? 'gt' : s.key] || T0, len1 = fo ? fo.y - s.y0 : len, full = fo ? 50 : s.key === 'op10' && s.t !== 'gt' ? 40 : len, sa = Math.sin(s.f.a), ca = Math.cos(s.f.a); g.save(); g.transform(-sa, ca, ca, sa, s.f.z, s.f.x); if (s.m) g.scale(-1, 1); if (s.u) { g.translate(0, len1); g.scale(1, -1); } g.drawImage(THIMG, 0, t[0], 96, t[1] * Math.min(1, len1 / full), -FW, 0, 2 * FW, len1 + .15); g.restore();
+    if (MODEL[s.t]) planThings(g, B, s, pts => pts.forEach((v, i) => line(v[0], v[1], !i)), p => { placeAt(B, p.x, 0, p.y, o); g.arc(o[2], o[0], p.r, 0, 7); });
     for (const q of B.own) if (q.sec === s.idx) { const d = OWN[q.k]; g.fillStyle = d.r ? (q.k === 'u' ? '#c8261e' : '#e4d0ab') : OWN_COLS[q.c][1] === 'pine' ? '#e4d0ab' : OWN_COLS[q.c][1]; g.beginPath(); if (d.r) { placeAt(B, q.x, 0, q.y, o); g.arc(o[2], o[0], d.r, 0, 7); } else ownPts(q).forEach((v, i) => line(v[0], v[1], !i)); g.fill(); } }
 }
 function drawPlans() { if (G.mode === 'home') document.querySelectorAll('#home canvas[data-p]').forEach(drawPlan); }
@@ -703,7 +728,7 @@ function setupSheet() {
 function field() { const f = G.players.map(p => p.cu && mineRec(p.cu) ? { cu: p.cu, name: p.name || 'Player', human: true } : { mi: p.mi || 0, name: p.name || 'Player', human: true }), free = MARBLES.map((d, i) => i).filter(i => !f.some(x => x.mi === i)); for (let i = free.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [free[i], free[j]] = [free[j], free[i]]; } for (let k = 0; k < G.comp && free.length; k++) { const mi = free.shift(); f.push({ mi, name: MARBLES[mi].name, human: false }); } return f; }
 const CAMS = ['Following the leader', 'Following my marble', 'From overhead', 'From the front'], CAMB = ['Camera: leader', 'Camera: mine', 'Camera: overhead', 'Camera: front'];
 function startRace(f, test, opt = {}) {
-  $('setup').classList.remove('on'); const B = buildBoard(opt.pieces || G.pieces, { n: f.length }); buildWorld(B); highlight([], false);
+  $('setup').classList.remove('on'); const B = buildBoard(opt.pieces || G.pieces, { n: f.length }); buildWorld(B); lampsReady(); highlight([], false);
   rollStop(G.race); const seed = opt.seed !== undefined ? opt.seed : (Math.random() * 1e9) | 0, sim = makeSim(B, f.length, seed); for (let k = 0; k < 200; k++) step(sim); sim.hits.length = 0; // the same seed and the same number of steps before the bar lifts (gs) give the same race again, which is how a video of a race is made after it has been run
   everyMesh().forEach(m => m.visible = false); f.forEach((p, k) => { const me = p.cu ? cuMesh(p.cu) : meshes[p.mi]; me.visible = true; me.quaternion.set(Math.random() - .5, Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); p.mesh = me; });
   const me = f.findIndex(p => p.human);
@@ -1089,7 +1114,7 @@ on('del', () => { const i = G.sel; if (i < 0) return; const go = () => { G.piece
 on('edmsg', () => { if (G.rep && G.rep.go !== undefined) { const pc = G.rep.go; if (pc >= 1 && pc <= G.pieces.length) select(pc - 1); else lookAt(pc); } });
 // the same card of sections adds one, or puts a different kind where the picked one is (a player, 12/30: "be able to replace a piece rather than have to delete it and then put a new one in that position")
 function openPal(swap) { G.swap = swap; const now = swap >= 0 ? G.pieces[swap].t : ''; $('palt').textContent = now ? `Replace ${PIECES[now].own ? 'your own stretch' : PIECES[now].name} with` : 'Add a section'; $('palgrid').innerHTML = ORDER.map(t => PIECES[t].own ? `<button class="sec paper wide" data-t="${t}"><i class="th" data-key="ow"></i><div><b>${PIECES[t].name}</b><br><span style="padding:0">${PIECES[t].blurb}</span></div></button>` : `<button class="sec paper" data-t="${t}"><i class="th" data-key="${pieceKey(newPiece(t))}"></i><b>${PIECES[t].name}</b><span>${PIECES[t].blurb}</span></button>`).join(''); if (now) { const b = document.querySelector(`#palgrid [data-t="${now}"]`); if (b) b.classList.add('now'); } $('pal').classList.add('on'); $('pal').firstElementChild.scrollTop = $('palgrid').scrollTop = 0;
-  document.querySelectorAll('#palgrid .th[data-key]').forEach(el => { const w = el.clientWidth, h = el.clientHeight, t = THUMBS[el.dataset.key] || THUMBS.op10, k = w / 96, th = t[1] * k; if (SHAPE[el.dataset.key]) { el.style.cssText += thumb(el.dataset.key, w, h); return; } el.style.backgroundSize = w + 'px auto'; el.style.backgroundPosition = `0 ${-(t[0] * k + Math.max(0, (th - h) / 2)).toFixed(1)}px`; }); }
+  document.querySelectorAll('#palgrid .th[data-key]').forEach(el => { const w = el.clientWidth, h = el.clientHeight, t = THUMBS[el.dataset.key] || THUMBS.op10, k = w / 96, th = t[1] * k; if (PICS[el.dataset.key]) { el.style.cssText += thumb(el.dataset.key, w, h); return; } el.style.backgroundSize = w + 'px auto'; el.style.backgroundPosition = `0 ${-(t[0] * k + Math.max(0, (th - h) / 2)).toFixed(1)}px`; }); }
 $('palgrid').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $('pal').classList.remove('on'); if (G.swap >= 0) swapPiece(G.swap, b.dataset.t); else addPiece(b.dataset.t); });
 function swapPiece(i, t) { const was = G.pieces[i]; G.swap = -1; if (!was || was.t === t) return; const go = () => { G.pieces[i] = newPiece(t); G.sel = i; changed(true); if (PIECES[t].own) ownOpen(i); }, n = PIECES[was.t].own ? ownList(was.x).length : 0; if (n) ask(`Replace this stretch and the ${n === 1 ? 'piece' : n + ' pieces'} you put on it?`, 'Replace it', 'Keep it', go); else go(); }
 on('badd', () => openPal(-1)); on('swap', () => { if (G.sel >= 0) openPal(G.sel); });

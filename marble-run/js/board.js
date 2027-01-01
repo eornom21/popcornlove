@@ -13,8 +13,8 @@ const WARM = [PAINT.yellow, PAINT.orange, PAINT.red], COOL = [PAINT.blue, PAINT.
 // ---------------------------------------------------------------- shapes a section is made of
 function ctx() { return { polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [] }; }
 // a block standing on the board: its outline, how tall, what its top and sides are made of, and whether marbles hit it
-function poly(S, pts, o = {}) { const p = { pts, h: o.h ?? 1.9, top: o.top ?? 'pine', side: o.side ?? 'pine', bev: o.bev ?? .16, col: o.col !== false, base: o.base || 0, e: o.e ?? .42 }; if (o.hide) p.hide = 1; S.polys.push(p); return p; }
-const peg = (S, x, y, r, o = {}) => S.pegs.push({ x, y, r, h: o.h ?? 2.3, cap: o.cap ?? PAINT.black, kind: o.kind || 'peg', e: o.e ?? .45, own: o.own });
+function poly(S, pts, o = {}) { const p = { pts, h: o.h ?? 1.9, top: o.top ?? 'pine', side: o.side ?? 'pine', bev: o.bev ?? .16, col: o.col !== false, base: o.base || 0, e: o.e ?? .42 }; if (o.hide) p.hide = 1; if (o.mdl) p.mdl = o.mdl; S.polys.push(p); return p; }
+const peg = (S, x, y, r, o = {}) => S.pegs.push({ x, y, r, h: o.h ?? 2.3, cap: o.cap ?? PAINT.black, kind: o.kind || 'peg', e: o.e ?? .45, own: o.own, b: o.b || 0, sh: o.sh, off: o.off });
 const decal = (S, pts, col, o = {}) => S.decals.push({ pts, col, ...o });
 const dot = (S, x, y, r, col, h) => S.dots.push({ x, y, r, col, h });
 function path(x, y, a) { // a line drawn by walking: straight for a while, then round a bend
@@ -265,6 +265,22 @@ export const PIECES = {
       at.forEach((q, k) => peg(S, q[0], q[1], 2.3, { kind: 'bumper', e: .78, h: 2.4, cap: k % 2 ? PAINT.yellow : PAINT.white }));
       return p.n ? 43 : 29;
     } },
+  // ---- sections made of things rather than painted wood (1/1, from a video a player sent): steel posts, chess men, hooked sticks, cones. They stand on the plain floor and are drawn as models, not from a photograph (MODEL below)
+  st: { name: 'Steel posts', blurb: 'Big heavy steel posts: a clunk and a change of plan', opt: { n: ['6 posts', '12 posts'] }, def: { n: 0 },
+    build(S, p) { for (let g = 0; g <= p.n; g++) [[0, 0], [-5, 5.6], [5, 5.6], [-10, 11.2], [0, 11.2], [10, 11.2]].forEach(q => peg(S, q[0], 7 + g * 18.4 + q[1], 1.95, { kind: 'steel', e: .5, h: 3.3 })); return p.n ? 43 : 24.5; } },
+  cm: { name: 'Chess men', blurb: 'Little metal pawns standing guard, and two dark wooden wedges', opt: { s: ['Short', 'Long'], c: ['Silver', 'Black and white'], m: ['Left first', 'Right first'] }, def: { s: 0, c: 0, m: 0 },
+    build(S, p) { const rows = p.s ? 9 : 5, gap = 5.4; let w = -1;
+      for (let i = 0; i < rows; i++) { const y = 5.5 + i * gap; (i % 2 ? [-6, 0, 6] : [-9, -3, 3, 9]).forEach((x, k) => peg(S, x, y, 1.25, { kind: 'pawn', e: .5, h: 3.5, sh: p.c ? (i + k) % 2 : 0 }));
+        if (i % 2) { poly(S, [[w * EDGE, y - 4.4], [w * 10.1, y], [w * EDGE, y + 4.4]], { mdl: 'mahog', h: 2.4 }); w = -w; } }
+      return 5.5 + (rows - 1) * gap + 5; } },
+  hk: { name: 'Hooked sticks', blurb: 'Black hooked sticks pass them from side to side, all the way down', opt: { n: ['4 sticks', '6 sticks'], m: ['Left first', 'Right first'] }, def: { n: 1, m: 0 },
+    build(S, p) { const n = p.n ? 6 : 4, a = 31 * PI / 180; let y = 3;
+      for (let k = 0; k < n; k++) { const s = k % 2 ? 1 : -1, P = path(-EDGE, y, a); P.toX(-2.2).arc(118 * PI / 180, 1.5).line(1.6); const e = P.arcs[0]; strip(S, P.pts.map(q => [-s * q[0], q[1]]), 1.5, { mdl: 'black', h: 1.9 }); peg(S, -s * (e.cx + .1), e.cy - .25, 1.05, { kind: 'steel', h: 2, b: 1.5, off: 1 }); y += 8.2; }
+      return y + 9; } },
+  cn: { name: 'Cones and posts', blurb: 'Blue cones and steel posts, like a tiny slalom course', opt: { s: ['Short', 'Long'], c: ['Blue', 'Orange'] }, def: { s: 1, c: 0 },
+    build(S, p) { const rows = p.s ? 9 : 5, gap = 5.7, cone = (x, y) => peg(S, x, y, 1.12, { kind: 'cone', e: .45, h: 3.3, cap: p.c ? '#f0701a' : '#2138b8' });
+      for (let i = 0; i < rows; i++) { const y = 5 + i * gap; if (i % 2) { cone(-6.4, y); cone(6.4, y); peg(S, 0, y, 1.45, { kind: 'steel', e: .5, h: 2.8 }); } else { cone(0, y); if (i % 4) for (const d of [-1, 1]) poly(S, [[d * EDGE, y - 3.2], [d * 11.9, y], [d * EDGE, y + 3.2]], { mdl: 'tin', h: 1.9 }); else { cone(-11, y); cone(11, y); } } }
+      return 5 + (rows - 1) * gap + 5; } },
   op: { name: 'Open floor', blurb: 'Nothing in the way: a stretch to pick up speed', opt: { s: ['Short', 'Long'], d: ['Plain', 'Arrows'] }, def: { s: 0, d: 1 },
     build(S, p) {
       const len = p.s ? 40 : 20;
@@ -284,9 +300,14 @@ export const PIECES = {
     build(S, p) { const H = p.r ? 20 : 10, y0 = 7, run = p.r ? 49.5 : 27.5, b = .14, y1 = y0 + run;
       S.prof = { e: y => { const t = clamp((y - y0) / run, 0, 1); return -H * (t < b ? t * t / (2 * b) : t < 1 - b ? t - b / 2 : 1 - b - (1 - t) * (1 - t) / (2 * b)) / (1 - b); }, d: y => { const t = (y - y0) / run; return t <= 0 || t >= 1 ? 0 : -H / run / (1 - b) * Math.min(1, t / b, (1 - t) / b); } };
       S.belts = [{ y0, y1, v: 16, p: 5.5 }]; return y1 + 7; } },
+  ch: { name: 'Steel chute', blurb: 'Into single file, then down a long narrow steel slide with nothing either side', opt: { r: ['Low', 'High'] }, def: { r: 0 },
+    build(S, p) { const ya = 17, run = p.r ? 52 : 34, yb = ya + run, D = p.r ? 17 : 8, sw = CHW, y0 = ya + 1, y1 = yb - 2;
+      poly(S, [[-EDGE, 1], [-sw, 14.5], [-sw, ya], [-EDGE, ya]], { mdl: 'wood', h: 2.1 }); poly(S, [[EDGE, 3.2], [EDGE, ya], [sw, ya], [sw, 14.5]], { mdl: 'wood', h: 2.1 });
+      for (const d of [-1, 1]) poly(S, [[d * EDGE, ya], [d * sw, ya], [d * sw, yb], [d * EDGE, yb]], { hide: 1, e: .5 });
+      S.prof = { e: y => D * sstep(0, 1, (y - y0) / (y1 - y0)), d: y => { const f = (y - y0) / (y1 - y0); return f <= 0 || f >= 1 ? 0 : D / (y1 - y0) * 6 * f * (1 - f); } }; S.chute = [ya, yb]; return yb + 6; } },
 };
 export const TURNR = 22; // how tight a turn is, to the middle of the board
-export const ORDER = ['ow', 'tn', 'rm', 'dp', 'lf', 'rv', 'dm', 'is', 'tr', 'pg', 'sl', 'ps', 'br', 'zz', 'tt', 'pw', 'gt', 'bw', 'sp', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
+export const ORDER = ['ow', 'tn', 'rm', 'dp', 'lf', 'ch', 'rv', 'dm', 'is', 'tr', 'pg', 'st', 'cn', 'cm', 'sl', 'hk', 'ps', 'br', 'zz', 'tt', 'pw', 'gt', 'bw', 'sp', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
 const START = { build(S, p, n) { return 13; } };
 const FINISH = { build(S, p, n) {
   const sw = 1.32, y0 = 21, sl = 10 * 2 * R + .8, y1 = y0 + sl;
@@ -305,7 +326,7 @@ export function cleanPiece(p) { const d = PIECES[p.t]; if (!d) return null; cons
 // Flipping a section (a player, 12/30: "flipping pieces horizontal and vertical"). Left to right: a section with an `m` option turns that over, a turntable or
 // paddle wheel turns the other way, FLIP_H are mirrored by `h`, and the rest are the same either way round. Top to bottom (`u`): only FLIP_V, where every edge still
 // leans downhill the other way up; anywhere else the slopes would lean uphill and hold the marbles. In a board's text the flips are the letters h and u after the options.
-export const FLIP_H = { ln: 1, fn: 1 }, FLIP_V = { dm: 1, tr: 1, wd: 1, bp: 1 };
+export const FLIP_H = { ln: 1, fn: 1 }, FLIP_V = { dm: 1, tr: 1, wd: 1, bp: 1, st: 1, cm: 1, cn: 1 };
 export function flipPiece(p, up) { // flips it if it can be flipped; if not, says why: 'same' or 'trap'
   const o = PIECES[p.t].opt;
   if (PIECES[p.t].own) { const len = OWN_LEN[p.s ? 1 : 0]; p.x = ownText(ownList(p.x, len).map(it => { ownFlip(it, up); if (up) it.y = len - it.y; else it.x = -it.x; return ownClamp(it, len); })); return ''; }
@@ -321,11 +342,13 @@ export function newPiece(t) { return { t, ...PIECES[t].def }; }
 export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p.t].opt).map(k => p[k]).join('') + (PIECES[p.t].own ? p.x || '' : (p.h ? 'h' : '') + (p.u ? 'u' : ''))).join('-'); }
 export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); const rest = part.slice(2 + Object.keys(d.opt).length); if (d.own) o.x = rest; else { o.h = rest.includes('h'); o.u = rest.includes('u'); } const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
 export const MAXP = 30;
+export const CHW = 1.36; // half the width of the steel chute
+export const MODEL = { st: 1, cm: 1, hk: 1, cn: 1 }; // the sections whose things are models standing on the plain floor
 const FALL = 13; // how far below a spiral bowl the next level is
 
-export const SHAPE = { tn: 1, rm: 1, dp: 1, lf: 1 }; // the sections that change where the board goes: plain floor, drawn bent
+export const SHAPE = { tn: 1, rm: 1, dp: 1, lf: 1, ch: 1 }; // the sections that change where the board goes: plain floor, drawn bent
 // which photograph of a real wooden section goes on this one (img/s/<name>.webp); left-first and right-first share one, turned over
-export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow' || t === 'gt' || SHAPE[t]) return 'op10'; if (t === 'pw' || t === 'sp' || t === 'bw') return t; if (t === 'zz') return 'zz' + p.n + p.c; if (t === 'ps') return 'ps' + p.s; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
+export function photoKey(t, p) { if (t === 'start' || t === 'ac' || t === 'ow' || t === 'gt' || SHAPE[t] || MODEL[t]) return 'op10'; if (t === 'pw' || t === 'sp' || t === 'bw') return t; if (t === 'zz') return 'zz' + p.n + p.c; if (t === 'ps') return 'ps' + p.s; if (t === 'fin') return 'fin'; if (t === 'pg') return 'pg' + p.s; if (t === 'op' && !p.d) return 'op10'; return t + Object.keys(PIECES[t].opt).filter(k => k !== 'm' && !(t === 'tt')).map(k => p[k]).join(''); }
 
 // ---------------------------------------------------------------- the whole board
 export function buildBoard(pieces, opt = {}) {
@@ -339,7 +362,7 @@ export function buildBoard(pieces, opt = {}) {
     if (S.drops) for (const o of S.drops) B.drops.push({ ...o, y: o.y + y }); if (S.belts) for (const o of S.belts) B.belts.push({ ...o, y0: o.y0 + y, y1: o.y1 + y });
     if (S.folds) for (const o of S.folds) B.folds.push({ ...o, y: o.y + y, hole: o.hole + y, sec: idx });
     if (S.turn || S.prof) B.shaped = true;
-    B.secs.push({ turn: S.turn, prof: S.prof, t, idx, y0: y, y1: y + len, m: mx < 0, u: !!(p && p.u), key: photoKey(t, p) }); y += len;
+    B.secs.push({ turn: S.turn, prof: S.prof, chute: S.chute ? S.chute.map(v => v + y) : null, t, idx, y0: y, y1: y + len, m: mx < 0, u: !!(p && p.u), key: photoKey(t, p) }); y += len;
   };
   add(START, null, 0, 'start'); pieces.forEach((p, i) => add(PIECES[p.t], p, i + 1, p.t)); add(FINISH, null, pieces.length + 1, 'fin');
   B.len = y; layOut(B); B.gateY = 6.3; B.startY = 6.3 - R - .3;
@@ -349,7 +372,7 @@ export function buildBoard(pieces, opt = {}) {
   // what a marble can hit: edges (ax, ay, bx, by, outward nx, ny, bounce) and round posts, sorted into strips down the board
   const segs = [], circ = [];
   for (const P of B.polys) { if (!P.col) continue; const q = P.pts; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; if (Math.abs(a[0]) >= HW && Math.abs(b[0]) >= HW && a[0] * b[0] > 0) continue; const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 1e-5) continue; segs.push(a[0], a[1], b[0], b[1], dy / l, -dx / l, P.e); } }
-  for (const p of B.pegs) circ.push(p.x, p.y, p.r, p.e);
+  for (const p of B.pegs) if (!p.off) circ.push(p.x, p.y, p.r, p.e);
   const CELL = 2, nc = Math.ceil(B.len / CELL) + 1, cells = Array.from({ length: nc }, () => []);
   for (let i = 0; i < segs.length; i += 7) { const lo = Math.floor((Math.min(segs[i + 1], segs[i + 3]) - R - .3) / CELL), hi = Math.floor((Math.max(segs[i + 1], segs[i + 3]) + R + .3) / CELL); for (let c = Math.max(0, lo); c <= Math.min(nc - 1, hi); c++) cells[c].push(i); }
   for (let i = 0; i < circ.length; i += 4) { const lo = Math.floor((circ[i + 1] - circ[i + 2] - R - .3) / CELL), hi = Math.floor((circ[i + 1] + circ[i + 2] + R + .3) / CELL); for (let c = Math.max(0, lo); c <= Math.min(nc - 1, hi); c++) cells[c].push(-1 - i); }
@@ -386,6 +409,7 @@ export function secAt(B, y) { const s = B.secs; let lo = 0, hi = s.length - 1; w
 export const TEMPLATES = [
   { name: 'The Two-Minute Board', blurb: 'Twenty-four sections and about two minutes: the long one', p: 'rv100-dm10-is10-tr000-pg10-sl1-br100-tt00-ln0-fn0-ac0-sn100-wd0-br110-dm00-bp1-is01-tr101-pg11-tt11-ln1-sn021-sl0-br001' },
   { name: 'Over and Under', blurb: 'Turns, ramps and drops: the board goes all the way round and passes underneath itself', p: 'rv000-tn00-pg00-tn00-rm10-tn00-dm00-tn00-dp0-tt00-tn10-ln0' },
+  { name: 'The Hardware Store', blurb: 'Steel posts, chess men, hooked sticks, cones, the bowl and the long steel chute', p: 'st0-tn10-cm000-tn10-bw01-hk10-ch0-rv100-dp0-cn10' },
   { name: 'Switchback', blurb: 'Back and forth down the hill, then up the lift and round again', p: 'dm00-tn01-rm00-bp0-tn11-dp1-ln0-tn01-lf1-pg00-tn11-br000' },
   { name: 'The One-Minute Board', blurb: 'River, diamonds, islands, pegs, bars, the turntable, the snake', p: 'rv100-dm10-is10-tr000-pg10-br100-tt00-ln0-wd0-sn000-fn0-sl0-bp0' },
   { name: 'First Board', blurb: 'Short and quick: a good one to change', p: 'rv000-dm00-pg00-br000' },
