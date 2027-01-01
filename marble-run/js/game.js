@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v33';
+export const BUILD = 'ar-v34';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -480,7 +480,7 @@ function parkMarbles(B) { for (const k in CUM) CUM[k].mesh.visible = false; mesh
 
 // ---------------------------------------------------------------- sound
 // Sound: only what the board itself would make. Every knock is played when and where it happens (sim.hits), and each marble has its own
-// rolling noise that gets louder and higher as it speeds up. No voice, no music, and no beeps but the countdown's. The files are audio/knocks.wav (every kind of
+// rolling noise that fades in as it gets going, then stays level and only goes a little higher in pitch with speed. No voice, no music, and no beeps but the countdown's. The files are audio/knocks.wav (every kind of
 // knock, end to end; KN says where each one starts and how long it is), made by _build/sound/synth.py from measurements of a real board, and
 // audio/roll.wav, a real recording of marbles rolling on a wood floor (freesound.org sound 629002, Creative Commons 0; cut by _build/sound/roll_recording.py). _build/sound/render.py plays a whole race with the same numbers as below and checks the result
 // against those measurements, so change HITK, the loudness or the speeds here and there together.
@@ -523,7 +523,7 @@ function rollSet(r, sm) {
   if (!r.rv || r.rvGen !== SFX.gen) { rollStop(r); r.rv = M.map(() => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); const p = sndOut(g, 0); s.start(0, Math.random() * b.duration); return { s, g, p, v: 0, t: -1, x: 0, y: 0 }; }); r.rvGen = SFX.gen; }
   // how fast each marble really moved since the last picture. (A marble at rest keeps a little speed in its sums, about 2.5, so by that the whole stack went on hissing after the race: a player, 12/30, "it continues after the last marble stops rolling")
   const t = c.currentTime, st = r.sim.t; for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k], dt = st - V.t; if (dt > 0) { const d = Math.hypot(m.x - V.x, m.y - V.y), w = d / dt; V.v = !(V.t >= 0) || w > 220 ? 0 : lerp(V.v || 0, w, .5); V.x = m.x; V.y = m.y; V.t = st; }
-    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) ? 0 : .42 * Math.pow(Math.min(1.6, V.v / 40), 1.4) * sndNear(m.y, r.fz); }
+    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) ? 0 : .25 * Math.pow(Math.min(1, V.v / 30), 1.2) * sndNear(m.y, r.fz); }
   const L = r.rv.slice().sort((p, q) => q.q - p.q); L.forEach((V, i) => { V.w = lerp(V.w || 0, ROLLW[i] || 0, .15); }); // ten marbles rolling at full loudness run together into a hiss: the nearest and fastest few are heard, the rest hardly
   for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k]; V.g.gain.setTargetAtTime(V.q * V.w, t, V.q ? .07 : .03); if (V.q) { V.s.playbackRate.setTargetAtTime(clamp(.82 + V.v / 190, .82, 1.3) * sm, t, .08); if (V.p) V.p.pan.setTargetAtTime(sndPan(m.x, m.y), t, .08); } }
 }
