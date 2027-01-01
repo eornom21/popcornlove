@@ -6,6 +6,8 @@ const GD = 5 / 7 * G * Math.sin(TILT);      // a rolling ball gets 5/7 of the pu
 const CRR = 5 / 7 * .003 * G;              // rolling resistance
 const CORNER = .22;                         // rolling along a wall (floor and wall both touching) is a little slower than on open floor
 const SKID = 300;                           // how hard a turntable drags on a marble that has just rolled onto it, cm/s each second
+const RUB = .3;                            // how hard a marble pressed against the outside rail of a bend rubs on it
+const FAST = 100;                           // above this (cm/s) a marble is held back more and more, so a row of ramps does not add up without end
 export const JAM = 14;
 const MV = [];
 const SIN = Math.sin(TILT), COS = Math.cos(TILT);
@@ -34,7 +36,7 @@ export function step(sim) {
     let ax = 0, ay = GD; m.zone = 0;
     if (B.shaped) { // on a bend, a ramp or a lift. m.g is how much longer a step along the board is here than on a plain stretch (the outside of a bend is longer than the inside)
       const s = B.secs[secAt(B, m.y)], u = m.y - s.y0; m.g = 1; m.lh = -(s.f.h - u * SIN - (s.prof ? s.prof.e(u) : 0));
-      if (s.turn) { const r = Math.max(4, TURNR - s.turn.s * m.x); m.g = r / TURNR; ax = -s.turn.s * m.vy * m.vy / r; ay = GD / m.g + s.turn.s * m.vx * m.vy / r; } // nothing pushes it sideways: it carries straight on while the board bends away under it
+      if (s.turn) { const r = Math.max(4, TURNR - s.turn.s * m.x); m.g = r / TURNR; ax = -s.turn.s * m.vy * m.vy / r; ay = GD / m.g + s.turn.s * m.vx * m.vy / r; if (-s.turn.s * m.x > XMAX - .06) ay -= RUB * m.vy * Math.abs(m.vy) / r; } // nothing pushes it sideways: it carries straight on while the board bends away under it
       else if (s.prof) { const sd = SIN + s.prof.d(u); m.g = Math.hypot(sd, COS); ay = 5 / 7 * G * sd / m.g; }
       if (m.z > 0 || m.vz > 0) { m.vz -= G * dt; m.z += m.vz * dt; if (m.z <= 0) { const v = -m.vz; m.z = 0; hit(sim, 0, v * .55, m.x, m.y); m.vz = v > 45 ? v * .36 : 0; if (m.vz) { m.vx += (sim.rnd() - .5) * 10; m.vy += (sim.rnd() - .5) * 6; } } else if (!s.turn) { ax = 0; ay = 0; } } }
     for (const z of B.zones) { const dx = m.x - z.x, dy = m.y - z.y, d2 = dx * dx + dy * dy; if (d2 >= z.r * z.r) continue;
@@ -46,7 +48,7 @@ export function step(sim) {
         ax += 2 / 7 * z.w * -m.vy; ay += 2 / 7 * z.w * m.vx; m.zone = 1; } }
     if (m.zone !== 1) m.on = 0;
     if (m.hole > 0) continue;
-    const v = Math.hypot(m.vx, m.vy); if (v > 1e-4 && !(m.z > 0)) { const d = CRR * Math.min(1, v / 4) / v; ax -= m.vx * d; ay -= m.vy * d; }
+    const v = Math.hypot(m.vx, m.vy); if (v > 1e-4 && !(m.z > 0)) { const d = CRR * Math.min(1, v / 4) / v; ax -= m.vx * d; ay -= m.vy * d; } if (v > FAST) { const d = (v - FAST) * 2.5 / v; ax -= m.vx * d; ay -= m.vy * d; }
     if (m.rest > 0 && v < 2 && m.state === 0) { ax += (sim.rnd() - .5) * 90; ay += (sim.rnd() - .5) * 90; } // a board is never perfectly still: nothing balances on a point for long
     m.ax = ax; m.ay = ay; m.vx += ax * dt; m.vy += ay * dt; m.x += m.vx * dt; if (B.drops.length) { const y0 = m.y; m.y += m.vy * dt / m.g; for (const d of B.drops) if (y0 <= d.y && m.y > d.y) m.z += d.D; } else m.y += m.vy * dt / m.g; if (m.rest > 0) m.rest--; if (m.hit > 0) m.hit -= dt;
   }

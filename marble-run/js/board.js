@@ -290,7 +290,8 @@ export const PIECES = {
   // ---- sections that change where the board goes (12/30, a player: "add some turns, where it can go like left and right, and then some levels up and down").
   // They have nothing standing on them. A turn gives S.turn (which way, how far round), the others S.prof (how much further down the floor is than a plain board's at each spot), S.drops (edges to fall off) and S.belts (a lift)
   tn: { name: 'Turn', blurb: 'The board swings round a corner. The fast ones ride the outside', opt: { d: ['Turn left', 'Turn right'], a: ['A corner', 'All the way round'] }, def: { d: 0, a: 0 },
-    build(S, p) { const a = p.a ? PI : PI / 2; S.turn = { s: p.d ? -1 : 1, a }; return TURNR * a; } },
+    build(S, p) { const a = p.a ? PI : PI / 2; const o = p.d ? 1 : -1, L = TURNR * a; S.turn = { s: -o, a };
+      poly(S, [[o * EDGE, L - 8.4], [o * (HW - 2.9), L - 2], [o * (HW - 2.9), L - 1.3], [o * EDGE, L - .5]], { mdl: 'kick', h: 2.3, e: .55 }); return L; } },
   rm: { name: 'Ramp', blurb: 'A steep run down to a lower level, and a lot of speed', opt: { r: ['Low', 'High'], k: ['One slope', 'Two waves'] }, def: { r: 0, k: 0 },
     build(S, p) { const D = p.r ? 18 : 9, y0 = 4, run = (p.r ? 34 : 24) * (p.k ? 1.25 : 1), len = y0 + run + 5, n = p.k ? 2 : 1;
       S.prof = { e: y => { const t = clamp((y - y0) / run, 0, 1) * n, i = Math.min(n - 1, Math.floor(t)); return D / n * (i + sstep(0, 1, t - i)); }, d: y => { const t = (y - y0) / run * n; if (t <= 0 || t >= n) return 0; const f = t - Math.floor(t); return D / run * 6 * f * (1 - f); } }; return len; } },
