@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v30';
+export const BUILD = 'ar-v31';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -152,13 +152,15 @@ function cuMat(id) { // its paint is kept as a picture; here it goes back on a b
   const rec = mineRec(id); if (!rec) return meshes[0].material; let c = CUM[id];
   if (!c) { const cv = document.createElement('canvas'); cv.width = 512; cv.height = 256; const map = new THREE.CanvasTexture(cv); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8; const mat = shiny(new THREE.MeshPhysicalMaterial({ map, color: 0xffffff, roughness: .45, metalness: 0, clearcoat: 1, clearcoatRoughness: .035, envMapIntensity: 1 })), m = new THREE.Mesh(sphereGeo, mat); m.castShadow = true; m.visible = false; boardG.add(m); c = CUM[id] = { cv, map, mat, mesh: m, t: null, ok: false }; }
   if (c.t !== rec.t) { c.t = rec.t; c.ok = false; const g = c.cv.getContext('2d'); const avg = () => { try { const d = g.getImageData(0, 96, 512, 64).data; let r = 0, gg = 0, b = 0; for (let i = 0; i < d.length; i += 64) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; } const n = d.length / 64; c.avg = (Math.round(r / n) << 16) | (Math.round(gg / n) << 8) | Math.round(b / n); } catch (e) {} };
-    if (PB.cv && PB.kept === rec.t) { g.drawImage(PB.cv, 0, 0); c.ok = true; avg(); } else { g.fillStyle = '#d8d4c8'; g.fillRect(0, 0, 512, 256); const im = new Image(); im.onload = () => { if (c.t !== rec.t) return; g.drawImage(im, 0, 0, 512, 256); c.map.needsUpdate = true; c.ok = true; avg(); }; im.src = rec.d; } c.map.needsUpdate = true; }
+    if (PB.cv && PB.kept === rec.t) { g.drawImage(PB.cv, 0, 0); c.ok = true; avg(); } else { g.fillStyle = '#d8d4c8'; g.fillRect(0, 0, 512, 256); const im = new Image(); im.onload = () => { if (c.t !== rec.t) return; g.drawImage(im, 0, 0, 512, 256); c.map.needsUpdate = true; c.ok = true; avg(); paintIn(); }; im.src = rec.d; } c.map.needsUpdate = true; }
   return c.mat; }
+// a painted marble's picture takes a moment to open, and the front screen was drawn before it had, so every one showed as plain white until something redrew the list (a player, 12/31). Now each picture on the screen is made again as its paint arrives
+let paintT = 0; function paintIn() { clearTimeout(paintT); paintT = setTimeout(() => document.querySelectorAll('.mi[data-cu]').forEach(e => { if (!mineRec(e.dataset.cu)) return; const u = pdef({ cu: e.dataset.cu }).icon; if (u) e.style.backgroundImage = `url(${u})`; }), 30); }
 const cuMesh = id => { cuMat(id); return CUM[id] ? CUM[id].mesh : meshes[0]; };
 const everyMesh = () => meshes.concat(Object.values(CUM).map(c => c.mesh));
 // what a racer's marble is called and looks like, whether it is one of the ten or one painted by hand
 function pdef(p) { const rec = p.cu ? mineRec(p.cu) : null; if (rec) { const mat = cuMat(rec.id); return { name: rec.name, icon: micon('c' + rec.id + rec.t + (CUM[rec.id].ok ? 1 : 0), mat), a: undefined }; } const d = MARBLES[p.mi] || MARBLES[0]; return { name: d.name, icon: micon('s' + d.id, meshes[MARBLES.indexOf(d)].material), a: d.a }; }
-const mi = p => `<i class="mi" style="background-image:url(${pdef(p).icon})"></i>`;
+const mi = p => `<i class="mi"${p.cu ? ` data-cu="${esc(p.cu)}"` : ''} style="background-image:url(${pdef(p).icon})"></i>`;
 // the dark patch where each marble touches the board, and the wider soft one round it
 const blobs = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-PI / 2), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, color: 0x120d09, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
   alphaMap: canvasTex(128, 128, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 128, 128); const a = g.createRadialGradient(64, 64, 0, 64, 64, 64); a.addColorStop(0, '#f0f0f0'); a.addColorStop(.3, '#d8d8d8'); a.addColorStop(.46, '#8c8c8c'); a.addColorStop(.66, '#383838'); a.addColorStop(.84, '#101010'); a.addColorStop(1, '#000'); g.fillStyle = a; g.fillRect(0, 0, 128, 128); }) }), 10);
@@ -506,6 +508,8 @@ function knock(name, vol, rate, pan, delay) { const c = SFX.ctx, b = SFX.buf.kno
 // the knocks since the last picture: the seven hardest are played, each a touch apart so two at once do not land as one
 // three beeps and a longer, higher one for go (a player, 12/30: "it needs beeping noises on the countdown for the start, beep, beep, beep, go"). Made on the spot; nothing else in a race is anything but marbles and wood
 function beep(go) { const c = SFX.ctx; if (!c || !sndOk()) return; const t = c.currentTime + .01, d = go ? .5 : .15, g = c.createGain(), o = c.createOscillator(), o2 = c.createOscillator(), g2 = c.createGain(); o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = o2.frequency.value = go ? 1320 : 660; g2.gain.value = .25; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.2, t + .008); g.gain.setValueAtTime(.2, t + d * .6); g.gain.exponentialRampToValueAtTime(.0008, t + d); o.connect(g); o2.connect(g2); g2.connect(g); sndOut(g, 0); o.start(t); o2.start(t); o.stop(t + d + .02); o2.stop(t + d + .02); SFX.beeps = (SFX.beeps || '') + (go ? 'G' : 'b'); }
+// a computer puts its sound to sleep after about half a minute of silence (and some headphones sooner), and waking it swallows the first short sound: that was the beep on the 3, heard after a quick rerun and missed after a spell of building (a player, 12/31). So a hum far too soft and low to hear runs from the moment the marbles are at the line, and the device is awake by the 3
+function sndAwake(on) { const c = SFX.ctx, h = SFX.hum; if (h && (!on || h.c !== c)) { SFX.hum = null; try { h.g.gain.setTargetAtTime(0, h.c.currentTime, .03); h.o.stop(h.c.currentTime + .3); } catch (e) {} } if (!on || SFX.hum || !c || c.state !== 'running') return; const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 38; g.gain.value = 0; g.gain.setTargetAtTime(.0012, c.currentTime, .05); o.connect(g); g.connect(c.destination); o.start(); SFX.hum = { c, o, g, t: performance.now() }; }
 function sndHits(r, sm) {
   const H = r.sim.hits, n = H.length; if (!n) return;
   if (SFX.buf.knocks && sndOk()) { const L = []; for (let i = 0; i < n; i += 4) { const v = H[i + 1]; if (v >= 3) L.push([1.3 * HITK[H[i]][2] * clamp(Math.pow(v / 40, .8), .02, 1.25) * sndNear(H[i + 3], r.fz), i]); } L.sort((p, q) => q[0] - p[0]);
@@ -756,7 +760,7 @@ function vidBuild(dt) {
   const f = G.players && G.players.length ? field() : [0, 1, 2, 3, 4, 5, 6, 7].map(mi => ({ mi, name: MARBLES[mi].name, human: false })), seed = (Math.random() * 1e9) | 0, B = buildBoard(G.pieces, { n: f.length });
   VID.s.tag = ''; startRace(f, false, { seed, gs: 864, vid: vidPlan(B, f.length, seed, 864, 6) });
 }
-function leave() { const r = G.race; if (!r) return; $('count').style.display = 'none'; rollStop(r); camera.up.set(0, 1, 0); if (r.back === 'own') ownOpen(OW.i); else if (r.test || G.from === 'ed') editor(); else home(); }
+function leave() { const r = G.race; if (!r) return; sndAwake(false); $('count').style.display = 'none'; rollStop(r); camera.up.set(0, 1, 0); if (r.back === 'own') ownOpen(OW.i); else if (r.test || G.from === 'ed') editor(); else home(); }
 function endTest() { const r = G.race, st = r.sim.events.filter(e => e.k === 'stall').length, w = standing(r.sim)[0]; camera.up.set(0, 1, 0); if (r.back === 'own') { ownOpen(OW.i); return; } editor(); toast(r.sim.jam ? `Test done: ${r.sim.jam} marble${r.sim.jam > 1 ? 's' : ''} never got through. The tag at the top says where.` : st ? `Test done: marbles were held up ${st} time${st > 1 ? 's' : ''}. The line at the top says where.` : `Test done: every marble made it down. The winner took ${w.fin.toFixed(1)} seconds.`, 3600); }
 
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
@@ -764,12 +768,12 @@ const Y1 = new THREE.Vector3(0, 1, 0), _pk = new THREE.Vector3(), _a = new THREE
 // the countdown waits until everyone is at the line (12/31, a player: "sometimes the beep for the countdown happens when you select To the start line"). A new board takes a moment to be drawn the first time, and the 3 and its beep used to run during that moment.
 // Now: the marbles are shown at the line first, for a second and a quarter at least, and until the board's photos are in, the pictures come smoothly and the sound is awake (four seconds at the most)
 function lineReady(r, dt) {
-  const now = performance.now(); r.held = (r.held || 0) + dt; r.heldAt = r.heldAt || now; r.even = dt < .049 ? (r.even || 0) + 1 : 0; if (r.held > 4 || now - r.heldAt > 4000) return true; if (r.held < (r.vid ? .5 : 1.25) || r.even < 10) return false;
-  if (SFX.on && SFX.ctx && SFX.ctx.state !== 'running' && r.held < 2.5) return false;
+  const now = performance.now(); if (SFX.on || SFX.rec) sndAwake(true); r.held = (r.held || 0) + dt; r.heldAt = r.heldAt || now; r.even = dt < .049 ? (r.even || 0) + 1 : 0; if (r.held > 4 || now - r.heldAt > 4000) return true; if (r.held < (r.vid ? .5 : 1.25) || r.even < 10) return false;
+  if (SFX.on && SFX.ctx && !(SFX.hum && SFX.hum.c === SFX.ctx && now - SFX.hum.t > 1000) && r.held < 3) return false; // the sound has been awake for a second
   return Object.values(PHOTO).every(m => m.map.userData.real || m.map.userData.failed);
 }
 function raceFrame(dt) {
-  const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt;
+  const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt; if (SFX.hum && r.phase === 'go' && r.gateT > 1) sndAwake(false);
   if (r.phase === 'count' && r.c0 === undefined && lineReady(r, dt)) { r.c0 = r.t; if (!r.vid) $('count').style.display = 'flex'; }
   if (r.phase === 'count' && r.c0 !== undefined) { const n = 3 - Math.floor((r.t - r.c0) / .8 + 1e-6); if (n <= 0) { if (r.vid) while (r.ns < r.gs) { step(sim); r.ns++; } else r.gs = r.ns; r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r || VID.on) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); beep(true); r.gateT = 0; } else { if (r.bn !== n) { r.bn = n; beep(false); } if ($('count').textContent !== String(n)) $('count').textContent = n; } } // beep, beep, beep, go, and the bar lifting
   // a photo finish is slowed down, and nothing else is (a player, 12/30: "it appears to slow down at the end, no matter what"; the old rule, two marbles close together in the funnel, went off in 55 races of 100
