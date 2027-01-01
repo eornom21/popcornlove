@@ -8,6 +8,8 @@
 //
 // The code people type is not in this file, the repo or the database. The deployed copy holds only its SHA-256
 // (lower case, letters and digits only); this repo copy keeps a placeholder on purpose, because the repo is public.
+// A board's `s`: 0 private, 1 on everyone's shelf and in its owner's list, 2 on the shelf only (12/31: its owner deleted it
+// from their own boards and chose to leave it out for everyone). It still counts toward that person's MAX_BOARDS.
 // Every request is a POST that carries the code in its body, never in the address.
 //
 // There are no passwords: a person is the name they typed ("Uncle Dave" and "uncle dave" are the same person), and
@@ -78,7 +80,7 @@ async function hello(env, q) {
   if (q.name === undefined) return { ok: 1 };
   const name = clean(q.name, 14), k = keyOf(q.name); if (!k) return { ok: 1, bad: 1 };
   const p = await env.DB.prepare('SELECT name FROM people WHERE k = ?').bind(k).first(); if (!p) return { ok: 1, name, taken: 0 };
-  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM boards WHERE owner = ? AND d = 0').bind(k).first();
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM boards WHERE owner = ? AND d = 0 AND s < 2').bind(k).first();
   return { ok: 1, name: p.name, taken: 1, boards: n.n };
 }
 
@@ -95,7 +97,7 @@ async function sync(env, q) {
   for (const b of list) {
     const base = +b.u || 0, stamp = Date.now() + i++, was = await DB.prepare('SELECT owner, name, p, s, d, u, dev FROM boards WHERE id = ?').bind(b.id).first();
     if (b.d) { // taken away on this device; if it has been changed somewhere else since, it stays
-      if (was && was.owner === k && !was.d && (was.u === base || was.dev === dev)) { await DB.prepare('UPDATE boards SET d = 1, s = 0, u = ?, dev = ? WHERE id = ? AND owner = ?').bind(Math.max(stamp, was.u + 1), dev, b.id, k).run(); live--; } ok.push(b.id); continue; }
+      if (was && was.owner === k && !was.d && (was.u === base || was.dev === dev || was.s === 2)) { const keep = b.k === 1 && was.s > 0; await DB.prepare('UPDATE boards SET d = ?, s = ?, u = ?, dev = ? WHERE id = ? AND owner = ?').bind(keep ? 0 : 1, keep ? 2 : 0, keep ? was.u : Math.max(stamp, was.u + 1), dev, b.id, k).run(); if (!keep) live--; } ok.push(b.id); continue; }
     if (typeof b.p !== 'string' || !PACK.test(b.p)) { ok.push(b.id); continue; } const nm = clean(b.n, 28) || 'My board', s = b.s ? 1 : 0;
     if (was && was.owner !== k) { cf.push(b.id); continue; }
     if ((!was || was.d) && live >= MAX_BOARDS) { full.push(b.id); continue; }
@@ -106,7 +108,7 @@ async function sync(env, q) {
   }
   // the fastest a person's marble has gone down a board, for as long as the board stays as it was
   for (const t of (Array.isArray(q.t) ? q.t : []).slice(0, 30)) { const s = +t.s, w = clean(t.w, 14); if (!t || !ID.test(t.id) || !(s >= 1 && s < 3600) || !w || typeof t.p !== 'string') continue;
-    await DB.prepare('UPDATE boards SET best = ?1, who = ?2 WHERE id = ?3 AND p = ?4 AND d = 0 AND (s = 1 OR owner = ?5) AND (best = 0 OR best > ?1)').bind(Math.round(s * 1000) / 1000, w, t.id, t.p, k).run(); }
+    await DB.prepare('UPDATE boards SET best = ?1, who = ?2 WHERE id = ?3 AND p = ?4 AND d = 0 AND (s > 0 OR owner = ?5) AND (best = 0 OR best > ?1)').bind(Math.round(s * 1000) / 1000, w, t.id, t.p, k).run(); }
   // painted marbles: the last one kept wins
   for (const m of (Array.isArray(q.m) ? q.m : []).slice(0, 16)) { if (!m || !ID.test(m.id)) continue;
     if (m.d === 0) { await DB.prepare('DELETE FROM marbles WHERE id = ? AND owner = ?').bind(m.id, k).run(); continue; }
@@ -114,9 +116,9 @@ async function sync(env, q) {
     const n = (await DB.prepare('SELECT COUNT(*) AS n FROM marbles WHERE owner = ? AND id <> ?').bind(k, m.id).first()).n; if (n >= MAX_MARBLES) { full.push(m.id); continue; }
     await DB.prepare('INSERT INTO marbles (id, owner, name, d, t, c) VALUES (?1, ?2, ?3, ?4, ?5, ?6) ON CONFLICT(id) DO UPDATE SET name = ?3, d = ?4, t = ?5 WHERE owner = ?2').bind(m.id, k, clean(m.n, 14) || 'My marble', m.d, m.t, now).run(); }
   const have = q.have && typeof q.have === 'object' ? q.have : {};
-  const mine = (await DB.prepare('SELECT id, name AS n, p, s, u, best AS b, who AS w FROM boards WHERE owner = ? AND d = 0 ORDER BY c DESC').bind(k).all()).results;
+  const mine = (await DB.prepare('SELECT id, name AS n, p, s, u, best AS b, who AS w FROM boards WHERE owner = ? AND d = 0 AND s < 2 ORDER BY c DESC').bind(k).all()).results;
   const marb = (await DB.prepare('SELECT id, name AS n, t FROM marbles WHERE owner = ? ORDER BY c').bind(k).all()).results;
   for (const m of marb) if (have[m.id] !== m.t) m.d = (await DB.prepare('SELECT d FROM marbles WHERE id = ?').bind(m.id).first()).d;
-  const shelf = (await DB.prepare('SELECT b.id, b.name AS n, b.p, b.best AS b, b.who AS w, o.name AS o FROM boards b JOIN people o ON o.k = b.owner WHERE b.s = 1 AND b.d = 0 ORDER BY b.u DESC LIMIT ' + MAX_SHELF).all()).results;
+  const shelf = (await DB.prepare('SELECT b.id, b.name AS n, b.p, b.best AS b, b.who AS w, o.name AS o FROM boards b JOIN people o ON o.k = b.owner WHERE b.s > 0 AND b.d = 0 ORDER BY b.u DESC LIMIT ' + MAX_SHELF).all()).results;
   return { ok: 1, name: me ? me.name : name, took: ok, cf, full, boards: mine, marbles: marb, shelf };
 }
