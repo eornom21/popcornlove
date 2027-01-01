@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v32';
+export const BUILD = 'ar-v33';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -20,7 +20,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const store = { get(k, d) { try { const v = localStorage.getItem('ar.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ar.' + k, JSON.stringify(v)); } catch (e) {} } };
 const toast = (t, ms = 2600) => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); };
 const setTag = (el, kind, text) => { el.className = 'tag paper ' + kind; el.textContent = text; };
-function ask(text, yes, no, fn) { $('askt').textContent = text; $('asky').textContent = yes; $('askn').textContent = no; $('askn').style.display = no ? '' : 'none'; $('ask').classList.add('on'); $('asky').onclick = () => { $('ask').classList.remove('on'); fn(); }; $('askn').onclick = () => $('ask').classList.remove('on'); }
+function ask(text, yes, no, fn, also, fn2) { $('askz').style.display = also ? '' : 'none'; $('askz').textContent = also || ''; $('ask').classList.toggle('three', !!also); $('askz').onclick = () => { $('ask').classList.remove('on'); fn2(); }; $('askt').textContent = text; $('asky').textContent = yes; $('askn').textContent = no; $('askn').style.display = no ? '' : 'none'; $('ask').classList.add('on'); $('asky').onclick = () => { $('ask').classList.remove('on'); fn(); }; $('askn').onclick = () => $('ask').classList.remove('on'); }
 
 // ---------------------------------------------------------------- renderer
 const canvas = $('gl');
@@ -481,8 +481,8 @@ function parkMarbles(B) { for (const k in CUM) CUM[k].mesh.visible = false; mesh
 // ---------------------------------------------------------------- sound
 // Sound: only what the board itself would make. Every knock is played when and where it happens (sim.hits), and each marble has its own
 // rolling noise that gets louder and higher as it speeds up. No voice, no music, and no beeps but the countdown's. The files are audio/knocks.wav (every kind of
-// knock, end to end; KN says where each one starts and how long it is) and audio/roll.wav, both made by _build/sound/synth.py from
-// measurements of the video Dave sent. _build/sound/render.py plays a whole race with the same numbers as below and checks the result
+// knock, end to end; KN says where each one starts and how long it is), made by _build/sound/synth.py from measurements of a real board, and
+// audio/roll.wav, a real recording of marbles rolling on a wood floor (freesound.org sound 629002, Creative Commons 0; cut by _build/sound/roll_recording.py). _build/sound/render.py plays a whole race with the same numbers as below and checks the result
 // against those measurements, so change HITK, the loudness or the speeds here and there together.
 const SFX = { ctx: null, buf: {}, on: store.get('snd', true), gen: 0 };
 const KN = {glass: [[0.012,0.05],  [0.074,0.05],  [0.136,0.05],  [0.198,0.05],  [0.26,0.05],  [0.322,0.05]], wood: [[0.384,0.08],  [0.476,0.08],  [0.568,0.08],  [0.66,0.08],  [0.752,0.08],  [0.844,0.08]], peg: [[0.936,0.06],  [1.008,0.06],  [1.08,0.06],  [1.152,0.06]], bumper: [[1.224,0.12],  [1.356,0.12],  [1.488,0.12]], clear: [[1.62,0.05],  [1.682,0.05],  [1.744,0.05]], drop: [[1.806,0.32],  [2.138,0.32]]};
@@ -490,7 +490,7 @@ const HITK = [['wood', 1, .9], ['peg', 1, .7], ['bumper', 1, .7], ['wood', 1.12,
 function sndCtx(AC) { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} const c = SFX.ctx = new AC(); SFX.master = c.createGain(); SFX.master.gain.value = SFX.on ? 1 : 0; SFX.bus = c.createDynamicsCompressor(); const q = SFX.bus; q.threshold.value = -9; q.knee.value = 6; q.ratio.value = 6; q.attack.value = .002; q.release.value = .09; q.connect(SFX.master); SFX.master.connect(c.destination); SFX.gen++; SFX.dead = false; SFX.away = false; }
 function sndInit() {
   if (SFX.ctx) { sndWake(); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; sndCtx(AC);
-  ['knocks'].forEach(n => /* no rolling sound since v28 (12/30): two made-up ones were wrong (static, then a warbling tube). To bring rolling back, put a real recording of a marble on wood at audio/roll.wav and add 'roll' here; rollSet does the rest */ fetch('audio/' + n + '.wav?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).then(d => { SFX.buf[n] = d; }).catch(() => {}));
+  ['knocks', 'roll'].forEach(n => fetch('audio/' + n + '.wav?v=' + BUILD).then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((ok, no) => SFX.ctx.decodeAudioData(b, ok, no))).then(d => { SFX.buf[n] = d; }).catch(() => {}));
 }
 function sndWake() {
   const c = SFX.ctx; if (!c) return;
@@ -523,9 +523,9 @@ function rollSet(r, sm) {
   if (!r.rv || r.rvGen !== SFX.gen) { rollStop(r); r.rv = M.map(() => { const s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; s.connect(g); const p = sndOut(g, 0); s.start(0, Math.random() * b.duration); return { s, g, p, v: 0, t: -1, x: 0, y: 0 }; }); r.rvGen = SFX.gen; }
   // how fast each marble really moved since the last picture. (A marble at rest keeps a little speed in its sums, about 2.5, so by that the whole stack went on hissing after the race: a player, 12/30, "it continues after the last marble stops rolling")
   const t = c.currentTime, st = r.sim.t; for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k], dt = st - V.t; if (dt > 0) { const d = Math.hypot(m.x - V.x, m.y - V.y), w = d / dt; V.v = !(V.t >= 0) || w > 220 ? 0 : lerp(V.v || 0, w, .5); V.x = m.x; V.y = m.y; V.t = st; }
-    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) ? 0 : .5 * Math.pow(Math.min(1.6, V.v / 40), 1.1) * sndNear(m.y, r.fz); }
-  const L = r.rv.slice().sort((p, q) => q.q - p.q); L.forEach((V, i) => { V.w = ROLLW[i] || 0; }); // ten marbles rolling at full loudness run together into a hiss: the nearest and fastest few are heard, the rest hardly
-  for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k]; V.g.gain.setTargetAtTime(V.q * V.w, t, V.q ? .07 : .03); if (V.q) { V.s.playbackRate.setTargetAtTime(clamp(.72 + V.v / 75, .72, 1.5) * sm, t, .08); if (V.p) V.p.pan.setTargetAtTime(sndPan(m.x, m.y), t, .08); } }
+    V.q = r.phase !== 'go' || m.hole > 0 || m.z > .05 || !(V.v > 1.5) ? 0 : .42 * Math.pow(Math.min(1.6, V.v / 40), 1.4) * sndNear(m.y, r.fz); }
+  const L = r.rv.slice().sort((p, q) => q.q - p.q); L.forEach((V, i) => { V.w = lerp(V.w || 0, ROLLW[i] || 0, .15); }); // ten marbles rolling at full loudness run together into a hiss: the nearest and fastest few are heard, the rest hardly
+  for (let k = 0; k < M.length; k++) { const m = M[k], V = r.rv[k]; V.g.gain.setTargetAtTime(V.q * V.w, t, V.q ? .07 : .03); if (V.q) { V.s.playbackRate.setTargetAtTime(clamp(.82 + V.v / 190, .82, 1.3) * sm, t, .08); if (V.p) V.p.pan.setTargetAtTime(sndPan(m.x, m.y), t, .08); } }
 }
 function rollStop(r) { if (!r || !r.rv) return; for (const V of r.rv) { try { const t = V.g.context.currentTime; V.g.gain.setTargetAtTime(0, t, .05); V.s.stop(t + .4); } catch (e) {} } r.rv = null; }
 function sndLabels() { document.querySelectorAll('.bsnd').forEach(b => b.textContent = SFX.on ? 'Sound on' : 'Sound off'); }
@@ -542,6 +542,12 @@ function saveRun(touched) { if (G.mode !== 'ed' || !G.id) return; if (touched) G
 function savedLine() { const e = $('edsave'); if (!e) return; const w = G.fresh || !runs().some(r => r.id === G.id); e.className = w ? 'no' : ''; e.textContent = w ? 'Not saved yet. It saves by itself once you edit it.' : !cloud.signedIn() ? 'Saved on this device, in Your boards' : cloud.C.off ? 'Saved on this device. It goes to your others when you\u2019re back online.' : 'Saved in Your boards'; }
 function dropRun(id) { const rec = runs().find(r => r.id === id); if (!rec) return; store.set('boards', runs().filter(r => r.id !== id)); cloud.gone(rec); if (rec.s) store.set('shelf', shelf().filter(q => q.id !== id)); }
 const shelf = () => store.get('shelf', []);
+// Delete, from Your boards or the builder. A board that is also on everyone's shelf asks which it is to go from
+function askDel(id, then) { const rec = runs().find(r => r.id === id); if (!rec) return; const end = () => { dropRun(id); then(); };
+  if (!rec.s || !cloud.who()) { ask(`Delete "${rec.name}" for good?`, 'Delete it', 'Keep it', end); return; }
+  ask(`Delete "${rec.name}"? It is on everyone\u2019s shelf too.`, 'Delete it just for me', 'Keep it', () => { store.set('boards', runs().filter(r => r.id !== id)); cloud.goneKeep(rec); then(); toast(`"${rec.name}" is gone from your boards. It is still on everyone\u2019s shelf.`, 3600); }, 'Delete it for everyone', end); }
+function offShelf(id) { const q = shelf().find(r => r.id === id); if (!q) return; if (runs().some(r => r.id === id)) { shelve(id, false); homeLists(); drawPlans(); return; } // the only copy left is the one on the shelf
+  ask(`Take "${q.n}" off everyone\u2019s shelf? It is not in your boards any more, so this deletes it for good.`, 'Delete it', 'Keep it', () => { store.set('shelf', shelf().filter(r => r.id !== id)); cloud.gone({ id, u: 1 }); homeLists(); drawPlans(); }); }
 function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if (!r) return; r.s = on ? 1 : 0; store.set('boards', all); store.set('shelf', shelf().filter(q => q.id !== id)); if (on) store.set('shelf', [{ id, n: r.name, p: r.p, b: r.by ? r.best : 0, w: r.by || '', o: cloud.who() }, ...shelf()]); cloud.touch(id); cloud.sync();
   toast(on ? `"${r.name}" is on everyone's shelf, so anyone who plays can race on it.` : `"${r.name}" is off everyone's shelf. It is still saved in your boards.`, 3600); }
 
@@ -583,7 +589,7 @@ const bestLine = (b, w) => b && w ? `best time ${b.toFixed(1)} seconds, by ${esc
 function homeLists() {
   const mine = runs(), sh = shelf(), me = cloud.who(), low = me.toLowerCase(), lim = G.shelfAll ? sh.length : 9; $('minehead').style.display = $('minenote').style.display = mine.length ? '' : 'none';
   $('mine').innerHTML = mine.map(r => { const id = esc(r.id), b = bestLine(r.best, r.by); return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.name)}</h3><p>${secs(unpack(r.p).length)}${b ? ', ' + b : ''}</p><div class="row"><button class="btn sm" data-race="${id}">Race</button><button class="btn sm line" data-edit="${id}">Edit it</button><span class="sp"></span><button class="del" data-del="${id}" aria-label="Delete ${esc(r.name)}">Delete</button></div>${me ? `<button class="onsh" data-sh="${id}" aria-pressed="${!!r.s}">${r.s ? '<b>On everyone\u2019s shelf.</b> Take it off' : 'Let everyone race it'}</button>` : `<button class="onsh" data-send="${id}">Send it to someone</button>`}</article>`; }).join('');
-  $('shelf').innerHTML = sh.slice(0, lim).map(r => { const id = esc(r.id), b = bestLine(r.b, r.w), own = String(r.o).toLowerCase() === low; return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.n)}</h3><p>Built by ${own ? 'you' : esc(r.o)}${b ? '<br>' + b[0].toUpperCase() + b.slice(1) : '<br>Nobody has raced on it yet'}</p><div class="row"><button class="btn sm" data-sr="${id}">Race</button><button class="btn sm line" data-sc="${id}">Make a copy</button></div></article>`; }).join('');
+  $('shelf').innerHTML = sh.slice(0, lim).map(r => { const id = esc(r.id), b = bestLine(r.b, r.w), own = String(r.o).toLowerCase() === low; return `<article class="plan paper"><canvas data-p="${esc(r.p)}"></canvas><h3>${esc(r.n)}</h3><p>Built by ${own ? 'you' : esc(r.o)}${b ? '<br>' + b[0].toUpperCase() + b.slice(1) : '<br>Nobody has raced on it yet'}</p><div class="row"><button class="btn sm" data-sr="${id}">Race</button><button class="btn sm line" data-sc="${id}">Make a copy</button></div>${own ? `<button class="onsh" data-off="${id}">Take it off everyone\u2019s shelf</button>` : ''}</article>`; }).join('');
   { const B0 = $('tpls').parentElement, S = ['shhead', 'shnote', 'shelf', 'shmore'].map($), at = sh.length ? $('marbhead') : $('tpls').nextElementSibling; for (const e of S) B0.insertBefore(e, at); } // an empty shelf goes below the ready-made boards, so it doesn't hide them
   { const n = mine.length + sh.length + TEMPLATES.length; $('toboards').firstElementChild.textContent = n + ' boards below'; moreBelow(); }
   $('shnote').textContent = cloud.C.off ? "Can't reach the shelf just now. Your boards are safe on this device and go up by themselves when you're back online." : sh.length ? 'Boards people have put out for everyone to race on. The best times are for the marbles people picked, not the computer\u2019s.' : 'Nothing here yet. Tap Let everyone race it under one of your boards and it shows up here for everyone who plays.';
@@ -1038,7 +1044,8 @@ on('bnew', () => newRun([], 'My board ' + (runs().length + 1)));
 on('bpaint', () => paintOpen(null, 'home'));
 on('brand', () => newRun(randomRun(), 'Surprise board ' + (runs().length + 1)));
 $('home').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if (d.del) { const rec = runs().find(r => r.id === d.del); if (rec) ask(`Delete "${rec.name}" for good?`, 'Delete it', 'Keep it', () => { dropRun(d.del); home(); }); return; }
+  if (d.del) { const rec = runs().find(r => r.id === d.del); if (rec) askDel(d.del, home); return; }
+  if (d.off) { offShelf(d.off); return; }
   if (d.repaint) { paintOpen(d.repaint, 'home'); return; }
   if (d.bin) { const rec = mineRec(d.bin); if (rec) ask(`Throw ${rec.name} away for good?`, 'Throw it away', 'Keep it', () => { MINE = MINE.filter(r => r.id !== d.bin); store.set('mine', MINE); cloud.goneMarble(d.bin); home(); }); return; }
   if (d.race || d.edit) { const rec = runs().find(r => r.id === (d.race || d.edit)); if (!rec) return; if (d.edit) openRun(rec); else { G.pieces = unpack(rec.p); G.name = rec.name; G.id = rec.id; G.sid = null; G.from = 'home'; rebuild(false); G.homeT = null; setupSheet(); $('setup').classList.add('on'); } }
@@ -1077,7 +1084,7 @@ on('mshelf', () => { saveRun(true); $('more').classList.remove('on'); const r = 
 on('bwho', () => cloud.signedIn() ? switchWho() : window.__arGate && window.__arGate('')); on('mx', () => $('more').classList.remove('on'));
 on('mrand', () => { $('more').classList.remove('on'); ask('Swap this board for a surprise one?', 'Yes, surprise me', 'Keep mine', () => { G.pieces = randomRun(); G.sel = -1; changed(); }); });
 on('mclear', () => { $('more').classList.remove('on'); ask('Take every section out and start over?', 'Start over', 'Keep it', () => { G.pieces = []; G.sel = -1; changed(); }); });
-on('mdel', () => { $('more').classList.remove('on'); ask(`Delete "${G.name}" for good?`, 'Delete it', 'Keep it', () => { dropRun(G.id); G.id = null; G.mode = 'x'; home(); }); });
+on('mdel', () => { $('more').classList.remove('on'); saveRun(); const end = () => { G.id = null; G.mode = 'x'; home(); }; if (runs().some(r => r.id === G.id)) askDel(G.id, end); else ask(`Delete "${G.name}" for good?`, 'Delete it', 'Keep it', end); });
 on('mshare', () => { $('more').classList.remove('on'); sendRun(G.name, pack(G.pieces)); });
 async function sendRun(name, p) { const url = location.origin + location.pathname + '?run=' + p + '&name=' + encodeURIComponent(name); track('board_send');
   try { if (navigator.share) await navigator.share({ title: "The Marble Maze", text: `Race on my marble board, "${name}"`, url }); else { await navigator.clipboard.writeText(url); toast('Link copied. Paste it in a text or an email.'); } } catch (e) { if (e && e.name !== 'AbortError') { ask('', 'Done', '', () => {}); $('askt').innerHTML = 'Copy this link and send it:<input class="name paper" id="asklink" readonly style="width:100%;margin-top:12px">'; $('asklink').value = url; $('asklink').focus(); $('asklink').select(); } } }

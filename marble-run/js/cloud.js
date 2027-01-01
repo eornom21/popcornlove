@@ -18,11 +18,13 @@ export const hello = (code, name) => post('/hello', { code, name });
 export function signIn(code, name) { // boards already on this device become this person's
   set('code', code); set('who', name); drop('times'); const d = {}; for (const r of get('boards', [])) d[r.id] = 1; set('dirty', d); const m = {}; for (const r of get('mine', [])) m[r.id] = 1; set('mdirty', m); return sync(); }
 export const waiting = () => Object.keys(get('dirty', {})).length + Object.keys(get('gone', {})).length + Object.keys(get('mdirty', {})).length + Object.keys(get('mgone', {})).length;
-export function signOut() { ['who', 'boards', 'mine', 'dirty', 'gone', 'mdirty', 'mgone', 'times', 'players', 'shelf'].forEach(drop); }
+export function signOut() { ['who', 'boards', 'mine', 'dirty', 'gone', 'keep', 'mdirty', 'mgone', 'times', 'players', 'shelf'].forEach(drop); }
 
 let timer = 0; const soon = (ms = 2500) => { clearTimeout(timer); timer = setTimeout(sync, ms); };
 export function touch(id) { const d = get('dirty', {}); d[id] = 1; set('dirty', d); soon(); }
 export function gone(rec) { const d = get('dirty', {}), g = get('gone', {}); if (rec.u || d[rec.id]) g[rec.id] = rec.u || 1; delete d[rec.id]; set('dirty', d); set('gone', g); soon(300); }
+// gone from this person's own boards, left on everyone's shelf. Its last words go up first, in case they had not yet
+export function goneKeep(rec) { const k = get('keep', {}); k[rec.id] = { n: rec.name, p: rec.p, u: rec.u || 0 }; set('keep', k); const d = get('dirty', {}); d[rec.id] = 1; set('dirty', d); gone(rec); }
 export function touchMarble(id) { const d = get('mdirty', {}); d[id] = 1; set('mdirty', d); soon(); }
 export function goneMarble(id) { const d = get('mdirty', {}), g = get('mgone', {}); delete d[id]; g[id] = 1; set('mdirty', d); set('mgone', g); soon(300); }
 export function addTime(id, p, w, s) { const t = get('times', []); t.push({ id, p, w, s }); set('times', t.slice(-30)); soon(300); }
@@ -32,7 +34,7 @@ export async function sync(keep) {
   if (!signedIn()) return false; if (C.busy) { C.again = true; return false; } C.busy = true; clearTimeout(timer); const me = who();
   const L = get('boards', []), D = get('dirty', {}), X = get('gone', {}), M = get('mine', []), MD = get('mdirty', {}), MX = get('mgone', {}), T = get('times', []), sent = {}, msent = {}, b = [], m = [], have = {};
   for (const r of L) if (D[r.id]) { sent[r.id] = sig(r); b.push({ id: r.id, n: r.name, p: r.p, s: r.s ? 1 : 0, u: r.u || 0 }); }
-  for (const id in X) b.push({ id, d: 1, u: X[id] });
+  const K = get('keep', {}); for (const id in X) { if (K[id]) b.push({ id, n: K[id].n, p: K[id].p, s: 1, u: K[id].u }); b.push({ id, d: 1, u: X[id], ...(K[id] ? { k: 1 } : {}) }); }
   for (const r of M) { if (MD[r.id]) { msent[r.id] = r.t; m.push({ id: r.id, n: r.name, d: r.d, t: r.t }); } have[r.id] = r.t; }
   for (const id in MX) m.push({ id, d: 0 });
   let r; try { r = await post('/sync', { code: get('code', ''), name: me, dev: dev(), b: b.slice(0, 80), m, t: T, have }, keep === true); } catch (e) { r = { status: 0 }; }
@@ -41,7 +43,7 @@ export async function sync(keep) {
   const was = C.off; C.off = !r.ok; if (!r.ok) { if (was !== C.off) C.changed('state'); soon(30000); return false; }
   // what this device holds now (it may have been worked on while the answer was on its way)
   const now = get('boards', []), d = get('dirty', {}), x = get('gone', {}), cf = new Set(r.cf || []), old = JSON.stringify([now, get('shelf', []), get('mine', [])]);
-  for (const id in X) if (x[id] === X[id]) delete x[id];
+  const kp = get('keep', {}); for (const id in X) if (x[id] === X[id]) { delete x[id]; delete kp[id]; } set('keep', kp);
   const byId = new Map(now.map(q => [q.id, q])), extra = [];
   for (const id of cf) { const q = byId.get(id); if (!q) continue; const n = { ...q, id: newId('r'), name: (q.name.slice(0, 24) + ' (2)'), u: 0, s: 0, best: 0, by: '' }; delete d[id]; byId.delete(id); d[n.id] = 1; extra.push(n); C.swapped(id, n.id); }
   for (const id in sent) { const q = byId.get(id); if (q && d[id] && sig(q) === sent[id] && !(r.full || []).includes(id)) delete d[id]; }

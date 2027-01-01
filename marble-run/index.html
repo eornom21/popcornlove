@@ -237,7 +237,7 @@ html.asapp .tapp,html.asapp [data-app],html.asapp .appp{display:none}
 .del{font:600 14px/1 var(--sans);color:var(--pencil-soft);text-decoration:underline;text-underline-offset:3px;padding:10px 4px;min-height:44px}.plan .row{align-items:center}
 #marbs{display:grid;grid-template-columns:1fr;gap:8px}.mrow{display:flex;align-items:center;gap:10px;padding:8px 12px;color:var(--pencil)}.mrow .mi{width:40px;height:40px;flex:none}.mrow b{flex:1;min-width:0;font:700 17px/1.2 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #ask{z-index:40;align-items:center;padding:20px}#ask .panel{border-radius:4px;max-width:400px;text-align:center;padding:22px 18px}
-#ask p{color:var(--pencil);font:600 18px/1.35 var(--serif)}#ask .row{justify-content:center}
+#ask p{color:var(--pencil);font:600 18px/1.35 var(--serif)}#ask .row{justify-content:center}#ask.three .row{flex-direction:column-reverse;align-items:stretch}#ask.three .btn{width:100%}
 #toast{position:fixed;left:50%;bottom:calc(var(--sab) + 104px);transform:translateX(-50%);background:var(--paper);color:var(--pencil);border-radius:4px;border-left:5px solid var(--gold);padding:11px 16px;font-weight:600;display:none;z-index:60;width:max-content;max-width:min(92vw,520px);text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.5)}
 #load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--oak-dark) url(img/ui/bench.webp) center/cover;z-index:20;font:600 italic 20px/1 var(--serif);color:var(--cream)}
 
@@ -397,7 +397,7 @@ html.asapp .tapp,html.asapp [data-app],html.asapp .appp{display:none}
   <div id="appsteps"></div>
   <div class="row pin"><button class="btn sm quiet" id="appx">Got it</button></div></div></div>
 <div class="sheet" id="vsheet"><div class="panel oak" style="max-width:430px"><h2>Your video</h2><video id="vplay" playsinline controls loop></video><p class="small" id="vnote"></p><div class="row pin"><button class="btn" id="vshare">Share it</button><button class="btn pine" id="vsave">Save it</button><button class="btn sm quiet" id="vclose">Close</button></div></div></div>
-<div class="sheet" id="ask"><div class="panel paper"><p id="askt"></p><div class="row" style="margin-top:18px"><button class="btn sm" id="askn"></button><button class="btn sm line" id="asky"></button></div></div></div>
+<div class="sheet" id="ask"><div class="panel paper"><p id="askt"></p><div class="row" style="margin-top:18px"><button class="btn sm" id="askn"></button><button class="btn sm line" id="asky"></button><button class="btn sm line" id="askz" style="display:none"></button></div></div></div>
 <div id="count"></div><div id="toast" role="status"></div><div id="load">Opening the workshop…</div>
 
 <script type="module">
