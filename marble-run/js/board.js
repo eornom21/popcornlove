@@ -268,9 +268,9 @@ export const PIECES = {
   // ---- sections made of things rather than painted wood (1/1, from a video a player sent): steel posts, chess men, hooked sticks, cones. They stand on the plain floor and are drawn as models, not from a photograph (MODEL below)
   st: { name: 'Steel posts', blurb: 'Big heavy steel posts: a clunk and a change of plan', opt: { n: ['6 posts', '12 posts'] }, def: { n: 0 },
     build(S, p) { for (let g = 0; g <= p.n; g++) [[0, 0], [-5, 5.6], [5, 5.6], [-10, 11.2], [0, 11.2], [10, 11.2]].forEach(q => peg(S, q[0], 7 + g * 18.4 + q[1], 1.95, { kind: 'steel', e: .5, h: 3.3 })); return p.n ? 43 : 24.5; } },
-  cm: { name: 'Chess men', blurb: 'Little metal pawns standing guard, and two dark wooden wedges', opt: { s: ['Short', 'Long'], c: ['Silver', 'Black and white'], m: ['Left first', 'Right first'] }, def: { s: 0, c: 0, m: 0 },
+  cm: { name: 'Chess men', blurb: 'Kings, queens, knights, castles, bishops and a row of pawns in between', opt: { s: ['Short', 'Long'], c: ['Silver', 'Black and white'], m: ['Left first', 'Right first'] }, def: { s: 0, c: 0, m: 0 },
     build(S, p) { const rows = p.s ? 9 : 5, gap = 5.4; let w = -1;
-      for (let i = 0; i < rows; i++) { const y = 5.5 + i * gap; (i % 2 ? [-6, 0, 6] : [-9, -3, 3, 9]).forEach((x, k) => peg(S, x, y, 1.25, { kind: 'pawn', e: .5, h: 3.5, sh: p.c ? (i + k) % 2 : 0 }));
+      for (let i = 0; i < rows; i++) { const y = 5.5 + i * gap; (i % 2 ? [-6, 0, 6] : [-9, -3, 3, 9]).forEach((x, k) => { const who = i % 2 ? MEN[(i >> 1) % MEN.length][k] : 'p'; peg(S, x, y, 1.25, { kind: 'man', e: .5, h: TALL[who], sh: p.c ? (i + k) % 2 : 0 }); S.pegs[S.pegs.length - 1].who = who; });
         if (i % 2) { poly(S, [[w * EDGE, y - 4.4], [w * 10.1, y], [w * EDGE, y + 4.4]], { mdl: 'mahog', h: 2.4 }); w = -w; } }
       return 5.5 + (rows - 1) * gap + 5; } },
   hk: { name: 'Hooked sticks', blurb: 'Black hooked sticks pass them from side to side, all the way down', opt: { n: ['4 sticks', '6 sticks'], m: ['Left first', 'Right first'] }, def: { n: 1, m: 0 },
@@ -278,7 +278,7 @@ export const PIECES = {
       for (let k = 0; k < n; k++) { const s = k % 2 ? 1 : -1, P = path(-EDGE, y, a); P.toX(-2.2).arc(118 * PI / 180, 1.5).line(1.6); const e = P.arcs[0]; strip(S, P.pts.map(q => [-s * q[0], q[1]]), 1.5, { mdl: 'black', h: 1.9 }); peg(S, -s * (e.cx + .1), e.cy - .25, 1.05, { kind: 'steel', h: 2, b: 1.5, off: 1 }); y += 8.2; }
       return y + 9; } },
   cn: { name: 'Cones and posts', blurb: 'Blue cones and steel posts, like a tiny slalom course', opt: { s: ['Short', 'Long'], c: ['Blue', 'Orange'] }, def: { s: 1, c: 0 },
-    build(S, p) { const rows = p.s ? 9 : 5, gap = 5.7, cone = (x, y) => peg(S, x, y, 1.12, { kind: 'cone', e: .45, h: 3.3, cap: p.c ? '#f0701a' : '#2138b8' });
+    build(S, p) { const rows = p.s ? 9 : 5, gap = 5.7, cone = (x, y) => peg(S, x, y, 1.12, { kind: 'cone', e: .45, h: 3.3, cap: p.c ? '#f0701a' : '#2b4ed2' });
       for (let i = 0; i < rows; i++) { const y = 5 + i * gap; if (i % 2) { cone(-6.4, y); cone(6.4, y); peg(S, 0, y, 1.45, { kind: 'steel', e: .5, h: 2.8 }); } else { cone(0, y); if (i % 4) for (const d of [-1, 1]) poly(S, [[d * EDGE, y - 3.2], [d * 11.9, y], [d * EDGE, y + 3.2]], { mdl: 'tin', h: 1.9 }); else { cone(-11, y); cone(11, y); } } }
       return 5 + (rows - 1) * gap + 5; } },
   op: { name: 'Open floor', blurb: 'Nothing in the way: a stretch to pick up speed', opt: { s: ['Short', 'Long'], d: ['Plain', 'Arrows'] }, def: { s: 0, d: 1 },
@@ -289,9 +289,9 @@ export const PIECES = {
     } },
   // ---- sections that change where the board goes (12/30, a player: "add some turns, where it can go like left and right, and then some levels up and down").
   // They have nothing standing on them. A turn gives S.turn (which way, how far round), the others S.prof (how much further down the floor is than a plain board's at each spot), S.drops (edges to fall off) and S.belts (a lift)
-  tn: { name: 'Turn', blurb: 'The board swings round a corner. The fast ones ride the outside', opt: { d: ['Turn left', 'Turn right'], a: ['A corner', 'All the way round'] }, def: { d: 0, a: 0 },
+  tn: { name: 'Turn', blurb: 'The board swings round a corner. The fast ones ride the outside', opt: { d: ['Turn left', 'Turn right'], a: ['A corner', 'All the way round'], k: ['Smooth way out', 'Kicker at the end'] }, def: { d: 0, a: 0, k: 0 },
     build(S, p) { const a = p.a ? PI : PI / 2; const o = p.d ? 1 : -1, L = TURNR * a; S.turn = { s: -o, a };
-      poly(S, [[o * EDGE, L - 8.4], [o * (HW - 2.9), L - 2], [o * (HW - 2.9), L - 1.3], [o * EDGE, L - .5]], { mdl: 'kick', h: 2.3, e: .55 }); return L; } },
+      if (p.k) poly(S, [[o * EDGE, L - 8.4], [o * (HW - 2.9), L - 2], [o * (HW - 2.9), L - 1.3], [o * EDGE, L - .5]], { mdl: 'kick', h: 2.3, e: .55 }); return L; } },
   rm: { name: 'Ramp', blurb: 'A steep run down to a lower level, and a lot of speed', opt: { r: ['Low', 'High'], k: ['One slope', 'Two waves'] }, def: { r: 0, k: 0 },
     build(S, p) { const D = p.r ? 18 : 9, y0 = 4, run = (p.r ? 34 : 24) * (p.k ? 1.25 : 1), len = y0 + run + 5, n = p.k ? 2 : 1;
       S.prof = { e: y => { const t = clamp((y - y0) / run, 0, 1) * n, i = Math.min(n - 1, Math.floor(t)); return D / n * (i + sstep(0, 1, t - i)); }, d: y => { const t = (y - y0) / run * n; if (t <= 0 || t >= n) return 0; const f = t - Math.floor(t); return D / run * 6 * f * (1 - f); } }; return len; } },
@@ -344,6 +344,7 @@ export function pack(pieces) { return pieces.map(p => p.t + Object.keys(PIECES[p
 export function unpack(s) { const out = []; for (const part of String(s || '').split('-')) { const t = part.slice(0, 2), d = PIECES[t]; if (!d) continue; const o = { t }; Object.keys(d.opt).forEach((k, i) => o[k] = +part[2 + i] || 0); const rest = part.slice(2 + Object.keys(d.opt).length); if (d.own) o.x = rest; else { o.h = rest.includes('h'); o.u = rest.includes('u'); } const c = cleanPiece(o); if (c) out.push(c); if (out.length >= MAXP) break; } return out; }
 export const MAXP = 30;
 export const CHW = 1.36; // half the width of the steel chute
+const MEN = ['bkn', 'rqr', 'nkb', 'bqn'], TALL = { p: 3.3, r: 3.6, n: 4.1, b: 4.3, q: 4.8, k: 5.3 }; // the chess men, row by row between the pawns, and how tall each stands
 export const MODEL = { st: 1, cm: 1, hk: 1, cn: 1 }; // the sections whose things are models standing on the plain floor
 const FALL = 13; // how far below a spiral bowl the next level is
 
