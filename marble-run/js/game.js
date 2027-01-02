@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v39';
+export const BUILD = 'ar-v40';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -620,8 +620,8 @@ function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if
 const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"bw":[736,143],"dm00":[879,83],"dm01":[962,83],"dm10":[1045,134],"dm11":[1179,134],"fin":[1313,125],"fn0":[1438,66],"fn1":[1504,66],"is00":[1570,123],"is01":[1693,123],"is10":[1816,177],"is11":[1993,177],"ln0":[2170,74],"ln1":[2244,126],"op01":[2370,57],"op10":[2427,114],"op11":[2541,114],"pg0":[2655,81],"pg1":[2736,134],"ps0":[2870,94],"ps1":[2964,147],"pw":[3111,97],"rv00":[3208,114],"rv01":[3322,114],"rv02":[3436,114],"rv10":[3550,195],"rv11":[3745,195],"rv12":[3940,195],"sl0":[4135,101],"sl1":[4236,160],"sn00":[4396,133],"sn01":[4529,133],"sn02":[4662,133],"sn10":[4795,190],"sn11":[4985,190],"sn12":[5175,190],"sp":[5365,143],"tr00":[5508,123],"tr01":[5631,123],"tr10":[5754,191],"tr11":[5945,191],"tt":[6136,107],"wd0":[6243,61],"wd1":[6304,61],"wd2":[6365,61],"zz00":[6426,128],"zz01":[6554,128],"zz10":[6682,187],"zz11":[6869,187],"ow":[7056,113],"gt":[7169,114]};
 const THIMG = new Image(); THIMG.onload = () => { THIMG.ok = true; drawPlans(); }; THIMG.src = 'img/ui/thumbs.webp?v=' + BUILD;
 // a section's photograph, small, as the background of a little box: w and h are the box's size
-const SHKEYS = ['tn', 'rm', 'dp', 'lf', 'ch', 'st', 'cn', 'cm', 'hk', 'sc'], PICS = Object.fromEntries(SHKEYS.map(k => [k, 1])); // turns, ramps, drops, lifts, the chute and the sections made of models have pictures of their own, taken from an angle with the game's own renderer: img/ui/shapes4.webp, 384 by 288 each, one under the other, in this order
-function thumb(key, w, h, flip, up) { if (PICS[key]) return `background-image:url(img/ui/shapes4.webp?v=${BUILD});background-size:${w}px auto;background-position:0 ${-(SHKEYS.indexOf(key) * w * .75 + (w * .75 - h) / 2).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip || up ? `transform:scale(${flip ? -1 : 1},${up ? -1 : 1});` : ''}`; }
+const SHKEYS = ['tn', 'rm', 'dp', 'lf', 'ch', 'st', 'cn', 'cm', 'hk', 'sc', 'ac'], PICS = Object.fromEntries(SHKEYS.map(k => [k, 1])); // turns, ramps, drops, lifts, the chute and the sections made of models have pictures of their own, taken from an angle with the game's own renderer: img/ui/shapes5.webp, 384 by 288 each, one under the other, in this order
+function thumb(key, w, h, flip, up) { if (PICS[key]) return `background-image:url(img/ui/shapes5.webp?v=${BUILD});background-size:${w}px auto;background-position:0 ${-(SHKEYS.indexOf(key) * w * .75 + (w * .75 - h) / 2).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip || up ? `transform:scale(${flip ? -1 : 1},${up ? -1 : 1});` : ''}`; }
 const pieceKey = p => p.t === 'ow' || p.t === 'gt' || PICS[p.t] ? p.t : photoKey(p.t, p);
 // a board's plan: the whole board from overhead, drawn from the sections' photographs, start at the left, wrapped onto as many rows as it needs
 function drawPlan(cv) {
@@ -760,7 +760,7 @@ function startRace(f, test, opt = {}) {
   rollStop(G.race); const seed = opt.seed !== undefined ? opt.seed : (Math.random() * 1e9) | 0, sim = makeSim(B, f.length, seed); for (let k = 0; k < 200; k++) step(sim); sim.hits.length = 0; // the same seed and the same number of steps before the bar lifts (gs) give the same race again, which is how a video of a race is made after it has been run
   everyMesh().forEach(m => m.visible = false); f.forEach((p, k) => { const me = p.cu ? cuMesh(p.cu) : meshes[p.mi]; me.visible = true; me.quaternion.set(Math.random() - .5, Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); p.mesh = me; });
   const me = f.findIndex(p => p.human);
-  G.race = { B, sim, f, test, back: opt.back, phase: 'count', t: 0, acc: 0, ts: 1, slow: 0, slowT: 0, lead: -1, leadT: 0, cam: opt.cam !== undefined ? opt.cam : test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0, seed, ns: 0, gs: opt.gs || 0, vid: opt.vid || null };
+  G.race = { B, sim, f, test, back: opt.back, phase: 'count', t: 0, acc: 0, ts: 1, slow: 0, slowT: 0, lead: -1, leadT: 0, cam: opt.cam !== undefined ? opt.cam : test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0, seed, ns: 0, gs: opt.gs || 0, vid: opt.vid || null, go: !!(test || opt.vid) }; $('hgo').style.display = G.race.go ? 'none' : 'flex'; $('hgot').textContent = f.filter(p => p.human).length > 1 ? 'Press it when everyone is ready' : 'Press it when you are ready'; // a race waits at the line until someone presses Go (a player, 1/1: "all of a sudden, one of them's gotta get up to pee, and the race starts"); a test run and a video go by themselves
   if (G.race.vid) { G.race.cam = 0; G.race.me = -1; }
   if (G.race.me < 0 && G.race.cam === 1) G.race.cam = 0;
   G.mode = 'race'; show(G.race.vid ? 'vid' : 'hud'); viewShift = viewShiftX = 0; resize(); if (!test && !G.race.vid) track('race_start', { marbles: f.length, people: f.filter(p => p.human).length, sections: (opt.pieces || G.pieces).length }); $('hquit').textContent = test ? 'Back to building' : 'Leave'; $('hcam').textContent = CAMB[G.race.cam]; $('feed').classList.remove('on'); $('count').style.display = 'none'; $('count').textContent = '';
@@ -850,7 +850,7 @@ function lineReady(r, dt) {
 }
 function raceFrame(dt) {
   const r = G.race, sim = r.sim, B = r.B, M = sim.M; r.t += dt; if (SFX.hum && r.phase === 'go' && r.gateT > 1) sndAwake(false);
-  if (r.phase === 'count' && r.c0 === undefined && lineReady(r, dt)) { r.c0 = r.t; if (!r.vid) $('count').style.display = 'flex'; }
+  if (r.phase === 'count' && r.c0 === undefined && lineReady(r, dt) && r.go) { r.c0 = r.t; $('hgo').style.display = 'none'; if (!r.vid) $('count').style.display = 'flex'; }
   if (r.phase === 'count' && r.c0 !== undefined) { const n = 3 - Math.floor((r.t - r.c0) / .8 + 1e-6); if (n <= 0) { if (r.vid) while (r.ns < r.gs) { step(sim); r.ns++; } else r.gs = r.ns; r.phase = 'go'; openGate(sim); $('count').textContent = 'GO!'; setTimeout(() => { if (G.race === r || VID.on) $('count').style.display = 'none'; }, 700); knock('clear', .5, .7, 0); beep(true); r.gateT = 0; } else { if (r.bn !== n) { r.bn = n; beep(false); } if ($('count').textContent !== String(n)) $('count').textContent = n; } } // beep, beep, beep, go, and the bar lifting
   // a photo finish is slowed down, and nothing else is (a player, 12/30: "it appears to slow down at the end, no matter what"; the old rule, two marbles close together in the funnel, went off in 55 races of 100
   // for about nine seconds). When the leader is on its way into the slot the finish is worked out ahead on a copy: only if the second will be home within a quarter of a second does it slow, from just before the line to just after the second one crosses
@@ -859,7 +859,7 @@ function raceFrame(dt) {
     r.finCam = (sim.finished < top && nx && nx.y > B.finY - 22 && (r.cam !== 1 || sim.finished === 0)) || (r.cam === 1 && r.me >= 0 && (M[r.me].state === 2 ? r.meT === undefined || r.t - r.meT < 1.5 : M[r.me].y > B.finY - 22)) || (r.winT > 0 && r.t - r.winT < 1.6) || !!(r.vid && r.vid.endAt); if (was && !r.finCam) r.snap = true; }
   if (r.slow === 1) { r.slowT += dt; if (sim.finished > 1 && !r.slowE) r.slowE = r.slowT; if ((r.slowE && r.slowT - r.slowE > .35) || r.slowT > 5) { r.slow = 2; if (!r.finCam) r.snap = true; } }
   r.ts = lerp(r.ts, r.slow === 1 ? .3 : 1, 1 - Math.exp(-dt * 6));
-  r.acc = Math.min(r.acc + dt * r.ts, .06); while (r.acc >= STEP) { if (r.vid && r.phase === 'count' && r.ns >= r.gs) { r.acc = 0; break; } step(sim); r.ns++; r.acc -= STEP; }
+  r.acc = Math.min(r.acc + dt * r.ts, .06); while (r.acc >= STEP) { if (r.phase === 'count' && (r.vid ? r.ns >= r.gs : !r.go && r.ns > 720)) { r.acc = 0; break; } step(sim); r.ns++; r.acc -= STEP; }
   if (r.vid) vidRace(r, dt);
   if (r.phase !== 'count') { r.gateT += dt; const k = Math.min(1, r.gateT * 4); world.gate.position.y = k * 4.6; world.gate.rotation.x = -k * .5; }
   spinParts(sim.t);
@@ -1062,7 +1062,7 @@ let last = performance.now(), fpsT = 0, fpsN = 0;
 // how many pictures a second are worth drawing (12/30, a player: "My laptop fans are humming"). Full speed only for a race, the workbench, painting, and while someone is moving the view; a still board barely needs any
 let lastHand = 0; for (const t of ['pointerdown', 'pointermove', 'wheel', 'keydown', 'click', 'resize']) window.addEventListener(t, () => { lastHand = performance.now(); }, { passive: true, capture: true });
 function pace(now) {
-  if (VID.on) return 30; if (G.mode === 'race') return 60; const busy = now - lastHand < 1500; if (G.mode === 'home') return $('home').scrollTop > $('home').querySelector('.hero').offsetHeight ? 5 : 30; if (G.mode === 'res') return busy ? 60 : 30;
+  if (VID.on) return 30; if (G.mode === 'race') return G.race && !G.race.go && G.race.t > 3 ? 30 : 60; const busy = now - lastHand < 1500; if (G.mode === 'home') return $('home').scrollTop > $('home').querySelector('.hero').offsetHeight ? 5 : 30; if (G.mode === 'res') return busy ? 60 : 30;
   if (busy || (G.mode === 'ed' && (Math.abs(ed.az - ed.az2) > .002 || Math.abs(ed.el - ed.el2) > .002 || Math.abs(ed.dist - ed.dist2) > .3 || ed.tgt.distanceToSquared(ed.tgt2) > .05))) return 60;
   if (G.mode === 'ed' && world) return world.belts.length || world.B.movers.length || world.B.zones.length ? 30 : 8; return 15;
 }
@@ -1171,6 +1171,7 @@ on('padd', () => { const free = MARBLES.findIndex((d, i) => !G.players.some(p =>
 on('cminus', () => { G.comp--; setupSheet(); }); on('cplus', () => { G.comp++; setupSheet(); });
 on('sgo', () => { G.players.forEach((p, i) => { if (!p.name.trim()) p.name = 'Player ' + (i + 1); }); startRace(field(), false); });
 on('sx', () => { $('setup').classList.remove('on'); if (G.mode !== 'res' && G.from === 'home') { G.homeT = null; home(); } });
+const raceGo = () => { const r = G.race; if (!r || r.go) return; r.go = true; $('hgo').style.display = 'none'; }; on('hgo', raceGo);
 on('hcam', () => { const r = G.race; if (!r) return; do { r.cam = (r.cam + 1) % 4; } while (r.cam === 1 && r.me < 0); if (!r.test) store.set('cam', r.cam); $('hcam').textContent = CAMB[r.cam]; feed(CAMS[r.cam]); });
 on('hquit', () => { const r = G.race; if (!r) return; if (r.test) leave(); else ask('Leave this race?', 'Leave', 'Keep watching', leave); });
 // ---------------------------------------------------------------- the idea box and the "make it an app" card (12/30, Nate: "several places throughout that say we're looking for feedback and suggestions…
@@ -1234,7 +1235,7 @@ document.querySelectorAll('.bsnd').forEach(b => b.addEventListener('click', () =
 document.querySelectorAll('.sheet').forEach(s => s.addEventListener('click', e => { if (e.target === s && s.id !== 'ask' && s.id !== 'setup') s.classList.remove('on'); }));
 function goBack() { if (VID.on) { vidEnd(true); return true; } const open = document.querySelector('.sheet.on'); if (open) { if (open.id === 'setup') $('sx').click(); else open.classList.remove('on'); return true; } if (G.mode === 'race') $('hquit').click(); else if (G.mode === 'ed') $('edback').click(); else if (G.mode === 'own') ownDone(); else if (G.mode === 'paint') $('pbback').click(); else if (G.mode === 'res') $('rhome').click(); else return false; return true; }
 window.addEventListener('popstate', () => { if (goBack()) { try { history.pushState({ ar: 1 }, '', location.pathname); } catch (e) {} } else { try { history.back(); } catch (e) {} } }); // on the front screen with nothing open, Back leaves as it should
-window.addEventListener('keydown', e => { if (e.key === 'Escape') { goBack(); return; }
+window.addEventListener('keydown', e => { if (e.key === 'Escape') { goBack(); return; } if (G.mode === 'race' && (e.key === ' ' || e.key === 'Enter') && !document.querySelector('.sheet.on') && !$('ask').classList.contains('on') && G.race && !G.race.go) { e.preventDefault(); raceGo(); return; }
   if (G.mode === 'own' && OW.sel >= 0 && !document.querySelector('.sheet.on') && !(e.target && e.target.tagName === 'INPUT')) { const it = OW.list[OW.sel], st = e.shiftKey ? 1 : .25, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key]; // a keyboard works the workbench too
     if (mv) { e.preventDefault(); const ox = it.x, oy = it.y; it.x += mv[0]; it.y += mv[1]; ownClamp(it, OW.len); ownKeepIn(it); if (ownClash(it, OW.sel)) { it.x = ox; it.y = oy; } ownMove(OW.sel); clearTimeout(OW.tt); OW.tt = setTimeout(() => { if (G.mode === 'own') ownCommit(); }, 350); }
     else if (e.key === 'q' || e.key === 'Q' || e.key === ',') ownTurn(-1); else if (e.key === 'e' || e.key === 'E' || e.key === '.') ownTurn(1); else if (e.key === 'f' || e.key === 'F') ownFlipSel(0); else if (e.key === 'v' || e.key === 'V') ownFlipSel(1); else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); $('owdel').click(); } } });

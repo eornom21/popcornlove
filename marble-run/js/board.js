@@ -259,9 +259,9 @@ export const PIECES = {
         else { poly(S, [[7.9, y], [11.8, y + 3.6], [11.8, y + 5.3], [7.9, y + 1.7], [4, y + 5.3], [4, y + 3.6]], { bev: .18 }); caps(7.9, y, 11.8, y + 3.6, 1); caps(7.9, y, 4, y + 3.6, 0); y += 8.2; } }
       return len;
     } },
-  fn: { name: 'Squeeze', blurb: 'Everyone into single file', opt: { c: ['Checkered', 'Red'] }, def: { c: 0 },
+  fn: { name: 'Squeeze', blurb: 'Everyone into single file', opt: { c: ['Yellow stripes', 'Red'] }, def: { c: 0 },
     build(S, p) {
-      const top = p.c ? PAINT.red : 'checker', sw = 1.38;
+      const top = p.c ? PAINT.red : PAINT.yellow, sw = 1.38;
       poly(S, [[-EDGE, 1], [-sw, 14], [-sw, 21], [-EDGE, 21]], { top, bev: .1 }); poly(S, [[EDGE, 3], [EDGE, 21], [sw, 21], [sw, 14]], { top, bev: .1 });
       return 23;
     } },
