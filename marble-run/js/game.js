@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v40';
+export const BUILD = 'ar-v41';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -760,7 +760,7 @@ function startRace(f, test, opt = {}) {
   rollStop(G.race); const seed = opt.seed !== undefined ? opt.seed : (Math.random() * 1e9) | 0, sim = makeSim(B, f.length, seed); for (let k = 0; k < 200; k++) step(sim); sim.hits.length = 0; // the same seed and the same number of steps before the bar lifts (gs) give the same race again, which is how a video of a race is made after it has been run
   everyMesh().forEach(m => m.visible = false); f.forEach((p, k) => { const me = p.cu ? cuMesh(p.cu) : meshes[p.mi]; me.visible = true; me.quaternion.set(Math.random() - .5, Math.random() - .5, Math.random() - .5, Math.random() - .5).normalize(); p.mesh = me; });
   const me = f.findIndex(p => p.human);
-  G.race = { B, sim, f, test, back: opt.back, phase: 'count', t: 0, acc: 0, ts: 1, slow: 0, slowT: 0, lead: -1, leadT: 0, cam: opt.cam !== undefined ? opt.cam : test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0, seed, ns: 0, gs: opt.gs || 0, vid: opt.vid || null, go: !!(test || opt.vid) }; $('hgo').style.display = G.race.go ? 'none' : 'flex'; $('hgot').textContent = f.filter(p => p.human).length > 1 ? 'Press it when everyone is ready' : 'Press it when you are ready'; // a race waits at the line until someone presses Go (a player, 1/1: "all of a sudden, one of them's gotta get up to pee, and the race starts"); a test run and a video go by themselves
+  G.race = { B, sim, f, test, back: opt.back, phase: 'count', t: 0, acc: 0, ts: 1, slow: 0, slowT: 0, lead: -1, leadT: 0, cam: opt.cam !== undefined ? opt.cam : test ? 0 : store.get('cam', 0), me: test ? -1 : me, fz: 10, fx: 0, cp: new THREE.Vector3(), ct: new THREE.Vector3(), endT: 0, n: 0, hudT: 0, snap: true, gateT: 0, winT: 0, seed, ns: 0, gs: opt.gs || 0, vid: opt.vid || null, go: !!(test || opt.vid) }; $('hgo').style.display = G.race.go ? 'none' : 'flex'; // a race waits at the line until someone presses Go (a player, 1/1: "all of a sudden, one of them's gotta get up to pee, and the race starts"); a test run and a video go by themselves
   if (G.race.vid) { G.race.cam = 0; G.race.me = -1; }
   if (G.race.me < 0 && G.race.cam === 1) G.race.cam = 0;
   G.mode = 'race'; show(G.race.vid ? 'vid' : 'hud'); viewShift = viewShiftX = 0; resize(); if (!test && !G.race.vid) track('race_start', { marbles: f.length, people: f.filter(p => p.human).length, sections: (opt.pieces || G.pieces).length }); $('hquit').textContent = test ? 'Back to building' : 'Leave'; $('hcam').textContent = CAMB[G.race.cam]; $('feed').classList.remove('on'); $('count').style.display = 'none'; $('count').textContent = '';
