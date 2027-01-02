@@ -13,7 +13,7 @@ const WARM = [PAINT.yellow, PAINT.orange, PAINT.red], COOL = [PAINT.blue, PAINT.
 // ---------------------------------------------------------------- shapes a section is made of
 function ctx() { return { polys: [], pegs: [], decals: [], zones: [], dots: [], mounds: [], tufts: [], own: [], movers: [] }; }
 // a block standing on the board: its outline, how tall, what its top and sides are made of, and whether marbles hit it
-function poly(S, pts, o = {}) { const p = { pts, h: o.h ?? 1.9, top: o.top ?? 'pine', side: o.side ?? 'pine', bev: o.bev ?? .16, col: o.col !== false, base: o.base || 0, e: o.e ?? .42 }; if (o.hide) p.hide = 1; if (o.mdl) p.mdl = o.mdl; S.polys.push(p); return p; }
+function poly(S, pts, o = {}) { const p = { pts, h: o.h ?? 1.9, top: o.top ?? 'pine', side: o.side ?? 'pine', bev: o.bev ?? .16, col: o.col !== false, base: o.base || 0, e: o.e ?? .42 }; if (o.hide) p.hide = 1; if (o.mdl) p.mdl = o.mdl; if (o.wall) p.wall = 1; S.polys.push(p); return p; }
 const peg = (S, x, y, r, o = {}) => S.pegs.push({ x, y, r, h: o.h ?? 2.3, cap: o.cap ?? PAINT.black, kind: o.kind || 'peg', e: o.e ?? .45, own: o.own, b: o.b || 0, sh: o.sh, off: o.off });
 const decal = (S, pts, col, o = {}) => S.decals.push({ pts, col, ...o });
 const dot = (S, x, y, r, col, h) => S.dots.push({ x, y, r, col, h });
@@ -295,9 +295,12 @@ export const PIECES = {
     } },
   // ---- sections that change where the board goes (12/30, a player: "add some turns, where it can go like left and right, and then some levels up and down").
   // They have nothing standing on them. A turn gives S.turn (which way, how far round), the others S.prof (how much further down the floor is than a plain board's at each spot), S.drops (edges to fall off) and S.belts (a lift)
-  tn: { name: 'Turn', blurb: 'The board swings round a corner. The fast ones ride the outside', opt: { d: ['Turn left', 'Turn right'], a: ['A corner', 'All the way round'], k: ['Smooth way out', 'Kicker at the end'] }, def: { d: 0, a: 0, k: 0 },
+  tn: { name: 'Turn', blurb: 'The board swings round a corner. The fast ones ride the outside', opt: { d: ['Turn left', 'Turn right'], a: ['A corner', 'All the way round'], k: ['Smooth way out', 'Kicker at the end'], l: ['One wide lane', 'Inner and outer lane'] }, def: { d: 0, a: 0, k: 0, l: 0 },
     build(S, p) { const a = p.a ? PI : PI / 2; const o = p.d ? 1 : -1, L = TURNR * a; S.turn = { s: -o, a };
-      if (p.k) poly(S, [[o * EDGE, L - 8.4], [o * (HW - 2.9), L - 2], [o * (HW - 2.9), L - 1.3], [o * EDGE, L - .5]], { mdl: 'kick', h: 2.3, e: .55 }); return L; } },
+      if (p.k) poly(S, [[o * EDGE, L - 8.4], [o * (HW - 2.9), L - 2], [o * (HW - 2.9), L - 1.3], [o * EDGE, L - .5]], { mdl: 'kick', h: 2.3, e: .55 });
+      if (p.l) { // a wall that follows the bend: a narrow inner lane, which is the shorter way round, and a wide outer one (a player's photo of a cardboard run, 1/1: "the way it has the inner and outer lane"). Many short edges, so it bends smoothly; a point at each end, so nothing can rest on it
+        const c = -o * 5.5, w = .62, y0 = 1.5, y1 = L - (p.k ? 9.5 : 1.5), n = Math.round((y1 - y0 - 6) / 1.6), ys = Array.from({ length: n + 1 }, (_, i) => y0 + 3 + (y1 - y0 - 6) * i / n); poly(S, [[c, y0], ...ys.map(y => [c + w, y]), [c, y1], ...ys.reverse().map(y => [c - w, y])], { mdl: 'mahog', h: 2.6, wall: 1 }); }
+      return L; } },
   rm: { name: 'Ramp', blurb: 'A steep run down to a lower level, and a lot of speed', opt: { r: ['Low', 'High'], k: ['One slope', 'Two waves'] }, def: { r: 0, k: 0 },
     build(S, p) { const D = p.r ? 18 : 9, y0 = 4, run = (p.r ? 34 : 24) * (p.k ? 1.25 : 1), len = y0 + run + 5, n = p.k ? 2 : 1;
       S.prof = { e: y => { const t = clamp((y - y0) / run, 0, 1) * n, i = Math.min(n - 1, Math.floor(t)); return D / n * (i + sstep(0, 1, t - i)); }, d: y => { const t = (y - y0) / run * n; if (t <= 0 || t >= n) return 0; const f = t - Math.floor(t); return D / run * 6 * f * (1 - f); } }; return len; } },
