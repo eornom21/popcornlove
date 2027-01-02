@@ -11,7 +11,7 @@ const VID = { on: false, s: {}, prev: null, out: null, kind: '' };
 const PHOTO_GAP = .25; // seconds between the first two home that count as a photo finish
 
 
-export const BUILD = 'ar-v38';
+export const BUILD = 'ar-v39';
 const $ = id => document.getElementById(id);
 const PI = Math.PI, clamp = (x, a, b) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -19,7 +19,8 @@ const does = (name, verb) => name + ' ' + (name === 'You' ? verb.replace(/^(\w+?
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const store = { get(k, d) { try { const v = localStorage.getItem('ar.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('ar.' + k, JSON.stringify(v)); } catch (e) {} } };
 const toast = (t, ms = 2600) => { const e = $('toast'); e.textContent = t; e.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => e.style.display = 'none', ms); };
-const setTag = (el, kind, text) => { el.className = 'tag paper ' + kind; el.textContent = text; };
+const TAGW = { good: ['M4.500 12.500l5 5L19.500 7', 'No jams'], warn: ['M12 5v8.500M12 18.500v.1', 'Slow spot'], bad: ['M6 6l12 12M18 6L6 18', 'Jam'] };
+const setTag = (el, kind, text, word) => { const w = TAGW[kind]; el.className = 'tag paper ' + kind; el.textContent = text; if (!w) return; const b = document.createElement('b'); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${w[0]}"/></svg>`; b.append(word || w[1]); const t = document.createElement('span'); t.textContent = text; el.replaceChildren(b, t); };
 function ask(text, yes, no, fn, also, fn2) { $('askz').style.display = also ? '' : 'none'; $('askz').textContent = also || ''; $('ask').classList.toggle('three', !!also); $('askz').onclick = () => { $('ask').classList.remove('on'); fn2(); }; $('askt').textContent = text; $('asky').textContent = yes; $('askn').textContent = no; $('askn').style.display = no ? '' : 'none'; $('ask').classList.add('on'); $('asky').onclick = () => { $('ask').classList.remove('on'); fn(); }; $('askn').onclick = () => $('ask').classList.remove('on'); }
 
 // ---------------------------------------------------------------- renderer
@@ -619,8 +620,8 @@ function shelve(id, on) { const all = runs(), r = all.find(q => q.id === id); if
 const THUMBS = {"bp0":[0,83],"bp1":[83,123],"br00":[206,91],"br01":[297,118],"br10":[415,138],"br11":[553,183],"bw":[736,143],"dm00":[879,83],"dm01":[962,83],"dm10":[1045,134],"dm11":[1179,134],"fin":[1313,125],"fn0":[1438,66],"fn1":[1504,66],"is00":[1570,123],"is01":[1693,123],"is10":[1816,177],"is11":[1993,177],"ln0":[2170,74],"ln1":[2244,126],"op01":[2370,57],"op10":[2427,114],"op11":[2541,114],"pg0":[2655,81],"pg1":[2736,134],"ps0":[2870,94],"ps1":[2964,147],"pw":[3111,97],"rv00":[3208,114],"rv01":[3322,114],"rv02":[3436,114],"rv10":[3550,195],"rv11":[3745,195],"rv12":[3940,195],"sl0":[4135,101],"sl1":[4236,160],"sn00":[4396,133],"sn01":[4529,133],"sn02":[4662,133],"sn10":[4795,190],"sn11":[4985,190],"sn12":[5175,190],"sp":[5365,143],"tr00":[5508,123],"tr01":[5631,123],"tr10":[5754,191],"tr11":[5945,191],"tt":[6136,107],"wd0":[6243,61],"wd1":[6304,61],"wd2":[6365,61],"zz00":[6426,128],"zz01":[6554,128],"zz10":[6682,187],"zz11":[6869,187],"ow":[7056,113],"gt":[7169,114]};
 const THIMG = new Image(); THIMG.onload = () => { THIMG.ok = true; drawPlans(); }; THIMG.src = 'img/ui/thumbs.webp?v=' + BUILD;
 // a section's photograph, small, as the background of a little box: w and h are the box's size
-const SHKEYS = ['tn', 'rm', 'dp', 'lf', 'ch', 'st', 'cn', 'cm', 'hk'], PICS = Object.fromEntries(SHKEYS.map(k => [k, 1])); // turns, ramps, drops, lifts, the chute and the sections made of models have pictures of their own, taken from an angle with the game's own renderer: img/ui/shapes3.webp, 384 by 288 each, one under the other, in this order
-function thumb(key, w, h, flip, up) { if (PICS[key]) return `background-image:url(img/ui/shapes3.webp?v=${BUILD});background-size:${w}px auto;background-position:0 ${-(SHKEYS.indexOf(key) * w * .75 + (w * .75 - h) / 2).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip || up ? `transform:scale(${flip ? -1 : 1},${up ? -1 : 1});` : ''}`; }
+const SHKEYS = ['tn', 'rm', 'dp', 'lf', 'ch', 'st', 'cn', 'cm', 'hk', 'sc'], PICS = Object.fromEntries(SHKEYS.map(k => [k, 1])); // turns, ramps, drops, lifts, the chute and the sections made of models have pictures of their own, taken from an angle with the game's own renderer: img/ui/shapes4.webp, 384 by 288 each, one under the other, in this order
+function thumb(key, w, h, flip, up) { if (PICS[key]) return `background-image:url(img/ui/shapes4.webp?v=${BUILD});background-size:${w}px auto;background-position:0 ${-(SHKEYS.indexOf(key) * w * .75 + (w * .75 - h) / 2).toFixed(1)}px;${flip ? 'transform:scaleX(-1);' : ''}`; const t = THUMBS[key] || THUMBS.op10, k = w / 96, th = t[1] * k, off = th > h ? (th - h) / 2 : 0; return `background-size:${w}px auto;background-position:0 ${-(t[0] * k + off).toFixed(1)}px;${flip || up ? `transform:scale(${flip ? -1 : 1},${up ? -1 : 1});` : ''}`; }
 const pieceKey = p => p.t === 'ow' || p.t === 'gt' || PICS[p.t] ? p.t : photoKey(p.t, p);
 // a board's plan: the whole board from overhead, drawn from the sections' photographs, start at the left, wrapped onto as many rows as it needs
 function drawPlan(cv) {
@@ -694,14 +695,14 @@ function runCheck() {
 function checkTag() {
   if (!G.pieces.length) { G.rep = {}; setTag($('edmsg'), '', 'An empty board, ready to build on. Tap Add a section to put the first one down.'); strip(); return; }
   const c = G.chk, m = $('edmsg'), R2 = c.R, stalls = {}; for (const r of R2) for (const k in r.stalls) stalls[k] = (stalls[k] || 0) + r.stalls[k];
-  const xs = crossing(c.T); if (xs) { G.rep = { warn: xs, go: xs[1] }; setTag(m, 'bad', `The board runs into itself: ${pname(xs[1])} hits ${pname(xs[0])}. Flip a turn the other way, or put a Ramp or a Drop off somewhere between those two, so the second one passes underneath.`); strip(); return; }
+  const xs = crossing(c.T); if (xs) { G.rep = { warn: xs, go: xs[1], bad: 1 }; setTag(m, 'bad', `The board runs into itself: ${pname(xs[1])} hits ${pname(xs[0])}. Flip a turn the other way, or put a Ramp or a Drop off somewhere between those two, so the second one passes underneath.`, 'Board hits itself'); strip(); return; }
   const worst = o => Object.keys(o).sort((x, y) => o[y] - o[x])[0], secsN = Math.round(R2.reduce((t, r) => t + r.first, 0) / R2.length), jams = R2.filter(r => r.jam), was = m.textContent;
   G.rep = { stalls, secs: secsN, warn: Object.keys(stalls).map(Number) }; const rj = G.raceJam && G.raceJam.p === pack(G.pieces) ? G.raceJam : null;
-  if (jams.length) { const at = {}; for (const r of jams) for (const q of r.stuck) at[q.sec] = (at[q.sec] || 0) + 1; const k = +worst(at), share = R2.reduce((t, r) => t + r.jam, 0) / (9 * R2.length); G.rep.go = k; if (!G.rep.warn.includes(k)) G.rep.warn.push(k);
-    setTag(m, 'bad', share > .97 ? `No test marble gets past ${pname(k)}. Open a way through.` : share > .5 ? `Most test marbles never get past ${pname(k)}. Open a wider way through.` : jams.length * 2 > R2.length ? `Some test marbles never get past ${pname(k)}. Open a wider way through.` : `Now and then a marble gets stuck for good at ${pname(k)}. Open that spot up a little.`); }
-  else if (rj) { G.rep.go = rj.sec; if (!G.rep.warn.includes(rj.sec)) G.rep.warn.push(rj.sec); setTag(m, 'bad', `In the last race a marble got stuck for good at ${pname(rj.sec)}. It is a rare one, so open that spot up a little.`); }
+  if (jams.length) { const at = {}; for (const r of jams) for (const q of r.stuck) at[q.sec] = (at[q.sec] || 0) + 1; const k = +worst(at), share = R2.reduce((t, r) => t + r.jam, 0) / (9 * R2.length); G.rep.go = k; G.rep.bad = 1; if (!G.rep.warn.includes(k)) G.rep.warn.push(k);
+    setTag(m, 'bad', share > .97 ? `No test marble gets past ${pname(k)}. Open a way through.` : share > .5 ? `Most test marbles never get past ${pname(k)}. Open a wider way through.` : jams.length * 2 > R2.length ? `Some test marbles never get past ${pname(k)}. Open a wider way through.` : `Now and then a marble gets stuck for good at ${pname(k)}. Open that spot up a little.`, share > .5 || jams.length * 2 > R2.length ? 'Jam' : 'Rare jam'); }
+  else if (rj) { G.rep.go = rj.sec; G.rep.bad = 1; if (!G.rep.warn.includes(rj.sec)) G.rep.warn.push(rj.sec); setTag(m, 'bad', `In the last race a marble got stuck for good at ${pname(rj.sec)}. It is a rare one, so open that spot up a little.`, 'Rare jam'); }
   else if (Object.keys(stalls).length) { const k = +worst(stalls); G.rep.go = k; setTag(m, 'warn', `Marbles get held up at ${pname(k)}. They still get down: the board gets a tap.`); }
-  else setTag(m, 'good', `No jams: every marble made it down in the test races. The winner takes about ${secsN < 90 ? (secsN === 1 ? '1 second' : secsN + ' seconds') : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`);
+  else setTag(m, 'good', `Every marble made it down in the test races. The winner takes about ${secsN < 90 ? (secsN === 1 ? '1 second' : secsN + ' seconds') : Math.floor(secsN / 60) + ' min ' + (secsN % 60) + ' s'}.`);
   if (R2.length === 2 || m.textContent !== was) { strip(); if (G.sel < 0) highlight(G.sel === START_SEL ? [0] : [], false); }
 }
 // flip a section left to right, or top to bottom. A flip that would change nothing, or trap the marbles, is greyed and says why when it is tapped
@@ -709,7 +710,7 @@ const FLIP_ICO = ['<svg class="icn" viewBox="0 0 24 24" aria-hidden="true"><path
 function flipBtns(p) { return '<div class="grp">' + ['Flip left to right', 'Flip top to bottom'].map((t, k) => `<button class="chip dim${flipPiece({ ...p }, k) ? ' no' : ''}" data-flip="${k}">${FLIP_ICO[k]}${t}</button>`).join('') + '</div>'; }
 const START_SEL = -2;
 function strip() {
-  const rep = G.rep || {}, cls = pc => (rep.warn && rep.warn.includes(pc) ? ' warn' : '');
+  const rep = G.rep || {}, cls = pc => (rep.bad && rep.go === pc ? ' bad' : rep.warn && rep.warn.includes(pc) ? ' warn' : '');
   $('strip').innerHTML = `<button class="pc fix${G.sel === START_SEL ? ' on' : ''}${cls(0)}" data-fix="0"><i style="${thumb('op10', 60, 44)}"></i>Start</button>` + G.pieces.map((p, i) => `<button class="pc${i === G.sel ? ' on' : ''}${cls(i + 1)}" data-i="${i}"><i style="${thumb(pieceKey(p), 60, 44, p.t === 'tn' ? p.d : !p.m !== !p.h, p.u)}"></i>${i + 1} ${PIECES[p.t].own ? 'Your own' : PIECES[p.t].name}</button>`).join('') + `<button class="pc fix${cls(G.pieces.length + 1)}" data-fix="1"><i style="${thumb('fin', 60, 44)}"></i>Finish</button>`;
   const none = !G.pieces.length; $('badd').classList.toggle('pine', !none); $('brace').classList.toggle('pine', none); $('btest').disabled = $('brace').disabled = none; // on an empty board the one thing to do is add a section
   const p = G.pieces[G.sel]; $('edtools').style.display = p ? 'flex' : 'none';
@@ -980,10 +981,10 @@ function ownCheck() { // roll test marbles through this stretch, alone and then 
   function ownVerdict() { const here = c.spots.filter(q => q[1] >= lo && q[1] <= hi), uniq = []; for (const q of here) if (!uniq.some(u => Math.hypot(u[0] - q[0], u[1] - q[1]) < 1.6)) uniq.push(q);
     const share = c.stuck / c.n, fix = ' They stop at the orange rings: open a wider way past, or turn the piece so it slopes.';
     if (share > .97) setTag(m, 'bad', 'No test marble gets through.' + fix); else if (share > .5) setTag(m, 'bad', 'Most test marbles never get through.' + fix); else if (share > .08) setTag(m, 'bad', 'Some test marbles never get through.' + fix);
-    else if (c.stuck) setTag(m, 'warn', 'Now and then a marble stops for good at an orange ring. Open that spot up a little, or turn the piece so it slopes.');
+    else if (c.stuck) setTag(m, 'bad', 'Now and then a marble stops for good at an orange ring. Open that spot up a little, or turn the piece so it slopes.', 'Rare jam');
     else if (uniq.length) setTag(m, 'warn', 'Marbles get held up at the orange rings, then roll on when the board gets a tap. Turn that piece so it slopes more.');
     else if (c.n < c.want) setTag(m, '', 'Nothing stops on this stretch by itself. Now rolling marbles down the whole board to make sure…');
-    else setTag(m, 'good', 'No jams: every test marble rolls through. Tap Roll marbles through it to watch.');
+    else setTag(m, 'good', 'Every test marble rolls through. Tap Roll marbles through it to watch.');
     if (OW.marks && OW.marks.parent) OW.marks.parent.remove(OW.marks); OW.marks = null;
     if (uniq.length && W && world) { const grp = new THREE.Group(), geo = new THREE.RingGeometry(1.15, 1.55, 28).rotateX(-PI / 2); for (const q of uniq.slice(0, 12)) { const r = new THREE.Mesh(geo, mats().bad); r.position.set(q[0], 2.6, q[1]); r.renderOrder = 10; grp.add(r); } OW.marks = grp; secG(OW.i + 1).add(grp); } }
 }

@@ -221,6 +221,12 @@ export const PIECES = {
       decal(S, [[3.6, 4.2], [8.1, 7.2], [12.6, 4.2], [12.6, 5.6], [8.1, 8.6], [3.6, 5.6]], PAINT.red); decal(S, [[-12.6, 4.2], [-8.1, 7.2], [-3.6, 4.2], [-3.6, 5.6], [-8.1, 8.6], [-12.6, 5.6]], PAINT.green);
       return y1 + 3;
     } },
+  sc: { name: 'Shortcut', blurb: 'A crowd on one side of the wall, a clear narrow lane on the other. Which way will yours go?', opt: { o: ['Steel posts', 'Bumpers', 'Chess men'], w: ['Narrow lane', 'Wider lane'], n: ['Short', 'Long'], m: ['Lane on the right', 'Lane on the left'] }, def: { o: 0, w: 0, n: 0, m: 0 },
+    build(S, p) { const wr = HW - (p.w ? 6.6 : 4.2), wl = wr - 1.8, wm = wr - .9, K = [{ r: 1.95, n: 3, g: 5.8 }, { r: 2.3, n: 2, g: 6.2 }, { r: 1.25, n: 4, g: 5 }][p.o], rows = Math.round((p.n ? 42 : 25) / K.g), y0 = 4, x0 = -HW + 2.6 + K.r, x1 = wl - 2.6 - K.r, st = p.o === 1 ? (x1 - x0) / 1.5 : (x1 - x0) / (K.n - 1); let k = 0;
+      for (let i = 0; i < rows; i++) for (let j = 0; j < (i % 2 && p.o !== 1 ? K.n - 1 : K.n); j++, k++) { const x = x0 + st * (j + (i % 2 ? .5 : 0)), y = y0 + 5.5 + i * K.g;
+        if (p.o === 0) peg(S, x, y, K.r, { kind: 'steel', e: .5, h: 3.3 }); else if (p.o === 1) peg(S, x, y, K.r, { kind: 'bumper', e: .66, h: 2.4, cap: [PAINT.red, PAINT.yellow, PAINT.white][k % 3] });
+        else { const who = i % 2 ? MEN[(i >> 1) % MEN.length][j] : 'p'; peg(S, x, y, K.r, { kind: 'man', e: .5, h: TALL[who], sh: (i + j) % 2 }); S.pegs[S.pegs.length - 1].who = who; } }
+      const y1 = y0 + 5.5 + (rows - 1) * K.g + 3.5; poly(S, [[wm, y0], [wr, y0 + 3], [wr, y1 - 2], [wm, y1], [wl, y1 - 2], [wl, y0 + 3]], { mdl: 'mahog', h: 2.6 }); return y1 + 2.5; } },
   bw: { name: 'Spiral bowl', blurb: 'Round and round a carved bowl, then down the hole in the middle to the level below', opt: { m: ['In from the right', 'In from the left'], l: ['Out through a tunnel', 'Down to the next level'] }, def: { m: 0, l: 1 },
     build(S, p) {
       const cy = 25.5, r = 13, pt = d => [r * Math.cos(d * PI / 180), cy + r * Math.sin(d * PI / 180)], a = -38, b = -6, pts = [[-EDGE, 2.5], [10.4, 10.2], pt(a)];
@@ -308,7 +314,7 @@ export const PIECES = {
       S.prof = { e: y => D * sstep(0, 1, (y - y0) / (y1 - y0)), d: y => { const f = (y - y0) / (y1 - y0); return f <= 0 || f >= 1 ? 0 : D / (y1 - y0) * 6 * f * (1 - f); } }; S.chute = [ya, yb]; return yb + 6; } },
 };
 export const TURNR = 22; // how tight a turn is, to the middle of the board
-export const ORDER = ['ow', 'tn', 'rm', 'dp', 'lf', 'ch', 'rv', 'dm', 'is', 'tr', 'pg', 'st', 'cn', 'cm', 'sl', 'hk', 'ps', 'br', 'zz', 'tt', 'pw', 'gt', 'bw', 'sp', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
+export const ORDER = ['ow', 'tn', 'rm', 'dp', 'lf', 'ch', 'rv', 'dm', 'is', 'tr', 'pg', 'st', 'cn', 'cm', 'sl', 'hk', 'ps', 'br', 'zz', 'tt', 'pw', 'gt', 'bw', 'sp', 'sc', 'ln', 'sn', 'wd', 'ac', 'bp', 'fn', 'op'];
 const START = { build(S, p, n) { return 13; } };
 const FINISH = { build(S, p, n) {
   const sw = 1.32, y0 = 21, sl = 10 * 2 * R + .8, y1 = y0 + sl;
@@ -345,7 +351,7 @@ export function unpack(s) { const out = []; for (const part of String(s || '').s
 export const MAXP = 30;
 export const CHW = 1.36; // half the width of the steel chute
 const MEN = ['bkn', 'rqr', 'nkb', 'bqn'], TALL = { p: 3.3, r: 3.6, n: 4.1, b: 4.3, q: 4.8, k: 5.3 }; // the chess men, row by row between the pawns, and how tall each stands
-export const MODEL = { st: 1, cm: 1, hk: 1, cn: 1 }; // the sections whose things are models standing on the plain floor
+export const MODEL = { sc: 1, st: 1, cm: 1, hk: 1, cn: 1 }; // the sections whose things are models standing on the plain floor
 const FALL = 13; // how far below a spiral bowl the next level is
 
 export const SHAPE = { tn: 1, rm: 1, dp: 1, lf: 1, ch: 1 }; // the sections that change where the board goes: plain floor, drawn bent
